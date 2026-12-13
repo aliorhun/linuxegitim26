@@ -1,0 +1,33 @@
+<section id="htop" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">htop · Etkileşimli izleme</p>
+<h2>htop: aynı bilgi, daha hızlı müdahale</h2>
+<div class="grid2">
+<div class="rise d1">
+<table class="tight">
+<tr><th style="width:220px;background:var(--navy2);">Tuş</th><th style="background:var(--navy2);">Gezinme</th></tr>
+<tr><td class="m" style="color:var(--code);">F3 · /</td><td style="color:var(--body-d);">Ada göre ara</td></tr>
+<tr><td class="m" style="color:var(--code);">F4 · \</td><td style="color:var(--body-d);">Süz: yalnızca eşleşenleri göster</td></tr>
+<tr><td class="m" style="color:var(--code);">F5 · t</td><td style="color:var(--body-d);">Ağaç görünümü</td></tr>
+<tr><td class="m" style="color:var(--code);">F6 · &lt; &gt;</td><td style="color:var(--body-d);">Sıralama sütunu</td></tr>
+<tr><td class="m" style="color:var(--code);">u</td><td style="color:var(--body-d);">Kullanıcıya göre</td></tr>
+</table>
+</div>
+<div class="rise d2">
+<table class="tight">
+<tr><th style="width:220px;background:var(--navy2);">Tuş</th><th style="background:var(--navy2);">Müdahale</th></tr>
+<tr><td class="m" style="color:var(--code);">F9 · k</td><td style="color:var(--body-d);">Sinyal seçip gönder</td></tr>
+<tr><td class="m" style="color:var(--code);">F7 · F8</td><td style="color:var(--body-d);">Önceliği artır · azalt</td></tr>
+<tr><td class="m" style="color:var(--code);">Space</td><td style="color:var(--body-d);">İşaretle; F9 ile toplu sinyal</td></tr>
+<tr><td class="m" style="color:var(--code);">l · s</td><td style="color:var(--body-d);">Açık dosyalar (lsof) · strace</td></tr>
+<tr><td class="m" style="color:var(--code);">e</td><td style="color:var(--body-d);">Ortam değişkenleri</td></tr>
+</table>
+</div>
+</div>
+<div class="grid2 rise d3" style="margin-top:32px;">
+<div class="card" style="padding:24px 32px;"><h3>Kurulu olmayabilir</h3><p>Minimal sunucularda yoktur; RHEL ailesinde EPEL deposundan gelir. top her yerde vardır.</p></div>
+<div class="card" style="padding:24px 32px;"><h3>Benzerleri</h3><p>btop (görsel), atop (geçmişi kaydeder; Modül 12).</p></div>
+</div>
+<div class="foot"><p>Modül 5 · Süreç Yönetimi</p><p>LPIC-1 · 103.5 · 103.6</p></div>
+<aside>htop’un ağaç görünümü (F5) servis ile süreç ilişkisini görselleştirmek için idealdir: bir servisin ana süreci ve çocukları girintili görünür. F4 süzgeci ile yalnızca “java” veya “nginx” süreçlerini bırakmak kalabalık sistemlerde zaman kazandırır. Sunucunun “altın imajında” htop kurulu olmayabilir; her ortamda çalışacak beceri için önce top’u iyi bilmek gerekir. Not: htop’ta F7 önceliği artırır, yani nice değerini düşürür (yalnızca root yapabilir).</aside>
+</section>

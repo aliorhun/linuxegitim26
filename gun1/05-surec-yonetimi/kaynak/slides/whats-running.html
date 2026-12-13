@@ -1,0 +1,15 @@
+<section id="whats-running" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Sistemde ne çalışıyor?</p>
+<h2>Bir sunucuya ilk bakışta altı soru</h2>
+<div class="grid3">
+<div class="card rise d1" style="padding:24px 32px;"><h3>Hangi servisler çalışıyor?</h3><p class="mono" style="color:var(--code);">systemctl list-units --type=service --state=running</p></div>
+<div class="card rise d1" style="padding:24px 32px;"><h3>En çok kaynağı kim tüketiyor?</h3><p class="mono" style="color:var(--code);">ps -eo user,pid,%cpu,%mem,cmd --sort=-%cpu | head</p></div>
+<div class="card rise d2" style="padding:24px 32px;"><h3>Ağda ne dinliyor?</h3><p class="mono" style="color:var(--code);">ss -tlnp · ss -ulnp</p></div>
+<div class="card rise d2" style="padding:24px 32px;"><h3>Kim oturumda, ne çalıştırıyor?</h3><p class="mono" style="color:var(--code);">w · loginctl list-sessions</p></div>
+<div class="card rise d3" style="padding:24px 32px;"><h3>Bu dosyayı kim kullanıyor?</h3><p class="mono" style="color:var(--code);">lsof /var/log/app.log · fuser -vm /mnt/veri</p></div>
+<div class="card rise d3" style="padding:24px 32px;"><h3>Konteynerler?</h3><p class="mono" style="color:var(--code);">podman ps · docker ps</p></div>
+</div>
+<div class="foot"><p>Modül 5 · Süreç Yönetimi</p><p>LPIC-1 · 103.5 · LPIC-2 · 200.1</p></div>
+<aside>Bu altı komut, tanımadığınız bir sunucuya bağlandığınızda ilk beş dakikada yapılacak keşfin çekirdeğidir (Modül 1’deki 12 komutluk keşfin süreç tarafı). Konteyner içindeki süreçler de ana makinede ps -ef çıktısında görünür; hangi konteynere ait olduklarını ps -o pid,cgroup,cmd veya podman top ile görebilirsiniz. ss -tlnp ve lsof root yetkisiyle çalıştırıldığında diğer kullanıcıların süreç bilgilerini de gösterir; normal kullanıcı yalnızca kendi süreçlerini görür.</aside>
+</section>

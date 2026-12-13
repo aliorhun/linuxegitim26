@@ -1,0 +1,18 @@
+<section id="svc-signal" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Servise sinyal</p>
+<h2>Servis süreçlerine kill değil, systemctl</h2>
+<table class="tight rise d1">
+<tr><th style="width:460px;background:var(--navy2);">Ne istiyorum?</th><th style="background:var(--navy2);">Eksik yol</th><th style="background:var(--navy2);">Doğru yol</th></tr>
+<tr><td class="k" style="color:var(--light);">Servisi durdur</td><td class="m" style="color:var(--body-d);">kill 812</td><td class="m" style="color:var(--code);">systemctl stop nginx</td></tr>
+<tr><td class="k" style="color:var(--light);">Ayarları yeniden oku</td><td class="m" style="color:var(--body-d);">systemctl restart nginx</td><td class="m" style="color:var(--code);">systemctl reload nginx</td></tr>
+<tr><td class="k" style="color:var(--light);">Takılmış servisi öldür</td><td class="m" style="color:var(--body-d);">kill -9 812 (çocuklar kalır)</td><td class="m" style="color:var(--code);">systemctl kill -s KILL nginx</td></tr>
+<tr><td class="k" style="color:var(--light);">Yalnızca ana sürece sinyal</td><td class="m" style="color:var(--body-d);">pidof ile tahmin</td><td class="m" style="color:var(--code);">systemctl kill --kill-whom=main -s USR1 app</td></tr>
+</table>
+<div class="grid2 rise d2" style="margin-top:40px;">
+<div class="card" style="padding:24px 32px;"><h3>Neden?</h3><p>systemd servisin tüm süreçlerini cgroup ile izler; kill ile öldürülen servis Restart= ayarına göre geri gelir.</p></div>
+<div class="card" style="padding:24px 32px;"><h3>reload ≠ restart</h3><p>reload bağlantıları koparmadan ayarı yükler; restart süreci yeniden başlatır.</p></div>
+</div>
+<div class="foot"><p>Modül 5 · Süreç Yönetimi</p><p>LPIC-1 · 103.5 · 101.3</p></div>
+<aside>Klasik sahne: bir yönetici kill -9 ile bir servisi “öldürür”, birkaç saniye sonra servis yeniden çalışır görünür; çünkü unit dosyasında Restart=on-failure vardır. Tersi de olur: ana süreç öldürülür ama çocuk süreçler (worker’lar) port tutmaya devam eder. systemctl kill sinyali servisin cgroup’undaki tüm süreçlere gönderir. reload her serviste tanımlı değildir; systemctl show -p ExecReload nginx ile görebilirsiniz. Unit dosyası ayrıntıları ve Restart= politikaları Modül 6’da.</aside>
+</section>

@@ -1,0 +1,16 @@
+<section id="detach" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Oturum kapanınca ne olur?</p>
+<h2>SSH koptu, iş öldü: SIGHUP’tan korunmak</h2>
+<table class="tight rise d1">
+<tr><th style="width:620px;background:var(--navy2);">Yöntem</th><th style="background:var(--navy2);">Ne yapar?</th><th style="width:420px;background:var(--navy2);">Ne zaman?</th></tr>
+<tr><td class="m" style="color:var(--code);">nohup komut &gt; is.log 2&gt;&amp;1 &amp;</td><td style="color:var(--body-d);">SIGHUP’ı yok sayar</td><td style="color:var(--body-d);">Basit tek seferlik iş</td></tr>
+<tr><td class="m" style="color:var(--code);">disown -h %1</td><td style="color:var(--body-d);">Başlamış işi kabuktan koparır</td><td style="color:var(--body-d);">Unutulup başlatılmış iş</td></tr>
+<tr><td class="m" style="color:var(--code);">setsid komut</td><td style="color:var(--body-d);">Terminalden bağımsız yeni oturum</td><td style="color:var(--body-d);">Betik içinden başlatma</td></tr>
+<tr><td class="m" style="color:var(--code);">tmux new -s is</td><td style="color:var(--body-d);">Oturum yaşar, geri bağlanılır</td><td style="color:var(--body-d);">Etkileşimli uzun işler</td></tr>
+<tr><td class="m" style="color:var(--code);">systemd-run --unit=yedek komut</td><td style="color:var(--body-d);">Geçici servis; journal’a log</td><td style="color:var(--body-d);">İzlenmesi gereken işler</td></tr>
+</table>
+<p class="lead rise d2" style="margin-top:40px;font-weight:600;">Kural: kısa ve etkileşimli işler için tmux; tekrar eden veya kritik işler için servis ya da timer.</p>
+<div class="foot"><p>Modül 5 · Süreç Yönetimi</p><p>LPIC-1 · 103.5</p></div>
+<aside>Terminal kapandığında kabuk, çocuk süreçlerine SIGHUP gönderir ve varsayılan tepki sonlanmaktır; Modül 3’teki tmux slaytında bahsettiğimiz davranışın teknik açıklaması budur. nohup en eski ve taşınabilir yöntemdir, ama çıktıyı yönlendirmezseniz bulunduğunuz dizinde nohup.out dosyası oluşur. Bazı systemd yapılandırmalarında (logind KillUserProcesses=yes) oturum kapanınca nohup ile başlatılan süreçler bile öldürülür; bu durumda systemd-run veya tmux tercih edilmelidir. systemd-run ile başlatılan iş systemctl status yedek ile izlenebilir ve logları journalctl -u yedek ile okunur.</aside>
+</section>

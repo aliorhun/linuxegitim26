@@ -1,0 +1,25 @@
+<section id="quiz">
+<div class="mark"></div>
+<p class="eyebrow">Seviye kontrolü</p>
+<h2>Kendinizi yoklayın</h2>
+<div class="col" style="gap:0;">
+<div class="q rise d1"><p class="qn">1</p><p style="width:1576px;">Servis ile süreç arasındaki fark nedir? Bir sürecin hangi servise ait olduğunu nasıl bulursunuz?</p></div>
+<div class="q rise d1"><p class="qn">2</p><p style="width:1576px;">443 portunu dinleyen programın hangi ikili olduğunu ve hangi dizinden çalıştığını nasıl bulursunuz?</p></div>
+<div class="q rise d2"><p class="qn">3</p><p style="width:1576px;">D ve Z durumları ne anlama gelir? Neden ikisi de <b class="mono">kill -9</b> ile “çözülmez”?</p></div>
+<div class="q rise d2"><p class="qn">4</p><p style="width:1576px;">Neden önce <b class="mono">SIGTERM</b> gönderilir? Servis süreçleri için neden systemctl tercih edilir?</p></div>
+<div class="q rise d3"><p class="qn">5</p><p style="width:1576px;">Normal bir kullanıcı nice değerini 10’dan 0’a çekebilir mi? Neden?</p></div>
+<div class="q rise d3"><p class="qn">6</p><p style="width:1576px;">SSH kopunca çalışan iş neden ölür? Bunu önlemenin üç yolu nedir?</p></div>
+<div class="q rise d4"><p class="qn">7</p><p style="width:1576px;">df dolu, du boş gösteriyor. Ne aranır ve nasıl düzeltilir?</p></div>
+<div class="q rise d4"><p class="qn">8</p><p style="width:1576px;">top’ta “free” belleği çok düşük görünüyor. Sistem bellek sıkıntısında mı?</p></div>
+</div>
+<div class="foot"><p>Modül 5 · Süreç Yönetimi</p><p>LPIC-1 · 103.5 · 103.6 · LPIC-2 · 200.1</p></div>
+<aside>Cevaplar:
+1) Servis, systemd’nin yönettiği tanımdır (ne zaman, kimle, çökünce ne olur); süreç çekirdeğin çalıştırdığı program örneğidir. Bir servis birden çok süreçten oluşabilir. ps -o unit= -p PID veya systemctl status PID.
+2) ss -tlnp 'sport = :443' ile PID; readlink /proc/PID/exe ve /proc/PID/cwd (veya ps -o args).
+3) D: kesilemez G/Ç beklemesi; süreç çekirdek içinde beklediği için sinyal G/Ç bitene kadar işlenmez. Z: süreç zaten bitmiş, yalnızca çıkış kodu bekleniyor; ölüyü öldüremezsiniz, ebeveyn toplamalı (ebeveyn sonlanırsa PID 1 toplar).
+4) SIGTERM sürece temiz kapanış fırsatı verir (veri yazma, kilit temizleme). systemctl tüm cgroup’u yönetir, Restart= politikasına uyar ve çocuk süreçleri de durdurur; kill ile öldürülen servis geri gelebilir veya çocuklar kalabilir.
+5) Hayır; normal kullanıcı yalnızca nice değerini artırabilir (önceliği düşürebilir). Düşürmek için root veya limits.conf’ta nice sınırı gerekir.
+6) Terminal kapanınca kabuk SIGHUP gönderir, varsayılan tepki sonlanmaktır. Çözümler: tmux/screen, nohup (veya disown/setsid), systemd-run ile geçici servis.
+7) Silinmiş ama bir süreç tarafından açık tutulan dosya: lsof +L1. Dosyayı tutan süreci/servisi yeniden başlatmak alanı geri verir.
+8) Hayır, “avail Mem” (free -h’de available) bakılmalı; Linux boş belleği önbellek olarak kullanır ve gerektiğinde geri verir.</aside>
+</section>

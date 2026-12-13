@@ -8,7 +8,7 @@ Linux’u temel düzeyde kullanmış; sunucu yönetimi, güvenlik ve otomasyon t
 
 ## Program ve LPIC eşleşmesi
 
-Modül 1–4 hazır; “Sunum” sütunundan PDF’e ve HTML sunuma doğrudan ulaşılabilir. Diğer modüllerdeki LPIC eşleşmeleri plandır; sunumlar hazırlandıkça netleşecek.
+Modül 1–5 hazır; “Sunum” sütunundan PDF’e ve HTML sunuma doğrudan ulaşılabilir. Diğer modüllerdeki LPIC eşleşmeleri plandır; sunumlar hazırlandıkça netleşecek.
 
 ### 1. Gün — Sistemi derinlemesine tanımak ve yönetmek
 
@@ -18,7 +18,7 @@ Modül 1–4 hazır; “Sunum” sütunundan PDF’e ve HTML sunuma doğrudan ul
 | 2 | [Açılış süreçleri ve FHS](gun1/02-acilis-surecleri-ve-fhs/) | UEFI/legacy BIOS, MBR/GPT, Secure Boot, GRUB 2, initramfs, systemd ve servis sırası, FHS, ayrı bölümler ve güvenlik skorları (CIS/STIG), gömülü–sunucu ve arayüzlü–arayüzsüz farkları, açılış sorunları ve kurtarma | LPIC-1 101.2 · 101.3 · 102.1 · 102.2 · 104.3 · 104.7 · 106 — LPIC-2 202.1 · 202.2 · 212 | [PDF](pdf/sunum-1p2.pdf) · [HTML](gun1/02-acilis-surecleri-ve-fhs/sunum-1p2.html) | ✅ Hazır |
 | 3 | [Komut satırında ustalık](gun1/03-komut-satirinda-ustalik/) | Pipe ve yönlendirme, here-doc ve süreç ikamesi, metin süzgeçleri, regex, `grep`/`sed`/`awk`, `find`/`xargs`, tar ve sıkıştırma, `diff`/`patch` ve kaynaktan derleme, `vi`, `tmux` | LPIC-1 103.2 · 103.3 · 103.4 · 103.7 · 103.8 — LPIC-2 206.1 · 206.2 | [PDF](pdf/sunum-1p3.pdf) · [HTML](gun1/03-komut-satirinda-ustalik/sunum-1p3.html) | ✅ Hazır |
 | 4 | [Kullanıcılar, gruplar, izinler ve kimlik](gun1/04-kullanicilar-izinler-ve-kimlik/) | Kullanıcı/grup yönetimi, SUID/SGID/sticky bit, `umask`, POSIX ACL ve Windows ACL karşılaştırması, richacl, `sudoers`, NSS ve PAM, MFA, SSSD/winbind ile domain üyeliği, LDAP ile giriş, domain admin ve sudo, Samba paylaşımları ve Samba AD DC | LPIC-1 104.5 · 107.1 · 110.1 — LPIC-2 209.1 · 210.2 · 210.3 — LPIC-3 300 (ön bakış) | [PDF](pdf/sunum-1p4.pdf) · [HTML](gun1/04-kullanicilar-izinler-ve-kimlik/sunum-1p4.html) | ✅ Hazır |
-| 5 | Süreç yönetimi | `ps`/`top`/`htop`, sinyaller, `nice`/`renice`, `jobs`/`bg`/`fg`, `/proc` | LPIC-1 103.5 · 103.6 — LPIC-2 200.1 | — | Planlandı |
+| 5 | [Süreç yönetimi](gun1/05-surec-yonetimi/) | Servis ile süreç farkı, sürecin anatomisi ve durumları, sistemde ne çalıştığını bulmak, porttan sürece (`ss -tlnp`, `lsof`, `fuser`), `ps`/`top`/`htop`, sinyaller ve `kill`, `nice`/`renice`/`ionice`, `jobs`/`bg`/`fg` ve `nohup`, `/proc`, sorun giderme | LPIC-1 101.1 · 103.5 · 103.6 — LPIC-2 200.1 | [PDF](pdf/sunum-1p5.pdf) · [HTML](gun1/05-surec-yonetimi/sunum-1p5.html) | ✅ Hazır |
 | 6 | systemd ve servis yönetimi | `systemctl`, unit dosyaları, `journalctl`, timer’lar | LPIC-1 101.3 · 107.2 · 108.2 — LPIC-2 202.1 | — | Planlandı |
 | 7 | Paket yönetimi | `apt`/`dnf`, depo yönetimi, sürüm sabitleme | LPIC-1 102.4 · 102.5 | — | Planlandı |
 
@@ -41,6 +41,7 @@ pdf/
   sunum-1p2.pdf                  # Gün 1 · Modül 2
   sunum-1p3.pdf                  # Gün 1 · Modül 3
   sunum-1p4.pdf                  # Gün 1 · Modül 4
+  sunum-1p5.pdf                  # Gün 1 · Modül 5
 gun1/
   01-linux-ve-hizli-tekrar/
     sunum-1p1.html               # tek dosyalık sunum (tarayıcıda açılır)
@@ -55,6 +56,10 @@ gun1/
   04-kullanicilar-izinler-ve-kimlik/
     sunum-1p4.html
     kaynak/
+  05-surec-yonetimi/
+    sunum-1p5.html
+    kaynak/
+    lab/                         # hazirla.sh: incelenecek süreçleri başlatır · temizle.sh
 ```
 
 Dosya adlarındaki `1p1` gün ve modül numarasıdır: `1p1` = 1. Gün, Modül 1; `1p2` = 1. Gün, Modül 2.

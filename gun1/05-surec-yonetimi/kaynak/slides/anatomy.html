@@ -1,0 +1,19 @@
+<section id="anatomy">
+<div class="mark"></div>
+<p class="eyebrow">Sürecin anatomisi</p>
+<h2>Bir süreç hakkında sorulabilecek her şey</h2>
+<table class="tight rise d1">
+<tr><th style="width:420px;">Özellik</th><th>Anlamı</th><th style="width:620px;">Nereden bakılır?</th></tr>
+<tr><td class="k">PID · PPID</td><td>Kimliği ve ebeveyni</td><td class="m">ps -o pid,ppid · pstree -p</td></tr>
+<tr><td class="k">Kullanıcı</td><td>Kimin yetkisiyle çalışıyor</td><td class="m">ps -o user,euser</td></tr>
+<tr><td class="k">Komut</td><td>Program ve argümanları</td><td class="m">ps -o args · /proc/PID/cmdline</td></tr>
+<tr><td class="k">Durum</td><td>Çalışıyor, uyuyor, diskte bekliyor…</td><td class="m">ps -o stat</td></tr>
+<tr><td class="k">Öncelik</td><td>nice değeri</td><td class="m">ps -o ni · top NI sütunu</td></tr>
+<tr><td class="k">Kaynak</td><td>CPU, bellek (RSS, VSZ), çalışma süresi</td><td class="m">ps -o %cpu,%mem,rss,etime</td></tr>
+<tr><td class="k">Açık dosyalar</td><td>Dosyalar, soketler, borular</td><td class="m">lsof -p PID · /proc/PID/fd</td></tr>
+<tr><td class="k">Ortam</td><td>Çalışma dizini, ortam değişkenleri</td><td class="m">/proc/PID/cwd · /proc/PID/environ</td></tr>
+<tr><td class="k">Servis ve konteyner</td><td>cgroup ve namespace</td><td class="m">ps -o unit · /proc/PID/cgroup</td></tr>
+</table>
+<div class="foot"><p>Modül 5 · Süreç Yönetimi</p><p>LPIC-1 · 103.5 · 101.1</p></div>
+<aside>Bu tablo modülün haritasıdır: ilerleyen slaytlarda her satırı bir araçla açıyoruz. RSS (Resident Set Size) sürecin fiziksel bellekte kapladığı alan, VSZ ise ayırdığı sanal bellek alanıdır; bellek sorununa bakarken RSS’e bakılır. user ile euser genellikle aynıdır; SUID bir program çalıştığında (Modül 4) euser root olur. Konteynerdeki süreçler de ana makinede ps ile görünür; namespace’leri farklıdır.</aside>
+</section>

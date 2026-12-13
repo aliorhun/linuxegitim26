@@ -1,0 +1,26 @@
+<section id="svc-vs-proc">
+<div class="mark"></div>
+<p class="eyebrow">Servis ve süreç</p>
+<h2>Servis bir tanım, süreç çalışan program</h2>
+<div class="row" style="gap:48px;">
+<div class="col" style="width:640px;gap:20px;">
+<div class="card red rise d1" style="padding:24px 32px;"><p class="tag">Servis · nginx.service</p><p>systemd’nin yönettiği birim: ne zaman başlar, hangi kullanıcıyla çalışır, çökünce ne olur, logu nereye gider. Bir veya daha çok süreçten oluşur.</p></div>
+<div class="card blue rise d2" style="padding:24px 32px;"><p class="tag">Süreç · PID 812</p><p>Çekirdeğin çalıştırdığı program örneği: kimliği, sahibi, belleği, CPU süresi ve açık dosyaları vardır.</p></div>
+</div>
+<div class="term rise d2" style="width:976px;">
+<p><span class="pr">$</span> systemctl status nginx</p>
+<p>● nginx.service - nginx web sunucusu</p>
+<p>     Active: active (running)</p>
+<p>   Main PID: 812 (nginx)</p>
+<p>     CGroup: /system.slice/nginx.service</p>
+<p>             ├─812 nginx: master process</p>
+<p>             ├─813 nginx: worker process</p>
+<p>             └─814 nginx: worker process</p>
+<p> </p>
+<p><span class="pr">$</span> ps -o pid,user,unit,cmd -C nginx</p>
+</div>
+</div>
+<p class="lead rise d3" style="margin-top:32px;font-weight:600;">Servisin sürecini kill ile öldürürseniz systemd onu yeniden başlatabilir; servisi durdurmak için systemctl stop.</p>
+<div class="foot"><p>Modül 5 · Süreç Yönetimi</p><p>LPIC-1 · 103.5</p></div>
+<aside>“Daemon” arka planda, bir terminale bağlı olmadan çalışan süreçtir; “servis” ise bu süreci yöneten tanımdır. Her servis bir cgroup içinde çalışır: servisin ürettiği tüm çocuk süreçler aynı cgroup’ta kalır, bu yüzden systemctl stop hepsini birlikte durdurur. Tersini görmek için ps -o unit sütunu bir sürecin hangi servise ait olduğunu söyler; servise ait olmayan süreçler genellikle bir kullanıcı oturumunda (session-N.scope) görünür. systemctl, unit dosyaları ve Restart= ayarı Modül 6’da.</aside>
+</section>

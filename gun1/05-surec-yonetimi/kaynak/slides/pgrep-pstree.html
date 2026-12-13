@@ -1,0 +1,24 @@
+<section id="pgrep-pstree">
+<div class="mark"></div>
+<p class="eyebrow">Süreci adıyla bulmak</p>
+<h2>pgrep, pidof ve pstree</h2>
+<div class="row" style="gap:48px;">
+<div class="term rise d1" style="width:960px;">
+<p><span class="pr">$</span> pgrep -a nginx       <span class="c"># PID + komut satırı</span></p>
+<p><span class="pr">$</span> pgrep -u postgres -l  <span class="c"># kullanıcıya göre</span></p>
+<p><span class="pr">$</span> pgrep -af 'java.*app.jar'</p>
+<p><span class="c">#   -f: tüm komut satırında ara</span></p>
+<p><span class="pr">$</span> pidof sshd</p>
+<p> </p>
+<p><span class="pr">$</span> pstree -p           <span class="c"># tüm ağaç, PID’lerle</span></p>
+<p><span class="pr">$</span> pstree -p 812       <span class="c"># bir servisin alt ağacı</span></p>
+<p><span class="pr">$</span> pstree -s -p $$     <span class="c"># benim ebeveyn zincirim</span></p>
+</div>
+<div class="col" style="width:656px;gap:20px;">
+<div class="card red rise d2" style="padding:24px 32px;"><h3>grep tuzağı</h3><p><b class="mono">ps aux | grep java</b> grep’in kendisini de listeler. pgrep kullanın ya da <b class="mono">grep [j]ava</b>.</p></div>
+<div class="card rise d3" style="padding:24px 32px;"><h3>Betiklerde</h3><p><b class="mono">pgrep -x</b> tam ad eşleşmesi ister; “nginx-exporter” gibi benzer adları yakalamaz.</p></div>
+</div>
+</div>
+<div class="foot"><p>Modül 5 · Süreç Yönetimi</p><p>LPIC-1 · 103.5</p></div>
+<aside>pgrep varsayılan olarak yalnızca süreç adına (en fazla 15 karakter) bakar; Java, Python gibi yorumlayıcılarla çalışan uygulamalarda süreç adı “java” olduğu için -f ile tüm komut satırında aramak gerekir. pstree -s -p $$ katılımcıya kendi kabuğunun sshd → bash zincirini gösterir; Modül 1’deki “her şey PID 1’den doğar” fikrinin canlı kanıtıdır. [j]ava hilesi: regex [j]ava “java”yı eşler ama grep’in kendi komut satırındaki “[j]ava” metnini eşlemez.</aside>
+</section>

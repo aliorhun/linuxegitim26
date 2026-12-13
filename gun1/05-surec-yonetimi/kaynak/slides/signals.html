@@ -1,0 +1,17 @@
+<section id="signals">
+<div class="mark"></div>
+<p class="eyebrow">Sinyaller</p>
+<h2>Sinyal, sürece gönderilen kısa bir mesajdır</h2>
+<table class="tight rise d1">
+<tr><th style="width:110px;">No</th><th style="width:280px;">Sinyal</th><th style="width:400px;">Varsayılan etki</th><th>Sahada</th></tr>
+<tr><td class="m">1</td><td class="m">SIGHUP</td><td>Sonlandır</td><td>Terminal kapandı; birçok daemon için “ayarları yeniden oku”</td></tr>
+<tr><td class="m">2</td><td class="m">SIGINT</td><td>Sonlandır</td><td>Ctrl+C</td></tr>
+<tr><td class="m">9</td><td class="m">SIGKILL</td><td>Sonlandır — yakalanamaz</td><td>Son çare; temizlik yapılmaz</td></tr>
+<tr><td class="m">15</td><td class="m">SIGTERM</td><td>Sonlandır</td><td>kill’in varsayılanı; temiz kapanış fırsatı</td></tr>
+<tr><td class="m">18</td><td class="m">SIGCONT</td><td>Devam et</td><td>Durdurulmuş süreci sürdür</td></tr>
+<tr><td class="m">19 · 20</td><td class="m">SIGSTOP · SIGTSTP</td><td>Durdur (STOP yakalanamaz)</td><td>Ctrl+Z = SIGTSTP</td></tr>
+<tr><td class="m">10 · 12</td><td class="m">SIGUSR1 · 2</td><td>Uygulamaya özel</td><td>Ör. log dosyasını yeniden aç, dd ilerlemesini yaz</td></tr>
+</table>
+<div class="foot"><p>Modül 5 · Süreç Yönetimi</p><p>LPIC-1 · 103.5</p></div>
+<aside>Numaralar x86 ve ARM Linux içindir; tam liste için kill -l ve man 7 signal. Bir süreç SIGTERM, SIGHUP, SIGINT gibi sinyalleri yakalayıp kendi işleyicisini çalıştırabilir (dosyaları kapat, bağlantıları bitir); SIGKILL ve SIGSTOP ise çekirdek tarafından doğrudan uygulanır, süreç bunlara tepki veremez. SIGHUP’ın iki anlamı vardır: tarihsel olarak “terminal bağlantısı koptu” (bu yüzden SSH kopunca süreçler ölür; tmux ve nohup bunu önler), daemon’larda ise gelenek olarak “yapılandırmayı yeniden yükle”.</aside>
+</section>

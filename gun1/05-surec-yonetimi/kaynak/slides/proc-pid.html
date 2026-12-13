@@ -1,0 +1,25 @@
+<section id="proc-pid" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">/proc/PID · Her sürecin klasörü</p>
+<h2>Bir süreci /proc üzerinden okumak</h2>
+<div class="row" style="gap:48px;">
+<div class="term rise d1" style="width:1040px;">
+<p><span class="pr">#</span> tr '\0' ' ' &lt; /proc/2314/cmdline; echo</p>
+<p><span class="pr">#</span> grep -E 'State|PPid|Threads|VmRSS|VmSwap' /proc/2314/status</p>
+<p><span class="pr">#</span> readlink /proc/2314/exe /proc/2314/cwd</p>
+<p><span class="pr">#</span> tr '\0' '\n' &lt; /proc/2314/environ | grep -i proxy</p>
+<p><span class="pr">#</span> cat /proc/2314/limits</p>
+<p><span class="pr">#</span> cat /proc/2314/io        <span class="c"># okunan/yazılan bayt</span></p>
+<p><span class="pr">#</span> cat /proc/2314/cgroup    <span class="c"># hangi servis/konteyner</span></p>
+<p> </p>
+<p><span class="c"># güncellemeden sonra eski ikiliyle çalışan süreçler</span></p>
+<p><span class="pr">#</span> ls -l /proc/*/exe 2&gt;/dev/null | grep deleted</p>
+</div>
+<div class="col" style="width:576px;gap:20px;">
+<div class="card rise d2" style="padding:24px 32px;"><h3>environ</h3><p>Sürecin başladığı andaki ortam; sonradan değişmez. Parola içerebilir: yalnızca sahibi ve root okur.</p></div>
+<div class="card rise d3" style="padding:24px 32px;"><h3>exe → (deleted)</h3><p>Paket güncellendi ama süreç eski kodla çalışıyor: yeniden başlatılmalı.</p></div>
+</div>
+</div>
+<div class="foot"><p>Modül 5 · Süreç Yönetimi</p><p>LPIC-1 · 101.1 · 103.5 · LPIC-2 · 200.1</p></div>
+<aside>cmdline ve environ dosyalarında alanlar NUL karakteriyle ayrılır; tr ile okunur hâle getirilir. environ, “servis neden proxy’yi görmüyor?” veya “hangi JAVA_HOME ile başladı?” gibi soruların kesin cevabıdır. Silinmiş exe kontrolü, Modül 1’deki güvenlik yaması tartışmasının süreç tarafıdır: openssl gibi bir kütüphane güncellendiğinde, onu kullanan servis yeniden başlatılana kadar bellekte eski, açıklı sürüm çalışır. RHEL’de needs-restarting, Debian/Ubuntu’da needrestart bunu otomatik raporlar. oom_score ve oom_score_adj dosyaları, bellek tükendiğinde çekirdeğin hangi süreci öldüreceğini belirler.</aside>
+</section>

@@ -1,0 +1,26 @@
+<section id="deep-dive">
+<div class="mark"></div>
+<p class="eyebrow">Süreci derinlemesine incelemek</p>
+<h2>Bu süreç şu an ne yapıyor?</h2>
+<div class="row" style="gap:48px;">
+<div class="term rise d1" style="width:1000px;">
+<p><span class="c"># Açık dosyalar, soketler, kütüphaneler</span></p>
+<p><span class="pr">#</span> lsof -p 2314</p>
+<p><span class="c"># "Too many open files": kaç dosya açık, sınır ne?</span></p>
+<p><span class="pr">#</span> ls /proc/2314/fd | wc -l</p>
+<p><span class="pr">#</span> grep 'open files' /proc/2314/limits</p>
+<p><span class="c"># Silinmiş ama hâlâ açık tutulan dosyalar (disk dolu ama du boş)</span></p>
+<p><span class="pr">#</span> lsof +L1</p>
+<p><span class="c"># Takılan süreç hangi sistem çağrısında?</span></p>
+<p><span class="pr">#</span> strace -f -p 2314 -e trace=network,file</p>
+<p><span class="c"># Kim bu dizini meşgul ediyor? (umount olmuyor)</span></p>
+<p><span class="pr">#</span> fuser -vm /mnt/veri</p>
+</div>
+<div class="col" style="width:616px;gap:20px;">
+<div class="card rise d2" style="padding:24px 32px;"><h3>lsof</h3><p>“List open files”: her şey bir dosya olduğu için soket, boru ve aygıtlar da listelenir.</p></div>
+<div class="card red rise d3" style="padding:24px 32px;"><h3>strace dikkat</h3><p>Süreci yavaşlatır; üretimde kısa süre ve süzgeçle kullanın.</p></div>
+</div>
+</div>
+<div class="foot"><p>Modül 5 · Süreç Yönetimi</p><p>LPIC-2 · 200.1 · LPIC-1 · 103.5</p></div>
+<aside>lsof +L1 klasik bir sorun giderme komutudur: log dosyası rm ile silinmiş ama onu yazan süreç dosyayı açık tuttuğu için disk alanı geri gelmez; df dolu, du boş görünür. Çözüm süreci yeniden başlatmak veya log yönetimini (logrotate copytruncate / sinyalle yeniden açma) düzeltmektir — Modül 13’teki “disk doldu” senaryosu. strace, uygulama kodunu bilmeden bir sürecin dosya mı açmaya çalıştığını, ağda mı beklediğini, izin hatası mı aldığını gösterir; “neden çalışmıyor?” sorusunda en güçlü araçlardan biridir.</aside>
+</section>

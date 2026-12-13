@@ -1,0 +1,20 @@
+<section id="proc">
+<div class="mark"></div>
+<p class="eyebrow">/proc · Çekirdeğe açılan pencere</p>
+<h2>Sistem geneli için /proc dosyaları</h2>
+<table class="tight rise d1">
+<tr><th style="width:560px;">Dosya</th><th>Ne söyler?</th></tr>
+<tr><td class="m">/proc/loadavg</td><td>Yük ortalamaları, çalışan/toplam süreç, son PID</td></tr>
+<tr><td class="m">/proc/meminfo</td><td>Ayrıntılı bellek; MemAvailable gerçek boş alandır</td></tr>
+<tr><td class="m">/proc/cpuinfo</td><td>İşlemciler ve özellikleri</td></tr>
+<tr><td class="m">/proc/pressure/cpu · memory · io</td><td>PSI: kaynak beklerken geçen zaman yüzdesi</td></tr>
+<tr><td class="m">/proc/sys/kernel/pid_max</td><td>En büyük PID; çekirdek ayarları /proc/sys altında</td></tr>
+<tr><td class="m">/proc/sys/fs/file-nr</td><td>Sistemde açık dosya sayısı ve sınırı</td></tr>
+<tr><td class="m">/proc/self</td><td>Dosyayı okuyan sürecin kendisi</td></tr>
+</table>
+<div class="term rise d2" style="margin-top:28px;">
+<p><span class="pr">$</span> cat /proc/loadavg · grep MemAvailable /proc/meminfo · cat /proc/pressure/memory</p>
+</div>
+<div class="foot"><p>Modül 5 · Süreç Yönetimi</p><p>LPIC-1 · 101.1 · LPIC-2 · 200.1</p></div>
+<aside>/proc diskte yer kaplamaz; her okumada çekirdek içeriği o anda üretir (Modül 1). top, ps, free, uptime gibi araçların hepsi verisini buradan okur; araç yoksa (minimal konteyner, kurtarma ortamı) aynı bilgiye cat ile ulaşabilirsiniz. PSI (Pressure Stall Information) Linux 4.20’den beri vardır ve load average’dan daha anlamlıdır: “some” satırı, en az bir görevin o kaynağı beklerken geçirdiği zaman oranını verir. /proc/sys altındaki ayarlar sysctl ile kalıcı yapılır (/etc/sysctl.d/).</aside>
+</section>

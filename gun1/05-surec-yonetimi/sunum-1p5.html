@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Linux Eğitimi 1.5 - Süreç Yönetimi</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{
+  --navy:#0B1F3A;
+  --navy2:#15305A;
+  --ink:#0B1F3A;
+  --light:#F5F6F8;
+  --light2:#E8EDF4;
+  --card:#FCFCFD;
+  --red:#C8102E;
+  --red-l:#FF5C6A;
+  --blue:#1F5FAD;
+  --body:#3E4C5F;
+  --body-d:#B8C5D6;
+  --muted:#5D6B80;
+  --line:#D5DCE6;
+  --term:#0A1628;
+  --code:#E6EDF5;
+  --cmt:#8FA3BC;
+}
+
+section{padding:128px 128px 160px;background:var(--light);color:var(--ink);font-family:'Inter',Arial,sans-serif;display:flex;flex-direction:column;}
+section.dark{background:var(--navy);color:var(--light);}
+section.accent{background:var(--red);color:var(--light);}
+
+h1{font-family:'Space Grotesk',Arial,sans-serif;font-weight:700;font-size:96px;line-height:1.05;margin:0;color:var(--light);}
+h2{font-family:'Space Grotesk',Arial,sans-serif;font-weight:700;font-size:64px;line-height:1.1;margin:0 0 40px;color:var(--navy);}
+section.dark h2,section.accent h2{color:var(--light);}
+h3{font-family:'Space Grotesk',Arial,sans-serif;font-weight:700;font-size:30px;line-height:1.25;margin:0 0 12px;color:var(--navy);}
+section.dark h3,section.accent h3{color:var(--light);}
+p{margin:0;font-size:24px;line-height:1.45;color:var(--body);}
+section.dark p{color:var(--body-d);}
+section.accent p{color:var(--light);}
+
+.eyebrow{font-size:24px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--red);margin:0 0 16px;}
+section.dark .eyebrow{color:var(--red-l);}
+section.accent .eyebrow{color:var(--light);}
+.lead{font-size:30px;line-height:1.45;color:var(--body);}
+section.dark .lead{color:var(--body-d);}
+section.accent .lead{color:var(--light);}
+
+.mark{position:absolute;left:0;top:128px;width:16px;height:104px;background:var(--red);}
+section.dark .mark{background:var(--red-l);}
+
+.foot{position:absolute;left:128px;bottom:64px;width:1664px;display:flex;justify-content:space-between;align-items:center;}
+.foot p{font-size:24px;color:var(--muted);}
+section.dark .foot p{color:var(--cmt);}
+section.accent .foot p{color:var(--light);}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:32px;}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:32px;}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;}
+.row{display:flex;gap:32px;}
+.col{display:flex;flex-direction:column;gap:20px;}
+.card{background:var(--card);border-top:6px solid var(--navy);padding:32px;}
+.card.red{border-top-color:var(--red);}
+.card.blue{border-top-color:var(--blue);}
+section.dark .card{background:var(--navy2);border-top-color:var(--red-l);}
+.tag{font-family:'JetBrains Mono',monospace;font-size:24px;font-weight:600;color:var(--blue);margin:0 0 8px;}
+section.dark .tag{color:var(--red-l);}
+.chip{display:inline-block;border:2px solid var(--cmt);padding:8px 20px;border-radius:40px;}
+.chip p{font-size:24px;color:var(--code);}
+
+table{border-collapse:collapse;width:100%;}
+th{background:var(--navy);color:var(--light);font-family:'Inter',Arial,sans-serif;font-weight:600;font-size:24px;text-align:left;padding:14px 20px;}
+td{font-size:24px;line-height:1.35;color:var(--body);padding:12px 20px;border-bottom:2px solid var(--line);vertical-align:top;}
+td.m{font-family:'JetBrains Mono',monospace;color:var(--navy);font-weight:600;}
+td.k{font-weight:700;color:var(--navy);}
+
+.term{background:var(--term);padding:28px 36px;border-radius:12px;border-left:6px solid var(--red);}
+.term p{font-family:'JetBrains Mono',monospace;font-size:24px;line-height:1.55;color:var(--code);}
+section.dark .term p,section.accent .term p{color:var(--code);}
+.term .c{color:var(--cmt);}
+.term .pr{color:var(--red-l);}
+.mono{font-family:'JetBrains Mono',monospace;}
+
+.big{font-family:'Space Grotesk',Arial,sans-serif;font-weight:700;font-size:96px;line-height:1;margin:0 0 12px;color:var(--light);}
+.bigd{font-family:'Space Grotesk',Arial,sans-serif;font-weight:700;font-size:96px;line-height:1;margin:0 0 12px;color:var(--red);}
+
+.lay{display:flex;align-items:center;gap:40px;padding:18px 32px;}
+.lay h3{width:400px;margin:0;}
+.lay.u{background:var(--light2);}
+.lay.sc{background:var(--red);padding:12px 32px;}
+.lay.sc h3,.lay.sc p{color:var(--light);}
+.lay.k{background:var(--navy);}
+.lay.k h3{color:var(--light);}
+.lay.k p{color:var(--body-d);}
+.lay.hw{background:var(--term);}
+.lay.hw h3{color:var(--light);}
+.lay.hw p{color:var(--body-d);}
+
+.q{display:flex;gap:24px;align-items:flex-start;padding:16px 0;border-bottom:2px solid var(--line);}
+.qn{font-family:'Space Grotesk',Arial,sans-serif;font-weight:700;font-size:40px;line-height:1;color:var(--red);width:64px;}
+
+@keyframes rise{from{opacity:0;transform:translateY(24px);}to{opacity:1;transform:none;}}
+.rise{animation:rise 0.5s ease-out both;}
+.d1{animation-delay:0.1s;}
+.d2{animation-delay:0.2s;}
+.d3{animation-delay:0.3s;}
+.d4{animation-delay:0.4s;}
+.d5{animation-delay:0.5s;}
+.d6{animation-delay:0.6s;}
+
+table.tight td{padding:9px 20px;}
+table.tight th{padding:12px 20px;}
+
+
+html,body{margin:0;height:100%;background:#05101F;overflow:hidden;}
+.stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center center;}
+.stage section{position:absolute;inset:0;width:1920px;height:1080px;box-sizing:border-box;overflow:hidden;display:none !important;}
+.stage section.active{display:flex !important;}
+.stage section aside{display:none;}
+x-shape{display:block;flex:none;}
+x-shape[kind="arrow-right"]{clip-path:polygon(0 30%,62% 30%,62% 0,100% 50%,62% 100%,62% 70%,0 70%);}
+.ui{position:fixed;right:16px;bottom:12px;font:14px Inter,Arial,sans-serif;color:#8FA3BC;z-index:10;user-select:none;}
+.notes{position:fixed;left:0;right:0;bottom:0;max-height:38%;overflow:auto;background:rgba(10,22,40,.96);color:#E6EDF5;
+  font:18px/1.5 Inter,Arial,sans-serif;padding:20px 28px;white-space:pre-line;display:none;z-index:9;border-top:3px solid #C8102E;}
+.notes.on{display:block;}
+@page{size:1920px 1080px;margin:0;}
+@media print{
+  html,body{overflow:visible;height:auto;background:none;}
+  .stage{position:static;transform:none !important;width:auto;height:auto;}
+  .stage section{position:relative;display:flex !important;page-break-after:always;break-after:page;}
+  .ui,.notes{display:none !important;}
+  *{animation:none !important;}
+}
+
+</style>
+</head>
+<body>
+<div class="stage">
+<section id="cover" class="dark" style="justify-content:center;">
+<div class="mark" style="top:330px;height:300px;"></div>
+<p class="eyebrow rise">Orta–İleri Seviye Linux Eğitimi · 1. Gün · Modül 5</p>
+<h1 class="rise d1">Süreç Yönetimi</h1>
+<p class="lead rise d2" style="margin-top:32px;width:1400px;">Servis ile süreç arasındaki fark; sistemde ne çalıştığını bulmak, porttan sürece ulaşmak; ps, top, htop; sinyaller, öncelik, arka plan işleri ve /proc</p>
+<div class="row rise d3" style="margin-top:64px;gap:20px;">
+<div class="chip"><p>LPIC-1 · 103.5 · 103.6 · 101.1</p></div>
+<div class="chip"><p>LPIC-2 · 200.1</p></div>
+</div>
+<div class="foot"><p>Linux Eğitimi · Gün 1: Sistemi Derinlemesine Tanımak ve Yönetmek</p><p>Modül 5 / 7</p></div>
+<aside>Bu modülün ana sorusu: “Bu makinede şu an ne çalışıyor, kim çalıştırıyor, ne kadar kaynak tüketiyor ve onu nasıl kontrol ederim?” Servis kavramından başlayıp (systemd’nin yönettiği birim) sürece (çekirdeğin çalıştırdığı program örneği) iniyoruz. systemd’nin kendisi bir sonraki modülde; burada yalnızca bir servisin arkasındaki süreçleri bulmak için kullanıyoruz.</aside>
+</section>
+
+<section id="lpic">
+<div class="mark"></div>
+<p class="eyebrow">Sertifikasyon eşleşmesi</p>
+<h2>Bu modülün LPIC karşılıkları</h2>
+<table class="tight">
+<tr><th>Bu modülde</th><th>LPIC hedefi</th><th>Derinlik</th></tr>
+<tr><td class="k">Servis ve süreç farkı, sistemde ne çalışıyor</td><td class="m">LPIC-1 103.5</td><td>Derin</td></tr>
+<tr><td class="k">ps, pgrep, pstree, pkill, killall, watch</td><td class="m">LPIC-1 103.5</td><td>Derin</td></tr>
+<tr><td class="k">top, htop, uptime, free</td><td class="m">LPIC-1 103.5 · 103.6 · LPIC-2 200.1</td><td>Derin</td></tr>
+<tr><td class="k">Sinyaller ve kill</td><td class="m">LPIC-1 103.5</td><td>Derin</td></tr>
+<tr><td class="k">nice ve renice</td><td class="m">LPIC-1 103.6</td><td>Derin</td></tr>
+<tr><td class="k">jobs, bg, fg, &amp;, nohup</td><td class="m">LPIC-1 103.5</td><td>Derin</td></tr>
+<tr><td class="k">/proc dosya sistemi</td><td class="m">LPIC-1 101.1 · LPIC-2 200.1</td><td>Uygulamalı</td></tr>
+<tr><td class="k">Porttan sürece: ss -tlnp, lsof, fuser</td><td class="m">LPIC-2 200.1</td><td>Uygulamalı — ağ tarafı Modül 9’da</td></tr>
+</table>
+<div class="foot"><p>Modül 5 · Süreç Yönetimi</p><p>LPIC-1: 101 sınavı · LPIC-2: 201 sınavı</p></div>
+<aside>LPIC-1 103.5 (süreç oluşturma, izleme, sonlandırma) ve 103.6 (öncelik) bu modülün çekirdeğidir. LPIC-2 200.1 kaynak kullanımını ölçme ve sorun gidermeyi kapsar; lsof ve top/htop burada da çıkar. vmstat, iostat gibi performans araçları Modül 12’ye, unit dosyaları ve systemctl ayrıntıları Modül 6’ya bırakıldı.</aside>
+</section>
+
+<section id="svc-vs-proc">
+<div class="mark"></div>
+<p class="eyebrow">Servis ve süreç</p>
+<h2>Servis bir tanım, süreç çalışan program</h2>
+<div class="row" style="gap:48px;">
+<div class="col" style="width:640px;gap:20px;">
+<div class="card red rise d1" style="padding:24px 32px;"><p class="tag">Servis · nginx.service</p><p>systemd’nin yönettiği birim: ne zaman başlar, hangi kullanıcıyla çalışır, çökünce ne olur, logu nereye gider. Bir veya daha çok süreçten oluşur.</p></div>
+<div class="card blue rise d2" style="padding:24px 32px;"><p class="tag">Süreç · PID 812</p><p>Çekirdeğin çalıştırdığı program örneği: kimliği, sahibi, belleği, CPU süresi ve açık dosyaları vardır.</p></div>
+</div>
+<div class="term rise d2" style="width:976px;">
+<p><span class="pr">$</span> systemctl status nginx</p>
+<p>● nginx.service - nginx web sunucusu</p>
+<p>     Active: active (running)</p>
+<p>   Main PID: 812 (nginx)</p>
+<p>     CGroup: /system.slice/nginx.service</p>
+<p>             ├─812 nginx: master process</p>
+<p>             ├─813 nginx: worker process</p>
+<p>             └─814 nginx: worker process</p>
+<p> </p>
+<p><span class="pr">$</span> ps -o pid,user,unit,cmd -C nginx</p>
+</div>
+</div>
+<p class="lead rise d3" style="margin-top:32px;font-weight:600;">Servisin sürecini kill ile öldürürseniz systemd onu yeniden başlatabilir; servisi durdurmak için systemctl stop.</p>
+<div class="foot"><p>Modül 5 · Süreç Yönetimi</p><p>LPIC-1 · 103.5</p></div>
+<aside>“Daemon” arka planda, bir terminale bağlı olmadan çalışan süreçtir; “servis” ise bu süreci yöneten tanımdır. Her servis bir cgroup içinde çalışır: servisin ürettiği tüm çocuk süreçler aynı cgroup’ta kalır, bu yüzden systemctl stop hepsini birlikte durdurur. Tersini görmek için ps -o unit sütunu bir sürecin hangi servise ait olduğunu söyler; servise ait olmayan süreçler genellikle bir kullanıcı oturumunda (session-N.scope) görünür. systemctl, unit dosyaları ve Restart= ayarı Modül 6’da.</aside>
+</section>
+
+<section id="anatomy">
+<div class="mark"></div>
+<p class="eyebrow">Sürecin anatomisi</p>
+<h2>Bir süreç hakkında sorulabilecek her şey</h2>
+<table class="tight rise d1">
+<tr><th style="width:420px;">Özellik</th><th>Anlamı</th><th style="width:620px;">Nereden bakılır?</th></tr>
+<tr><td class="k">PID · PPID</td><td>Kimliği ve ebeveyni</td><td class="m">ps -o pid,ppid · pstree -p</td></tr>
+<tr><td class="k">Kullanıcı</td><td>Kimin yetkisiyle çalışıyor</td><td class="m">ps -o user,euser</td></tr>
+<tr><td class="k">Komut</td><td>Program ve argümanları</td><td class="m">ps -o args · /proc/PID/cmdline</td></tr>
+<tr><td class="k">Durum</td><td>Çalışıyor, uyuyor, diskte bekliyor…</td><td class="m">ps -o stat</td></tr>
+<tr><td class="k">Öncelik</td><td>nice değeri</td><td class="m">ps -o ni · top NI sütunu</td></tr>
+<tr><td class="k">Kaynak</td><td>CPU, bellek (RSS, VSZ), çalışma süresi</td><td class="m">ps -o %cpu,%mem,rss,etime</td></tr>
+<tr><td class="k">Açık dosyalar</td><td>Dosyalar, soketler, borular</td><td class="m">lsof -p PID · /proc/PID/fd</td></tr>
+<tr><td class="k">Ortam</td><td>Çalışma dizini, ortam değişkenleri</td><td class="m">/proc/PID/cwd · /proc/PID/environ</td></tr>
+<tr><td class="k">Servis ve konteyner</td><td>cgroup ve namespace</td><td class="m">ps -o unit · /proc/PID/cgroup</td></tr>
+</table>
+<div class="foot"><p>Modül 5 · Süreç Yönetimi</p><p>LPIC-1 · 103.5 · 101.1</p></div>
+<aside>Bu tablo modülün haritasıdır: ilerleyen slaytlarda her satırı bir araçla açıyoruz. RSS (Resident Set Size) sürecin fiziksel bellekte kapladığı alan, VSZ ise ayırdığı sanal bellek alanıdır; bellek sorununa bakarken RSS’e bakılır. user ile euser genellikle aynıdır; SUID bir program çalıştığında (Modül 4) euser root olur. Konteynerdeki süreçler de ana makinede ps ile görünür; namespace’leri farklıdır.</aside>
+</section>
+
+<section id="states">
+<div class="mark"></div>
+<p class="eyebrow">Sürecin durumları</p>
+<h2>STAT sütunu ne söyler?</h2>
+<table class="tight rise d1">
+<tr><th style="width:140px;">Kod</th><th style="width:560px;">Anlamı</th><th>Sahada ne demek?</th></tr>
+<tr><td class="m">R</td><td>Çalışıyor veya sırada</td><td>CPU tüketen süreç</td></tr>
+<tr><td class="m">S</td><td>Kesilebilir uyku</td><td>Bağlantı veya olay bekleyen servislerin çoğu — normal</td></tr>
+<tr><td class="m">D</td><td>Kesilemez uyku, genellikle G/Ç</td><td>kill -9 bile hemen etki etmez; disk veya NFS sorununa işaret</td></tr>
+<tr><td class="m">T</td><td>Durdurulmuş</td><td>Ctrl+Z veya SIGSTOP almış</td></tr>
+<tr><td class="m">Z</td><td>Zombi: bitti, ebeveyn çıkış kodunu toplamadı</td><td>Kaynak tüketmez ama PID tutar; ebeveyn hatası</td></tr>
+<tr><td class="m">I</td><td>Boştaki çekirdek iş parçacığı</td><td>[kworker/…] gibi; dokunulmaz</td></tr>
+</table>
+<div class="row rise d2" style="gap:16px;margin-top:32px;">
+<div class="chip" style="border-color:var(--muted);"><p style="color:var(--ink);"><b class="mono">s</b> oturum lideri</p></div>
+<div class="chip" style="border-color:var(--muted);"><p style="color:var(--ink);"><b class="mono">+</b> ön planda</p></div>
+<div class="chip" style="border-color:var(--muted);"><p style="color:var(--ink);"><b class="mono">&lt;</b> yüksek öncelik</p></div>
+<div class="chip" style="border-color:var(--muted);"><p style="color:var(--ink);"><b class="mono">N</b> düşük öncelik</p></div>
+<div class="chip" style="border-color:var(--muted);"><p style="color:var(--ink);"><b class="mono">l</b> çok iş parçacıklı</p></div>
+</div>
+<div class="foot"><p>Modül 5 · Süreç Yönetimi</p><p>LPIC-1 · 103.5</p></div>
+<aside>Load average (uptime, top’un ilk satırı) R ve D durumundaki süreçlerin ortalama sayısıdır; bu yüzden CPU boşta olsa bile çok sayıda D durumundaki süreç (ör. yanıt vermeyen bir NFS sunucusu) yükü yükseltir. Zombiyi öldüremezsiniz, çünkü zaten ölüdür: ebeveyn süreç çıkış kodunu toplamalıdır (wait). Ebeveyni yeniden başlatmak veya sonlandırmak zombiyi PID 1’e devreder, o da temizler. Çok sayıda zombi, ebeveyn uygulamada bir hata olduğunu gösterir.</aside>
+</section>
+
+<section id="whats-running" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Sistemde ne çalışıyor?</p>
+<h2>Bir sunucuya ilk bakışta altı soru</h2>
+<div class="grid3">
+<div class="card rise d1" style="padding:24px 32px;"><h3>Hangi servisler çalışıyor?</h3><p class="mono" style="color:var(--code);">systemctl list-units --type=service --state=running</p></div>
+<div class="card rise d1" style="padding:24px 32px;"><h3>En çok kaynağı kim tüketiyor?</h3><p class="mono" style="color:var(--code);">ps -eo user,pid,%cpu,%mem,cmd --sort=-%cpu | head</p></div>
+<div class="card rise d2" style="padding:24px 32px;"><h3>Ağda ne dinliyor?</h3><p class="mono" style="color:var(--code);">ss -tlnp · ss -ulnp</p></div>
+<div class="card rise d2" style="padding:24px 32px;"><h3>Kim oturumda, ne çalıştırıyor?</h3><p class="mono" style="color:var(--code);">w · loginctl list-sessions</p></div>
+<div class="card rise d3" style="padding:24px 32px;"><h3>Bu dosyayı kim kullanıyor?</h3><p class="mono" style="color:var(--code);">lsof /var/log/app.log · fuser -vm /mnt/veri</p></div>
+<div class="card rise d3" style="padding:24px 32px;"><h3>Konteynerler?</h3><p class="mono" style="color:var(--code);">podman ps · docker ps</p></div>
+</div>
+<div class="foot"><p>Modül 5 · Süreç Yönetimi</p><p>LPIC-1 · 103.5 · LPIC-2 · 200.1</p></div>
+<aside>Bu altı komut, tanımadığınız bir sunucuya bağlandığınızda ilk beş dakikada yapılacak keşfin çekirdeğidir (Modül 1’deki 12 komutluk keşfin süreç tarafı). Konteyner içindeki süreçler de ana makinede ps -ef çıktısında görünür; hangi konteynere ait olduklarını ps -o pid,cgroup,cmd veya podman top ile görebilirsiniz. ss -tlnp ve lsof root yetkisiyle çalıştırıldığında diğer kullanıcıların süreç bilgilerini de gösterir; normal kullanıcı yalnızca kendi süreçlerini görür.</aside>
+</section>
+
+<section id="ps">
+<div class="mark"></div>
+<p class="eyebrow">ps · Anlık görüntü</p>
+<h2>ps’in iki dili ve en kullanışlı biçimleri</h2>
+<table class="tight rise d1">
+<tr><th style="width:600px;">Komut</th><th>Ne gösterir?</th></tr>
+<tr><td class="m">ps aux</td><td>BSD stili: tüm süreçler, %CPU, %MEM, RSS, STAT</td></tr>
+<tr><td class="m">ps -ef</td><td>UNIX stili: UID, PID, PPID, başlangıç zamanı, komut</td></tr>
+<tr><td class="m">ps -eo pid,user,ni,stat,etime,cmd</td><td>Yalnızca istediğiniz sütunlar</td></tr>
+<tr><td class="m">ps -u ali · ps -C nginx</td><td>Bir kullanıcının · bir komutun süreçleri</td></tr>
+<tr><td class="m">ps -p 812 -o pid,etime,args</td><td>Tek bir süreç</td></tr>
+<tr><td class="m">ps -ef --forest · ps axjf</td><td>Ebeveyn–çocuk ağacı</td></tr>
+<tr><td class="m">ps -eLf</td><td>İş parçacıkları (thread)</td></tr>
+<tr><td class="m">--sort=-%mem</td><td>Sıralama: - azalan, + artan</td></tr>
+</table>
+<div class="foot"><p>Modül 5 · Süreç Yönetimi</p><p>LPIC-1 · 103.5</p></div>
+<aside>ps tarihsel olarak iki sözdizimini birlikte destekler: tiresiz BSD seçenekleri (aux) ve tireli UNIX seçenekleri (-ef). “ps -aux” yazmak teknik olarak farklı bir anlam taşır (x adlı kullanıcının süreçleri) ve uyarı üretebilir; doğrusu ps aux. ps bir anlık görüntüdür; sürekli izleme için top/htop veya watch -n 2 'ps -eo …' kullanılır. etime sütunu sürecin ne kadar süredir çalıştığını gösterir: “bu servis en son ne zaman yeniden başladı?” sorusunun hızlı cevabıdır.</aside>
+</section>
+
+<section id="ps-practice">
+<div class="mark"></div>
+<p class="eyebrow">ps · Sahada</p>
+<h2>ps ile günlük sorular</h2>
+<div class="term rise d1">
+<p><span class="c"># En çok bellek kullanan 5 süreç</span></p>
+<p><span class="pr">$</span> ps -eo pid,user,rss,%mem,cmd --sort=-rss | head -6</p>
+<p><span class="c"># Bir servisin süreçleri ve ne zamandır çalıştıkları</span></p>
+<p><span class="pr">$</span> ps -o pid,ppid,user,etime,args -C nginx</p>
+<p><span class="c"># Bir kullanıcının süreç sayısı</span></p>
+<p><span class="pr">$</span> ps -u www-data --no-headers | wc -l</p>
+<p><span class="c"># Zombiler</span></p>
+<p><span class="pr">$</span> ps -eo pid,ppid,stat,cmd | awk '$3 ~ /^Z/'</p>
+<p><span class="c"># G/Ç bekleyen (D) süreçler ve beklediği çekirdek fonksiyonu</span></p>
+<p><span class="pr">$</span> ps -eo pid,stat,wchan:24,cmd | awk '$2 ~ /^D/'</p>
+<p><span class="c"># 2 saniyede bir yenilenen liste</span></p>
+<p><span class="pr">$</span> watch -n 2 'ps -eo pid,%cpu,cmd --sort=-%cpu | head'</p>
+</div>
+<div class="foot"><p>Modül 5 · Süreç Yönetimi</p><p>LPIC-1 · 103.5</p></div>
+<aside>Modül 3’teki awk bilgisi burada doğrudan işe yarıyor: ps çıktısı sütunlu metindir. wchan sütunu, D durumundaki bir sürecin çekirdekte hangi fonksiyonda beklediğini gösterir; nfs_ veya io_ ile başlayan değerler depolama/NFS sorununa işaret eder. RSS sıralaması bellek sızıntısı şüphesinde ilk bakılacak yerdir; aynı komutu birkaç saat arayla çalıştırıp RSS’in sürekli arttığını görmek sızıntı için güçlü bir işarettir.</aside>
+</section>
+
+<section id="pgrep-pstree">
+<div class="mark"></div>
+<p class="eyebrow">Süreci adıyla bulmak</p>
+<h2>pgrep, pidof ve pstree</h2>
+<div class="row" style="gap:48px;">
+<div class="term rise d1" style="width:960px;">
+<p><span class="pr">$</span> pgrep -a nginx       <span class="c"># PID + komut satırı</span></p>
+<p><span class="pr">$</span> pgrep -u postgres -l  <span class="c"># kullanıcıya göre</span></p>
+<p><span class="pr">$</span> pgrep -af 'java.*app.jar'</p>
+<p><span class="c">#   -f: tüm komut satırında ara</span></p>
+<p><span class="pr">$</span> pidof sshd</p>
+<p> </p>
+<p><span class="pr">$</span> pstree -p           <span class="c"># tüm ağaç, PID’lerle</span></p>
+<p><span class="pr">$</span> pstree -p 812       <span class="c"># bir servisin alt ağacı</span></p>
+<p><span class="pr">$</span> pstree -s -p $$     <span class="c"># benim ebeveyn zincirim</span></p>
+</div>
+<div class="col" style="width:656px;gap:20px;">
+<div class="card red rise d2" style="padding:24px 32px;"><h3>grep tuzağı</h3><p><b class="mono">ps aux | grep java</b> grep’in kendisini de listeler. pgrep kullanın ya da <b class="mono">grep [j]ava</b>.</p></div>
+<div class="card rise d3" style="padding:24px 32px;"><h3>Betiklerde</h3><p><b class="mono">pgrep -x</b> tam ad eşleşmesi ister; “nginx-exporter” gibi benzer adları yakalamaz.</p></div>
+</div>
+</div>
+<div class="foot"><p>Modül 5 · Süreç Yönetimi</p><p>LPIC-1 · 103.5</p></div>
+<aside>pgrep varsayılan olarak yalnızca süreç adına (en fazla 15 karakter) bakar; Java, Python gibi yorumlayıcılarla çalışan uygulamalarda süreç adı “java” olduğu için -f ile tüm komut satırında aramak gerekir. pstree -s -p $$ katılımcıya kendi kabuğunun sshd → bash zincirini gösterir; Modül 1’deki “her şey PID 1’den doğar” fikrinin canlı kanıtıdır. [j]ava hilesi: regex [j]ava “java”yı eşler ama grep’in kendi komut satırındaki “[j]ava” metnini eşlemez.</aside>
+</section>
+
+<section id="port-to-proc" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Porttan sürece, süreçten servise</p>
+<h2>8080’i kim dinliyor?</h2>
+<div class="term rise d1">
+<p><span class="pr">#</span> ss -tlnp 'sport = :8080'</p>
+<p><span class="c">LISTEN 0 4096 *:8080 *:* users:(("java",</span><span class="pr">pid=2314</span><span class="c">,fd=45))</span></p>
+<p> </p>
+<p><span class="pr">#</span> ps -o pid,user,etime,args -p 2314  <span class="c"># kim, ne zamandır, hangi argümanlarla</span></p>
+<p><span class="pr">#</span> ps -o unit= -p 2314                <span class="c"># hangi servis? → siparis.service</span></p>
+<p><span class="pr">#</span> systemctl status 2314             <span class="c"># PID verilebilir: servisin özeti</span></p>
+<p><span class="pr">#</span> readlink /proc/2314/exe /proc/2314/cwd  <span class="c"># hangi ikili, hangi dizinden</span></p>
+<p><span class="pr">#</span> lsof -p 2314 -a -i                <span class="c"># sürecin tüm ağ bağlantıları</span></p>
+<p> </p>
+<p><span class="c"># tersinden: portu tutan süreci doğrudan bul</span></p>
+<p><span class="pr">#</span> lsof -i :8080 · fuser -v 8080/tcp</p>
+</div>
+<div class="foot"><p>Modül 5 · Süreç Yönetimi</p><p>LPIC-2 · 200.1 · LPIC-1 · 103.5</p></div>
+<aside>Bu zincir sahada en çok kullanılan süreç becerisidir: “Address already in use” hatası aldığınızda, güvenlik taramasında beklenmeyen bir açık port gördüğünüzde veya bir uygulamanın hangi sürümle çalıştığını merak ettiğinizde aynı adımları izlersiniz. ss -p bilgisi yalnızca root ile tüm süreçler için görünür. ps -o unit boş dönerse süreç bir servise değil bir kullanıcı oturumuna aittir — elle başlatılmış ve unutulmuş bir süreç olabilir. ss’nin süzgeç dili ve ağ ayrıntıları Modül 9’da.</aside>
+</section>
+
+<section id="deep-dive">
+<div class="mark"></div>
+<p class="eyebrow">Süreci derinlemesine incelemek</p>
+<h2>Bu süreç şu an ne yapıyor?</h2>
+<div class="row" style="gap:48px;">
+<div class="term rise d1" style="width:1000px;">
+<p><span class="c"># Açık dosyalar, soketler, kütüphaneler</span></p>
+<p><span class="pr">#</span> lsof -p 2314</p>
+<p><span class="c"># "Too many open files": kaç dosya açık, sınır ne?</span></p>
+<p><span class="pr">#</span> ls /proc/2314/fd | wc -l</p>
+<p><span class="pr">#</span> grep 'open files' /proc/2314/limits</p>
+<p><span class="c"># Silinmiş ama hâlâ açık tutulan dosyalar (disk dolu ama du boş)</span></p>
+<p><span class="pr">#</span> lsof +L1</p>
+<p><span class="c"># Takılan süreç hangi sistem çağrısında?</span></p>
+<p><span class="pr">#</span> strace -f -p 2314 -e trace=network,file</p>
+<p><span class="c"># Kim bu dizini meşgul ediyor? (umount olmuyor)</span></p>
+<p><span class="pr">#</span> fuser -vm /mnt/veri</p>
+</div>
+<div class="col" style="width:616px;gap:20px;">
+<div class="card rise d2" style="padding:24px 32px;"><h3>lsof</h3><p>“List open files”: her şey bir dosya olduğu için soket, boru ve aygıtlar da listelenir.</p></div>
+<div class="card red rise d3" style="padding:24px 32px;"><h3>strace dikkat</h3><p>Süreci yavaşlatır; üretimde kısa süre ve süzgeçle kullanın.</p></div>
+</div>
+</div>
+<div class="foot"><p>Modül 5 · Süreç Yönetimi</p><p>LPIC-2 · 200.1 · LPIC-1 · 103.5</p></div>
+<aside>lsof +L1 klasik bir sorun giderme komutudur: log dosyası rm ile silinmiş ama onu yazan süreç dosyayı açık tuttuğu için disk alanı geri gelmez; df dolu, du boş görünür. Çözüm süreci yeniden başlatmak veya log yönetimini (logrotate copytruncate / sinyalle yeniden açma) düzeltmektir — Modül 13’teki “disk doldu” senaryosu. strace, uygulama kodunu bilmeden bir sürecin dosya mı açmaya çalıştığını, ağda mı beklediğini, izin hatası mı aldığını gösterir; “neden çalışmıyor?” sorusunda en güçlü araçlardan biridir.</aside>
+</section>
+
+<section id="top">
+<div class="mark"></div>
+<p class="eyebrow">top · Canlı izleme</p>
+<h2>top’un ilk beş satırı bir özet rapordur</h2>
+<div class="term rise d1">
+<p>top - 10:15:32 up 12 days,  3 users,  load average: <span class="pr">0.52, 0.61, 0.70</span></p>
+<p>Tasks: 214 total,   1 running, 213 sleeping,   0 stopped,   <span class="pr">0 zombie</span></p>
+<p>%Cpu(s):  6.2 us,  1.3 sy,  0.0 ni, 91.8 id,  <span class="pr">0.5 wa</span>,  0.0 hi,  0.2 si,  <span class="pr">0.0 st</span></p>
+<p>MiB Mem :  15890.4 total,   2140.2 free,   6021.7 used,   7728.5 buff/cache</p>
+<p>MiB Swap:   4096.0 total,   4096.0 free,      0.0 used.   <span class="pr">9531.6 avail Mem</span></p>
+</div>
+<div class="grid2" style="margin-top:32px;">
+<div class="rise d2">
+<table class="tight">
+<tr><th style="width:240px;">Değer</th><th>Anlamı</th></tr>
+<tr><td class="m">load average</td><td>1, 5, 15 dk; CPU sayısıyla karşılaştırın</td></tr>
+<tr><td class="m">us · sy · ni</td><td>Kullanıcı · çekirdek · düşük öncelikli</td></tr>
+<tr><td class="m">wa</td><td>Disk veya ağ G/Ç bekleme</td></tr>
+<tr><td class="m">st</td><td>Sanal makinede hipervizörün çaldığı süre</td></tr>
+<tr><td class="m">avail Mem</td><td>Gerçekte kullanılabilir bellek</td></tr>
+</table>
+</div>
+<div class="rise d3">
+<table class="tight">
+<tr><th style="width:240px;">Tuş</th><th>İşlev</th></tr>
+<tr><td class="m">P · M · T</td><td>CPU · bellek · süreye göre sırala</td></tr>
+<tr><td class="m">1 · c · H</td><td>CPU’ları ayır · tam komut · iş parçacıkları</td></tr>
+<tr><td class="m">u · o</td><td>Kullanıcıya göre · koşula göre süz</td></tr>
+<tr><td class="m">k · r</td><td>Sinyal gönder · öncelik değiştir</td></tr>
+<tr><td class="m">top -b -n 1</td><td>Betik ve log için tek seferlik çıktı</td></tr>
+</table>
+</div>
+</div>
+<div class="foot"><p>Modül 5 · Süreç Yönetimi</p><p>LPIC-1 · 103.5 · 103.6 · LPIC-2 · 200.1</p></div>
+<aside>Sık yanlış yorum: “free” sütunu düşük diye bellek bitti sanmak. Linux boş belleği disk önbelleği (buff/cache) olarak kullanır ve gerektiğinde geri verir; gerçek ölçüt “avail Mem”dir (free -h’de “available”). Load average tek başına anlamsızdır: 4 çekirdekli makinede 4.0 tam doluluk, 16 çekirdekte düşük yüktür (nproc ile çekirdek sayısını görün). Yüksek wa, CPU’nun boşta ama G/Ç beklediğini gösterir; darboğaz disk veya ağdır. Sanal makinede yüksek st, hipervizörün aşırı yüklendiğine işaret eder. Ayrıntılı performans analizi Modül 12’de.</aside>
+</section>
+
+<section id="htop" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">htop · Etkileşimli izleme</p>
+<h2>htop: aynı bilgi, daha hızlı müdahale</h2>
+<div class="grid2">
+<div class="rise d1">
+<table class="tight">
+<tr><th style="width:220px;background:var(--navy2);">Tuş</th><th style="background:var(--navy2);">Gezinme</th></tr>
+<tr><td class="m" style="color:var(--code);">F3 · /</td><td style="color:var(--body-d);">Ada göre ara</td></tr>
+<tr><td class="m" style="color:var(--code);">F4 · \</td><td style="color:var(--body-d);">Süz: yalnızca eşleşenleri göster</td></tr>
+<tr><td class="m" style="color:var(--code);">F5 · t</td><td style="color:var(--body-d);">Ağaç görünümü</td></tr>
+<tr><td class="m" style="color:var(--code);">F6 · &lt; &gt;</td><td style="color:var(--body-d);">Sıralama sütunu</td></tr>
+<tr><td class="m" style="color:var(--code);">u</td><td style="color:var(--body-d);">Kullanıcıya göre</td></tr>
+</table>
+</div>
+<div class="rise d2">
+<table class="tight">
+<tr><th style="width:220px;background:var(--navy2);">Tuş</th><th style="background:var(--navy2);">Müdahale</th></tr>
+<tr><td class="m" style="color:var(--code);">F9 · k</td><td style="color:var(--body-d);">Sinyal seçip gönder</td></tr>
+<tr><td class="m" style="color:var(--code);">F7 · F8</td><td style="color:var(--body-d);">Önceliği artır · azalt</td></tr>
+<tr><td class="m" style="color:var(--code);">Space</td><td style="color:var(--body-d);">İşaretle; F9 ile toplu sinyal</td></tr>
+<tr><td class="m" style="color:var(--code);">l · s</td><td style="color:var(--body-d);">Açık dosyalar (lsof) · strace</td></tr>
+<tr><td class="m" style="color:var(--code);">e</td><td style="color:var(--body-d);">Ortam değişkenleri</td></tr>
+</table>
+</div>
+</div>
+<div class="grid2 rise d3" style="margin-top:32px;">
+<div class="card" style="padding:24px 32px;"><h3>Kurulu olmayabilir</h3><p>Minimal sunucularda yoktur; RHEL ailesinde EPEL deposundan gelir. top her yerde vardır.</p></div>
+<div class="card" style="padding:24px 32px;"><h3>Benzerleri</h3><p>btop (görsel), atop (geçmişi kaydeder; Modül 12).</p></div>
+</div>
+<div class="foot"><p>Modül 5 · Süreç Yönetimi</p><p>LPIC-1 · 103.5 · 103.6</p></div>
+<aside>htop’un ağaç görünümü (F5) servis ile süreç ilişkisini görselleştirmek için idealdir: bir servisin ana süreci ve çocukları girintili görünür. F4 süzgeci ile yalnızca “java” veya “nginx” süreçlerini bırakmak kalabalık sistemlerde zaman kazandırır. Sunucunun “altın imajında” htop kurulu olmayabilir; her ortamda çalışacak beceri için önce top’u iyi bilmek gerekir. Not: htop’ta F7 önceliği artırır, yani nice değerini düşürür (yalnızca root yapabilir).</aside>
+</section>
+
+<section id="signals">
+<div class="mark"></div>
+<p class="eyebrow">Sinyaller</p>
+<h2>Sinyal, sürece gönderilen kısa bir mesajdır</h2>
+<table class="tight rise d1">
+<tr><th style="width:110px;">No</th><th style="width:280px;">Sinyal</th><th style="width:400px;">Varsayılan etki</th><th>Sahada</th></tr>
+<tr><td class="m">1</td><td class="m">SIGHUP</td><td>Sonlandır</td><td>Terminal kapandı; birçok daemon için “ayarları yeniden oku”</td></tr>
+<tr><td class="m">2</td><td class="m">SIGINT</td><td>Sonlandır</td><td>Ctrl+C</td></tr>
+<tr><td class="m">9</td><td class="m">SIGKILL</td><td>Sonlandır — yakalanamaz</td><td>Son çare; temizlik yapılmaz</td></tr>
+<tr><td class="m">15</td><td class="m">SIGTERM</td><td>Sonlandır</td><td>kill’in varsayılanı; temiz kapanış fırsatı</td></tr>
+<tr><td class="m">18</td><td class="m">SIGCONT</td><td>Devam et</td><td>Durdurulmuş süreci sürdür</td></tr>
+<tr><td class="m">19 · 20</td><td class="m">SIGSTOP · SIGTSTP</td><td>Durdur (STOP yakalanamaz)</td><td>Ctrl+Z = SIGTSTP</td></tr>
+<tr><td class="m">10 · 12</td><td class="m">SIGUSR1 · 2</td><td>Uygulamaya özel</td><td>Ör. log dosyasını yeniden aç, dd ilerlemesini yaz</td></tr>
+</table>
+<div class="foot"><p>Modül 5 · Süreç Yönetimi</p><p>LPIC-1 · 103.5</p></div>
+<aside>Numaralar x86 ve ARM Linux içindir; tam liste için kill -l ve man 7 signal. Bir süreç SIGTERM, SIGHUP, SIGINT gibi sinyalleri yakalayıp kendi işleyicisini çalıştırabilir (dosyaları kapat, bağlantıları bitir); SIGKILL ve SIGSTOP ise çekirdek tarafından doğrudan uygulanır, süreç bunlara tepki veremez. SIGHUP’ın iki anlamı vardır: tarihsel olarak “terminal bağlantısı koptu” (bu yüzden SSH kopunca süreçler ölür; tmux ve nohup bunu önler), daemon’larda ise gelenek olarak “yapılandırmayı yeniden yükle”.</aside>
+</section>
+
+<section id="kill">
+<div class="mark"></div>
+<p class="eyebrow">kill · Sinyal göndermek</p>
+<h2>Önce rica, sonra zorla</h2>
+<div class="row" style="gap:48px;">
+<div class="term rise d1" style="width:960px;">
+<p><span class="pr">$</span> kill 2314            <span class="c"># SIGTERM: kapanmasını iste</span></p>
+<p><span class="pr">$</span> sleep 10; kill -0 2314 &amp;&amp; echo "hâlâ çalışıyor"</p>
+<p><span class="pr">$</span> kill -9 2314         <span class="c"># SIGKILL: son çare</span></p>
+<p> </p>
+<p><span class="pr">$</span> kill -HUP 812        <span class="c"># ayarları yeniden oku</span></p>
+<p><span class="pr">$</span> kill -STOP 2314 · kill -CONT 2314</p>
+<p> </p>
+<p><span class="c"># ada ve sahibe göre</span></p>
+<p><span class="pr">$</span> pgrep -af 'python.*worker'   <span class="c"># önce kontrol</span></p>
+<p><span class="pr">$</span> pkill -f 'python.*worker'</p>
+<p><span class="pr">#</span> pkill -u stajyer</p>
+<p><span class="pr">#</span> killall -s TERM rsync</p>
+</div>
+<div class="col" style="width:656px;gap:20px;">
+<div class="card rise d2" style="padding:24px 32px;"><h3>Neden önce 15?</h3><p>Süreç verisini diske yazar, kilit ve geçici dosyaları temizler, bağlantıları kapatır.</p></div>
+<div class="card red rise d3" style="padding:24px 32px;"><h3>kill -9’un bedeli</h3><p>Yarım yazılmış veri, kalan kilit dosyaları, çocuk süreçler ve yeniden başlamayan servis.</p></div>
+<div class="card rise d4" style="padding:24px 32px;"><h3>kill -0</h3><p>Sinyal göndermez; süreç var mı ve ona sinyal gönderme yetkim var mı diye sorar.</p></div>
+</div>
+</div>
+<div class="foot"><p>Modül 5 · Süreç Yönetimi</p><p>LPIC-1 · 103.5</p></div>
+<aside>Normal kullanıcı yalnızca kendi süreçlerine sinyal gönderebilir; root herkese gönderebilir. pkill ve killall desene göre çalıştığı için hata payı yüksektir: pkill -f, komut satırında deseni içeren her süreci sonlandırır; bu yüzden aynı deseni önce pgrep -af ile listelemek iyi bir alışkanlıktır. killall Linux’ta ada göre öldürür, ama bazı eski UNIX’lerde (Solaris) gerçekten “tüm süreçleri” öldürür; karışık ortamlarda dikkat. D durumundaki bir süreç kill -9’a da hemen yanıt vermez; G/Ç tamamlanmalıdır.</aside>
+</section>
+
+<section id="svc-signal" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Servise sinyal</p>
+<h2>Servis süreçlerine kill değil, systemctl</h2>
+<table class="tight rise d1">
+<tr><th style="width:460px;background:var(--navy2);">Ne istiyorum?</th><th style="background:var(--navy2);">Eksik yol</th><th style="background:var(--navy2);">Doğru yol</th></tr>
+<tr><td class="k" style="color:var(--light);">Servisi durdur</td><td class="m" style="color:var(--body-d);">kill 812</td><td class="m" style="color:var(--code);">systemctl stop nginx</td></tr>
+<tr><td class="k" style="color:var(--light);">Ayarları yeniden oku</td><td class="m" style="color:var(--body-d);">systemctl restart nginx</td><td class="m" style="color:var(--code);">systemctl reload nginx</td></tr>
+<tr><td class="k" style="color:var(--light);">Takılmış servisi öldür</td><td class="m" style="color:var(--body-d);">kill -9 812 (çocuklar kalır)</td><td class="m" style="color:var(--code);">systemctl kill -s KILL nginx</td></tr>
+<tr><td class="k" style="color:var(--light);">Yalnızca ana sürece sinyal</td><td class="m" style="color:var(--body-d);">pidof ile tahmin</td><td class="m" style="color:var(--code);">systemctl kill --kill-whom=main -s USR1 app</td></tr>
+</table>
+<div class="grid2 rise d2" style="margin-top:40px;">
+<div class="card" style="padding:24px 32px;"><h3>Neden?</h3><p>systemd servisin tüm süreçlerini cgroup ile izler; kill ile öldürülen servis Restart= ayarına göre geri gelir.</p></div>
+<div class="card" style="padding:24px 32px;"><h3>reload ≠ restart</h3><p>reload bağlantıları koparmadan ayarı yükler; restart süreci yeniden başlatır.</p></div>
+</div>
+<div class="foot"><p>Modül 5 · Süreç Yönetimi</p><p>LPIC-1 · 103.5 · 101.3</p></div>
+<aside>Klasik sahne: bir yönetici kill -9 ile bir servisi “öldürür”, birkaç saniye sonra servis yeniden çalışır görünür; çünkü unit dosyasında Restart=on-failure vardır. Tersi de olur: ana süreç öldürülür ama çocuk süreçler (worker’lar) port tutmaya devam eder. systemctl kill sinyali servisin cgroup’undaki tüm süreçlere gönderir. reload her serviste tanımlı değildir; systemctl show -p ExecReload nginx ile görebilirsiniz. Unit dosyası ayrıntıları ve Restart= politikaları Modül 6’da.</aside>
+</section>
+
+<section id="nice">
+<div class="mark"></div>
+<p class="eyebrow">Öncelik</p>
+<h2>nice: “ben beklerim” demenin yolu</h2>
+<div class="row rise d1" style="gap:8px;margin-bottom:36px;">
+<div style="background:var(--red);padding:20px 28px;width:520px;"><p class="mono" style="color:var(--light);font-size:30px;font-weight:600;">-20</p><p style="color:var(--light);">En yüksek öncelik · yalnızca root</p></div>
+<div style="background:var(--navy);padding:20px 28px;width:560px;"><p class="mono" style="color:var(--code);font-size:30px;font-weight:600;">0</p><p style="color:var(--body-d);">Varsayılan</p></div>
+<div style="background:var(--light2);padding:20px 28px;width:568px;"><p class="mono" style="color:var(--navy);font-size:30px;font-weight:600;">19</p><p>En düşük öncelik · herkes verebilir</p></div>
+</div>
+<div class="row" style="gap:48px;">
+<div class="term rise d2" style="width:1000px;">
+<p><span class="c"># düşük öncelikle başlat</span></p>
+<p><span class="pr">$</span> nice -n 15 tar -czf yedek.tgz /srv/veri</p>
+<p><span class="c"># çalışan süreci yavaşlat · bir kullanıcının tümünü</span></p>
+<p><span class="pr">$</span> renice -n 10 -p 2314</p>
+<p><span class="pr">#</span> renice -n 5 -u stajyer</p>
+<p><span class="c"># CPU’ya ek olarak disk önceliği: yalnızca boşta</span></p>
+<p><span class="pr">$</span> nice -n 19 ionice -c3 rsync -a /srv /yedek</p>
+<p><span class="pr">$</span> ps -o pid,ni,cmd -p 2314</p>
+</div>
+<div class="col" style="width:616px;gap:20px;">
+<div class="card rise d3" style="padding:24px 32px;"><h3>Ne zaman etkili?</h3><p>Yalnızca CPU için yarış varken. Boş sistemde nice 19 de tam hızda çalışır.</p></div>
+<div class="card rise d4" style="padding:24px 32px;"><h3>Servislerde</h3><p>Unit dosyasında Nice=, CPUWeight=, IOWeight= (Modül 6).</p></div>
+</div>
+</div>
+<div class="foot"><p>Modül 5 · Süreç Yönetimi</p><p>LPIC-1 · 103.6</p></div>
+<aside>nice değeri yükseldikçe süreç daha “nazik” olur, yani CPU’yu başkalarına bırakır. Normal kullanıcı yalnızca nice değerini artırabilir (önceliği düşürebilir) ve düşürdüğü önceliği geri yükseltemez; bunun için root veya /etc/security/limits.conf’ta “nice” sınırı gerekir. top’ta PR sütunu çekirdeğin iç önceliği, NI sütunu nice değeridir. Yedekleme, arşivleme ve rapor üretimi gibi işlerin nice ve ionice ile çalıştırılması, üretim servislerinin yanıt süresini korumanın en ucuz yoludur.</aside>
+</section>
+
+<section id="jobs">
+<div class="mark"></div>
+<p class="eyebrow">İş kontrolü</p>
+<h2>Ön plan, arka plan ve durdurulmuş işler</h2>
+<div class="row" style="gap:48px;">
+<div class="term rise d1" style="width:900px;">
+<p><span class="pr">$</span> tar -czf yedek.tgz /srv/veri &amp;</p>
+<p>[1] 4120</p>
+<p><span class="pr">$</span> vi notlar.txt       <span class="c"># Ctrl+Z ile durdur</span></p>
+<p>[2]+  Stopped    vi notlar.txt</p>
+<p><span class="pr">$</span> jobs -l</p>
+<p>[1]- 4120 Running    tar -czf …</p>
+<p>[2]+ 4133 Stopped    vi notlar.txt</p>
+<p><span class="pr">$</span> fg %2              <span class="c"># vi’ye dön</span></p>
+<p><span class="pr">$</span> bg %2              <span class="c"># durdurulanı arka planda sürdür</span></p>
+<p><span class="pr">$</span> kill %1            <span class="c"># iş numarasıyla sinyal</span></p>
+</div>
+<div class="col" style="width:716px;gap:8px;">
+<div style="padding:16px 32px;" class="lay u rise d2"><h3 class="mono" style="width:220px;font-size:24px;">komut &amp;</h3><p>Arka planda başlat</p></div>
+<div style="padding:16px 32px;" class="lay sc rise d2"><h3 class="mono" style="width:220px;font-size:24px;">Ctrl+Z</h3><p>Durdur (SIGTSTP)</p></div>
+<div style="padding:16px 32px;" class="lay k rise d3"><h3 class="mono" style="width:220px;font-size:24px;">bg %n</h3><p>Arka planda sürdür</p></div>
+<div style="padding:16px 32px;" class="lay k rise d3"><h3 class="mono" style="width:220px;font-size:24px;">fg %n</h3><p>Ön plana getir</p></div>
+<div style="padding:16px 32px;" class="lay u rise d4"><h3 class="mono" style="width:220px;font-size:24px;">jobs -l</h3><p>Bu kabuğun işlerini listele</p></div>
+<p class="rise d5" style="margin-top:16px;">İşler kabuğa aittir: başka bir terminalden jobs ile görünmez, ps ile görünür.</p>
+</div>
+</div>
+<div class="foot"><p>Modül 5 · Süreç Yönetimi</p><p>LPIC-1 · 103.5</p></div>
+<aside>%n iş numarasıdır, PID değildir: %+ veya %% son iş, %- bir önceki iş. Arka plandaki bir iş terminale yazmaya devam eder ve ekranı karıştırabilir; çıktıyı bir dosyaya yönlendirmek iyi bir alışkanlıktır (komut &gt; log.txt 2&gt;&amp;1 &amp;). Arka plandaki bir iş terminalden girdi okumak isterse SIGTTIN ile durdurulur. Ctrl+Z ile durdurulmuş bir editörü unutmak sık görülen bir hatadır: kabuktan çıkarken “There are stopped jobs” uyarısı bu yüzden verilir.</aside>
+</section>
+
+<section id="detach" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Oturum kapanınca ne olur?</p>
+<h2>SSH koptu, iş öldü: SIGHUP’tan korunmak</h2>
+<table class="tight rise d1">
+<tr><th style="width:620px;background:var(--navy2);">Yöntem</th><th style="background:var(--navy2);">Ne yapar?</th><th style="width:420px;background:var(--navy2);">Ne zaman?</th></tr>
+<tr><td class="m" style="color:var(--code);">nohup komut &gt; is.log 2&gt;&amp;1 &amp;</td><td style="color:var(--body-d);">SIGHUP’ı yok sayar</td><td style="color:var(--body-d);">Basit tek seferlik iş</td></tr>
+<tr><td class="m" style="color:var(--code);">disown -h %1</td><td style="color:var(--body-d);">Başlamış işi kabuktan koparır</td><td style="color:var(--body-d);">Unutulup başlatılmış iş</td></tr>
+<tr><td class="m" style="color:var(--code);">setsid komut</td><td style="color:var(--body-d);">Terminalden bağımsız yeni oturum</td><td style="color:var(--body-d);">Betik içinden başlatma</td></tr>
+<tr><td class="m" style="color:var(--code);">tmux new -s is</td><td style="color:var(--body-d);">Oturum yaşar, geri bağlanılır</td><td style="color:var(--body-d);">Etkileşimli uzun işler</td></tr>
+<tr><td class="m" style="color:var(--code);">systemd-run --unit=yedek komut</td><td style="color:var(--body-d);">Geçici servis; journal’a log</td><td style="color:var(--body-d);">İzlenmesi gereken işler</td></tr>
+</table>
+<p class="lead rise d2" style="margin-top:40px;font-weight:600;">Kural: kısa ve etkileşimli işler için tmux; tekrar eden veya kritik işler için servis ya da timer.</p>
+<div class="foot"><p>Modül 5 · Süreç Yönetimi</p><p>LPIC-1 · 103.5</p></div>
+<aside>Terminal kapandığında kabuk, çocuk süreçlerine SIGHUP gönderir ve varsayılan tepki sonlanmaktır; Modül 3’teki tmux slaytında bahsettiğimiz davranışın teknik açıklaması budur. nohup en eski ve taşınabilir yöntemdir, ama çıktıyı yönlendirmezseniz bulunduğunuz dizinde nohup.out dosyası oluşur. Bazı systemd yapılandırmalarında (logind KillUserProcesses=yes) oturum kapanınca nohup ile başlatılan süreçler bile öldürülür; bu durumda systemd-run veya tmux tercih edilmelidir. systemd-run ile başlatılan iş systemctl status yedek ile izlenebilir ve logları journalctl -u yedek ile okunur.</aside>
+</section>
+
+<section id="proc">
+<div class="mark"></div>
+<p class="eyebrow">/proc · Çekirdeğe açılan pencere</p>
+<h2>Sistem geneli için /proc dosyaları</h2>
+<table class="tight rise d1">
+<tr><th style="width:560px;">Dosya</th><th>Ne söyler?</th></tr>
+<tr><td class="m">/proc/loadavg</td><td>Yük ortalamaları, çalışan/toplam süreç, son PID</td></tr>
+<tr><td class="m">/proc/meminfo</td><td>Ayrıntılı bellek; MemAvailable gerçek boş alandır</td></tr>
+<tr><td class="m">/proc/cpuinfo</td><td>İşlemciler ve özellikleri</td></tr>
+<tr><td class="m">/proc/pressure/cpu · memory · io</td><td>PSI: kaynak beklerken geçen zaman yüzdesi</td></tr>
+<tr><td class="m">/proc/sys/kernel/pid_max</td><td>En büyük PID; çekirdek ayarları /proc/sys altında</td></tr>
+<tr><td class="m">/proc/sys/fs/file-nr</td><td>Sistemde açık dosya sayısı ve sınırı</td></tr>
+<tr><td class="m">/proc/self</td><td>Dosyayı okuyan sürecin kendisi</td></tr>
+</table>
+<div class="term rise d2" style="margin-top:28px;">
+<p><span class="pr">$</span> cat /proc/loadavg · grep MemAvailable /proc/meminfo · cat /proc/pressure/memory</p>
+</div>
+<div class="foot"><p>Modül 5 · Süreç Yönetimi</p><p>LPIC-1 · 101.1 · LPIC-2 · 200.1</p></div>
+<aside>/proc diskte yer kaplamaz; her okumada çekirdek içeriği o anda üretir (Modül 1). top, ps, free, uptime gibi araçların hepsi verisini buradan okur; araç yoksa (minimal konteyner, kurtarma ortamı) aynı bilgiye cat ile ulaşabilirsiniz. PSI (Pressure Stall Information) Linux 4.20’den beri vardır ve load average’dan daha anlamlıdır: “some” satırı, en az bir görevin o kaynağı beklerken geçirdiği zaman oranını verir. /proc/sys altındaki ayarlar sysctl ile kalıcı yapılır (/etc/sysctl.d/).</aside>
+</section>
+
+<section id="proc-pid" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">/proc/PID · Her sürecin klasörü</p>
+<h2>Bir süreci /proc üzerinden okumak</h2>
+<div class="row" style="gap:48px;">
+<div class="term rise d1" style="width:1040px;">
+<p><span class="pr">#</span> tr '\0' ' ' &lt; /proc/2314/cmdline; echo</p>
+<p><span class="pr">#</span> grep -E 'State|PPid|Threads|VmRSS|VmSwap' /proc/2314/status</p>
+<p><span class="pr">#</span> readlink /proc/2314/exe /proc/2314/cwd</p>
+<p><span class="pr">#</span> tr '\0' '\n' &lt; /proc/2314/environ | grep -i proxy</p>
+<p><span class="pr">#</span> cat /proc/2314/limits</p>
+<p><span class="pr">#</span> cat /proc/2314/io        <span class="c"># okunan/yazılan bayt</span></p>
+<p><span class="pr">#</span> cat /proc/2314/cgroup    <span class="c"># hangi servis/konteyner</span></p>
+<p> </p>
+<p><span class="c"># güncellemeden sonra eski ikiliyle çalışan süreçler</span></p>
+<p><span class="pr">#</span> ls -l /proc/*/exe 2&gt;/dev/null | grep deleted</p>
+</div>
+<div class="col" style="width:576px;gap:20px;">
+<div class="card rise d2" style="padding:24px 32px;"><h3>environ</h3><p>Sürecin başladığı andaki ortam; sonradan değişmez. Parola içerebilir: yalnızca sahibi ve root okur.</p></div>
+<div class="card rise d3" style="padding:24px 32px;"><h3>exe → (deleted)</h3><p>Paket güncellendi ama süreç eski kodla çalışıyor: yeniden başlatılmalı.</p></div>
+</div>
+</div>
+<div class="foot"><p>Modül 5 · Süreç Yönetimi</p><p>LPIC-1 · 101.1 · 103.5 · LPIC-2 · 200.1</p></div>
+<aside>cmdline ve environ dosyalarında alanlar NUL karakteriyle ayrılır; tr ile okunur hâle getirilir. environ, “servis neden proxy’yi görmüyor?” veya “hangi JAVA_HOME ile başladı?” gibi soruların kesin cevabıdır. Silinmiş exe kontrolü, Modül 1’deki güvenlik yaması tartışmasının süreç tarafıdır: openssl gibi bir kütüphane güncellendiğinde, onu kullanan servis yeniden başlatılana kadar bellekte eski, açıklı sürüm çalışır. RHEL’de needs-restarting, Debian/Ubuntu’da needrestart bunu otomatik raporlar. oom_score ve oom_score_adj dosyaları, bellek tükendiğinde çekirdeğin hangi süreci öldüreceğini belirler.</aside>
+</section>
+
+<section id="troubleshoot">
+<div class="mark"></div>
+<p class="eyebrow">Sahada sorun giderme</p>
+<h2>Belirti, ilk komut, sonraki adım</h2>
+<table class="tight rise d1">
+<tr><th style="width:440px;">Belirti</th><th style="width:620px;">İlk komut</th><th>Sonraki adım</th></tr>
+<tr><td class="k">CPU %100</td><td class="m">top (P) · ps --sort=-%cpu</td><td>strace -p, renice, servis logu</td></tr>
+<tr><td class="k">Bellek tükeniyor, OOM</td><td class="m">ps --sort=-rss · journalctl -k | grep -i oom</td><td>RSS’i zamanla izle: sızıntı mı?</td></tr>
+<tr><td class="k">Address already in use</td><td class="m">ss -tlnp 'sport = :8080'</td><td>Eski süreci servisiyle durdur</td></tr>
+<tr><td class="k">umount: target is busy</td><td class="m">fuser -vm /mnt/veri</td><td>Süreci kapat veya dizinden çık</td></tr>
+<tr><td class="k">Disk dolu, du boş</td><td class="m">lsof +L1</td><td>Dosyayı tutan servisi yeniden başlat</td></tr>
+<tr><td class="k">Zombiler birikiyor</td><td class="m">ps -eo pid,ppid,stat,cmd | awk '$3~/^Z/'</td><td>Ebeveyni yeniden başlat</td></tr>
+<tr><td class="k">Süreç D durumunda takılı</td><td class="m">ps -o pid,stat,wchan:24 · dmesg -T</td><td>Diski veya NFS’i kontrol et</td></tr>
+<tr><td class="k">Yama sonrası eski kod</td><td class="m">needs-restarting · needrestart</td><td>İlgili servisleri yeniden başlat</td></tr>
+</table>
+<div class="foot"><p>Modül 5 · Süreç Yönetimi</p><p>LPIC-1 · 103.5 · LPIC-2 · 200.1</p></div>
+<aside>Bu tablo 2. Gün Modül 13’teki sorun giderme senaryolarının süreç tarafındaki ön hazırlığıdır. Ortak desen: önce belirtiyi doğru araçla ölç (kim?), sonra nedenini incele (ne yapıyor?), en son müdahale et (nasıl düzgün durdururum?). Müdahalede önce servis yöneticisini (systemctl) kullanın; doğrudan kill son çaredir. OOM killer çalıştığında çekirdek günlüğüne “Out of memory: Killed process …” satırı düşer; journalctl -k veya dmesg ile görülür.</aside>
+</section>
+
+<section id="lab" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Uygulama · 35 dakika · önce: bash lab/hazirla.sh</p>
+<h2>Laboratuvar: süreç dedektifliği</h2>
+<div class="grid2" style="gap:24px;">
+<div class="card rise d1" style="padding:24px 32px;"><p class="tag">Görev 1</p><p>8080’i dinleyen süreci bul: PID, kullanıcı, ne zamandır çalıştığı, çalışma dizini.</p></div>
+<div class="card rise d1" style="padding:24px 32px;"><p class="tag">Görev 2</p><p>CPU’yu tüketen süreci bul; önceliğini 15’e düşür ve top’ta doğrula.</p></div>
+<div class="card rise d2" style="padding:24px 32px;"><p class="tag">Görev 3</p><p>Zombiyi ve ebeveynini bul; zombiyi temizle.</p></div>
+<div class="card rise d2" style="padding:24px 32px;"><p class="tag">Görev 4</p><p>200 MB yer tutan silinmiş dosyayı ve onu tutan süreci bul; alanı geri kazan.</p></div>
+<div class="card rise d3" style="padding:24px 32px;"><p class="tag">Görev 5</p><p>Uzun bir işi başlat, durdur, arka planda sürdür, ön plana al; sonra oturumdan bağımsız başlat.</p></div>
+<div class="card rise d3" style="padding:24px 32px;"><p class="tag">Görev 6</p><p>CPU sürecini önce SIGTERM ile sonlandır; kill -0 ile doğrula. Bitince: bash lab/temizle.sh</p></div>
+</div>
+<div class="foot"><p>Modül 5 · Süreç Yönetimi</p><p>LPIC-1 · 103.5 · 103.6 · LPIC-2 · 200.1</p></div>
+<aside>Örnek çözümler:
+1) ss -tlnp 'sport = :8080' → pid; ps -o pid,user,etime,args -p PID; readlink /proc/PID/cwd (veya lsof -i :8080)
+2) top (P ile sırala) veya ps -eo pid,%cpu,cmd --sort=-%cpu | head -2; renice -n 15 -p PID; top’ta NI sütunu
+3) ps -eo pid,ppid,stat,cmd | awk '$3 ~ /^Z/' → PPID sütunu ebeveyndir; kill EBEVEYN_PID → zombi PID 1’e devredilir ve toplanır
+4) lsof +L1 (lsof yoksa: ls -l /proc/*/fd 2&gt;/dev/null | grep deleted); kill TUTUCU_PID; df -h ile alanın geri geldiğini gör
+5) sleep 600 → Ctrl+Z → bg → jobs -l → fg %1 → Ctrl+C; nohup sleep 600 &gt; /dev/null 2&gt;&amp;1 &amp; veya systemd-run --user sleep 600
+6) kill CPU_PID; sleep 1; kill -0 CPU_PID || echo "sonlandı"
+Laboratuvar betikleri depoda gun1/05-surec-yonetimi/lab/ altındadır; yalnızca test sanal makinesinde çalıştırın.</aside>
+</section>
+
+<section id="quiz">
+<div class="mark"></div>
+<p class="eyebrow">Seviye kontrolü</p>
+<h2>Kendinizi yoklayın</h2>
+<div class="col" style="gap:0;">
+<div class="q rise d1"><p class="qn">1</p><p style="width:1576px;">Servis ile süreç arasındaki fark nedir? Bir sürecin hangi servise ait olduğunu nasıl bulursunuz?</p></div>
+<div class="q rise d1"><p class="qn">2</p><p style="width:1576px;">443 portunu dinleyen programın hangi ikili olduğunu ve hangi dizinden çalıştığını nasıl bulursunuz?</p></div>
+<div class="q rise d2"><p class="qn">3</p><p style="width:1576px;">D ve Z durumları ne anlama gelir? Neden ikisi de <b class="mono">kill -9</b> ile “çözülmez”?</p></div>
+<div class="q rise d2"><p class="qn">4</p><p style="width:1576px;">Neden önce <b class="mono">SIGTERM</b> gönderilir? Servis süreçleri için neden systemctl tercih edilir?</p></div>
+<div class="q rise d3"><p class="qn">5</p><p style="width:1576px;">Normal bir kullanıcı nice değerini 10’dan 0’a çekebilir mi? Neden?</p></div>
+<div class="q rise d3"><p class="qn">6</p><p style="width:1576px;">SSH kopunca çalışan iş neden ölür? Bunu önlemenin üç yolu nedir?</p></div>
+<div class="q rise d4"><p class="qn">7</p><p style="width:1576px;">df dolu, du boş gösteriyor. Ne aranır ve nasıl düzeltilir?</p></div>
+<div class="q rise d4"><p class="qn">8</p><p style="width:1576px;">top’ta “free” belleği çok düşük görünüyor. Sistem bellek sıkıntısında mı?</p></div>
+</div>
+<div class="foot"><p>Modül 5 · Süreç Yönetimi</p><p>LPIC-1 · 103.5 · 103.6 · LPIC-2 · 200.1</p></div>
+<aside>Cevaplar:
+1) Servis, systemd’nin yönettiği tanımdır (ne zaman, kimle, çökünce ne olur); süreç çekirdeğin çalıştırdığı program örneğidir. Bir servis birden çok süreçten oluşabilir. ps -o unit= -p PID veya systemctl status PID.
+2) ss -tlnp 'sport = :443' ile PID; readlink /proc/PID/exe ve /proc/PID/cwd (veya ps -o args).
+3) D: kesilemez G/Ç beklemesi; süreç çekirdek içinde beklediği için sinyal G/Ç bitene kadar işlenmez. Z: süreç zaten bitmiş, yalnızca çıkış kodu bekleniyor; ölüyü öldüremezsiniz, ebeveyn toplamalı (ebeveyn sonlanırsa PID 1 toplar).
+4) SIGTERM sürece temiz kapanış fırsatı verir (veri yazma, kilit temizleme). systemctl tüm cgroup’u yönetir, Restart= politikasına uyar ve çocuk süreçleri de durdurur; kill ile öldürülen servis geri gelebilir veya çocuklar kalabilir.
+5) Hayır; normal kullanıcı yalnızca nice değerini artırabilir (önceliği düşürebilir). Düşürmek için root veya limits.conf’ta nice sınırı gerekir.
+6) Terminal kapanınca kabuk SIGHUP gönderir, varsayılan tepki sonlanmaktır. Çözümler: tmux/screen, nohup (veya disown/setsid), systemd-run ile geçici servis.
+7) Silinmiş ama bir süreç tarafından açık tutulan dosya: lsof +L1. Dosyayı tutan süreci/servisi yeniden başlatmak alanı geri verir.
+8) Hayır, “avail Mem” (free -h’de available) bakılmalı; Linux boş belleği önbellek olarak kullanır ve gerektiğinde geri verir.</aside>
+</section>
+
+<section id="next" class="dark" style="justify-content:center;">
+<div class="mark" style="top:330px;height:300px;"></div>
+<p class="eyebrow rise">Sıradaki modül · 1. Gün · Modül 6</p>
+<h1 class="rise d1">systemd ve servis yönetimi</h1>
+<p class="lead rise d2" style="margin-top:32px;width:1300px;">systemctl ile servis yönetimi, unit dosyası yazma, journalctl ile log okuma, systemd timer’lar.</p>
+<div class="row rise d3" style="margin-top:64px;gap:20px;">
+<div class="chip"><p>LPIC-1 · 101.3 · 107.2 · 108.2 · LPIC-2 · 202.1</p></div>
+</div>
+<div class="foot"><p>Linux Eğitimi · Gün 1: Sistemi Derinlemesine Tanımak ve Yönetmek</p><p>Modül 5 tamamlandı</p></div>
+<aside>Kapanış: Bu modülde servisin arkasındaki süreçlere indik. Bir sonraki modülde tersine gidiyoruz: bir süreci (ör. laboratuvardaki python web sunucusu) nasıl düzgün bir servise dönüştürürüz — kullanıcı, çalışma dizini, Restart= politikası, kaynak sınırları (Nice=, MemoryMax=) ve journal’a log ile.</aside>
+</section>
+
+</div>
+<div class="notes"></div>
+<div class="ui"></div>
+<script>
+const S=[...document.querySelectorAll('.stage section')];
+const stage=document.querySelector('.stage'), ui=document.querySelector('.ui'), notes=document.querySelector('.notes');
+let i=Math.max(0,Math.min(S.length-1,(parseInt(location.hash.slice(1))||1)-1));
+function fit(){const k=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform=`translate(-50%,-50%) scale(${k})`;}
+function show(n){
+  i=Math.max(0,Math.min(S.length-1,n));
+  S.forEach((s,k)=>s.classList.toggle('active',k===i));
+  history.replaceState(null,'','#'+(i+1));
+  ui.textContent=(i+1)+' / '+S.length+'   ←/→ gezin · N notlar · F tam ekran';
+  const a=S[i].querySelector('aside'); notes.textContent=a?a.textContent.trim():'';
+}
+addEventListener('resize',fit);
+addEventListener('keydown',e=>{
+  if(['ArrowRight','PageDown',' ','Enter'].includes(e.key)){show(i+1);e.preventDefault();}
+  else if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){show(i-1);e.preventDefault();}
+  else if(e.key==='Home')show(0); else if(e.key==='End')show(S.length-1);
+  else if(e.key==='n'||e.key==='N')notes.classList.toggle('on');
+  else if(e.key==='f'||e.key==='F'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();}
+});
+addEventListener('click',e=>{if(!notes.contains(e.target))show(e.clientX>innerWidth/2?i+1:i-1);});
+fit();show(i);
+</script>
+</body>
+</html>

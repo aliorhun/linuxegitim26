@@ -1,0 +1,18 @@
+<section id="troubleshoot">
+<div class="mark"></div>
+<p class="eyebrow">Sahada sorun giderme</p>
+<h2>Belirti, ilk komut, sonraki adım</h2>
+<table class="tight rise d1">
+<tr><th style="width:440px;">Belirti</th><th style="width:620px;">İlk komut</th><th>Sonraki adım</th></tr>
+<tr><td class="k">CPU %100</td><td class="m">top (P) · ps --sort=-%cpu</td><td>strace -p, renice, servis logu</td></tr>
+<tr><td class="k">Bellek tükeniyor, OOM</td><td class="m">ps --sort=-rss · journalctl -k | grep -i oom</td><td>RSS’i zamanla izle: sızıntı mı?</td></tr>
+<tr><td class="k">Address already in use</td><td class="m">ss -tlnp 'sport = :8080'</td><td>Eski süreci servisiyle durdur</td></tr>
+<tr><td class="k">umount: target is busy</td><td class="m">fuser -vm /mnt/veri</td><td>Süreci kapat veya dizinden çık</td></tr>
+<tr><td class="k">Disk dolu, du boş</td><td class="m">lsof +L1</td><td>Dosyayı tutan servisi yeniden başlat</td></tr>
+<tr><td class="k">Zombiler birikiyor</td><td class="m">ps -eo pid,ppid,stat,cmd | awk '$3~/^Z/'</td><td>Ebeveyni yeniden başlat</td></tr>
+<tr><td class="k">Süreç D durumunda takılı</td><td class="m">ps -o pid,stat,wchan:24 · dmesg -T</td><td>Diski veya NFS’i kontrol et</td></tr>
+<tr><td class="k">Yama sonrası eski kod</td><td class="m">needs-restarting · needrestart</td><td>İlgili servisleri yeniden başlat</td></tr>
+</table>
+<div class="foot"><p>Modül 5 · Süreç Yönetimi</p><p>LPIC-1 · 103.5 · LPIC-2 · 200.1</p></div>
+<aside>Bu tablo 2. Gün Modül 13’teki sorun giderme senaryolarının süreç tarafındaki ön hazırlığıdır. Ortak desen: önce belirtiyi doğru araçla ölç (kim?), sonra nedenini incele (ne yapıyor?), en son müdahale et (nasıl düzgün durdururum?). Müdahalede önce servis yöneticisini (systemctl) kullanın; doğrudan kill son çaredir. OOM killer çalıştığında çekirdek günlüğüne “Out of memory: Killed process …” satırı düşer; journalctl -k veya dmesg ile görülür.</aside>
+</section>

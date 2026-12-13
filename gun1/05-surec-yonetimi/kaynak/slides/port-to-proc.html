@@ -1,0 +1,20 @@
+<section id="port-to-proc" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Porttan sürece, süreçten servise</p>
+<h2>8080’i kim dinliyor?</h2>
+<div class="term rise d1">
+<p><span class="pr">#</span> ss -tlnp 'sport = :8080'</p>
+<p><span class="c">LISTEN 0 4096 *:8080 *:* users:(("java",</span><span class="pr">pid=2314</span><span class="c">,fd=45))</span></p>
+<p> </p>
+<p><span class="pr">#</span> ps -o pid,user,etime,args -p 2314  <span class="c"># kim, ne zamandır, hangi argümanlarla</span></p>
+<p><span class="pr">#</span> ps -o unit= -p 2314                <span class="c"># hangi servis? → siparis.service</span></p>
+<p><span class="pr">#</span> systemctl status 2314             <span class="c"># PID verilebilir: servisin özeti</span></p>
+<p><span class="pr">#</span> readlink /proc/2314/exe /proc/2314/cwd  <span class="c"># hangi ikili, hangi dizinden</span></p>
+<p><span class="pr">#</span> lsof -p 2314 -a -i                <span class="c"># sürecin tüm ağ bağlantıları</span></p>
+<p> </p>
+<p><span class="c"># tersinden: portu tutan süreci doğrudan bul</span></p>
+<p><span class="pr">#</span> lsof -i :8080 · fuser -v 8080/tcp</p>
+</div>
+<div class="foot"><p>Modül 5 · Süreç Yönetimi</p><p>LPIC-2 · 200.1 · LPIC-1 · 103.5</p></div>
+<aside>Bu zincir sahada en çok kullanılan süreç becerisidir: “Address already in use” hatası aldığınızda, güvenlik taramasında beklenmeyen bir açık port gördüğünüzde veya bir uygulamanın hangi sürümle çalıştığını merak ettiğinizde aynı adımları izlersiniz. ss -p bilgisi yalnızca root ile tüm süreçler için görünür. ps -o unit boş dönerse süreç bir servise değil bir kullanıcı oturumuna aittir — elle başlatılmış ve unutulmuş bir süreç olabilir. ss’nin süzgeç dili ve ağ ayrıntıları Modül 9’da.</aside>
+</section>

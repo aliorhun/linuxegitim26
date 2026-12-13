@@ -1,0 +1,21 @@
+<section id="ps-practice">
+<div class="mark"></div>
+<p class="eyebrow">ps · Sahada</p>
+<h2>ps ile günlük sorular</h2>
+<div class="term rise d1">
+<p><span class="c"># En çok bellek kullanan 5 süreç</span></p>
+<p><span class="pr">$</span> ps -eo pid,user,rss,%mem,cmd --sort=-rss | head -6</p>
+<p><span class="c"># Bir servisin süreçleri ve ne zamandır çalıştıkları</span></p>
+<p><span class="pr">$</span> ps -o pid,ppid,user,etime,args -C nginx</p>
+<p><span class="c"># Bir kullanıcının süreç sayısı</span></p>
+<p><span class="pr">$</span> ps -u www-data --no-headers | wc -l</p>
+<p><span class="c"># Zombiler</span></p>
+<p><span class="pr">$</span> ps -eo pid,ppid,stat,cmd | awk '$3 ~ /^Z/'</p>
+<p><span class="c"># G/Ç bekleyen (D) süreçler ve beklediği çekirdek fonksiyonu</span></p>
+<p><span class="pr">$</span> ps -eo pid,stat,wchan:24,cmd | awk '$2 ~ /^D/'</p>
+<p><span class="c"># 2 saniyede bir yenilenen liste</span></p>
+<p><span class="pr">$</span> watch -n 2 'ps -eo pid,%cpu,cmd --sort=-%cpu | head'</p>
+</div>
+<div class="foot"><p>Modül 5 · Süreç Yönetimi</p><p>LPIC-1 · 103.5</p></div>
+<aside>Modül 3’teki awk bilgisi burada doğrudan işe yarıyor: ps çıktısı sütunlu metindir. wchan sütunu, D durumundaki bir sürecin çekirdekte hangi fonksiyonda beklediğini gösterir; nfs_ veya io_ ile başlayan değerler depolama/NFS sorununa işaret eder. RSS sıralaması bellek sızıntısı şüphesinde ilk bakılacak yerdir; aynı komutu birkaç saat arayla çalıştırıp RSS’in sürekli arttığını görmek sızıntı için güçlü bir işarettir.</aside>
+</section>

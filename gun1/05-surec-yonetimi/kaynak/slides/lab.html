@@ -1,0 +1,22 @@
+<section id="lab" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Uygulama · 35 dakika · önce: bash lab/hazirla.sh</p>
+<h2>Laboratuvar: süreç dedektifliği</h2>
+<div class="grid2" style="gap:24px;">
+<div class="card rise d1" style="padding:24px 32px;"><p class="tag">Görev 1</p><p>8080’i dinleyen süreci bul: PID, kullanıcı, ne zamandır çalıştığı, çalışma dizini.</p></div>
+<div class="card rise d1" style="padding:24px 32px;"><p class="tag">Görev 2</p><p>CPU’yu tüketen süreci bul; önceliğini 15’e düşür ve top’ta doğrula.</p></div>
+<div class="card rise d2" style="padding:24px 32px;"><p class="tag">Görev 3</p><p>Zombiyi ve ebeveynini bul; zombiyi temizle.</p></div>
+<div class="card rise d2" style="padding:24px 32px;"><p class="tag">Görev 4</p><p>200 MB yer tutan silinmiş dosyayı ve onu tutan süreci bul; alanı geri kazan.</p></div>
+<div class="card rise d3" style="padding:24px 32px;"><p class="tag">Görev 5</p><p>Uzun bir işi başlat, durdur, arka planda sürdür, ön plana al; sonra oturumdan bağımsız başlat.</p></div>
+<div class="card rise d3" style="padding:24px 32px;"><p class="tag">Görev 6</p><p>CPU sürecini önce SIGTERM ile sonlandır; kill -0 ile doğrula. Bitince: bash lab/temizle.sh</p></div>
+</div>
+<div class="foot"><p>Modül 5 · Süreç Yönetimi</p><p>LPIC-1 · 103.5 · 103.6 · LPIC-2 · 200.1</p></div>
+<aside>Örnek çözümler:
+1) ss -tlnp 'sport = :8080' → pid; ps -o pid,user,etime,args -p PID; readlink /proc/PID/cwd (veya lsof -i :8080)
+2) top (P ile sırala) veya ps -eo pid,%cpu,cmd --sort=-%cpu | head -2; renice -n 15 -p PID; top’ta NI sütunu
+3) ps -eo pid,ppid,stat,cmd | awk '$3 ~ /^Z/' → PPID sütunu ebeveyndir; kill EBEVEYN_PID → zombi PID 1’e devredilir ve toplanır
+4) lsof +L1 (lsof yoksa: ls -l /proc/*/fd 2&gt;/dev/null | grep deleted); kill TUTUCU_PID; df -h ile alanın geri geldiğini gör
+5) sleep 600 → Ctrl+Z → bg → jobs -l → fg %1 → Ctrl+C; nohup sleep 600 &gt; /dev/null 2&gt;&amp;1 &amp; veya systemd-run --user sleep 600
+6) kill CPU_PID; sleep 1; kill -0 CPU_PID || echo "sonlandı"
+Laboratuvar betikleri depoda gun1/05-surec-yonetimi/lab/ altındadır; yalnızca test sanal makinesinde çalıştırın.</aside>
+</section>

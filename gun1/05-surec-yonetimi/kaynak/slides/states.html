@@ -1,0 +1,23 @@
+<section id="states">
+<div class="mark"></div>
+<p class="eyebrow">Sürecin durumları</p>
+<h2>STAT sütunu ne söyler?</h2>
+<table class="tight rise d1">
+<tr><th style="width:140px;">Kod</th><th style="width:560px;">Anlamı</th><th>Sahada ne demek?</th></tr>
+<tr><td class="m">R</td><td>Çalışıyor veya sırada</td><td>CPU tüketen süreç</td></tr>
+<tr><td class="m">S</td><td>Kesilebilir uyku</td><td>Bağlantı veya olay bekleyen servislerin çoğu — normal</td></tr>
+<tr><td class="m">D</td><td>Kesilemez uyku, genellikle G/Ç</td><td>kill -9 bile hemen etki etmez; disk veya NFS sorununa işaret</td></tr>
+<tr><td class="m">T</td><td>Durdurulmuş</td><td>Ctrl+Z veya SIGSTOP almış</td></tr>
+<tr><td class="m">Z</td><td>Zombi: bitti, ebeveyn çıkış kodunu toplamadı</td><td>Kaynak tüketmez ama PID tutar; ebeveyn hatası</td></tr>
+<tr><td class="m">I</td><td>Boştaki çekirdek iş parçacığı</td><td>[kworker/…] gibi; dokunulmaz</td></tr>
+</table>
+<div class="row rise d2" style="gap:16px;margin-top:32px;">
+<div class="chip" style="border-color:var(--muted);"><p style="color:var(--ink);"><b class="mono">s</b> oturum lideri</p></div>
+<div class="chip" style="border-color:var(--muted);"><p style="color:var(--ink);"><b class="mono">+</b> ön planda</p></div>
+<div class="chip" style="border-color:var(--muted);"><p style="color:var(--ink);"><b class="mono">&lt;</b> yüksek öncelik</p></div>
+<div class="chip" style="border-color:var(--muted);"><p style="color:var(--ink);"><b class="mono">N</b> düşük öncelik</p></div>
+<div class="chip" style="border-color:var(--muted);"><p style="color:var(--ink);"><b class="mono">l</b> çok iş parçacıklı</p></div>
+</div>
+<div class="foot"><p>Modül 5 · Süreç Yönetimi</p><p>LPIC-1 · 103.5</p></div>
+<aside>Load average (uptime, top’un ilk satırı) R ve D durumundaki süreçlerin ortalama sayısıdır; bu yüzden CPU boşta olsa bile çok sayıda D durumundaki süreç (ör. yanıt vermeyen bir NFS sunucusu) yükü yükseltir. Zombiyi öldüremezsiniz, çünkü zaten ölüdür: ebeveyn süreç çıkış kodunu toplamalıdır (wait). Ebeveyni yeniden başlatmak veya sonlandırmak zombiyi PID 1’e devreder, o da temizler. Çok sayıda zombi, ebeveyn uygulamada bir hata olduğunu gösterir.</aside>
+</section>

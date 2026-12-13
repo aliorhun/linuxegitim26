@@ -1,0 +1,28 @@
+<section id="kill">
+<div class="mark"></div>
+<p class="eyebrow">kill · Sinyal göndermek</p>
+<h2>Önce rica, sonra zorla</h2>
+<div class="row" style="gap:48px;">
+<div class="term rise d1" style="width:960px;">
+<p><span class="pr">$</span> kill 2314            <span class="c"># SIGTERM: kapanmasını iste</span></p>
+<p><span class="pr">$</span> sleep 10; kill -0 2314 &amp;&amp; echo "hâlâ çalışıyor"</p>
+<p><span class="pr">$</span> kill -9 2314         <span class="c"># SIGKILL: son çare</span></p>
+<p> </p>
+<p><span class="pr">$</span> kill -HUP 812        <span class="c"># ayarları yeniden oku</span></p>
+<p><span class="pr">$</span> kill -STOP 2314 · kill -CONT 2314</p>
+<p> </p>
+<p><span class="c"># ada ve sahibe göre</span></p>
+<p><span class="pr">$</span> pgrep -af 'python.*worker'   <span class="c"># önce kontrol</span></p>
+<p><span class="pr">$</span> pkill -f 'python.*worker'</p>
+<p><span class="pr">#</span> pkill -u stajyer</p>
+<p><span class="pr">#</span> killall -s TERM rsync</p>
+</div>
+<div class="col" style="width:656px;gap:20px;">
+<div class="card rise d2" style="padding:24px 32px;"><h3>Neden önce 15?</h3><p>Süreç verisini diske yazar, kilit ve geçici dosyaları temizler, bağlantıları kapatır.</p></div>
+<div class="card red rise d3" style="padding:24px 32px;"><h3>kill -9’un bedeli</h3><p>Yarım yazılmış veri, kalan kilit dosyaları, çocuk süreçler ve yeniden başlamayan servis.</p></div>
+<div class="card rise d4" style="padding:24px 32px;"><h3>kill -0</h3><p>Sinyal göndermez; süreç var mı ve ona sinyal gönderme yetkim var mı diye sorar.</p></div>
+</div>
+</div>
+<div class="foot"><p>Modül 5 · Süreç Yönetimi</p><p>LPIC-1 · 103.5</p></div>
+<aside>Normal kullanıcı yalnızca kendi süreçlerine sinyal gönderebilir; root herkese gönderebilir. pkill ve killall desene göre çalıştığı için hata payı yüksektir: pkill -f, komut satırında deseni içeren her süreci sonlandırır; bu yüzden aynı deseni önce pgrep -af ile listelemek iyi bir alışkanlıktır. killall Linux’ta ada göre öldürür, ama bazı eski UNIX’lerde (Solaris) gerçekten “tüm süreçleri” öldürür; karışık ortamlarda dikkat. D durumundaki bir süreç kill -9’a da hemen yanıt vermez; G/Ç tamamlanmalıdır.</aside>
+</section>

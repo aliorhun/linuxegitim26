@@ -1,0 +1,36 @@
+<section id="top">
+<div class="mark"></div>
+<p class="eyebrow">top · Canlı izleme</p>
+<h2>top’un ilk beş satırı bir özet rapordur</h2>
+<div class="term rise d1">
+<p>top - 10:15:32 up 12 days,  3 users,  load average: <span class="pr">0.52, 0.61, 0.70</span></p>
+<p>Tasks: 214 total,   1 running, 213 sleeping,   0 stopped,   <span class="pr">0 zombie</span></p>
+<p>%Cpu(s):  6.2 us,  1.3 sy,  0.0 ni, 91.8 id,  <span class="pr">0.5 wa</span>,  0.0 hi,  0.2 si,  <span class="pr">0.0 st</span></p>
+<p>MiB Mem :  15890.4 total,   2140.2 free,   6021.7 used,   7728.5 buff/cache</p>
+<p>MiB Swap:   4096.0 total,   4096.0 free,      0.0 used.   <span class="pr">9531.6 avail Mem</span></p>
+</div>
+<div class="grid2" style="margin-top:32px;">
+<div class="rise d2">
+<table class="tight">
+<tr><th style="width:240px;">Değer</th><th>Anlamı</th></tr>
+<tr><td class="m">load average</td><td>1, 5, 15 dk; CPU sayısıyla karşılaştırın</td></tr>
+<tr><td class="m">us · sy · ni</td><td>Kullanıcı · çekirdek · düşük öncelikli</td></tr>
+<tr><td class="m">wa</td><td>Disk veya ağ G/Ç bekleme</td></tr>
+<tr><td class="m">st</td><td>Sanal makinede hipervizörün çaldığı süre</td></tr>
+<tr><td class="m">avail Mem</td><td>Gerçekte kullanılabilir bellek</td></tr>
+</table>
+</div>
+<div class="rise d3">
+<table class="tight">
+<tr><th style="width:240px;">Tuş</th><th>İşlev</th></tr>
+<tr><td class="m">P · M · T</td><td>CPU · bellek · süreye göre sırala</td></tr>
+<tr><td class="m">1 · c · H</td><td>CPU’ları ayır · tam komut · iş parçacıkları</td></tr>
+<tr><td class="m">u · o</td><td>Kullanıcıya göre · koşula göre süz</td></tr>
+<tr><td class="m">k · r</td><td>Sinyal gönder · öncelik değiştir</td></tr>
+<tr><td class="m">top -b -n 1</td><td>Betik ve log için tek seferlik çıktı</td></tr>
+</table>
+</div>
+</div>
+<div class="foot"><p>Modül 5 · Süreç Yönetimi</p><p>LPIC-1 · 103.5 · 103.6 · LPIC-2 · 200.1</p></div>
+<aside>Sık yanlış yorum: “free” sütunu düşük diye bellek bitti sanmak. Linux boş belleği disk önbelleği (buff/cache) olarak kullanır ve gerektiğinde geri verir; gerçek ölçüt “avail Mem”dir (free -h’de “available”). Load average tek başına anlamsızdır: 4 çekirdekli makinede 4.0 tam doluluk, 16 çekirdekte düşük yüktür (nproc ile çekirdek sayısını görün). Yüksek wa, CPU’nun boşta ama G/Ç beklediğini gösterir; darboğaz disk veya ağdır. Sanal makinede yüksek st, hipervizörün aşırı yüklendiğine işaret eder. Ayrıntılı performans analizi Modül 12’de.</aside>
+</section>

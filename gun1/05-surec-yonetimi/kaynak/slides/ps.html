@@ -1,0 +1,18 @@
+<section id="ps">
+<div class="mark"></div>
+<p class="eyebrow">ps · Anlık görüntü</p>
+<h2>ps’in iki dili ve en kullanışlı biçimleri</h2>
+<table class="tight rise d1">
+<tr><th style="width:600px;">Komut</th><th>Ne gösterir?</th></tr>
+<tr><td class="m">ps aux</td><td>BSD stili: tüm süreçler, %CPU, %MEM, RSS, STAT</td></tr>
+<tr><td class="m">ps -ef</td><td>UNIX stili: UID, PID, PPID, başlangıç zamanı, komut</td></tr>
+<tr><td class="m">ps -eo pid,user,ni,stat,etime,cmd</td><td>Yalnızca istediğiniz sütunlar</td></tr>
+<tr><td class="m">ps -u ali · ps -C nginx</td><td>Bir kullanıcının · bir komutun süreçleri</td></tr>
+<tr><td class="m">ps -p 812 -o pid,etime,args</td><td>Tek bir süreç</td></tr>
+<tr><td class="m">ps -ef --forest · ps axjf</td><td>Ebeveyn–çocuk ağacı</td></tr>
+<tr><td class="m">ps -eLf</td><td>İş parçacıkları (thread)</td></tr>
+<tr><td class="m">--sort=-%mem</td><td>Sıralama: - azalan, + artan</td></tr>
+</table>
+<div class="foot"><p>Modül 5 · Süreç Yönetimi</p><p>LPIC-1 · 103.5</p></div>
+<aside>ps tarihsel olarak iki sözdizimini birlikte destekler: tiresiz BSD seçenekleri (aux) ve tireli UNIX seçenekleri (-ef). “ps -aux” yazmak teknik olarak farklı bir anlam taşır (x adlı kullanıcının süreçleri) ve uyarı üretebilir; doğrusu ps aux. ps bir anlık görüntüdür; sürekli izleme için top/htop veya watch -n 2 'ps -eo …' kullanılır. etime sütunu sürecin ne kadar süredir çalıştığını gösterir: “bu servis en son ne zaman yeniden başladı?” sorusunun hızlı cevabıdır.</aside>
+</section>

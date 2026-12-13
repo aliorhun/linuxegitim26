@@ -1,0 +1,35 @@
+<section id="pam-stack">
+<div class="mark"></div>
+<p class="eyebrow">PAM · Yığın</p>
+<h2>Dört aşama, beş karar kuralı</h2>
+<div class="grid2">
+<div class="rise d1">
+<table class="tight">
+<tr><th style="width:220px;">Tür</th><th>Sorusu</th></tr>
+<tr><td class="m">auth</td><td>Kimlik kanıtlandı mı? Parola, OTP, anahtar</td></tr>
+<tr><td class="m">account</td><td>Şu an girebilir mi? Süre, saat, grup</td></tr>
+<tr><td class="m">password</td><td>Parola değişimi ve kalite kuralları</td></tr>
+<tr><td class="m">session</td><td>Oturumu hazırla: ev dizini, limitler, log</td></tr>
+</table>
+</div>
+<div class="rise d2">
+<table class="tight">
+<tr><th style="width:220px;">Kural</th><th>Anlamı</th></tr>
+<tr><td class="m">required</td><td>Başarısızsa sonuç olumsuz; yığın sürer</td></tr>
+<tr><td class="m">requisite</td><td>Başarısızsa hemen durur</td></tr>
+<tr><td class="m">sufficient</td><td>Başarılıysa (önceki hata yoksa) yeter</td></tr>
+<tr><td class="m">optional</td><td>Yalnız tek modülse önemli</td></tr>
+<tr><td class="m">include</td><td>Başka bir dosyanın yığınını ekle</td></tr>
+</table>
+</div>
+</div>
+<div class="term rise d3" style="margin-top:32px;">
+<p><span class="c"># tür       kural       modül                  seçenekler</span></p>
+<p>auth       required    pam_faillock.so        preauth</p>
+<p>auth       sufficient  pam_unix.so            try_first_pass</p>
+<p>auth       sufficient  pam_sss.so             use_first_pass</p>
+<p>session    optional    pam_mkhomedir.so       umask=0077</p>
+</div>
+<div class="foot"><p>Modül 4 · Kullanıcılar, Gruplar, İzinler ve Kimlik</p><p>LPIC-2 · 210.2</p></div>
+<aside>Yığın yukarıdan aşağı okunur. Örnekte önce başarısız deneme sayacı (pam_faillock) çalışır, sonra yerel parola (pam_unix), o tutmazsa SSSD (pam_sss) denenir; ilk başarılı “sufficient” modül yeterlidir. session aşamasındaki pam_mkhomedir domain kullanıcısının ev dizinini ilk girişte oluşturur. requisite’in required’dan farkı: requisite başarısız olduğunda saldırgana sonraki modüller hakkında bilgi vermeden hemen döner. Gerçek dosyalar dağıtıma göre çok daha uzundur; elle değil araçla yönetilir (sonraki slaytlar).</aside>
+</section>

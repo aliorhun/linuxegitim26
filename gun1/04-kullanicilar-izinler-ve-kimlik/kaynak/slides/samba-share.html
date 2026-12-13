@@ -1,0 +1,31 @@
+<section id="samba-share">
+<div class="mark"></div>
+<p class="eyebrow">Samba · Paylaşım yapısı</p>
+<h2>Bir paylaşımda üç izin katmanı</h2>
+<div class="row" style="gap:48px;">
+<div class="term rise d1" style="width:880px;">
+<p><span class="c"># /etc/samba/smb.conf</span></p>
+<p>[proje]</p>
+<p>   path = /srv/samba/proje</p>
+<p>   valid users = @"ORNEK\proje-ekibi"</p>
+<p>   read only = no</p>
+<p>   create mask = 0660</p>
+<p>   directory mask = 2770</p>
+<p>   vfs objects = acl_xattr</p>
+<p>   inherit acls = yes</p>
+<p> </p>
+<p><span class="pr">#</span> testparm -s</p>
+<p><span class="pr">#</span> smbcontrol all reload-config</p>
+<p><span class="pr">$</span> smbclient //fs01/proje -U ali</p>
+<p><span class="pr">#</span> smbstatus</p>
+</div>
+<div class="col" style="width:736px;gap:8px;">
+<div style="padding:20px 32px;" class="lay sc rise d2"><h3 style="width:240px;">1 · Paylaşım</h3><p>valid users, read only: kim bağlanabilir?</p></div>
+<div style="padding:20px 32px;" class="lay k rise d3"><h3 style="width:240px;">2 · Dosya sistemi</h3><p>POSIX izinleri, SGID, ACL: kim neyi yapabilir?</p></div>
+<div style="padding:20px 32px;" class="lay u rise d4"><h3 style="width:240px;">3 · MAC</h3><p>SELinux bağlamı (samba_share_t): Modül 10</p></div>
+<p class="rise d5" style="margin-top:16px;font-weight:600;">Etkin yetki, üç katmanın kesişimidir: en kısıtlayıcı olan kazanır.</p>
+</div>
+</div>
+<div class="foot"><p>Modül 4 · Kullanıcılar, Gruplar, İzinler ve Kimlik</p><p>LPIC-2 · 209.1</p></div>
+<aside>En sık yapılan hata, yetkiyi yalnızca smb.conf’ta verip dosya sisteminde vermemek (veya tersi). directory mask = 2770, Modül 4’ün başındaki SGID’li ekip dizini desenidir. vfs_acl_xattr, Windows istemcilerin Özellikler › Güvenlik sekmesinden ayarladığı NT ACL’yi security.NTACL genişletilmiş özniteliğinde saklar; böylece Windows’un ayrıntılı izin modeli Linux dosya sistemini değiştirmeden korunur. testparm yapılandırmayı doğrular ve etkin değerleri gösterir; smbstatus bağlı kullanıcıları ve kilitli dosyaları listeler. Güvenlik duvarı (445/tcp) ve SELinux ayarları 2. Gün’de.</aside>
+</section>

@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Linux Eğitimi 1.4 - Kullanıcılar, Gruplar, İzinler ve Kimlik Yönetimi</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{
+  --navy:#0B1F3A;
+  --navy2:#15305A;
+  --ink:#0B1F3A;
+  --light:#F5F6F8;
+  --light2:#E8EDF4;
+  --card:#FCFCFD;
+  --red:#C8102E;
+  --red-l:#FF5C6A;
+  --blue:#1F5FAD;
+  --body:#3E4C5F;
+  --body-d:#B8C5D6;
+  --muted:#5D6B80;
+  --line:#D5DCE6;
+  --term:#0A1628;
+  --code:#E6EDF5;
+  --cmt:#8FA3BC;
+}
+
+section{padding:128px 128px 160px;background:var(--light);color:var(--ink);font-family:'Inter',Arial,sans-serif;display:flex;flex-direction:column;}
+section.dark{background:var(--navy);color:var(--light);}
+section.accent{background:var(--red);color:var(--light);}
+
+h1{font-family:'Space Grotesk',Arial,sans-serif;font-weight:700;font-size:96px;line-height:1.05;margin:0;color:var(--light);}
+h2{font-family:'Space Grotesk',Arial,sans-serif;font-weight:700;font-size:64px;line-height:1.1;margin:0 0 40px;color:var(--navy);}
+section.dark h2,section.accent h2{color:var(--light);}
+h3{font-family:'Space Grotesk',Arial,sans-serif;font-weight:700;font-size:30px;line-height:1.25;margin:0 0 12px;color:var(--navy);}
+section.dark h3,section.accent h3{color:var(--light);}
+p{margin:0;font-size:24px;line-height:1.45;color:var(--body);}
+section.dark p{color:var(--body-d);}
+section.accent p{color:var(--light);}
+
+.eyebrow{font-size:24px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--red);margin:0 0 16px;}
+section.dark .eyebrow{color:var(--red-l);}
+section.accent .eyebrow{color:var(--light);}
+.lead{font-size:30px;line-height:1.45;color:var(--body);}
+section.dark .lead{color:var(--body-d);}
+section.accent .lead{color:var(--light);}
+
+.mark{position:absolute;left:0;top:128px;width:16px;height:104px;background:var(--red);}
+section.dark .mark{background:var(--red-l);}
+
+.foot{position:absolute;left:128px;bottom:64px;width:1664px;display:flex;justify-content:space-between;align-items:center;}
+.foot p{font-size:24px;color:var(--muted);}
+section.dark .foot p{color:var(--cmt);}
+section.accent .foot p{color:var(--light);}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:32px;}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:32px;}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;}
+.row{display:flex;gap:32px;}
+.col{display:flex;flex-direction:column;gap:20px;}
+.card{background:var(--card);border-top:6px solid var(--navy);padding:32px;}
+.card.red{border-top-color:var(--red);}
+.card.blue{border-top-color:var(--blue);}
+section.dark .card{background:var(--navy2);border-top-color:var(--red-l);}
+.tag{font-family:'JetBrains Mono',monospace;font-size:24px;font-weight:600;color:var(--blue);margin:0 0 8px;}
+section.dark .tag{color:var(--red-l);}
+.chip{display:inline-block;border:2px solid var(--cmt);padding:8px 20px;border-radius:40px;}
+.chip p{font-size:24px;color:var(--code);}
+
+table{border-collapse:collapse;width:100%;}
+th{background:var(--navy);color:var(--light);font-family:'Inter',Arial,sans-serif;font-weight:600;font-size:24px;text-align:left;padding:14px 20px;}
+td{font-size:24px;line-height:1.35;color:var(--body);padding:12px 20px;border-bottom:2px solid var(--line);vertical-align:top;}
+td.m{font-family:'JetBrains Mono',monospace;color:var(--navy);font-weight:600;}
+td.k{font-weight:700;color:var(--navy);}
+
+.term{background:var(--term);padding:28px 36px;border-radius:12px;border-left:6px solid var(--red);}
+.term p{font-family:'JetBrains Mono',monospace;font-size:24px;line-height:1.55;color:var(--code);}
+section.dark .term p,section.accent .term p{color:var(--code);}
+.term .c{color:var(--cmt);}
+.term .pr{color:var(--red-l);}
+.mono{font-family:'JetBrains Mono',monospace;}
+
+.big{font-family:'Space Grotesk',Arial,sans-serif;font-weight:700;font-size:96px;line-height:1;margin:0 0 12px;color:var(--light);}
+.bigd{font-family:'Space Grotesk',Arial,sans-serif;font-weight:700;font-size:96px;line-height:1;margin:0 0 12px;color:var(--red);}
+
+.lay{display:flex;align-items:center;gap:40px;padding:18px 32px;}
+.lay h3{width:400px;margin:0;}
+.lay.u{background:var(--light2);}
+.lay.sc{background:var(--red);padding:12px 32px;}
+.lay.sc h3,.lay.sc p{color:var(--light);}
+.lay.k{background:var(--navy);}
+.lay.k h3{color:var(--light);}
+.lay.k p{color:var(--body-d);}
+.lay.hw{background:var(--term);}
+.lay.hw h3{color:var(--light);}
+.lay.hw p{color:var(--body-d);}
+
+.q{display:flex;gap:24px;align-items:flex-start;padding:16px 0;border-bottom:2px solid var(--line);}
+.qn{font-family:'Space Grotesk',Arial,sans-serif;font-weight:700;font-size:40px;line-height:1;color:var(--red);width:64px;}
+
+@keyframes rise{from{opacity:0;transform:translateY(24px);}to{opacity:1;transform:none;}}
+.rise{animation:rise 0.5s ease-out both;}
+.d1{animation-delay:0.1s;}
+.d2{animation-delay:0.2s;}
+.d3{animation-delay:0.3s;}
+.d4{animation-delay:0.4s;}
+.d5{animation-delay:0.5s;}
+.d6{animation-delay:0.6s;}
+
+table.tight td{padding:9px 20px;}
+table.tight th{padding:12px 20px;}
+
+
+html,body{margin:0;height:100%;background:#05101F;overflow:hidden;}
+.stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center center;}
+.stage section{position:absolute;inset:0;width:1920px;height:1080px;box-sizing:border-box;overflow:hidden;display:none !important;}
+.stage section.active{display:flex !important;}
+.stage section aside{display:none;}
+x-shape{display:block;flex:none;}
+x-shape[kind="arrow-right"]{clip-path:polygon(0 30%,62% 30%,62% 0,100% 50%,62% 100%,62% 70%,0 70%);}
+.ui{position:fixed;right:16px;bottom:12px;font:14px Inter,Arial,sans-serif;color:#8FA3BC;z-index:10;user-select:none;}
+.notes{position:fixed;left:0;right:0;bottom:0;max-height:38%;overflow:auto;background:rgba(10,22,40,.96);color:#E6EDF5;
+  font:18px/1.5 Inter,Arial,sans-serif;padding:20px 28px;white-space:pre-line;display:none;z-index:9;border-top:3px solid #C8102E;}
+.notes.on{display:block;}
+@page{size:1920px 1080px;margin:0;}
+@media print{
+  html,body{overflow:visible;height:auto;background:none;}
+  .stage{position:static;transform:none !important;width:auto;height:auto;}
+  .stage section{position:relative;display:flex !important;page-break-after:always;break-after:page;}
+  .ui,.notes{display:none !important;}
+  *{animation:none !important;}
+}
+
+</style>
+</head>
+<body>
+<div class="stage">
+<section id="cover" class="dark" style="justify-content:center;">
+<div class="mark" style="top:300px;height:380px;"></div>
+<p class="eyebrow rise">Orta–İleri Seviye Linux Eğitimi · 1. Gün · Modül 4</p>
+<h1 class="rise d1">Kullanıcılar, Gruplar, İzinler ve Kimlik Yönetimi</h1>
+<p class="lead rise d2" style="margin-top:32px;width:1400px;">Yerel hesaplardan domaine: izinler ve özel bitler, ACL ve Windows karşılaştırması, sudoers, PAM ve MFA, SSSD ve winbind, Samba paylaşımları ve Samba AD DC</p>
+<div class="row rise d3" style="margin-top:64px;gap:20px;">
+<div class="chip"><p>LPIC-1 · 104.5 · 107.1 · 110.1</p></div>
+<div class="chip"><p>LPIC-2 · 209.1 · 210.2 · 210.3</p></div>
+<div class="chip"><p>LPIC-3 · 300 ön bakış</p></div>
+</div>
+<div class="foot"><p>Linux Eğitimi · Gün 1: Sistemi Derinlemesine Tanımak ve Yönetmek</p><p>Modül 4 / 7</p></div>
+<aside>Bu modül iki katmanlı: önce tek bir makinedeki kimlik ve yetki modelini (kullanıcı, grup, izin, ACL, sudo) sağlamlaştırıyoruz, sonra aynı modeli kurumsal ölçeğe taşıyoruz (PAM, SSSD/winbind ile domain, Samba). Ana mesaj: Linux’un izin modeli bilinçli olarak basittir; karmaşıklık gerektiğinde merkezi kimlik ve ACL ile, kontrollü biçimde eklenir.</aside>
+</section>
+
+<section id="lpic">
+<div class="mark"></div>
+<p class="eyebrow">Sertifikasyon eşleşmesi</p>
+<h2>Bu modülün LPIC karşılıkları</h2>
+<table class="tight">
+<tr><th>Bu modülde</th><th>LPIC hedefi</th><th>Derinlik</th></tr>
+<tr><td class="k">Kullanıcı ve grup yönetimi, passwd ve shadow</td><td class="m">LPIC-1 107.1</td><td>Derin</td></tr>
+<tr><td class="k">İzinler, SUID/SGID/sticky bit, umask</td><td class="m">LPIC-1 104.5</td><td>Derin</td></tr>
+<tr><td class="k">SUID denetimi, sudo ve sudoers</td><td class="m">LPIC-1 110.1</td><td>Derin</td></tr>
+<tr><td class="k">POSIX ACL, Windows ACL karşılaştırması</td><td class="m">LPIC-3 300</td><td>Uygulamalı</td></tr>
+<tr><td class="k">PAM ile oturum açma, MFA</td><td class="m">LPIC-2 210.2</td><td>Derin</td></tr>
+<tr><td class="k">LDAP istemcisi, SSSD</td><td class="m">LPIC-2 210.3</td><td>Uygulamalı</td></tr>
+<tr><td class="k">Domaine alma: realmd, SSSD, winbind</td><td class="m">LPIC-3 300</td><td>Uygulamalı</td></tr>
+<tr><td class="k">Samba dosya paylaşımı</td><td class="m">LPIC-2 209.1</td><td>Uygulamalı</td></tr>
+<tr><td class="k">Samba AD DC</td><td class="m">LPIC-3 300</td><td>Ön bakış</td></tr>
+</table>
+<div class="foot"><p>Modül 4 · Kullanıcılar, Gruplar, İzinler ve Kimlik</p><p>LPIC-3 300: Mixed Environments</p></div>
+<aside>LPIC-2 202 sınavının 209 (dosya paylaşımı) ve 210 (ağ istemci yönetimi: PAM, LDAP istemcisi) konuları bu modülün ikinci yarısıyla örtüşür. Domain üyeliği, SSSD/winbind ve Samba AD DC ise LPIC-3 300 Mixed Environments sertifikasının ana konusudur; burada uygulamalı bir ön bakış yapıyoruz. SSH ve SELinux tarafındaki sıkılaştırma Modül 10’da.</aside>
+</section>
+
+<section id="identity">
+<div class="mark"></div>
+<p class="eyebrow">Kullanıcı ve grup</p>
+<h2>Bir kimlik, dört dosya</h2>
+<p class="tag rise d1">/etc/passwd — herkes okuyabilir</p>
+<div class="row rise d1" style="gap:8px;margin-bottom:28px;">
+<div style="background:var(--navy);padding:14px 18px;width:160px;"><p class="mono" style="color:var(--code);">ali</p><p style="color:var(--body-d);">ad</p></div>
+<div style="background:var(--navy);padding:14px 18px;width:120px;"><p class="mono" style="color:var(--code);">x</p><p style="color:var(--body-d);">parola</p></div>
+<div style="background:var(--red);padding:14px 18px;width:150px;"><p class="mono" style="color:var(--light);">1001</p><p style="color:var(--light);">UID</p></div>
+<div style="background:var(--navy);padding:14px 18px;width:150px;"><p class="mono" style="color:var(--code);">1001</p><p style="color:var(--body-d);">GID</p></div>
+<div style="background:var(--navy);padding:14px 18px;width:300px;"><p class="mono" style="color:var(--code);">Ali Yılmaz</p><p style="color:var(--body-d);">GECOS</p></div>
+<div style="background:var(--navy);padding:14px 18px;width:300px;"><p class="mono" style="color:var(--code);">/home/ali</p><p style="color:var(--body-d);">ev dizini</p></div>
+<div style="background:var(--navy);padding:14px 18px;width:288px;"><p class="mono" style="color:var(--code);">/bin/bash</p><p style="color:var(--body-d);">shell</p></div>
+</div>
+<p class="tag rise d2">/etc/shadow — yalnızca root</p>
+<div class="row rise d2" style="gap:8px;margin-bottom:28px;">
+<div style="background:var(--navy2);padding:14px 18px;width:160px;"><p class="mono" style="color:var(--code);">ali</p><p style="color:var(--body-d);">ad</p></div>
+<div style="background:var(--red);padding:14px 18px;width:420px;"><p class="mono" style="color:var(--light);">$y$j9T$…</p><p style="color:var(--light);">özet: $y$ yescrypt · $6$ SHA-512 · ! kilitli</p></div>
+<div style="background:var(--navy2);padding:14px 18px;width:200px;"><p class="mono" style="color:var(--code);">20435</p><p style="color:var(--body-d);">son değişim</p></div>
+<div style="background:var(--navy2);padding:14px 18px;width:290px;"><p class="mono" style="color:var(--code);">0 : 90 : 7</p><p style="color:var(--body-d);">min · max · uyarı</p></div>
+<div style="background:var(--navy2);padding:14px 18px;width:270px;"><p class="mono" style="color:var(--code);">14 : 20819</p><p style="color:var(--body-d);">pasif · bitiş</p></div>
+<div style="background:var(--navy2);padding:14px 18px;width:276px;"><p class="mono" style="color:var(--code);">(boş)</p><p style="color:var(--body-d);">ayrılmış</p></div>
+</div>
+<div class="grid2 rise d3">
+<div class="card" style="padding:20px 32px;"><p class="mono" style="color:var(--navy);font-weight:600;">/etc/group · /etc/gshadow</p><p>proje:x:2001:ali,ayse — grup adı, GID ve ek üyeler</p></div>
+<div class="card blue" style="padding:20px 32px;"><p class="mono" style="color:var(--navy);font-weight:600;">UID 0 · 1–999 · 1000+</p><p>root · sistem hesapları · kullanıcılar (UID_MIN, login.defs)</p></div>
+</div>
+<div class="foot"><p>Modül 4 · Kullanıcılar, Gruplar, İzinler ve Kimlik</p><p>LPIC-1 · 107.1</p></div>
+<aside>Tarih alanları 1 Ocak 1970’ten bu yana geçen gün sayısıdır (20435 ≈ 13 Aralık 2025). passwd dosyası herkesçe okunur çünkü ls, id gibi araçlar UID → ad çevirisi yapar; parola özeti bu yüzden shadow’a taşınmıştır. Debian 11+ ve Ubuntu’da varsayılan özet algoritması yescrypt ($y$), RHEL ailesinde SHA-512 ($6$). Domain kullanıcıları bu dosyalarda görünmez; getent passwd ali hem yerel hem merkezi kaynakları sorgular — bunu NSS slaytında göreceğiz.</aside>
+</section>
+
+<section id="user-mgmt">
+<div class="mark"></div>
+<p class="eyebrow">Kullanıcı ve grup</p>
+<h2>Yaşam döngüsü komutları</h2>
+<table class="tight rise d1">
+<tr><th style="width:360px;">Görev</th><th>Komut</th></tr>
+<tr><td class="k">Kullanıcı oluştur</td><td class="m">useradd -m -s /bin/bash -c "Ali Yılmaz" ali</td></tr>
+<tr><td class="k">Parola ver</td><td class="m">passwd ali</td></tr>
+<tr><td class="k">Ek gruba ekle</td><td class="m">usermod -aG proje ali   <span style="color:var(--red);font-weight:400;"># -a olmadan diğer gruplar silinir</span></td></tr>
+<tr><td class="k">Kilitle · aç</td><td class="m">usermod -L ali · usermod -U ali</td></tr>
+<tr><td class="k">Parola ve hesap süresi</td><td class="m">chage -M 90 -W 7 -E 2027-06-30 ali · chage -l ali</td></tr>
+<tr><td class="k">Sil (ev diziniyle)</td><td class="m">userdel -r ali</td></tr>
+<tr><td class="k">Grup işlemleri</td><td class="m">groupadd proje · gpasswd -a ali proje · gpasswd -d ali proje</td></tr>
+<tr><td class="k">Kim, hangi gruplarda?</td><td class="m">id ali · getent group proje</td></tr>
+<tr><td class="k">Varsayılanlar</td><td class="m">/etc/login.defs · /etc/default/useradd · /etc/skel/</td></tr>
+</table>
+<div class="foot"><p>Modül 4 · Kullanıcılar, Gruplar, İzinler ve Kimlik</p><p>LPIC-1 · 107.1</p></div>
+<aside>Debian ve Ubuntu’da adduser etkileşimli bir sarmalayıcıdır; RHEL ailesinde adduser, useradd’e bağlantıdır. Grup üyeliği değişikliği kullanıcının mevcut oturumuna yansımaz: yeniden giriş yapması (veya newgrp proje) gerekir. Ayrılan bir çalışanın hesabını hemen silmek yerine önce kilitlemek (usermod -L ve chage -E 0) dosya sahipliği ve denetim izi açısından daha güvenlidir; silinmiş bir UID yeni bir kullanıcıya verilirse eski dosyaların sahibi o olur.</aside>
+</section>
+
+<section id="perms">
+<div class="mark"></div>
+<p class="eyebrow">İzinler</p>
+<h2>rwx dosyada ve dizinde farklı anlam taşır</h2>
+<div class="row" style="gap:48px;">
+<div style="width:960px;" class="rise d1">
+<table>
+<tr><th style="width:120px;"></th><th>Dosyada</th><th>Dizinde</th></tr>
+<tr><td class="m">r · 4</td><td>İçeriği oku</td><td>İçindekileri listele (ls)</td></tr>
+<tr><td class="m">w · 2</td><td>İçeriği değiştir</td><td>Dosya oluştur, sil, yeniden adlandır</td></tr>
+<tr><td class="m">x · 1</td><td>Çalıştır</td><td>İçine gir (cd), dosyalara eriş</td></tr>
+</table>
+<div class="card red" style="padding:24px 32px;margin-top:32px;"><h3>Sürpriz</h3><p>Dizinde w yetkiniz varsa, size ait olmayan, salt-okunur bir dosyayı da silebilirsiniz. Çözüm: sticky bit.</p></div>
+</div>
+<div class="term rise d2" style="width:656px;">
+<p><span class="pr">$</span> ls -l rapor.txt</p>
+<p>-rw-r----- 1 ali proje …</p>
+<p><span class="c">#  sahip grup diğer = 640</span></p>
+<p> </p>
+<p><span class="pr">$</span> chmod 750 betik.sh</p>
+<p><span class="pr">$</span> chmod g+w,o= rapor.txt</p>
+<p><span class="pr">#</span> chown ali:proje rapor.txt</p>
+<p><span class="pr">$</span> chmod -R u=rwX,g=rX,o= proje/</p>
+<p><span class="c"># X: yalnızca dizinlere ve</span></p>
+<p><span class="c">#    zaten çalıştırılabilirlere x</span></p>
+</div>
+</div>
+<div class="foot"><p>Modül 4 · Kullanıcılar, Gruplar, İzinler ve Kimlik</p><p>LPIC-1 · 104.5</p></div>
+<aside>İzin kontrolü sırası: önce sahip mi diye bakılır, eşleşirse yalnızca sahip izinleri uygulanır; sonra grup, sonra diğerleri. Bu yüzden sahibin izni grup izninden düşükse (ör. 470), sahip dosyayı okuyamaz. chmod -R 755 gibi özyinelemeli sayısal kullanım tüm dosyalara çalıştırma izni verir; büyük X bunu önler. Dosya silme yetkisi dosyanın değil, içinde bulunduğu dizinin w iznine bağlıdır.</aside>
+</section>
+
+<section id="special-bits">
+<div class="mark"></div>
+<p class="eyebrow">Özel bitler</p>
+<h2>SUID, SGID ve sticky bit</h2>
+<table class="rise d1">
+<tr><th style="width:200px;">Bit</th><th style="width:150px;">Sayı</th><th>Dosyada</th><th>Dizinde</th><th style="width:420px;">Örnek</th></tr>
+<tr><td class="k">SUID</td><td class="m">4000</td><td>Sahibinin yetkisiyle çalışır</td><td>Etkisi yok</td><td class="m">/usr/bin/passwd<br>-rwsr-xr-x</td></tr>
+<tr><td class="k">SGID</td><td class="m">2000</td><td>Dosyanın grubunun yetkisiyle çalışır</td><td>Yeni dosyalar dizinin grubunu alır</td><td class="m">/srv/proje<br>drwxrws---</td></tr>
+<tr><td class="k">Sticky</td><td class="m">1000</td><td>Linux’ta etkisi yok</td><td>Dosyayı yalnızca sahibi silebilir</td><td class="m">/tmp<br>drwxrwxrwt</td></tr>
+</table>
+<div class="term rise d2" style="margin-top:32px;">
+<p><span class="pr">#</span> chmod 2770 /srv/proje   <span class="c"># ortak proje dizini: grup mirası</span></p>
+<p><span class="pr">#</span> chmod 1777 /srv/paylasim   <span class="c"># herkes yazar, kimse başkasınınkini silemez</span></p>
+<p><span class="pr">$</span> ls -ld /srv/proje   <span class="c"># s/t küçük: bit + x · S/T büyük: bit var ama x yok</span></p>
+</div>
+<div class="foot"><p>Modül 4 · Kullanıcılar, Gruplar, İzinler ve Kimlik</p><p>LPIC-1 · 104.5 · 110.1</p></div>
+<aside>Ekip klasörü deseni: dizine SGID (chmod 2770) ve uygun bir grup verildiğinde ekip üyelerinin oluşturduğu tüm dosyalar otomatik olarak proje grubuna ait olur; bunu umask 002 veya bir sonraki bölümdeki varsayılan ACL ile birleştirirsiniz. Linux, betiklerde (#! ile başlayan dosyalar) SUID bitini yok sayar; SUID yalnızca derlenmiş ikililerde çalışır. Büyük S veya T görürseniz bit ayarlı ama ilgili x izni eksik demektir — çoğu zaman bir hata işaretidir.</aside>
+</section>
+
+<section id="suid-audit" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Özel bitler · Güvenlik denetimi</p>
+<h2>Her SUID dosya potansiyel bir root kapısıdır</h2>
+<div class="row" style="gap:48px;">
+<div class="term rise d1" style="width:960px;">
+<p><span class="c"># SUID ve SGID ikilileri</span></p>
+<p><span class="pr">#</span> find / -xdev -type f \( -perm -4000 \</p>
+<p>    -o -perm -2000 \) -ls 2&gt;/dev/null</p>
+<p> </p>
+<p><span class="c"># referansla karşılaştır</span></p>
+<p><span class="pr">#</span> find / -xdev -perm -4000 -type f \</p>
+<p>    2&gt;/dev/null | sort &gt; suid-bugun.txt</p>
+<p><span class="pr">#</span> diff suid-referans.txt suid-bugun.txt</p>
+<p> </p>
+<p><span class="c"># SUID yerine yetenek (capability)</span></p>
+<p><span class="pr">#</span> getcap -r /usr/bin 2&gt;/dev/null</p>
+</div>
+<div class="col" style="width:656px;gap:20px;">
+<div class="card rise d2" style="padding:24px 32px;"><h3>Kabuk açan SUID</h3><p>find, vim, less gibi programlara SUID vermek, herkese root kabuğu vermektir.</p></div>
+<div class="card rise d3" style="padding:24px 32px;"><h3>Yetenekler</h3><p>Tüm root yerine tek yetki: ping için cap_net_raw gibi.</p></div>
+<div class="card rise d4" style="padding:24px 32px;"><h3>nosuid</h3><p>/home, /tmp, /var gibi bölümlerde SUID’i bağlama seçeneğiyle etkisiz kılın (Modül 2).</p></div>
+</div>
+</div>
+<div class="foot"><p>Modül 4 · Kullanıcılar, Gruplar, İzinler ve Kimlik</p><p>LPIC-1 · 110.1 · 104.5</p></div>
+<aside>Modül 1’deki Looney Tunables (CVE-2023-4911) örneği, saldırganın sistemde zaten bulunan SUID ikilileri üzerinden root olabildiğini gösterdi: SUID listesi ne kadar kısaysa saldırı yüzeyi o kadar küçüktür. GTFOBins projesi hangi yaygın programların SUID veya sudo ile verildiğinde yetki yükseltmeye izin verdiğini listeler; denetim sırasında başvuru kaynağı olarak kullanılır. Referans liste kurulumdan hemen sonra alınmalı ve değişiklikler düzenli olarak karşılaştırılmalıdır (AIDE gibi bütünlük araçları bunu otomatik yapar, Modül 10).</aside>
+</section>
+
+<section id="umask">
+<div class="mark"></div>
+<p class="eyebrow">Varsayılan izinler</p>
+<h2>umask: yeni dosyadan hangi izinler çıkarılır?</h2>
+<div class="row" style="gap:48px;">
+<div style="width:1000px;" class="rise d1">
+<table>
+<tr><th style="width:200px;">umask</th><th>Dosya (666’dan)</th><th>Dizin (777’den)</th><th style="width:330px;">Kullanım</th></tr>
+<tr><td class="m">022</td><td class="m">644 rw-r--r--</td><td class="m">755 rwxr-xr-x</td><td>Yaygın varsayılan</td></tr>
+<tr><td class="m">002</td><td class="m">664 rw-rw-r--</td><td class="m">775 rwxrwxr-x</td><td>Ekip çalışması</td></tr>
+<tr><td class="m">027</td><td class="m">640 rw-r-----</td><td class="m">750 rwxr-x---</td><td>CIS önerisi</td></tr>
+<tr><td class="m">077</td><td class="m">600 rw-------</td><td class="m">700 rwx------</td><td>Gizli veri</td></tr>
+</table>
+</div>
+<div class="col" style="width:616px;gap:20px;">
+<div class="card rise d2" style="padding:24px 32px;"><h3>Nereden gelir?</h3><p class="mono" style="color:var(--navy);">/etc/login.defs (UMASK)<br>/etc/profile · ~/.bashrc<br>systemd: UMask=0027</p></div>
+<div class="term rise d3">
+<p><span class="pr">$</span> umask · umask -S</p>
+<p><span class="pr">$</span> umask 027</p>
+</div>
+</div>
+</div>
+<div class="foot"><p>Modül 4 · Kullanıcılar, Gruplar, İzinler ve Kimlik</p><p>LPIC-1 · 104.5</p></div>
+<aside>umask bir çıkarma değil, maskedir: umask’taki bitler başlangıç izninden kapatılır. Dosyalar hiçbir zaman varsayılan olarak çalıştırma izniyle oluşmaz; başlangıç noktası 666’dır. CIS benchmark’ları kullanıcılar için 027 veya daha sıkı umask önerir. Servisler kendi umask’larını systemd unit dosyasındaki UMask= ile alır, kullanıcı ayarlarından etkilenmez — bunu Modül 6’da göreceğiz. Bir dosyanın izinleri yalnızca oluşturulduğu anda umask’tan etkilenir; sonradan değişmez.</aside>
+</section>
+
+<section id="acl">
+<div class="mark"></div>
+<p class="eyebrow">ACL · POSIX erişim listeleri</p>
+<h2>Sahip-grup-diğerleri yetmediğinde</h2>
+<div class="row" style="gap:48px;">
+<div class="term rise d1" style="width:860px;">
+<p><span class="pr">$</span> getfacl /srv/proje</p>
+<p><span class="c"># file: srv/proje</span></p>
+<p><span class="c"># owner: ali   group: proje</span></p>
+<p>user::rwx</p>
+<p>user:ayse:rwx            <span class="c"># adlı kullanıcı</span></p>
+<p>group::rwx</p>
+<p>group:denetim:r-x        <span class="c"># adlı grup</span></p>
+<p><span class="pr">mask::rwx</span>                <span class="c"># tavan</span></p>
+<p>other::---</p>
+<p>default:group:denetim:r-x <span class="c"># miras</span></p>
+</div>
+<div class="col" style="width:756px;gap:20px;">
+<div class="card red rise d2" style="padding:24px 32px;"><h3>mask</h3><p>Adlı kullanıcı, adlı grup ve sahip grup için üst sınır. chmod g=… mask’ı değiştirir.</p></div>
+<div class="card blue rise d3" style="padding:24px 32px;"><h3>Varsayılan (default) ACL</h3><p>Yalnızca dizinlerde; içinde oluşan yeni dosyalara oluşturulurken kopyalanır.</p></div>
+<div class="card rise d4" style="padding:24px 32px;"><h3>Görünürlük</h3><p>ls -l çıktısında izinlerin sonundaki + işareti ACL olduğunu gösterir.</p></div>
+</div>
+</div>
+<div class="foot"><p>Modül 4 · Kullanıcılar, Gruplar, İzinler ve Kimlik</p><p>LPIC-3 · 300 · LPIC-1 · 104.5</p></div>
+<aside>POSIX ACL’ler 1990’larda POSIX.1e taslağı olarak tasarlandı; taslak hiçbir zaman resmî standart olmadı ama Linux, ext4, XFS ve Btrfs’te bu modeli varsayılan olarak destekler. ACL bir dosyanın sahip/grup/diğer modelini genişletir ama değiştirmez: ilk üç satır (user::, group::, other::) klasik izinlerin aynısıdır. Erişim kontrolü sırası: sahip → adlı kullanıcı → gruplar (sahip grup ve adlı gruplar, mask ile sınırlı) → diğerleri.</aside>
+</section>
+
+<section id="acl-practice">
+<div class="mark"></div>
+<p class="eyebrow">ACL · Sahada</p>
+<h2>Ekip dizinine denetçi erişimi</h2>
+<div class="row" style="gap:48px;">
+<div class="term rise d1" style="width:1056px;">
+<p><span class="c"># mevcut içeriğe salt-okunur erişim</span></p>
+<p><span class="pr">#</span> setfacl -R -m g:denetim:rX /srv/proje</p>
+<p><span class="c"># bundan sonra oluşacaklara da (varsayılan ACL)</span></p>
+<p><span class="pr">#</span> setfacl -d -m g:denetim:rX /srv/proje</p>
+<p><span class="c"># tek kullanıcıya tek dosyada yazma</span></p>
+<p><span class="pr">#</span> setfacl -m u:ayse:rw rapor.ods</p>
+<p><span class="c"># kaydı kaldır · tüm ACL’yi kaldır</span></p>
+<p><span class="pr">#</span> setfacl -x u:ayse rapor.ods · setfacl -b rapor.ods</p>
+<p><span class="c"># yedekle ve geri yükle</span></p>
+<p><span class="pr">#</span> getfacl -R /srv/proje &gt; proje.acl</p>
+<p><span class="pr">#</span> setfacl --restore=proje.acl</p>
+</div>
+<div class="col" style="width:560px;gap:20px;">
+<div class="card rise d2" style="padding:24px 32px;"><h3>Taşıyan araçlar</h3><p class="mono" style="color:var(--navy);">cp -a · tar --acls · rsync -A</p></div>
+<div class="card red rise d3" style="padding:24px 32px;"><h3>Ölçülü kullanın</h3><p>Her dosyada farklı ACL, denetlenemeyen bir yapı demektir. Önce grup + SGID, gerekirse ACL.</p></div>
+</div>
+</div>
+<div class="foot"><p>Modül 4 · Kullanıcılar, Gruplar, İzinler ve Kimlik</p><p>LPIC-3 · 300</p></div>
+<aside>X (büyük) yalnızca dizinlere ve zaten çalıştırılabilir dosyalara x verir; denetçi dizinlere girebilir ama sıradan dosyaları çalıştıramaz. Yedekleme ve taşıma araçlarının ACL’leri korumadığı durumlar sık görülür: eski tar sürümleri, --acls bayrağı unutulmuş rsync, ACL desteklemeyen bir dosya sistemine kopyalama. Önerilen tasarım sırası: önce doğru grup ve SGID’li dizin, sonra gerekiyorsa birkaç dizin düzeyinde ACL; dosya bazında ACL istisna olmalıdır.</aside>
+</section>
+
+<section id="win-vs-linux">
+<div class="mark"></div>
+<p class="eyebrow">ACL · Karşılaştırma</p>
+<h2>Linux POSIX ACL ve Windows NTFS ACL</h2>
+<table class="tight rise d1">
+<tr><th style="width:280px;"></th><th>Linux POSIX ACL</th><th>Windows NTFS ACL</th></tr>
+<tr><td class="k">Kimlik</td><td>UID / GID — sayı</td><td>SID — S-1-5-21-…</td></tr>
+<tr><td class="k">İzinler</td><td>r · w · x</td><td>13 ayrıntılı izin: silme, sahiplik alma, öznitelik yazma…</td></tr>
+<tr><td class="k">Reddetme</td><td>Yok; yalnızca izin verilir</td><td>Açık “deny” kayıtları; izinlerden önce değerlendirilir</td></tr>
+<tr><td class="k">Kalıtım</td><td>Varsayılan ACL; oluşturma anında kopyalanır</td><td>Canlı kalıtım; üst dizindeki değişiklik alta yayılır</td></tr>
+<tr><td class="k">Değerlendirme</td><td>Sabit sıra: sahip → adlı → grup → diğer</td><td>Kayıt sırası önemli (kanonik sıra)</td></tr>
+<tr><td class="k">Denetim kaydı</td><td>Ayrı sistem: auditd</td><td>ACL’nin parçası: SACL</td></tr>
+<tr><td class="k">Araçlar</td><td class="m">getfacl · setfacl</td><td class="m">icacls · Get-Acl · Set-Acl</td></tr>
+<tr><td class="k">Sonuç</td><td><b>Basit ve öngörülebilir</b></td><td><b>Esnek ama hataya açık</b></td></tr>
+</table>
+<div class="foot"><p>Modül 4 · Kullanıcılar, Gruplar, İzinler ve Kimlik</p><p>LPIC-3 · 300</p></div>
+<aside>Windows modelinin gücü ayrıntıda ve canlı kalıtımda; zayıflığı da orada: kırık kalıtım, unutulmuş deny kayıtları ve “etkin izin” hesaplamasının zorluğu kurumsal dosya sunucularında en sık görülen yetki sorunlarıdır. Linux modelinde etkin izin her zaman birkaç satırdan hesaplanabilir. Karma ortamda iki model Samba üzerinde buluşur: Windows istemciler NT ACL görür ve düzenler, Samba bunları POSIX izinlerine eşler veya genişletilmiş öznitelikte saklar (acl_xattr) — Samba bölümünde göreceğiz.</aside>
+</section>
+
+<section id="richacl" class="accent">
+<p class="eyebrow">Varsayılanda olmayan modeller</p>
+<h2>Basitlik bir özelliktir</h2>
+<div class="grid3" style="gap:48px;">
+<div class="rise d1">
+<p class="big" style="font-size:64px;">NFSv4 ACL</p>
+<p>Windows’a yakın, reddetme ve ayrıntılı izin içeren model. Linux’ta NFSv4 bağlamalarında nfs4_getfacl ve nfs4_setfacl ile görülür; yerel dosya sistemlerinde yoktur.</p>
+</div>
+<div class="rise d2">
+<p class="big" style="font-size:64px;">richacl</p>
+<p>NFSv4 ACL’i ext4 ve XFS’e taşıma girişimi. Yamalar 2014–2016 arasında defalarca sunuldu, ana çekirdeğe hiç alınmadı.</p>
+</div>
+<div class="rise d3">
+<p class="big" style="font-size:64px;">acl_xattr</p>
+<p>Samba, Windows ACL’ini olduğu gibi bir genişletilmiş öznitelikte saklar; Linux tarafı yine POSIX izinlerini görür.</p>
+</div>
+</div>
+<p class="lead rise d4" style="margin-top:56px;font-weight:600;">Linux çekirdeği basit modeli korudu; karmaşık ACL ihtiyacı protokol katmanında, Samba ve NFS’te çözülür.</p>
+<div class="foot"><p>Modül 4 · Kullanıcılar, Gruplar, İzinler ve Kimlik</p><p>LPIC-3 · 300</p></div>
+<aside>richacl, Andreas Gruenbacher’in NFSv4 ACL’lerini POSIX izin modeliyle uyumlu biçimde yerel dosya sistemlerine getirme çalışmasıydı; dosya sistemi test paketi xfstests sonunda richacl desteğini “Linux’ta destek yok ve olmayacak” notuyla kaldırdı. Eğitimdeki mesaj: karmaşıklık güvenlik açığı üretir. Linux’ta önce sahip/grup/diğer, sonra gerekiyorsa POSIX ACL; Windows benzeri ayrıntı gerekiyorsa bu, Samba paylaşımında Windows istemcilerine sunulur.</aside>
+</section>
+
+<section id="sudoers">
+<div class="mark"></div>
+<p class="eyebrow">sudo · Kim, nerede, kim olarak, neyi?</p>
+<h2>sudoers kuralının dört parçası</h2>
+<div class="row rise d1" style="gap:12px;margin-bottom:36px;">
+<div style="background:var(--navy);padding:20px 24px;width:400px;"><p class="mono" style="color:var(--code);font-size:30px;">%dbadmin</p><p style="color:var(--body-d);">Kim · kullanıcı veya %grup</p></div>
+<div style="background:var(--navy2);padding:20px 24px;width:360px;"><p class="mono" style="color:var(--code);font-size:30px;">db01=</p><p style="color:var(--body-d);">Hangi makinede</p></div>
+<div style="background:var(--navy);padding:20px 24px;width:360px;"><p class="mono" style="color:var(--code);font-size:30px;">(postgres)</p><p style="color:var(--body-d);">Kim olarak</p></div>
+<div style="background:var(--red);padding:20px 24px;width:508px;"><p class="mono" style="color:var(--light);font-size:30px;">/usr/bin/psql</p><p style="color:var(--light);">Hangi komutlar</p></div>
+</div>
+<div class="grid3">
+<div class="card rise d2" style="padding:24px 32px;"><h3>Yalnızca visudo</h3><p>Sözdizimi hatası sudo’yu tümden kilitler; visudo kaydetmeden önce denetler.</p></div>
+<div class="card rise d3" style="padding:24px 32px;"><h3>Drop-in dosyalar</h3><p>/etc/sudoers.d/ altında rol başına bir dosya. Adında nokta olan dosya okunmaz.</p></div>
+<div class="card rise d4" style="padding:24px 32px;"><h3>Yönetici grubu</h3><p>RHEL ailesinde %wheel, Debian ve Ubuntu’da %sudo tam yetkilidir.</p></div>
+</div>
+<div class="foot"><p>Modül 4 · Kullanıcılar, Gruplar, İzinler ve Kimlik</p><p>LPIC-1 · 110.1</p></div>
+<aside>Tam kural: %dbadmin db01=(postgres) /usr/bin/psql — dbadmin grubu, db01 makinesinde, postgres kullanıcısı olarak yalnızca psql çalıştırabilir. Makine alanı, aynı sudoers dosyası birçok sunucuya dağıtıldığında (veya LDAP/SSSD’den geldiğinde) anlam kazanır. Drop-in dosyaları her zaman visudo -f /etc/sudoers.d/dbadmin ile düzenleyin; visudo -c tüm yapılandırmayı doğrular. Bir hata sizi kilitlerse kurtarma yolu Modül 2’deki rescue/rd.break yöntemleridir.</aside>
+</section>
+
+<section id="sudo-practice">
+<div class="mark"></div>
+<p class="eyebrow">sudo · En az yetki</p>
+<h2>İyi ve tehlikeli sudoers kuralları</h2>
+<div class="row" style="gap:48px;">
+<div class="term rise d1" style="width:980px;">
+<p><span class="c"># /etc/sudoers.d/web — visudo -f ile</span></p>
+<p>Cmnd_Alias WEB = /usr/bin/systemctl reload nginx, \</p>
+<p>                  /usr/bin/systemctl restart nginx</p>
+<p>%webops     ALL = (root) WEB</p>
+<p> </p>
+<p><span class="c"># dosyayı root kabuğu vermeden düzenletmek</span></p>
+<p>%webops     ALL = sudoedit /etc/nginx/nginx.conf</p>
+<p> </p>
+<p><span class="c"># parolasız tek bir betik</span></p>
+<p>%yedek      ALL = (root) NOPASSWD: /usr/local/bin/yedek-al</p>
+<p> </p>
+<p>Defaults    use_pty, logfile="/var/log/sudo.log"</p>
+</div>
+<div class="col" style="width:636px;gap:20px;">
+<div class="card red rise d2" style="padding:24px 32px;"><h3>Kabuk sızdıranlar</h3><p>vim, less, find, tar gibi komutlara sudo vermek tam root vermektir.</p></div>
+<div class="card red rise d3" style="padding:24px 32px;"><h3>Joker karakter</h3><p><b class="mono">systemctl * nginx</b> gibi argüman jokerleri beklenmedik argümanlara da izin verir.</p></div>
+<div class="card rise d4" style="padding:24px 32px;"><h3>Kontrol</h3><p><b class="mono">sudo -l</b> · <b class="mono">sudo -l -U ali</b> · <b class="mono">visudo -c</b></p></div>
+</div>
+</div>
+<div class="foot"><p>Modül 4 · Kullanıcılar, Gruplar, İzinler ve Kimlik</p><p>LPIC-1 · 110.1</p></div>
+<aside>sudoedit, dosyanın geçici bir kopyasını kullanıcının kendi yetkisiyle açılan editörde düzenletir ve kaydedince yerine yazar; editörden kabuğa kaçış root kabuğu vermez. Ubuntu 26.04 notu: varsayılan sudo artık Rust ile yeniden yazılmış sudo-rs’tir. Çoğu sudoers dosyası aynen çalışır, ancak sudo-rs komut argümanlarında joker eşleştirmesi yapmaz; bu tür kurallar yükseltmeden sonra eşleşmez. sudo-rs’te env_reset kapatılamaz ve use_pty varsayılan olarak açıktır. Yükseltmeden önce sudoers dosyalarınızı bu açıdan gözden geçirin; özgün sudo hâlâ paket olarak kurulabilir.</aside>
+</section>
+
+<section id="nss-pam" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Oturum açma altyapısı</p>
+<h2>NSS “kim?” sorusunu, PAM “o mu?” sorusunu cevaplar</h2>
+<div class="grid2" style="gap:48px;">
+<div class="col" style="gap:20px;">
+<div class="card rise d1" style="padding:24px 32px;"><p class="tag">NSS · Name Service Switch</p><h3>Kimlik ve bilgi</h3><p>UID ↔ ad, gruplar, ev dizini. ls, id ve ps buraya sorar.</p></div>
+<div class="term rise d2">
+<p><span class="c"># /etc/nsswitch.conf</span></p>
+<p>passwd:  files sss</p>
+<p>group:   files sss</p>
+<p>sudoers: files sss</p>
+<p> </p>
+<p><span class="pr">$</span> getent passwd ali@ornek.local</p>
+</div>
+</div>
+<div class="col" style="gap:20px;">
+<div class="card rise d2" style="padding:24px 32px;"><p class="tag">PAM · Pluggable Authentication Modules</p><h3>Doğrulama ve oturum</h3><p>Parola, MFA, hesap kısıtları, oturum hazırlığı. sshd, login ve sudo buraya sorar.</p></div>
+<div class="term rise d3">
+<p><span class="c"># /etc/pam.d/</span></p>
+<p>sshd · login · sudo · su</p>
+<p>system-auth       <span class="c"># RHEL</span></p>
+<p>common-auth       <span class="c"># Debian</span></p>
+<p> </p>
+<p><span class="pr">$</span> ldd /usr/sbin/sshd | grep pam</p>
+</div>
+</div>
+</div>
+<div class="foot"><p>Modül 4 · Kullanıcılar, Gruplar, İzinler ve Kimlik</p><p>LPIC-2 · 210.2 · 210.3</p></div>
+<aside>Domaine alınmış bir makinede iki katman birlikte çalışır: NSS, “ali@ornek.local” adında bir kullanıcının var olduğunu ve UID’sini SSSD’den öğrenir; PAM, giriş anında parolasını veya MFA’sını SSSD üzerinden Kerberos ile doğrular. getent komutu NSS’in gözünden bakar: getent passwd yerel ve merkezi tüm kullanıcıları listeler (büyük domainlerde SSSD varsayılan olarak numaralandırmayı kapatır). Sorun giderirken bu ayrım çok önemlidir: “kullanıcı bulunamadı” NSS’e, “parola reddedildi” PAM’a işaret eder.</aside>
+</section>
+
+<section id="pam-stack">
+<div class="mark"></div>
+<p class="eyebrow">PAM · Yığın</p>
+<h2>Dört aşama, beş karar kuralı</h2>
+<div class="grid2">
+<div class="rise d1">
+<table class="tight">
+<tr><th style="width:220px;">Tür</th><th>Sorusu</th></tr>
+<tr><td class="m">auth</td><td>Kimlik kanıtlandı mı? Parola, OTP, anahtar</td></tr>
+<tr><td class="m">account</td><td>Şu an girebilir mi? Süre, saat, grup</td></tr>
+<tr><td class="m">password</td><td>Parola değişimi ve kalite kuralları</td></tr>
+<tr><td class="m">session</td><td>Oturumu hazırla: ev dizini, limitler, log</td></tr>
+</table>
+</div>
+<div class="rise d2">
+<table class="tight">
+<tr><th style="width:220px;">Kural</th><th>Anlamı</th></tr>
+<tr><td class="m">required</td><td>Başarısızsa sonuç olumsuz; yığın sürer</td></tr>
+<tr><td class="m">requisite</td><td>Başarısızsa hemen durur</td></tr>
+<tr><td class="m">sufficient</td><td>Başarılıysa (önceki hata yoksa) yeter</td></tr>
+<tr><td class="m">optional</td><td>Yalnız tek modülse önemli</td></tr>
+<tr><td class="m">include</td><td>Başka bir dosyanın yığınını ekle</td></tr>
+</table>
+</div>
+</div>
+<div class="term rise d3" style="margin-top:32px;">
+<p><span class="c"># tür       kural       modül                  seçenekler</span></p>
+<p>auth       required    pam_faillock.so        preauth</p>
+<p>auth       sufficient  pam_unix.so            try_first_pass</p>
+<p>auth       sufficient  pam_sss.so             use_first_pass</p>
+<p>session    optional    pam_mkhomedir.so       umask=0077</p>
+</div>
+<div class="foot"><p>Modül 4 · Kullanıcılar, Gruplar, İzinler ve Kimlik</p><p>LPIC-2 · 210.2</p></div>
+<aside>Yığın yukarıdan aşağı okunur. Örnekte önce başarısız deneme sayacı (pam_faillock) çalışır, sonra yerel parola (pam_unix), o tutmazsa SSSD (pam_sss) denenir; ilk başarılı “sufficient” modül yeterlidir. session aşamasındaki pam_mkhomedir domain kullanıcısının ev dizinini ilk girişte oluşturur. requisite’in required’dan farkı: requisite başarısız olduğunda saldırgana sonraki modüller hakkında bilgi vermeden hemen döner. Gerçek dosyalar dağıtıma göre çok daha uzundur; elle değil araçla yönetilir (sonraki slaytlar).</aside>
+</section>
+
+<section id="pam-flow">
+<div class="mark"></div>
+<p class="eyebrow">PAM · Bir girişin hikâyesi</p>
+<h2>Domain kullanıcısı SSH ile girerken</h2>
+<div class="col" style="gap:6px;">
+<div style="padding:14px 32px;" class="lay u rise d1"><h3 style="width:300px;">1 · sshd</h3><p>Bağlantıyı alır, PAM’ın “sshd” servisini çağırır: /etc/pam.d/sshd</p></div>
+<div style="padding:14px 32px;" class="lay u rise d1"><h3 style="width:300px;">2 · NSS</h3><p>ali@ornek.local var mı? SSSD önbelleğine, yoksa AD’ye (LDAP) sorulur</p></div>
+<div style="padding:14px 32px;" class="lay sc rise d2"><h3 style="width:300px;">3 · auth</h3><p>pam_faillock → pam_sss: parola Kerberos ile AD’de doğrulanır, bilet alınır</p></div>
+<div style="padding:14px 32px;" class="lay sc rise d3"><h3 style="width:300px;">4 · auth (MFA)</h3><p>İsteğe bağlı ikinci faktör: TOTP, FIDO2 anahtarı veya passkey</p></div>
+<div style="padding:14px 32px;" class="lay k rise d4"><h3 style="width:300px;">5 · account</h3><p>Bu makineye girebilir mi? İzinli gruplar, GPO veya HBAC, hesap süresi</p></div>
+<div style="padding:14px 32px;" class="lay k rise d5"><h3 style="width:300px;">6 · session</h3><p>İlk girişte ev dizini (pam_mkhomedir), limitler, oturum kaydı</p></div>
+<div style="padding:14px 32px;" class="lay hw rise d6"><h3 style="width:300px;">7 · Kabuk</h3><p>Kullanıcı içeride; Kerberos bileti sayesinde diğer servislere tek oturumla erişir</p></div>
+</div>
+<div class="foot"><p>Modül 4 · Kullanıcılar, Gruplar, İzinler ve Kimlik</p><p>LPIC-2 · 210.2 · 210.3</p></div>
+<aside>Bu akış sorun gidermenin de haritasıdır. “Invalid user” → 2. adım (NSS/SSSD: id ali@ornek.local çalışıyor mu?). “Authentication failure” → 3. adım (parola, saat farkı, Kerberos; AD ile 5 dakikadan fazla saat farkı Kerberos’u bozar). “Access denied” veya bağlantı hemen kapanıyor → 5. adım (realm permit, simple_allow_groups, GPO). Günlükler: journalctl -u sshd, /var/log/secure (RHEL) veya /var/log/auth.log (Debian), SSSD için /var/log/sssd/ ve sssctl.</aside>
+</section>
+
+<section id="pam-tools">
+<div class="mark"></div>
+<p class="eyebrow">PAM · Yönetim araçları</p>
+<h2>PAM dosyaları elle değil, araçla yönetilir</h2>
+<table class="tight rise d1">
+<tr><th style="width:380px;">Görev</th><th>RHEL / Oracle Linux</th><th>Debian / Ubuntu</th></tr>
+<tr><td class="k">Mevcut yapılandırma</td><td class="m">authselect current</td><td class="m">pam-auth-update</td></tr>
+<tr><td class="k">SSSD ile giriş</td><td class="m">authselect select sssd with-mkhomedir</td><td class="m">pam-auth-update --enable sss mkhomedir</td></tr>
+<tr><td class="k">Deneme kilidi</td><td class="m">authselect enable-feature with-faillock</td><td class="m">pam_faillock — /etc/security/faillock.conf</td></tr>
+<tr><td class="k">Parola kalitesi</td><td class="m" colspan="2">/etc/security/pwquality.conf · minlen, dcredit, dictcheck…</td></tr>
+<tr><td class="k">Kendi değişikliğiniz</td><td class="m">authselect create-profile</td><td class="m">/usr/share/pam-configs/ altında dosya</td></tr>
+</table>
+<div class="card red rise d2" style="padding:24px 32px;margin-top:32px;"><h3>Kendinizi kilitlemeyin</h3><p>PAM’ı değiştirirken ikinci bir root oturumunu açık tutun ve değişikliği yeni bir oturumla deneyin.</p></div>
+<div class="foot"><p>Modül 4 · Kullanıcılar, Gruplar, İzinler ve Kimlik</p><p>LPIC-2 · 210.2</p></div>
+<aside>authselect, /etc/pam.d/system-auth ve password-auth dosyalarını profil şablonlarından üretir; elle yapılan değişiklik bir sonraki authselect çalışmasında ezilir. Debian ailesinde pam-auth-update, /usr/share/pam-configs/ altındaki parçalardan common-auth, common-account gibi dosyaları birleştirir. İki aracın ortak felsefesi: dağıtımın yönettiği dosyayı değil, profilin girdisini değiştirmek. RHEL 10 belgeleri SSSD, authselect ve sssctl’i kimlik doğrulama yapılandırmasının ana araçları olarak tanımlar.</aside>
+</section>
+
+<section id="mfa" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">PAM · Çok faktörlü doğrulama</p>
+<h2>MFA, PAM yığınına bir satır eklemektir</h2>
+<div class="grid3">
+<div class="card rise d1" style="padding:24px 32px;"><p class="tag">TOTP</p><h3>pam_google_authenticator</h3><p>Telefondaki uygulamadan 6 haneli kod. İnternet gerekmez; kullanıcı başına gizli anahtar.</p></div>
+<div class="card rise d2" style="padding:24px 32px;"><p class="tag">FIDO2 · yerel</p><h3>pam_u2f</h3><p>Donanım anahtarı ve dokunma onayı; sudo için ideal ikinci faktör.</p></div>
+<div class="card rise d3" style="padding:24px 32px;"><p class="tag">FIDO2 · merkezi</p><h3>SSSD + IdM passkey</h3><p>Merkezi kullanıcı için parolasız veya çok faktörlü giriş; Kerberos bileti de verilir.</p></div>
+</div>
+<div class="term rise d4" style="margin-top:32px;">
+<p><span class="c"># /etc/pam.d/sudo — sudo için donanım anahtarı onayı</span></p>
+<p>auth   required   pam_u2f.so   cue</p>
+<p><span class="c"># /etc/pam.d/sshd — SSH için TOTP (sshd tarafı Modül 10’da)</span></p>
+<p>auth   required   pam_google_authenticator.so</p>
+</div>
+<div class="foot"><p>Modül 4 · Kullanıcılar, Gruplar, İzinler ve Kimlik</p><p>LPIC-2 · 210.2</p></div>
+<aside>RHEL belgelerine göre IdM’deki passkey yöntemi, PIN veya parmak izi isteyen FIDO2 cihazlarıyla parolasız ve çok faktörlü doğrulama sağlar; ağdaki IdM ortamında otomatik olarak Kerberos bileti de verir. Bunun için IdM istemci ve sunucularında RHEL 9.1 ve SSSD 2.7.0 veya üstü gerekir. Geçiş dönemi uyarısı: pam_google_authenticator’ın nullok seçeneği henüz anahtar kaydetmemiş kullanıcıyı geçirir; kalıcı olarak bırakılmamalıdır. SSH’de TOTP için sshd tarafında KbdInteractiveAuthentication ve AuthenticationMethods publickey,keyboard-interactive ayarları gerekir; bunu SSH sıkılaştırma modülünde yapacağız. Kurtarma için her zaman MFA dışı, kasada saklanan bir acil durum hesabı planlayın.</aside>
+</section>
+
+<section id="central" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Domaine almak · Neden?</p>
+<h2>Yüz sunucuda yerel hesap yönetilmez</h2>
+<div class="grid3">
+<div class="card rise d1" style="padding:24px 32px;"><p class="tag">DNS</p><h3>Bulma</h3><p>İstemci, SRV kayıtlarıyla domain denetleyicilerini bulur. DNS yanlışsa hiçbir şey çalışmaz.</p></div>
+<div class="card rise d2" style="padding:24px 32px;"><p class="tag">Kerberos</p><h3>Doğrulama</h3><p>Parola ağda dolaşmaz; bilet alınır. Saatler senkron olmalı (chrony).</p></div>
+<div class="card rise d3" style="padding:24px 32px;"><p class="tag">LDAP</p><h3>Kimlik bilgisi</h3><p>Kullanıcılar, gruplar, UID/GID ve erişim kuralları dizinde tutulur.</p></div>
+</div>
+<div class="grid2 rise d4" style="margin-top:40px;">
+<div class="card" style="padding:24px 32px;"><h3>Kazanç</h3><p>Tek parola politikası, tek noktadan hesap kapatma, merkezi grup ve yetki, denetim izi.</p></div>
+<div class="card" style="padding:24px 32px;"><h3>Bedel</h3><p>Domain erişilemezse girişler önbelleğe bağlı kalır; her sunucuda acil durum yerel hesabı gerekir.</p></div>
+</div>
+<div class="foot"><p>Modül 4 · Kullanıcılar, Gruplar, İzinler ve Kimlik</p><p>LPIC-2 · 210.3 · LPIC-3 · 300</p></div>
+<aside>Active Directory, Samba AD ve FreeIPA/IdM aynı üç yapı taşını kullanır: DNS ile bulma, Kerberos ile doğrulama, LDAP ile kimlik bilgisi. Linux istemci açısından fark, bu üçünü konuşan istemci yazılımındadır (SSSD veya winbind). Domaine almadan önce kontrol listesi: makinenin DNS’i domain denetleyicilerini göstermeli (dig -t SRV _ldap._tcp.ornek.local), saat farkı 5 dakikanın altında olmalı (chronyc tracking), makine adı FQDN olarak tanımlı olmalı (hostnamectl).</aside>
+</section>
+
+<section id="sssd-winbind">
+<div class="mark"></div>
+<p class="eyebrow">Domaine almak · İstemci seçimi</p>
+<h2>SSSD mi, winbind mi?</h2>
+<table class="tight rise d1">
+<tr><th style="width:400px;"></th><th>SSSD</th><th>winbind</th></tr>
+<tr><td class="k">Geldiği proje</td><td>SSSD (Red Hat öncülüğünde)</td><td>Samba</td></tr>
+<tr><td class="k">Kimlik kaynakları</td><td>AD, IdM/FreeIPA, LDAP, Kerberos</td><td>AD ve eski NT4 domain</td></tr>
+<tr><td class="k">Çevrimdışı giriş</td><td>Önbellekle</td><td>Önbellekle (offline logon)</td></tr>
+<tr><td class="k">Merkezi sudo ve erişim</td><td>LDAP/IdM’den sudo, GPO ve HBAC ile erişim</td><td>Sınırlı: grup üyeliği koşulu</td></tr>
+<tr><td class="k">Samba dosya sunucusu</td><td>Önerilmez</td><td>Gerekli: Samba ile aynı kimlik eşlemesi</td></tr>
+<tr><td class="k">UID/GID eşleme</td><td>SID’den otomatik veya AD’deki POSIX öznitelikleri</td><td>idmap arka uçları: rid, ad, autorid</td></tr>
+<tr><td class="k">Tipik kullanım</td><td><b>Linux sunucu ve istemci girişleri</b></td><td><b>Domain üyesi Samba dosya sunucusu</b></td></tr>
+</table>
+<div class="foot"><p>Modül 4 · Kullanıcılar, Gruplar, İzinler ve Kimlik</p><p>LPIC-3 · 300</p></div>
+<aside>Pratik kural: makine yalnızca kullanıcıların giriş yapacağı bir sunucuysa SSSD; Windows istemcilere dosya paylaşımı sunacak bir Samba sunucusuysa winbind. İkisini aynı makinede kimlik kaynağı olarak birlikte kullanmak UID/GID tutarsızlığına yol açar. UID eşleme kararı kritiktir: aynı AD kullanıcısı her Linux makinesinde aynı UID’yi almalıdır, yoksa NFS ve paylaşılan disklerde dosya sahipliği karışır. SSSD’nin otomatik eşlemesi (ldap_id_mapping = True) aynı domainde tutarlı sonuç verir; AD’de uidNumber/gidNumber doldurulmuşsa bunlar kullanılabilir.</aside>
+</section>
+
+<section id="realm-join">
+<div class="mark"></div>
+<p class="eyebrow">Domaine almak · Uygulama</p>
+<h2>realmd ile beş komutta domain üyeliği</h2>
+<div class="row" style="gap:48px;">
+<div class="term rise d1" style="width:1000px;">
+<p><span class="c"># RHEL: realmd sssd adcli oddjob-mkhomedir …</span></p>
+<p><span class="c"># Debian/Ubuntu: realmd sssd-ad adcli …</span></p>
+<p> </p>
+<p><span class="pr">#</span> realm discover ornek.local</p>
+<p><span class="pr">#</span> realm join -U yonetici ornek.local</p>
+<p><span class="pr">#</span> realm list</p>
+<p><span class="pr">#</span> realm permit -g linux-kullanicilar@ornek.local</p>
+<p><span class="pr">$</span> id ali@ornek.local</p>
+<p> </p>
+<p><span class="c"># winbind ile katılmak için</span></p>
+<p><span class="pr">#</span> realm join --client-software=winbind ornek.local</p>
+</div>
+<div class="col" style="width:616px;gap:20px;">
+<div class="card rise d2" style="padding:24px 32px;"><h3>join ne yapar?</h3><p>AD’de bilgisayar hesabı ve /etc/krb5.keytab oluşturur; sssd.conf ve krb5.conf yazar; NSS ve PAM’ı ayarlar.</p></div>
+<div class="card red rise d3" style="padding:24px 32px;"><h3>Önce kontrol</h3><p>DNS domaini gösteriyor mu? Saat senkron mu? Ad FQDN mi?</p></div>
+</div>
+</div>
+<div class="foot"><p>Modül 4 · Kullanıcılar, Gruplar, İzinler ve Kimlik</p><p>LPIC-3 · 300 · LPIC-2 · 210.3</p></div>
+<aside>Tam paket listesi — RHEL: realmd sssd adcli oddjob oddjob-mkhomedir samba-common-tools krb5-workstation; Debian/Ubuntu: realmd sssd-ad sssd-tools adcli libnss-sss libpam-sss krb5-user packagekit. RHEL 10 belgelerine göre realmd servisi DNS kayıtlarından domainleri keşfeder, SSSD’yi yapılandırır ve sistemi bir hesap olarak domaine ekler. realm permit -g, “bu makineye yalnızca bu grup girebilir” kuralını yazar; varsayılan olarak domaindeki herkes girebilir, bu yüzden bu adım atlanmamalıdır. Ev dizini için RHEL’de oddjob-mkhomedir servisi, Debian’da pam-auth-update --enable mkhomedir kullanılır. Domainden çıkmak: realm leave. Katılma işlemi için AD’de bilgisayar ekleme yetkisi olan, Domain Admins olmayan özel bir hizmet hesabı kullanmak iyi uygulamadır.</aside>
+</section>
+
+<section id="sssd-conf">
+<div class="mark"></div>
+<p class="eyebrow">Domaine almak · SSSD yapılandırması</p>
+<h2>sssd.conf’ta önemli satırlar</h2>
+<div class="row" style="gap:48px;">
+<div class="term rise d1" style="width:900px;">
+<p><span class="c"># /etc/sssd/sssd.conf — izin 600, sahip root</span></p>
+<p>[sssd]</p>
+<p>domains = ornek.local</p>
+<p> </p>
+<p>[domain/ornek.local]</p>
+<p>id_provider = ad</p>
+<p>access_provider = ad</p>
+<p>ad_gpo_access_control = enforcing</p>
+<p>use_fully_qualified_names = True</p>
+<p>fallback_homedir = /home/%u@%d</p>
+<p>ldap_id_mapping = True</p>
+<p>cache_credentials = True</p>
+</div>
+<div class="col" style="width:716px;gap:20px;">
+<div class="card rise d2" style="padding:24px 32px;"><h3>Erişim</h3><p><b class="mono">access_provider = ad</b> ile AD’deki GPO “oturum açmaya izin ver” kuralları Linux’ta da uygulanır.</p></div>
+<div class="card rise d3" style="padding:24px 32px;"><h3>Önbellek</h3><p><b class="mono">cache_credentials</b> domain yokken daha önce girmiş kullanıcıya giriş izni verir.</p></div>
+<div class="term rise d4">
+<p><span class="pr">#</span> sssctl domain-status ornek.local</p>
+<p><span class="pr">#</span> sssctl user-checks ali@ornek.local</p>
+<p><span class="pr">#</span> sss_cache -E   <span class="c"># önbelleği boşalt</span></p>
+</div>
+</div>
+</div>
+<div class="foot"><p>Modül 4 · Kullanıcılar, Gruplar, İzinler ve Kimlik</p><p>LPIC-3 · 300 · LPIC-2 · 210.3</p></div>
+<aside>use_fully_qualified_names = True ile kullanıcılar ali@ornek.local biçiminde görünür; birden çok domain veya yerel hesapla ad çakışmasını önler. Kısa ad kullanmak istenirse False yapılır, ama bu durumda yerel “ali” ile domain “ali” çakışabilir. sssd.conf’un izinleri 600 değilse SSSD başlamaz. AD’de bir kullanıcının grubunu değiştirdiğinizde Linux tarafında hemen görünmeyebilir; SSSD önbelleği süresi dolana kadar eski bilgiyi kullanır, sss_cache -E ile temizlenir. sssctl user-checks, bir kullanıcının NSS ve PAM açısından girip giremeyeceğini tek komutla test eder.</aside>
+</section>
+
+<section id="ldap-login">
+<div class="mark"></div>
+<p class="eyebrow">LDAP ile giriş</p>
+<h2>AD olmadan: doğrudan LDAP dizininden giriş</h2>
+<div class="row" style="gap:48px;">
+<div class="term rise d1" style="width:900px;">
+<p>[domain/ldap]</p>
+<p>id_provider = ldap</p>
+<p>auth_provider = ldap</p>
+<p>ldap_uri = ldaps://ldap.ornek.local</p>
+<p>ldap_search_base = dc=ornek,dc=local</p>
+<p>ldap_tls_reqcert = demand</p>
+<p>ldap_tls_cacert = /etc/pki/ca/ornek-ca.pem</p>
+<p>access_provider = simple</p>
+<p>simple_allow_groups = linux-kullanicilar</p>
+<p> </p>
+<p><span class="c"># sorgu testi</span></p>
+<p><span class="pr">$</span> ldapsearch -H ldaps://ldap.ornek.local -x \</p>
+<p>    -b dc=ornek,dc=local '(uid=ali)'</p>
+</div>
+<div class="col" style="width:716px;gap:20px;">
+<div class="card red rise d2" style="padding:24px 32px;"><h3>Şifreli bağlantı şart</h3><p>LDAP doğrulamasında parola sunucuya gönderilir; şifresiz LDAP parolayı açık taşır. ldaps:// veya StartTLS kullanın.</p></div>
+<div class="card rise d3" style="padding:24px 32px;"><h3>Sertifikayı doğrula</h3><p><b class="mono">ldap_tls_reqcert = demand</b>: sunucu sertifikası doğrulanamazsa bağlanma.</p></div>
+<div class="card rise d4" style="padding:24px 32px;"><h3>Ne zaman?</h3><p>OpenLDAP veya 389-DS kullanan, Kerberos’suz ortamlar.</p></div>
+</div>
+</div>
+<div class="foot"><p>Modül 4 · Kullanıcılar, Gruplar, İzinler ve Kimlik</p><p>LPIC-2 · 210.3 · 210.4</p></div>
+<aside>Saf LDAP girişi ile AD/IdM girişi arasındaki temel fark: LDAP doğrulamasında kullanıcı parolası “bind” işlemiyle sunucuya gönderilir ve tek oturum açma (SSO) yoktur; Kerberos’ta parola ağda dolaşmaz ve bilet ile diğer servislere tek oturumla erişilir. Bu yüzden LDAP kullanılıyorsa TLS zorunludur; ldap_tls_reqcert = allow veya never gibi gevşek ayarlar ortadaki adam saldırısına kapı açar. ldapsearch -x basit bind’dır; anonim aramaya izin veriliyorsa dizinin ne kadar bilgi sızdırdığını da bu komutla kontrol edebilirsiniz. LPIC-2 210.3 LDAP istemci kullanımını, 210.4 OpenLDAP sunucusu yapılandırmasını kapsar.</aside>
+</section>
+
+<section id="domain-sudo" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Domain admin ve sudo</p>
+<h2>“Domain Admins” Linux’ta otomatik olarak root değildir</h2>
+<div class="row" style="gap:48px;">
+<div class="col" style="width:900px;gap:20px;">
+<div class="term rise d1">
+<p><span class="c"># /etc/sudoers.d/ad-yetkileri — Ansible ile dağıtılır</span></p>
+<p>%linux-yoneticiler@ornek.local  ALL=(ALL) ALL</p>
+<p>%web-operator@ornek.local  ALL=(root) /usr/bin/systemctl reload nginx</p>
+<p> </p>
+<p><span class="c"># grup adında boşluk varsa kaçış karakteri</span></p>
+<p>%linux\ admins@ornek.local  ALL=(ALL) ALL</p>
+</div>
+<div class="card rise d2" style="padding:24px 32px;"><h3>Merkezi sudo kuralları</h3><p>SSSD’nin sudo sağlayıcısı kuralları IdM’den veya AD’deki sudoRole nesnelerinden okur; dosya dağıtmaya gerek kalmaz.</p></div>
+</div>
+<div class="col" style="width:716px;gap:20px;">
+<div class="card rise d2" style="padding:24px 32px;"><h3>Ayrı grup</h3><p>Linux yetkisi için ayrı AD grupları; Domain Admins’i sudoers’a yazmayın.</p></div>
+<div class="card rise d3" style="padding:24px 32px;"><h3>Katmanlı yönetim</h3><p>Domain yönetici hesapları sunuculara girmez; ele geçirilen bir sunucu tüm domaini vermesin.</p></div>
+<div class="card rise d4" style="padding:24px 32px;"><h3>Kişisel hesap + sudo</h3><p>Paylaşılan root parolası yok; her işlem kişiye bağlı ve loglu.</p></div>
+</div>
+</div>
+<div class="foot"><p>Modül 4 · Kullanıcılar, Gruplar, İzinler ve Kimlik</p><p>LPIC-1 · 110.1 · LPIC-3 · 300</p></div>
+<aside>Windows’ta Domain Admins grubu domain üyesi tüm makinelerde yerel yönetici olur. Linux’ta böyle bir otomatik ilişki yoktur: root yetkisi yalnızca sudoers’ta (veya merkezi sudo kurallarında) yazılı olan gruplara verilir. Bu bir avantajdır: Linux yönetim yetkisi AD yönetiminden ayrılabilir. Microsoft’un katmanlı yönetim (tier) modeli de aynı şeyi önerir: domain denetleyicilerini yöneten en yüksek yetkili hesaplar sıradan sunuculara giriş yapmamalı, çünkü o sunucularda bırakılan kimlik bilgileri tüm domaini tehlikeye atar. Linux tarafında karşılığı: Domain Admins’i sudoers’a yazmamak, Linux yöneticileri için ayrı grup ve gerekirse ayrı yönetici hesabı kullanmak.</aside>
+</section>
+
+<section id="samba">
+<div class="mark"></div>
+<p class="eyebrow">Samba · Windows dünyasıyla köprü</p>
+<h2>Samba’nın üç rolü</h2>
+<div class="grid3">
+<div class="card rise d1" style="padding:24px 32px;"><p class="tag">smbd</p><h3>Bağımsız dosya sunucusu</h3><p>Yerel kullanıcılarla SMB paylaşımı. Küçük ekip, laboratuvar, cihaz paylaşımları.</p></div>
+<div class="card blue rise d2" style="padding:24px 32px;"><p class="tag">smbd + winbindd</p><h3>Domain üyesi</h3><p>AD kullanıcı ve gruplarıyla yetkilendirilen kurumsal dosya sunucusu.</p></div>
+<div class="card red rise d3" style="padding:24px 32px;"><p class="tag">samba</p><h3>Active Directory DC</h3><p>LDAP, Kerberos KDC, DNS ve replikasyonla AD uyumlu domain denetleyicisi.</p></div>
+</div>
+<div class="grid2 rise d4" style="margin-top:40px;">
+<div class="card" style="padding:24px 32px;"><h3>Protokol</h3><p>SMB1 varsayılan olarak kapalı; SMB2/3 ve SMB3 şifreleme. Samba 4.23 ile SMB3 Unix uzantıları varsayılan açık.</p></div>
+<div class="card" style="padding:24px 32px;"><h3>Güncel sürüm</h3><p>Samba 4.25, 24 Eylül 2026’da yayımlandı; Kerberos’ta yalnızca AES şifreleme türleri varsayılan.</p></div>
+</div>
+<div class="foot"><p>Modül 4 · Kullanıcılar, Gruplar, İzinler ve Kimlik</p><p>LPIC-2 · 209.1 · LPIC-3 · 300</p></div>
+<aside>nmbd, NetBIOS ad hizmeti ve ağ gezgini içindir; modern ortamlarda genellikle gerekmez. Rol seçimi smb.conf’taki “server role” ile belirlenir. SMB3 Unix uzantıları Linux istemcilerin (cifs.ko) POSIX izinlerini ve sembolik bağları doğal biçimde görmesini sağlar. Samba 4.24 ve 4.25 ile, domain işlev düzeyi 2008 veya üstündeyse Kerberos varsayılan şifreleme türleri yalnızca AES’e indirildi (CVE-2026-20833); eski RC4’e bağımlı istemciler varsa yükseltmeden önce test edin.</aside>
+</section>
+
+<section id="samba-share">
+<div class="mark"></div>
+<p class="eyebrow">Samba · Paylaşım yapısı</p>
+<h2>Bir paylaşımda üç izin katmanı</h2>
+<div class="row" style="gap:48px;">
+<div class="term rise d1" style="width:880px;">
+<p><span class="c"># /etc/samba/smb.conf</span></p>
+<p>[proje]</p>
+<p>   path = /srv/samba/proje</p>
+<p>   valid users = @"ORNEK\proje-ekibi"</p>
+<p>   read only = no</p>
+<p>   create mask = 0660</p>
+<p>   directory mask = 2770</p>
+<p>   vfs objects = acl_xattr</p>
+<p>   inherit acls = yes</p>
+<p> </p>
+<p><span class="pr">#</span> testparm -s</p>
+<p><span class="pr">#</span> smbcontrol all reload-config</p>
+<p><span class="pr">$</span> smbclient //fs01/proje -U ali</p>
+<p><span class="pr">#</span> smbstatus</p>
+</div>
+<div class="col" style="width:736px;gap:8px;">
+<div style="padding:20px 32px;" class="lay sc rise d2"><h3 style="width:240px;">1 · Paylaşım</h3><p>valid users, read only: kim bağlanabilir?</p></div>
+<div style="padding:20px 32px;" class="lay k rise d3"><h3 style="width:240px;">2 · Dosya sistemi</h3><p>POSIX izinleri, SGID, ACL: kim neyi yapabilir?</p></div>
+<div style="padding:20px 32px;" class="lay u rise d4"><h3 style="width:240px;">3 · MAC</h3><p>SELinux bağlamı (samba_share_t): Modül 10</p></div>
+<p class="rise d5" style="margin-top:16px;font-weight:600;">Etkin yetki, üç katmanın kesişimidir: en kısıtlayıcı olan kazanır.</p>
+</div>
+</div>
+<div class="foot"><p>Modül 4 · Kullanıcılar, Gruplar, İzinler ve Kimlik</p><p>LPIC-2 · 209.1</p></div>
+<aside>En sık yapılan hata, yetkiyi yalnızca smb.conf’ta verip dosya sisteminde vermemek (veya tersi). directory mask = 2770, Modül 4’ün başındaki SGID’li ekip dizini desenidir. vfs_acl_xattr, Windows istemcilerin Özellikler › Güvenlik sekmesinden ayarladığı NT ACL’yi security.NTACL genişletilmiş özniteliğinde saklar; böylece Windows’un ayrıntılı izin modeli Linux dosya sistemini değiştirmeden korunur. testparm yapılandırmayı doğrular ve etkin değerleri gösterir; smbstatus bağlı kullanıcıları ve kilitli dosyaları listeler. Güvenlik duvarı (445/tcp) ve SELinux ayarları 2. Gün’de.</aside>
+</section>
+
+<section id="samba-ad" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Samba AD DC · Aktif Dizin alternatifi</p>
+<h2>Windows Server olmadan Active Directory</h2>
+<div class="row" style="gap:48px;">
+<div class="col" style="width:880px;gap:20px;">
+<div class="term rise d1">
+<p><span class="pr">#</span> samba-tool domain provision \</p>
+<p>    --realm=ORNEK.LOCAL --domain=ORNEK \</p>
+<p>    --server-role=dc --dns-backend=SAMBA_INTERNAL \</p>
+<p>    --use-rfc2307</p>
+<p><span class="pr">#</span> samba-tool user add ali</p>
+<p><span class="pr">#</span> samba-tool group addmembers proje-ekibi ali</p>
+<p><span class="pr">#</span> samba-tool domain level show</p>
+</div>
+<div class="card rise d2" style="padding:24px 32px;"><h3>Neler var?</h3><p>Kerberos KDC, LDAP, DNS, GPO ve Windows DC’lerle replikasyon. Yönetim samba-tool veya Windows RSAT ile.</p></div>
+</div>
+<div class="col" style="width:736px;gap:20px;">
+<div class="card rise d2" style="padding:24px 32px;"><h3>İşlev düzeyi</h3><p>Üretimde 2008 R2 uzun süre güvenli tercih oldu; 2012 R2 ve 2016 düzeyleri sürümlerle olgunlaşıyor ve ayarla açılıyor.</p></div>
+<div class="card rise d3" style="padding:24px 32px;"><h3>Dağıtım desteği</h3><p>Debian ve Ubuntu’da paket hazır; RHEL bu rolü desteklemez, Linux ağırlıklı ortam için IdM önerir.</p></div>
+<div class="card rise d4" style="padding:24px 32px;"><h3>Güncel tutun</h3><p>Aralık 2026’da Samba AD için domain ele geçirmeye yol açan bir LDAP açığı yamalandı.</p></div>
+</div>
+</div>
+<div class="foot"><p>Modül 4 · Kullanıcılar, Gruplar, İzinler ve Kimlik</p><p>LPIC-3 · 300</p></div>
+<aside>Samba 4.19 sürüm notlarına göre Samba varsayılan olarak yalnızca 2008 R2 işlev düzeyini sunuyordu, ancak yeni domainler için veritabanı 2016 düzeyine ve 2019 şemasına hazırlanıyordu; daha yüksek düzey smb.conf’ta “ad dc functional level” ayarıyla açılıyordu. 4.20 ile kimlik doğrulama siloları ve politikaları da (2012 R2+ düzeyinde) geldi. Kurulumdan önce hedef sürümün sürüm notlarında işlev düzeyi desteğini kontrol edin. --use-rfc2307, AD’de uidNumber/gidNumber gibi POSIX özniteliklerini etkinleştirir; Linux istemcilerin tutarlı UID alması için önerilir. Aralık 2026 güvenlik sürümü düşük yetkili kimlik doğrulamalı LDAP erişiminin domain ele geçirmeye yol açabildiği bir açığı kapattı: Samba AD DC’ler internetten yalıtılmalı ve güvenlik sürümleri hızla uygulanmalıdır. Türkiye kamu ortamında Pardus ile birlikte kullanılan LDAP tabanlı Lider Ahenk merkezi yönetimi de alternatifler arasında anılabilir.</aside>
+</section>
+
+<section id="id-options">
+<div class="mark"></div>
+<p class="eyebrow">Kimlik altyapısı seçenekleri</p>
+<h2>Hangi dizin, hangi ortam için?</h2>
+<table class="tight rise d1">
+<tr><th style="width:300px;"></th><th>Microsoft AD</th><th>Samba AD DC</th><th>FreeIPA / IdM</th><th>OpenLDAP</th></tr>
+<tr><td class="k">Lisans</td><td>Ticari</td><td>Açık kaynak</td><td>Açık kaynak; RHEL’de destekli</td><td>Açık kaynak</td></tr>
+<tr><td class="k">Windows istemci</td><td>Tam</td><td>Evet, GPO dahil</td><td>AD güveni (trust) ile</td><td>Hayır</td></tr>
+<tr><td class="k">Linux sudo ve erişim</td><td>GPO + SSSD</td><td>GPO + SSSD</td><td>Yerleşik: sudo, HBAC</td><td>Elle şema</td></tr>
+<tr><td class="k">Kerberos SSO</td><td>Evet</td><td>Evet</td><td>Evet</td><td>Ayrı kurulum</td></tr>
+<tr><td class="k">MFA</td><td>Ek ürünlerle</td><td>Ek ürünlerle</td><td>Yerleşik: OTP, passkey</td><td>PAM tarafında</td></tr>
+<tr><td class="k">Tipik yer</td><td>Windows ağırlıklı kurum</td><td>Windows lisansı olmayan kurum, şube</td><td>Linux ağırlıklı ortam</td><td>Uygulama dizini</td></tr>
+</table>
+<p class="lead rise d2" style="margin-top:32px;">Linux istemci tarafı hepsinde aynı: <b>SSSD + PAM + NSS</b>.</p>
+<div class="foot"><p>Modül 4 · Kullanıcılar, Gruplar, İzinler ve Kimlik</p><p>LPIC-2 · 210.3 · LPIC-3 · 300</p></div>
+<aside>Karma ortamların en yaygın deseni: Windows kullanıcıları ve iş istasyonları AD’de kalır, Linux sunucular ya doğrudan AD’ye SSSD ile katılır ya da IdM kurulup AD ile güven (trust) ilişkisi kurulur. İkinci model, Linux’a özgü sudo ve HBAC kurallarını AD yöneticilerinin alanından ayırır. Seçim yaparken sorulacak sorular: Windows istemci var mı, GPO gerekli mi, Linux yönetim kuralları kimde olacak, ekip hangi araçta yetkin? Kurumsal ortamda kimlik altyapısı en kritik servistir; yedekli (en az iki DC) kurulmalı ve düzenli yedeklenmelidir.</aside>
+</section>
+
+<section id="lab" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Uygulama · 40 dakika · test sanal makinesinde</p>
+<h2>Laboratuvar: yerelden domaine</h2>
+<div class="grid2" style="gap:24px;">
+<div class="card rise d1" style="padding:24px 32px;"><p class="tag">Görev 1</p><p>proje grubunu, ali ve ayse kullanıcılarını oluştur; /srv/proje’yi SGID’li ekip dizini yap.</p></div>
+<div class="card rise d1" style="padding:24px 32px;"><p class="tag">Görev 2</p><p>denetim grubuna salt-okunur ACL ver; yeni dosyalara da uygulansın. Doğrula.</p></div>
+<div class="card rise d2" style="padding:24px 32px;"><p class="tag">Görev 3</p><p>SUID ve SGID dosyalarının referans listesini çıkar.</p></div>
+<div class="card rise d2" style="padding:24px 32px;"><p class="tag">Görev 4</p><p>ali’ye yalnızca nginx reload yetkisi veren drop-in yaz; doğrula ve test et.</p></div>
+<div class="card rise d3" style="padding:24px 32px;"><p class="tag">Görev 5</p><p>3 hatalı denemede hesabı kilitleyen pam_faillock’u etkinleştir; kilidi gör ve aç.</p></div>
+<div class="card rise d3" style="padding:24px 32px;"><p class="tag">Görev 6 · lab AD varsa</p><p>Domaine katıl, girişi bir grupla sınırla, Samba paylaşımına bağlan.</p></div>
+</div>
+<div class="foot"><p>Modül 4 · Kullanıcılar, Gruplar, İzinler ve Kimlik</p><p>LPIC-1 · 104.5 · 107.1 · 110.1 · LPIC-2 · 209.1 · 210.2</p></div>
+<aside>Örnek çözümler:
+1) groupadd proje; useradd -m -G proje ali; useradd -m -G proje ayse; mkdir -p /srv/proje; chgrp proje /srv/proje; chmod 2770 /srv/proje
+2) groupadd denetim; setfacl -R -m g:denetim:rX /srv/proje; setfacl -d -m g:denetim:rX /srv/proje; sudo -u ali touch /srv/proje/yeni.txt; getfacl /srv/proje/yeni.txt
+3) find / -xdev -type f \( -perm -4000 -o -perm -2000 \) 2&gt;/dev/null | sort &gt; /root/suid-referans.txt
+4) visudo -f /etc/sudoers.d/ali-nginx → ali ALL=(root) /usr/bin/systemctl reload nginx; visudo -c; sudo -l -U ali
+5) RHEL: authselect enable-feature with-faillock; /etc/security/faillock.conf içinde deny = 3; yanlış parolayla 3 deneme; faillock --user ali; faillock --user ali --reset. Debian/Ubuntu: pam-auth-update ile faillock profili veya common-auth’a pam_faillock satırları.
+6) realm discover / realm join -U katilim-hesabi ornek.local / realm permit -g linux-kullanicilar@ornek.local / id ali@ornek.local; ardından smbclient //fs01/proje -U ali@ornek.local
+UYARI: Görev 5 ve 6’da ikinci bir root oturumu açık kalsın.</aside>
+</section>
+
+<section id="quiz">
+<div class="mark"></div>
+<p class="eyebrow">Seviye kontrolü</p>
+<h2>Kendinizi yoklayın</h2>
+<div class="col" style="gap:0;">
+<div class="q rise d1"><p class="qn">1</p><p style="width:1576px;"><b class="mono">usermod -G proje ali</b> ile <b class="mono">usermod -aG proje ali</b> arasındaki fark nedir?</p></div>
+<div class="q rise d1"><p class="qn">2</p><p style="width:1576px;">Bir dizinde SGID ve sticky bit ayrı ayrı ne işe yarar?</p></div>
+<div class="q rise d2"><p class="qn">3</p><p style="width:1576px;"><b class="mono">umask 027</b> ile oluşan yeni dosya ve dizinin izinleri nedir?</p></div>
+<div class="q rise d2"><p class="qn">4</p><p style="width:1576px;">POSIX ACL’deki <b class="mono">mask</b> girdisi ne yapar?</p></div>
+<div class="q rise d3"><p class="qn">5</p><p style="width:1576px;">Linux POSIX ACL ile Windows NTFS ACL arasındaki iki temel fark nedir?</p></div>
+<div class="q rise d3"><p class="qn">6</p><p style="width:1576px;">NSS ile PAM’ın farkı nedir? “Invalid user” hatası hangisine işaret eder?</p></div>
+<div class="q rise d4"><p class="qn">7</p><p style="width:1576px;">Domain üyesi bir Samba dosya sunucusunda neden winbind tercih edilir?</p></div>
+<div class="q rise d4"><p class="qn">8</p><p style="width:1576px;">Domain Admins grubu neden sudoers’a yazılmamalıdır?</p></div>
+</div>
+<div class="foot"><p>Modül 4 · Kullanıcılar, Gruplar, İzinler ve Kimlik</p><p>LPIC-1 · 104.5 · 107.1 · 110.1 · LPIC-2 · 210.2</p></div>
+<aside>Cevaplar:
+1) -G tek başına ek grup listesini verilenle DEĞİŞTİRİR; ali diğer ek gruplarından çıkar. -aG mevcut listeye ekler.
+2) SGID: dizinde oluşan yeni dosyalar dizinin grubunu alır (ekip dizini). Sticky: dizindeki dosyayı yalnızca sahibi (veya dizin sahibi/root) silebilir (/tmp).
+3) Dosya 640 (rw-r-----), dizin 750 (rwxr-x---).
+4) Adlı kullanıcılar, adlı gruplar ve sahip grup için verilebilecek en yüksek izni sınırlar; etkin izin = girdi ∧ mask. chmod g=… mask’ı değiştirir.
+5) Örnekler: Linux’ta reddetme (deny) kaydı yoktur; Windows’ta vardır ve önce değerlendirilir. Linux’ta yalnızca rwx vardır; Windows’ta 13 ayrıntılı izin. Linux’ta kalıtım oluşturma anında kopyalamadır; Windows’ta canlı kalıtım. Denetim Linux’ta auditd ile ayrı, Windows’ta SACL ile ACL içindedir.
+6) NSS kimlik bilgisini (kullanıcı var mı, UID’si ne) sağlar; PAM kimlik doğrulama, hesap ve oturum kurallarını uygular. “Invalid user” NSS’e (kullanıcı bulunamıyor: SSSD, nsswitch.conf) işaret eder.
+7) Samba’nın kendi kimlik eşleme (idmap) mekanizmasıyla tutarlı çalışan winbind’dır; SSSD ile Samba dosya sunucusu birlikte önerilmez.
+8) Linux root yetkisi AD yönetiminden ayrı tutulmalı; en yüksek yetkili domain hesaplarının sunuculara girmesi, o sunucu ele geçirildiğinde tüm domainin tehlikeye girmesi demektir (katmanlı yönetim). Ayrı Linux yönetici grupları kullanılmalıdır.</aside>
+</section>
+
+<section id="next" class="dark" style="justify-content:center;">
+<div class="mark" style="top:330px;height:300px;"></div>
+<p class="eyebrow rise">Sıradaki modül · 1. Gün · Modül 5</p>
+<h1 class="rise d1">Süreç yönetimi</h1>
+<p class="lead rise d2" style="margin-top:32px;width:1300px;">ps, top ve htop; sinyaller ve kill; nice ve renice; arka plan ve ön plan işleri; /proc dosya sistemi.</p>
+<div class="row rise d3" style="margin-top:64px;gap:20px;">
+<div class="chip"><p>LPIC-1 · 103.5 · 103.6 · LPIC-2 · 200.1</p></div>
+</div>
+<div class="foot"><p>Linux Eğitimi · Gün 1: Sistemi Derinlemesine Tanımak ve Yönetmek</p><p>Modül 4 tamamlandı</p></div>
+<aside>Kapanış: Bu modülde “kim?” ve “ne yapabilir?” sorularını yerelden domaine kadar cevapladık. Bir sonraki modülde kimliğin çalışan karşılığına geçiyoruz: her süreç bir kullanıcı adına çalışır; ps -o user,pid,cmd çıktısı bu modülde kurduğumuz kimliklerin süreç tarafındaki görüntüsüdür.</aside>
+</section>
+
+</div>
+<div class="notes"></div>
+<div class="ui"></div>
+<script>
+const S=[...document.querySelectorAll('.stage section')];
+const stage=document.querySelector('.stage'), ui=document.querySelector('.ui'), notes=document.querySelector('.notes');
+let i=Math.max(0,Math.min(S.length-1,(parseInt(location.hash.slice(1))||1)-1));
+function fit(){const k=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform=`translate(-50%,-50%) scale(${k})`;}
+function show(n){
+  i=Math.max(0,Math.min(S.length-1,n));
+  S.forEach((s,k)=>s.classList.toggle('active',k===i));
+  history.replaceState(null,'','#'+(i+1));
+  ui.textContent=(i+1)+' / '+S.length+'   ←/→ gezin · N notlar · F tam ekran';
+  const a=S[i].querySelector('aside'); notes.textContent=a?a.textContent.trim():'';
+}
+addEventListener('resize',fit);
+addEventListener('keydown',e=>{
+  if(['ArrowRight','PageDown',' ','Enter'].includes(e.key)){show(i+1);e.preventDefault();}
+  else if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){show(i-1);e.preventDefault();}
+  else if(e.key==='Home')show(0); else if(e.key==='End')show(S.length-1);
+  else if(e.key==='n'||e.key==='N')notes.classList.toggle('on');
+  else if(e.key==='f'||e.key==='F'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();}
+});
+addEventListener('click',e=>{if(!notes.contains(e.target))show(e.clientX>innerWidth/2?i+1:i-1);});
+fit();show(i);
+</script>
+</body>
+</html>

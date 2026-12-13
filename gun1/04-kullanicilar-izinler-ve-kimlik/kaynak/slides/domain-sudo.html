@@ -1,0 +1,25 @@
+<section id="domain-sudo" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Domain admin ve sudo</p>
+<h2>“Domain Admins” Linux’ta otomatik olarak root değildir</h2>
+<div class="row" style="gap:48px;">
+<div class="col" style="width:900px;gap:20px;">
+<div class="term rise d1">
+<p><span class="c"># /etc/sudoers.d/ad-yetkileri — Ansible ile dağıtılır</span></p>
+<p>%linux-yoneticiler@ornek.local  ALL=(ALL) ALL</p>
+<p>%web-operator@ornek.local  ALL=(root) /usr/bin/systemctl reload nginx</p>
+<p> </p>
+<p><span class="c"># grup adında boşluk varsa kaçış karakteri</span></p>
+<p>%linux\ admins@ornek.local  ALL=(ALL) ALL</p>
+</div>
+<div class="card rise d2" style="padding:24px 32px;"><h3>Merkezi sudo kuralları</h3><p>SSSD’nin sudo sağlayıcısı kuralları IdM’den veya AD’deki sudoRole nesnelerinden okur; dosya dağıtmaya gerek kalmaz.</p></div>
+</div>
+<div class="col" style="width:716px;gap:20px;">
+<div class="card rise d2" style="padding:24px 32px;"><h3>Ayrı grup</h3><p>Linux yetkisi için ayrı AD grupları; Domain Admins’i sudoers’a yazmayın.</p></div>
+<div class="card rise d3" style="padding:24px 32px;"><h3>Katmanlı yönetim</h3><p>Domain yönetici hesapları sunuculara girmez; ele geçirilen bir sunucu tüm domaini vermesin.</p></div>
+<div class="card rise d4" style="padding:24px 32px;"><h3>Kişisel hesap + sudo</h3><p>Paylaşılan root parolası yok; her işlem kişiye bağlı ve loglu.</p></div>
+</div>
+</div>
+<div class="foot"><p>Modül 4 · Kullanıcılar, Gruplar, İzinler ve Kimlik</p><p>LPIC-1 · 110.1 · LPIC-3 · 300</p></div>
+<aside>Windows’ta Domain Admins grubu domain üyesi tüm makinelerde yerel yönetici olur. Linux’ta böyle bir otomatik ilişki yoktur: root yetkisi yalnızca sudoers’ta (veya merkezi sudo kurallarında) yazılı olan gruplara verilir. Bu bir avantajdır: Linux yönetim yetkisi AD yönetiminden ayrılabilir. Microsoft’un katmanlı yönetim (tier) modeli de aynı şeyi önerir: domain denetleyicilerini yöneten en yüksek yetkili hesaplar sıradan sunuculara giriş yapmamalı, çünkü o sunucularda bırakılan kimlik bilgileri tüm domaini tehlikeye atar. Linux tarafında karşılığı: Domain Admins’i sudoers’a yazmamak, Linux yöneticileri için ayrı grup ve gerekirse ayrı yönetici hesabı kullanmak.</aside>
+</section>

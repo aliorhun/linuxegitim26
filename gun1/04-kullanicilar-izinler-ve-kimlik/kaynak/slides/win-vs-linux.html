@@ -1,0 +1,18 @@
+<section id="win-vs-linux">
+<div class="mark"></div>
+<p class="eyebrow">ACL · Karşılaştırma</p>
+<h2>Linux POSIX ACL ve Windows NTFS ACL</h2>
+<table class="tight rise d1">
+<tr><th style="width:280px;"></th><th>Linux POSIX ACL</th><th>Windows NTFS ACL</th></tr>
+<tr><td class="k">Kimlik</td><td>UID / GID — sayı</td><td>SID — S-1-5-21-…</td></tr>
+<tr><td class="k">İzinler</td><td>r · w · x</td><td>13 ayrıntılı izin: silme, sahiplik alma, öznitelik yazma…</td></tr>
+<tr><td class="k">Reddetme</td><td>Yok; yalnızca izin verilir</td><td>Açık “deny” kayıtları; izinlerden önce değerlendirilir</td></tr>
+<tr><td class="k">Kalıtım</td><td>Varsayılan ACL; oluşturma anında kopyalanır</td><td>Canlı kalıtım; üst dizindeki değişiklik alta yayılır</td></tr>
+<tr><td class="k">Değerlendirme</td><td>Sabit sıra: sahip → adlı → grup → diğer</td><td>Kayıt sırası önemli (kanonik sıra)</td></tr>
+<tr><td class="k">Denetim kaydı</td><td>Ayrı sistem: auditd</td><td>ACL’nin parçası: SACL</td></tr>
+<tr><td class="k">Araçlar</td><td class="m">getfacl · setfacl</td><td class="m">icacls · Get-Acl · Set-Acl</td></tr>
+<tr><td class="k">Sonuç</td><td><b>Basit ve öngörülebilir</b></td><td><b>Esnek ama hataya açık</b></td></tr>
+</table>
+<div class="foot"><p>Modül 4 · Kullanıcılar, Gruplar, İzinler ve Kimlik</p><p>LPIC-3 · 300</p></div>
+<aside>Windows modelinin gücü ayrıntıda ve canlı kalıtımda; zayıflığı da orada: kırık kalıtım, unutulmuş deny kayıtları ve “etkin izin” hesaplamasının zorluğu kurumsal dosya sunucularında en sık görülen yetki sorunlarıdır. Linux modelinde etkin izin her zaman birkaç satırdan hesaplanabilir. Karma ortamda iki model Samba üzerinde buluşur: Windows istemciler NT ACL görür ve düzenler, Samba bunları POSIX izinlerine eşler veya genişletilmiş öznitelikte saklar (acl_xattr) — Samba bölümünde göreceğiz.</aside>
+</section>

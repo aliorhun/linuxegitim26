@@ -1,0 +1,17 @@
+<section id="sssd-winbind">
+<div class="mark"></div>
+<p class="eyebrow">Domaine almak · İstemci seçimi</p>
+<h2>SSSD mi, winbind mi?</h2>
+<table class="tight rise d1">
+<tr><th style="width:400px;"></th><th>SSSD</th><th>winbind</th></tr>
+<tr><td class="k">Geldiği proje</td><td>SSSD (Red Hat öncülüğünde)</td><td>Samba</td></tr>
+<tr><td class="k">Kimlik kaynakları</td><td>AD, IdM/FreeIPA, LDAP, Kerberos</td><td>AD ve eski NT4 domain</td></tr>
+<tr><td class="k">Çevrimdışı giriş</td><td>Önbellekle</td><td>Önbellekle (offline logon)</td></tr>
+<tr><td class="k">Merkezi sudo ve erişim</td><td>LDAP/IdM’den sudo, GPO ve HBAC ile erişim</td><td>Sınırlı: grup üyeliği koşulu</td></tr>
+<tr><td class="k">Samba dosya sunucusu</td><td>Önerilmez</td><td>Gerekli: Samba ile aynı kimlik eşlemesi</td></tr>
+<tr><td class="k">UID/GID eşleme</td><td>SID’den otomatik veya AD’deki POSIX öznitelikleri</td><td>idmap arka uçları: rid, ad, autorid</td></tr>
+<tr><td class="k">Tipik kullanım</td><td><b>Linux sunucu ve istemci girişleri</b></td><td><b>Domain üyesi Samba dosya sunucusu</b></td></tr>
+</table>
+<div class="foot"><p>Modül 4 · Kullanıcılar, Gruplar, İzinler ve Kimlik</p><p>LPIC-3 · 300</p></div>
+<aside>Pratik kural: makine yalnızca kullanıcıların giriş yapacağı bir sunucuysa SSSD; Windows istemcilere dosya paylaşımı sunacak bir Samba sunucusuysa winbind. İkisini aynı makinede kimlik kaynağı olarak birlikte kullanmak UID/GID tutarsızlığına yol açar. UID eşleme kararı kritiktir: aynı AD kullanıcısı her Linux makinesinde aynı UID’yi almalıdır, yoksa NFS ve paylaşılan disklerde dosya sahipliği karışır. SSSD’nin otomatik eşlemesi (ldap_id_mapping = True) aynı domainde tutarlı sonuç verir; AD’de uidNumber/gidNumber doldurulmuşsa bunlar kullanılabilir.</aside>
+</section>

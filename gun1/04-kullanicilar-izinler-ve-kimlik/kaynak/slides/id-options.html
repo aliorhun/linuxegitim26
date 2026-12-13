@@ -1,0 +1,17 @@
+<section id="id-options">
+<div class="mark"></div>
+<p class="eyebrow">Kimlik altyapısı seçenekleri</p>
+<h2>Hangi dizin, hangi ortam için?</h2>
+<table class="tight rise d1">
+<tr><th style="width:300px;"></th><th>Microsoft AD</th><th>Samba AD DC</th><th>FreeIPA / IdM</th><th>OpenLDAP</th></tr>
+<tr><td class="k">Lisans</td><td>Ticari</td><td>Açık kaynak</td><td>Açık kaynak; RHEL’de destekli</td><td>Açık kaynak</td></tr>
+<tr><td class="k">Windows istemci</td><td>Tam</td><td>Evet, GPO dahil</td><td>AD güveni (trust) ile</td><td>Hayır</td></tr>
+<tr><td class="k">Linux sudo ve erişim</td><td>GPO + SSSD</td><td>GPO + SSSD</td><td>Yerleşik: sudo, HBAC</td><td>Elle şema</td></tr>
+<tr><td class="k">Kerberos SSO</td><td>Evet</td><td>Evet</td><td>Evet</td><td>Ayrı kurulum</td></tr>
+<tr><td class="k">MFA</td><td>Ek ürünlerle</td><td>Ek ürünlerle</td><td>Yerleşik: OTP, passkey</td><td>PAM tarafında</td></tr>
+<tr><td class="k">Tipik yer</td><td>Windows ağırlıklı kurum</td><td>Windows lisansı olmayan kurum, şube</td><td>Linux ağırlıklı ortam</td><td>Uygulama dizini</td></tr>
+</table>
+<p class="lead rise d2" style="margin-top:32px;">Linux istemci tarafı hepsinde aynı: <b>SSSD + PAM + NSS</b>.</p>
+<div class="foot"><p>Modül 4 · Kullanıcılar, Gruplar, İzinler ve Kimlik</p><p>LPIC-2 · 210.3 · LPIC-3 · 300</p></div>
+<aside>Karma ortamların en yaygın deseni: Windows kullanıcıları ve iş istasyonları AD’de kalır, Linux sunucular ya doğrudan AD’ye SSSD ile katılır ya da IdM kurulup AD ile güven (trust) ilişkisi kurulur. İkinci model, Linux’a özgü sudo ve HBAC kurallarını AD yöneticilerinin alanından ayırır. Seçim yaparken sorulacak sorular: Windows istemci var mı, GPO gerekli mi, Linux yönetim kuralları kimde olacak, ekip hangi araçta yetkin? Kurumsal ortamda kimlik altyapısı en kritik servistir; yedekli (en az iki DC) kurulmalı ve düzenli yedeklenmelidir.</aside>
+</section>

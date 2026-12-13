@@ -1,0 +1,19 @@
+<section id="user-mgmt">
+<div class="mark"></div>
+<p class="eyebrow">Kullanıcı ve grup</p>
+<h2>Yaşam döngüsü komutları</h2>
+<table class="tight rise d1">
+<tr><th style="width:360px;">Görev</th><th>Komut</th></tr>
+<tr><td class="k">Kullanıcı oluştur</td><td class="m">useradd -m -s /bin/bash -c "Ali Yılmaz" ali</td></tr>
+<tr><td class="k">Parola ver</td><td class="m">passwd ali</td></tr>
+<tr><td class="k">Ek gruba ekle</td><td class="m">usermod -aG proje ali   <span style="color:var(--red);font-weight:400;"># -a olmadan diğer gruplar silinir</span></td></tr>
+<tr><td class="k">Kilitle · aç</td><td class="m">usermod -L ali · usermod -U ali</td></tr>
+<tr><td class="k">Parola ve hesap süresi</td><td class="m">chage -M 90 -W 7 -E 2027-06-30 ali · chage -l ali</td></tr>
+<tr><td class="k">Sil (ev diziniyle)</td><td class="m">userdel -r ali</td></tr>
+<tr><td class="k">Grup işlemleri</td><td class="m">groupadd proje · gpasswd -a ali proje · gpasswd -d ali proje</td></tr>
+<tr><td class="k">Kim, hangi gruplarda?</td><td class="m">id ali · getent group proje</td></tr>
+<tr><td class="k">Varsayılanlar</td><td class="m">/etc/login.defs · /etc/default/useradd · /etc/skel/</td></tr>
+</table>
+<div class="foot"><p>Modül 4 · Kullanıcılar, Gruplar, İzinler ve Kimlik</p><p>LPIC-1 · 107.1</p></div>
+<aside>Debian ve Ubuntu’da adduser etkileşimli bir sarmalayıcıdır; RHEL ailesinde adduser, useradd’e bağlantıdır. Grup üyeliği değişikliği kullanıcının mevcut oturumuna yansımaz: yeniden giriş yapması (veya newgrp proje) gerekir. Ayrılan bir çalışanın hesabını hemen silmek yerine önce kilitlemek (usermod -L ve chage -E 0) dosya sahipliği ve denetim izi açısından daha güvenlidir; silinmiş bir UID yeni bir kullanıcıya verilirse eski dosyaların sahibi o olur.</aside>
+</section>

@@ -1,0 +1,30 @@
+<section id="identity">
+<div class="mark"></div>
+<p class="eyebrow">Kullanıcı ve grup</p>
+<h2>Bir kimlik, dört dosya</h2>
+<p class="tag rise d1">/etc/passwd — herkes okuyabilir</p>
+<div class="row rise d1" style="gap:8px;margin-bottom:28px;">
+<div style="background:var(--navy);padding:14px 18px;width:160px;"><p class="mono" style="color:var(--code);">ali</p><p style="color:var(--body-d);">ad</p></div>
+<div style="background:var(--navy);padding:14px 18px;width:120px;"><p class="mono" style="color:var(--code);">x</p><p style="color:var(--body-d);">parola</p></div>
+<div style="background:var(--red);padding:14px 18px;width:150px;"><p class="mono" style="color:var(--light);">1001</p><p style="color:var(--light);">UID</p></div>
+<div style="background:var(--navy);padding:14px 18px;width:150px;"><p class="mono" style="color:var(--code);">1001</p><p style="color:var(--body-d);">GID</p></div>
+<div style="background:var(--navy);padding:14px 18px;width:300px;"><p class="mono" style="color:var(--code);">Ali Yılmaz</p><p style="color:var(--body-d);">GECOS</p></div>
+<div style="background:var(--navy);padding:14px 18px;width:300px;"><p class="mono" style="color:var(--code);">/home/ali</p><p style="color:var(--body-d);">ev dizini</p></div>
+<div style="background:var(--navy);padding:14px 18px;width:288px;"><p class="mono" style="color:var(--code);">/bin/bash</p><p style="color:var(--body-d);">shell</p></div>
+</div>
+<p class="tag rise d2">/etc/shadow — yalnızca root</p>
+<div class="row rise d2" style="gap:8px;margin-bottom:28px;">
+<div style="background:var(--navy2);padding:14px 18px;width:160px;"><p class="mono" style="color:var(--code);">ali</p><p style="color:var(--body-d);">ad</p></div>
+<div style="background:var(--red);padding:14px 18px;width:420px;"><p class="mono" style="color:var(--light);">$y$j9T$…</p><p style="color:var(--light);">özet: $y$ yescrypt · $6$ SHA-512 · ! kilitli</p></div>
+<div style="background:var(--navy2);padding:14px 18px;width:200px;"><p class="mono" style="color:var(--code);">20435</p><p style="color:var(--body-d);">son değişim</p></div>
+<div style="background:var(--navy2);padding:14px 18px;width:290px;"><p class="mono" style="color:var(--code);">0 : 90 : 7</p><p style="color:var(--body-d);">min · max · uyarı</p></div>
+<div style="background:var(--navy2);padding:14px 18px;width:270px;"><p class="mono" style="color:var(--code);">14 : 20819</p><p style="color:var(--body-d);">pasif · bitiş</p></div>
+<div style="background:var(--navy2);padding:14px 18px;width:276px;"><p class="mono" style="color:var(--code);">(boş)</p><p style="color:var(--body-d);">ayrılmış</p></div>
+</div>
+<div class="grid2 rise d3">
+<div class="card" style="padding:20px 32px;"><p class="mono" style="color:var(--navy);font-weight:600;">/etc/group · /etc/gshadow</p><p>proje:x:2001:ali,ayse — grup adı, GID ve ek üyeler</p></div>
+<div class="card blue" style="padding:20px 32px;"><p class="mono" style="color:var(--navy);font-weight:600;">UID 0 · 1–999 · 1000+</p><p>root · sistem hesapları · kullanıcılar (UID_MIN, login.defs)</p></div>
+</div>
+<div class="foot"><p>Modül 4 · Kullanıcılar, Gruplar, İzinler ve Kimlik</p><p>LPIC-1 · 107.1</p></div>
+<aside>Tarih alanları 1 Ocak 1970’ten bu yana geçen gün sayısıdır (20435 ≈ 13 Aralık 2025). passwd dosyası herkesçe okunur çünkü ls, id gibi araçlar UID → ad çevirisi yapar; parola özeti bu yüzden shadow’a taşınmıştır. Debian 11+ ve Ubuntu’da varsayılan özet algoritması yescrypt ($y$), RHEL ailesinde SHA-512 ($6$). Domain kullanıcıları bu dosyalarda görünmez; getent passwd ali hem yerel hem merkezi kaynakları sorgular — bunu NSS slaytında göreceğiz.</aside>
+</section>

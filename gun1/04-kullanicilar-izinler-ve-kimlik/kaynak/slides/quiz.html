@@ -1,0 +1,25 @@
+<section id="quiz">
+<div class="mark"></div>
+<p class="eyebrow">Seviye kontrolü</p>
+<h2>Kendinizi yoklayın</h2>
+<div class="col" style="gap:0;">
+<div class="q rise d1"><p class="qn">1</p><p style="width:1576px;"><b class="mono">usermod -G proje ali</b> ile <b class="mono">usermod -aG proje ali</b> arasındaki fark nedir?</p></div>
+<div class="q rise d1"><p class="qn">2</p><p style="width:1576px;">Bir dizinde SGID ve sticky bit ayrı ayrı ne işe yarar?</p></div>
+<div class="q rise d2"><p class="qn">3</p><p style="width:1576px;"><b class="mono">umask 027</b> ile oluşan yeni dosya ve dizinin izinleri nedir?</p></div>
+<div class="q rise d2"><p class="qn">4</p><p style="width:1576px;">POSIX ACL’deki <b class="mono">mask</b> girdisi ne yapar?</p></div>
+<div class="q rise d3"><p class="qn">5</p><p style="width:1576px;">Linux POSIX ACL ile Windows NTFS ACL arasındaki iki temel fark nedir?</p></div>
+<div class="q rise d3"><p class="qn">6</p><p style="width:1576px;">NSS ile PAM’ın farkı nedir? “Invalid user” hatası hangisine işaret eder?</p></div>
+<div class="q rise d4"><p class="qn">7</p><p style="width:1576px;">Domain üyesi bir Samba dosya sunucusunda neden winbind tercih edilir?</p></div>
+<div class="q rise d4"><p class="qn">8</p><p style="width:1576px;">Domain Admins grubu neden sudoers’a yazılmamalıdır?</p></div>
+</div>
+<div class="foot"><p>Modül 4 · Kullanıcılar, Gruplar, İzinler ve Kimlik</p><p>LPIC-1 · 104.5 · 107.1 · 110.1 · LPIC-2 · 210.2</p></div>
+<aside>Cevaplar:
+1) -G tek başına ek grup listesini verilenle DEĞİŞTİRİR; ali diğer ek gruplarından çıkar. -aG mevcut listeye ekler.
+2) SGID: dizinde oluşan yeni dosyalar dizinin grubunu alır (ekip dizini). Sticky: dizindeki dosyayı yalnızca sahibi (veya dizin sahibi/root) silebilir (/tmp).
+3) Dosya 640 (rw-r-----), dizin 750 (rwxr-x---).
+4) Adlı kullanıcılar, adlı gruplar ve sahip grup için verilebilecek en yüksek izni sınırlar; etkin izin = girdi ∧ mask. chmod g=… mask’ı değiştirir.
+5) Örnekler: Linux’ta reddetme (deny) kaydı yoktur; Windows’ta vardır ve önce değerlendirilir. Linux’ta yalnızca rwx vardır; Windows’ta 13 ayrıntılı izin. Linux’ta kalıtım oluşturma anında kopyalamadır; Windows’ta canlı kalıtım. Denetim Linux’ta auditd ile ayrı, Windows’ta SACL ile ACL içindedir.
+6) NSS kimlik bilgisini (kullanıcı var mı, UID’si ne) sağlar; PAM kimlik doğrulama, hesap ve oturum kurallarını uygular. “Invalid user” NSS’e (kullanıcı bulunamıyor: SSSD, nsswitch.conf) işaret eder.
+7) Samba’nın kendi kimlik eşleme (idmap) mekanizmasıyla tutarlı çalışan winbind’dır; SSSD ile Samba dosya sunucusu birlikte önerilmez.
+8) Linux root yetkisi AD yönetiminden ayrı tutulmalı; en yüksek yetkili domain hesaplarının sunuculara girmesi, o sunucu ele geçirildiğinde tüm domainin tehlikeye girmesi demektir (katmanlı yönetim). Ayrı Linux yönetici grupları kullanılmalıdır.</aside>
+</section>

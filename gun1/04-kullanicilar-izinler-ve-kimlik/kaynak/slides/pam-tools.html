@@ -1,0 +1,16 @@
+<section id="pam-tools">
+<div class="mark"></div>
+<p class="eyebrow">PAM · Yönetim araçları</p>
+<h2>PAM dosyaları elle değil, araçla yönetilir</h2>
+<table class="tight rise d1">
+<tr><th style="width:380px;">Görev</th><th>RHEL / Oracle Linux</th><th>Debian / Ubuntu</th></tr>
+<tr><td class="k">Mevcut yapılandırma</td><td class="m">authselect current</td><td class="m">pam-auth-update</td></tr>
+<tr><td class="k">SSSD ile giriş</td><td class="m">authselect select sssd with-mkhomedir</td><td class="m">pam-auth-update --enable sss mkhomedir</td></tr>
+<tr><td class="k">Deneme kilidi</td><td class="m">authselect enable-feature with-faillock</td><td class="m">pam_faillock — /etc/security/faillock.conf</td></tr>
+<tr><td class="k">Parola kalitesi</td><td class="m" colspan="2">/etc/security/pwquality.conf · minlen, dcredit, dictcheck…</td></tr>
+<tr><td class="k">Kendi değişikliğiniz</td><td class="m">authselect create-profile</td><td class="m">/usr/share/pam-configs/ altında dosya</td></tr>
+</table>
+<div class="card red rise d2" style="padding:24px 32px;margin-top:32px;"><h3>Kendinizi kilitlemeyin</h3><p>PAM’ı değiştirirken ikinci bir root oturumunu açık tutun ve değişikliği yeni bir oturumla deneyin.</p></div>
+<div class="foot"><p>Modül 4 · Kullanıcılar, Gruplar, İzinler ve Kimlik</p><p>LPIC-2 · 210.2</p></div>
+<aside>authselect, /etc/pam.d/system-auth ve password-auth dosyalarını profil şablonlarından üretir; elle yapılan değişiklik bir sonraki authselect çalışmasında ezilir. Debian ailesinde pam-auth-update, /usr/share/pam-configs/ altındaki parçalardan common-auth, common-account gibi dosyaları birleştirir. İki aracın ortak felsefesi: dağıtımın yönettiği dosyayı değil, profilin girdisini değiştirmek. RHEL 10 belgeleri SSSD, authselect ve sssctl’i kimlik doğrulama yapılandırmasının ana araçları olarak tanımlar.</aside>
+</section>

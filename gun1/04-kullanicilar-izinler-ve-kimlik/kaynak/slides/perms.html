@@ -1,0 +1,30 @@
+<section id="perms">
+<div class="mark"></div>
+<p class="eyebrow">İzinler</p>
+<h2>rwx dosyada ve dizinde farklı anlam taşır</h2>
+<div class="row" style="gap:48px;">
+<div style="width:960px;" class="rise d1">
+<table>
+<tr><th style="width:120px;"></th><th>Dosyada</th><th>Dizinde</th></tr>
+<tr><td class="m">r · 4</td><td>İçeriği oku</td><td>İçindekileri listele (ls)</td></tr>
+<tr><td class="m">w · 2</td><td>İçeriği değiştir</td><td>Dosya oluştur, sil, yeniden adlandır</td></tr>
+<tr><td class="m">x · 1</td><td>Çalıştır</td><td>İçine gir (cd), dosyalara eriş</td></tr>
+</table>
+<div class="card red" style="padding:24px 32px;margin-top:32px;"><h3>Sürpriz</h3><p>Dizinde w yetkiniz varsa, size ait olmayan, salt-okunur bir dosyayı da silebilirsiniz. Çözüm: sticky bit.</p></div>
+</div>
+<div class="term rise d2" style="width:656px;">
+<p><span class="pr">$</span> ls -l rapor.txt</p>
+<p>-rw-r----- 1 ali proje …</p>
+<p><span class="c">#  sahip grup diğer = 640</span></p>
+<p> </p>
+<p><span class="pr">$</span> chmod 750 betik.sh</p>
+<p><span class="pr">$</span> chmod g+w,o= rapor.txt</p>
+<p><span class="pr">#</span> chown ali:proje rapor.txt</p>
+<p><span class="pr">$</span> chmod -R u=rwX,g=rX,o= proje/</p>
+<p><span class="c"># X: yalnızca dizinlere ve</span></p>
+<p><span class="c">#    zaten çalıştırılabilirlere x</span></p>
+</div>
+</div>
+<div class="foot"><p>Modül 4 · Kullanıcılar, Gruplar, İzinler ve Kimlik</p><p>LPIC-1 · 104.5</p></div>
+<aside>İzin kontrolü sırası: önce sahip mi diye bakılır, eşleşirse yalnızca sahip izinleri uygulanır; sonra grup, sonra diğerleri. Bu yüzden sahibin izni grup izninden düşükse (ör. 470), sahip dosyayı okuyamaz. chmod -R 755 gibi özyinelemeli sayısal kullanım tüm dosyalara çalıştırma izni verir; büyük X bunu önler. Dosya silme yetkisi dosyanın değil, içinde bulunduğu dizinin w iznine bağlıdır.</aside>
+</section>

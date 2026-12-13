@@ -1,0 +1,26 @@
+<section id="realm-join">
+<div class="mark"></div>
+<p class="eyebrow">Domaine almak · Uygulama</p>
+<h2>realmd ile beş komutta domain üyeliği</h2>
+<div class="row" style="gap:48px;">
+<div class="term rise d1" style="width:1000px;">
+<p><span class="c"># RHEL: realmd sssd adcli oddjob-mkhomedir …</span></p>
+<p><span class="c"># Debian/Ubuntu: realmd sssd-ad adcli …</span></p>
+<p> </p>
+<p><span class="pr">#</span> realm discover ornek.local</p>
+<p><span class="pr">#</span> realm join -U yonetici ornek.local</p>
+<p><span class="pr">#</span> realm list</p>
+<p><span class="pr">#</span> realm permit -g linux-kullanicilar@ornek.local</p>
+<p><span class="pr">$</span> id ali@ornek.local</p>
+<p> </p>
+<p><span class="c"># winbind ile katılmak için</span></p>
+<p><span class="pr">#</span> realm join --client-software=winbind ornek.local</p>
+</div>
+<div class="col" style="width:616px;gap:20px;">
+<div class="card rise d2" style="padding:24px 32px;"><h3>join ne yapar?</h3><p>AD’de bilgisayar hesabı ve /etc/krb5.keytab oluşturur; sssd.conf ve krb5.conf yazar; NSS ve PAM’ı ayarlar.</p></div>
+<div class="card red rise d3" style="padding:24px 32px;"><h3>Önce kontrol</h3><p>DNS domaini gösteriyor mu? Saat senkron mu? Ad FQDN mi?</p></div>
+</div>
+</div>
+<div class="foot"><p>Modül 4 · Kullanıcılar, Gruplar, İzinler ve Kimlik</p><p>LPIC-3 · 300 · LPIC-2 · 210.3</p></div>
+<aside>Tam paket listesi — RHEL: realmd sssd adcli oddjob oddjob-mkhomedir samba-common-tools krb5-workstation; Debian/Ubuntu: realmd sssd-ad sssd-tools adcli libnss-sss libpam-sss krb5-user packagekit. RHEL 10 belgelerine göre realmd servisi DNS kayıtlarından domainleri keşfeder, SSSD’yi yapılandırır ve sistemi bir hesap olarak domaine ekler. realm permit -g, “bu makineye yalnızca bu grup girebilir” kuralını yazar; varsayılan olarak domaindeki herkes girebilir, bu yüzden bu adım atlanmamalıdır. Ev dizini için RHEL’de oddjob-mkhomedir servisi, Debian’da pam-auth-update --enable mkhomedir kullanılır. Domainden çıkmak: realm leave. Katılma işlemi için AD’de bilgisayar ekleme yetkisi olan, Domain Admins olmayan özel bir hizmet hesabı kullanmak iyi uygulamadır.</aside>
+</section>

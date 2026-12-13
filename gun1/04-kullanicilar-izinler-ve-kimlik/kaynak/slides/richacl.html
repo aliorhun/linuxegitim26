@@ -1,0 +1,21 @@
+<section id="richacl" class="accent">
+<p class="eyebrow">Varsayılanda olmayan modeller</p>
+<h2>Basitlik bir özelliktir</h2>
+<div class="grid3" style="gap:48px;">
+<div class="rise d1">
+<p class="big" style="font-size:64px;">NFSv4 ACL</p>
+<p>Windows’a yakın, reddetme ve ayrıntılı izin içeren model. Linux’ta NFSv4 bağlamalarında nfs4_getfacl ve nfs4_setfacl ile görülür; yerel dosya sistemlerinde yoktur.</p>
+</div>
+<div class="rise d2">
+<p class="big" style="font-size:64px;">richacl</p>
+<p>NFSv4 ACL’i ext4 ve XFS’e taşıma girişimi. Yamalar 2014–2016 arasında defalarca sunuldu, ana çekirdeğe hiç alınmadı.</p>
+</div>
+<div class="rise d3">
+<p class="big" style="font-size:64px;">acl_xattr</p>
+<p>Samba, Windows ACL’ini olduğu gibi bir genişletilmiş öznitelikte saklar; Linux tarafı yine POSIX izinlerini görür.</p>
+</div>
+</div>
+<p class="lead rise d4" style="margin-top:56px;font-weight:600;">Linux çekirdeği basit modeli korudu; karmaşık ACL ihtiyacı protokol katmanında, Samba ve NFS’te çözülür.</p>
+<div class="foot"><p>Modül 4 · Kullanıcılar, Gruplar, İzinler ve Kimlik</p><p>LPIC-3 · 300</p></div>
+<aside>richacl, Andreas Gruenbacher’in NFSv4 ACL’lerini POSIX izin modeliyle uyumlu biçimde yerel dosya sistemlerine getirme çalışmasıydı; dosya sistemi test paketi xfstests sonunda richacl desteğini “Linux’ta destek yok ve olmayacak” notuyla kaldırdı. Eğitimdeki mesaj: karmaşıklık güvenlik açığı üretir. Linux’ta önce sahip/grup/diğer, sonra gerekiyorsa POSIX ACL; Windows benzeri ayrıntı gerekiyorsa bu, Samba paylaşımında Windows istemcilerine sunulur.</aside>
+</section>

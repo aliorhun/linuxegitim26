@@ -1,0 +1,25 @@
+<section id="umask">
+<div class="mark"></div>
+<p class="eyebrow">Varsayılan izinler</p>
+<h2>umask: yeni dosyadan hangi izinler çıkarılır?</h2>
+<div class="row" style="gap:48px;">
+<div style="width:1000px;" class="rise d1">
+<table>
+<tr><th style="width:200px;">umask</th><th>Dosya (666’dan)</th><th>Dizin (777’den)</th><th style="width:330px;">Kullanım</th></tr>
+<tr><td class="m">022</td><td class="m">644 rw-r--r--</td><td class="m">755 rwxr-xr-x</td><td>Yaygın varsayılan</td></tr>
+<tr><td class="m">002</td><td class="m">664 rw-rw-r--</td><td class="m">775 rwxrwxr-x</td><td>Ekip çalışması</td></tr>
+<tr><td class="m">027</td><td class="m">640 rw-r-----</td><td class="m">750 rwxr-x---</td><td>CIS önerisi</td></tr>
+<tr><td class="m">077</td><td class="m">600 rw-------</td><td class="m">700 rwx------</td><td>Gizli veri</td></tr>
+</table>
+</div>
+<div class="col" style="width:616px;gap:20px;">
+<div class="card rise d2" style="padding:24px 32px;"><h3>Nereden gelir?</h3><p class="mono" style="color:var(--navy);">/etc/login.defs (UMASK)<br>/etc/profile · ~/.bashrc<br>systemd: UMask=0027</p></div>
+<div class="term rise d3">
+<p><span class="pr">$</span> umask · umask -S</p>
+<p><span class="pr">$</span> umask 027</p>
+</div>
+</div>
+</div>
+<div class="foot"><p>Modül 4 · Kullanıcılar, Gruplar, İzinler ve Kimlik</p><p>LPIC-1 · 104.5</p></div>
+<aside>umask bir çıkarma değil, maskedir: umask’taki bitler başlangıç izninden kapatılır. Dosyalar hiçbir zaman varsayılan olarak çalıştırma izniyle oluşmaz; başlangıç noktası 666’dır. CIS benchmark’ları kullanıcılar için 027 veya daha sıkı umask önerir. Servisler kendi umask’larını systemd unit dosyasındaki UMask= ile alır, kullanıcı ayarlarından etkilenmez — bunu Modül 6’da göreceğiz. Bir dosyanın izinleri yalnızca oluşturulduğu anda umask’tan etkilenir; sonradan değişmez.</aside>
+</section>

@@ -1,0 +1,18 @@
+<section id="special-bits">
+<div class="mark"></div>
+<p class="eyebrow">Özel bitler</p>
+<h2>SUID, SGID ve sticky bit</h2>
+<table class="rise d1">
+<tr><th style="width:200px;">Bit</th><th style="width:150px;">Sayı</th><th>Dosyada</th><th>Dizinde</th><th style="width:420px;">Örnek</th></tr>
+<tr><td class="k">SUID</td><td class="m">4000</td><td>Sahibinin yetkisiyle çalışır</td><td>Etkisi yok</td><td class="m">/usr/bin/passwd<br>-rwsr-xr-x</td></tr>
+<tr><td class="k">SGID</td><td class="m">2000</td><td>Dosyanın grubunun yetkisiyle çalışır</td><td>Yeni dosyalar dizinin grubunu alır</td><td class="m">/srv/proje<br>drwxrws---</td></tr>
+<tr><td class="k">Sticky</td><td class="m">1000</td><td>Linux’ta etkisi yok</td><td>Dosyayı yalnızca sahibi silebilir</td><td class="m">/tmp<br>drwxrwxrwt</td></tr>
+</table>
+<div class="term rise d2" style="margin-top:32px;">
+<p><span class="pr">#</span> chmod 2770 /srv/proje   <span class="c"># ortak proje dizini: grup mirası</span></p>
+<p><span class="pr">#</span> chmod 1777 /srv/paylasim   <span class="c"># herkes yazar, kimse başkasınınkini silemez</span></p>
+<p><span class="pr">$</span> ls -ld /srv/proje   <span class="c"># s/t küçük: bit + x · S/T büyük: bit var ama x yok</span></p>
+</div>
+<div class="foot"><p>Modül 4 · Kullanıcılar, Gruplar, İzinler ve Kimlik</p><p>LPIC-1 · 104.5 · 110.1</p></div>
+<aside>Ekip klasörü deseni: dizine SGID (chmod 2770) ve uygun bir grup verildiğinde ekip üyelerinin oluşturduğu tüm dosyalar otomatik olarak proje grubuna ait olur; bunu umask 002 veya bir sonraki bölümdeki varsayılan ACL ile birleştirirsiniz. Linux, betiklerde (#! ile başlayan dosyalar) SUID bitini yok sayar; SUID yalnızca derlenmiş ikililerde çalışır. Büyük S veya T görürseniz bit ayarlı ama ilgili x izni eksik demektir — çoğu zaman bir hata işaretidir.</aside>
+</section>

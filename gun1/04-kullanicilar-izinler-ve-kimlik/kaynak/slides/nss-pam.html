@@ -1,0 +1,31 @@
+<section id="nss-pam" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Oturum açma altyapısı</p>
+<h2>NSS “kim?” sorusunu, PAM “o mu?” sorusunu cevaplar</h2>
+<div class="grid2" style="gap:48px;">
+<div class="col" style="gap:20px;">
+<div class="card rise d1" style="padding:24px 32px;"><p class="tag">NSS · Name Service Switch</p><h3>Kimlik ve bilgi</h3><p>UID ↔ ad, gruplar, ev dizini. ls, id ve ps buraya sorar.</p></div>
+<div class="term rise d2">
+<p><span class="c"># /etc/nsswitch.conf</span></p>
+<p>passwd:  files sss</p>
+<p>group:   files sss</p>
+<p>sudoers: files sss</p>
+<p> </p>
+<p><span class="pr">$</span> getent passwd ali@ornek.local</p>
+</div>
+</div>
+<div class="col" style="gap:20px;">
+<div class="card rise d2" style="padding:24px 32px;"><p class="tag">PAM · Pluggable Authentication Modules</p><h3>Doğrulama ve oturum</h3><p>Parola, MFA, hesap kısıtları, oturum hazırlığı. sshd, login ve sudo buraya sorar.</p></div>
+<div class="term rise d3">
+<p><span class="c"># /etc/pam.d/</span></p>
+<p>sshd · login · sudo · su</p>
+<p>system-auth       <span class="c"># RHEL</span></p>
+<p>common-auth       <span class="c"># Debian</span></p>
+<p> </p>
+<p><span class="pr">$</span> ldd /usr/sbin/sshd | grep pam</p>
+</div>
+</div>
+</div>
+<div class="foot"><p>Modül 4 · Kullanıcılar, Gruplar, İzinler ve Kimlik</p><p>LPIC-2 · 210.2 · 210.3</p></div>
+<aside>Domaine alınmış bir makinede iki katman birlikte çalışır: NSS, “ali@ornek.local” adında bir kullanıcının var olduğunu ve UID’sini SSSD’den öğrenir; PAM, giriş anında parolasını veya MFA’sını SSSD üzerinden Kerberos ile doğrular. getent komutu NSS’in gözünden bakar: getent passwd yerel ve merkezi tüm kullanıcıları listeler (büyük domainlerde SSSD varsayılan olarak numaralandırmayı kapatır). Sorun giderirken bu ayrım çok önemlidir: “kullanıcı bulunamadı” NSS’e, “parola reddedildi” PAM’a işaret eder.</aside>
+</section>

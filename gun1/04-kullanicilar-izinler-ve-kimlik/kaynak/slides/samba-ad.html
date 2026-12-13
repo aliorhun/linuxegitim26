@@ -1,0 +1,26 @@
+<section id="samba-ad" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Samba AD DC · Aktif Dizin alternatifi</p>
+<h2>Windows Server olmadan Active Directory</h2>
+<div class="row" style="gap:48px;">
+<div class="col" style="width:880px;gap:20px;">
+<div class="term rise d1">
+<p><span class="pr">#</span> samba-tool domain provision \</p>
+<p>    --realm=ORNEK.LOCAL --domain=ORNEK \</p>
+<p>    --server-role=dc --dns-backend=SAMBA_INTERNAL \</p>
+<p>    --use-rfc2307</p>
+<p><span class="pr">#</span> samba-tool user add ali</p>
+<p><span class="pr">#</span> samba-tool group addmembers proje-ekibi ali</p>
+<p><span class="pr">#</span> samba-tool domain level show</p>
+</div>
+<div class="card rise d2" style="padding:24px 32px;"><h3>Neler var?</h3><p>Kerberos KDC, LDAP, DNS, GPO ve Windows DC’lerle replikasyon. Yönetim samba-tool veya Windows RSAT ile.</p></div>
+</div>
+<div class="col" style="width:736px;gap:20px;">
+<div class="card rise d2" style="padding:24px 32px;"><h3>İşlev düzeyi</h3><p>Üretimde 2008 R2 uzun süre güvenli tercih oldu; 2012 R2 ve 2016 düzeyleri sürümlerle olgunlaşıyor ve ayarla açılıyor.</p></div>
+<div class="card rise d3" style="padding:24px 32px;"><h3>Dağıtım desteği</h3><p>Debian ve Ubuntu’da paket hazır; RHEL bu rolü desteklemez, Linux ağırlıklı ortam için IdM önerir.</p></div>
+<div class="card rise d4" style="padding:24px 32px;"><h3>Güncel tutun</h3><p>Aralık 2026’da Samba AD için domain ele geçirmeye yol açan bir LDAP açığı yamalandı.</p></div>
+</div>
+</div>
+<div class="foot"><p>Modül 4 · Kullanıcılar, Gruplar, İzinler ve Kimlik</p><p>LPIC-3 · 300</p></div>
+<aside>Samba 4.19 sürüm notlarına göre Samba varsayılan olarak yalnızca 2008 R2 işlev düzeyini sunuyordu, ancak yeni domainler için veritabanı 2016 düzeyine ve 2019 şemasına hazırlanıyordu; daha yüksek düzey smb.conf’ta “ad dc functional level” ayarıyla açılıyordu. 4.20 ile kimlik doğrulama siloları ve politikaları da (2012 R2+ düzeyinde) geldi. Kurulumdan önce hedef sürümün sürüm notlarında işlev düzeyi desteğini kontrol edin. --use-rfc2307, AD’de uidNumber/gidNumber gibi POSIX özniteliklerini etkinleştirir; Linux istemcilerin tutarlı UID alması için önerilir. Aralık 2026 güvenlik sürümü düşük yetkili kimlik doğrulamalı LDAP erişiminin domain ele geçirmeye yol açabildiği bir açığı kapattı: Samba AD DC’ler internetten yalıtılmalı ve güvenlik sürümleri hızla uygulanmalıdır. Türkiye kamu ortamında Pardus ile birlikte kullanılan LDAP tabanlı Lider Ahenk merkezi yönetimi de alternatifler arasında anılabilir.</aside>
+</section>

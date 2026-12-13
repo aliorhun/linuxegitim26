@@ -1,0 +1,18 @@
+<section id="sudoers">
+<div class="mark"></div>
+<p class="eyebrow">sudo · Kim, nerede, kim olarak, neyi?</p>
+<h2>sudoers kuralının dört parçası</h2>
+<div class="row rise d1" style="gap:12px;margin-bottom:36px;">
+<div style="background:var(--navy);padding:20px 24px;width:400px;"><p class="mono" style="color:var(--code);font-size:30px;">%dbadmin</p><p style="color:var(--body-d);">Kim · kullanıcı veya %grup</p></div>
+<div style="background:var(--navy2);padding:20px 24px;width:360px;"><p class="mono" style="color:var(--code);font-size:30px;">db01=</p><p style="color:var(--body-d);">Hangi makinede</p></div>
+<div style="background:var(--navy);padding:20px 24px;width:360px;"><p class="mono" style="color:var(--code);font-size:30px;">(postgres)</p><p style="color:var(--body-d);">Kim olarak</p></div>
+<div style="background:var(--red);padding:20px 24px;width:508px;"><p class="mono" style="color:var(--light);font-size:30px;">/usr/bin/psql</p><p style="color:var(--light);">Hangi komutlar</p></div>
+</div>
+<div class="grid3">
+<div class="card rise d2" style="padding:24px 32px;"><h3>Yalnızca visudo</h3><p>Sözdizimi hatası sudo’yu tümden kilitler; visudo kaydetmeden önce denetler.</p></div>
+<div class="card rise d3" style="padding:24px 32px;"><h3>Drop-in dosyalar</h3><p>/etc/sudoers.d/ altında rol başına bir dosya. Adında nokta olan dosya okunmaz.</p></div>
+<div class="card rise d4" style="padding:24px 32px;"><h3>Yönetici grubu</h3><p>RHEL ailesinde %wheel, Debian ve Ubuntu’da %sudo tam yetkilidir.</p></div>
+</div>
+<div class="foot"><p>Modül 4 · Kullanıcılar, Gruplar, İzinler ve Kimlik</p><p>LPIC-1 · 110.1</p></div>
+<aside>Tam kural: %dbadmin db01=(postgres) /usr/bin/psql — dbadmin grubu, db01 makinesinde, postgres kullanıcısı olarak yalnızca psql çalıştırabilir. Makine alanı, aynı sudoers dosyası birçok sunucuya dağıtıldığında (veya LDAP/SSSD’den geldiğinde) anlam kazanır. Drop-in dosyaları her zaman visudo -f /etc/sudoers.d/dbadmin ile düzenleyin; visudo -c tüm yapılandırmayı doğrular. Bir hata sizi kilitlerse kurtarma yolu Modül 2’deki rescue/rd.break yöntemleridir.</aside>
+</section>

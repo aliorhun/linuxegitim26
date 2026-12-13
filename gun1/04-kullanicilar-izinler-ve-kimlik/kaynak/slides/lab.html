@@ -1,0 +1,22 @@
+<section id="lab" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Uygulama · 40 dakika · test sanal makinesinde</p>
+<h2>Laboratuvar: yerelden domaine</h2>
+<div class="grid2" style="gap:24px;">
+<div class="card rise d1" style="padding:24px 32px;"><p class="tag">Görev 1</p><p>proje grubunu, ali ve ayse kullanıcılarını oluştur; /srv/proje’yi SGID’li ekip dizini yap.</p></div>
+<div class="card rise d1" style="padding:24px 32px;"><p class="tag">Görev 2</p><p>denetim grubuna salt-okunur ACL ver; yeni dosyalara da uygulansın. Doğrula.</p></div>
+<div class="card rise d2" style="padding:24px 32px;"><p class="tag">Görev 3</p><p>SUID ve SGID dosyalarının referans listesini çıkar.</p></div>
+<div class="card rise d2" style="padding:24px 32px;"><p class="tag">Görev 4</p><p>ali’ye yalnızca nginx reload yetkisi veren drop-in yaz; doğrula ve test et.</p></div>
+<div class="card rise d3" style="padding:24px 32px;"><p class="tag">Görev 5</p><p>3 hatalı denemede hesabı kilitleyen pam_faillock’u etkinleştir; kilidi gör ve aç.</p></div>
+<div class="card rise d3" style="padding:24px 32px;"><p class="tag">Görev 6 · lab AD varsa</p><p>Domaine katıl, girişi bir grupla sınırla, Samba paylaşımına bağlan.</p></div>
+</div>
+<div class="foot"><p>Modül 4 · Kullanıcılar, Gruplar, İzinler ve Kimlik</p><p>LPIC-1 · 104.5 · 107.1 · 110.1 · LPIC-2 · 209.1 · 210.2</p></div>
+<aside>Örnek çözümler:
+1) groupadd proje; useradd -m -G proje ali; useradd -m -G proje ayse; mkdir -p /srv/proje; chgrp proje /srv/proje; chmod 2770 /srv/proje
+2) groupadd denetim; setfacl -R -m g:denetim:rX /srv/proje; setfacl -d -m g:denetim:rX /srv/proje; sudo -u ali touch /srv/proje/yeni.txt; getfacl /srv/proje/yeni.txt
+3) find / -xdev -type f \( -perm -4000 -o -perm -2000 \) 2&gt;/dev/null | sort &gt; /root/suid-referans.txt
+4) visudo -f /etc/sudoers.d/ali-nginx → ali ALL=(root) /usr/bin/systemctl reload nginx; visudo -c; sudo -l -U ali
+5) RHEL: authselect enable-feature with-faillock; /etc/security/faillock.conf içinde deny = 3; yanlış parolayla 3 deneme; faillock --user ali; faillock --user ali --reset. Debian/Ubuntu: pam-auth-update ile faillock profili veya common-auth’a pam_faillock satırları.
+6) realm discover / realm join -U katilim-hesabi ornek.local / realm permit -g linux-kullanicilar@ornek.local / id ali@ornek.local; ardından smbclient //fs01/proje -U ali@ornek.local
+UYARI: Görev 5 ve 6’da ikinci bir root oturumu açık kalsın.</aside>
+</section>

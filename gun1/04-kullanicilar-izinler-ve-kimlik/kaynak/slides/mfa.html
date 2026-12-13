@@ -1,0 +1,18 @@
+<section id="mfa" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">PAM · Çok faktörlü doğrulama</p>
+<h2>MFA, PAM yığınına bir satır eklemektir</h2>
+<div class="grid3">
+<div class="card rise d1" style="padding:24px 32px;"><p class="tag">TOTP</p><h3>pam_google_authenticator</h3><p>Telefondaki uygulamadan 6 haneli kod. İnternet gerekmez; kullanıcı başına gizli anahtar.</p></div>
+<div class="card rise d2" style="padding:24px 32px;"><p class="tag">FIDO2 · yerel</p><h3>pam_u2f</h3><p>Donanım anahtarı ve dokunma onayı; sudo için ideal ikinci faktör.</p></div>
+<div class="card rise d3" style="padding:24px 32px;"><p class="tag">FIDO2 · merkezi</p><h3>SSSD + IdM passkey</h3><p>Merkezi kullanıcı için parolasız veya çok faktörlü giriş; Kerberos bileti de verilir.</p></div>
+</div>
+<div class="term rise d4" style="margin-top:32px;">
+<p><span class="c"># /etc/pam.d/sudo — sudo için donanım anahtarı onayı</span></p>
+<p>auth   required   pam_u2f.so   cue</p>
+<p><span class="c"># /etc/pam.d/sshd — SSH için TOTP (sshd tarafı Modül 10’da)</span></p>
+<p>auth   required   pam_google_authenticator.so</p>
+</div>
+<div class="foot"><p>Modül 4 · Kullanıcılar, Gruplar, İzinler ve Kimlik</p><p>LPIC-2 · 210.2</p></div>
+<aside>RHEL belgelerine göre IdM’deki passkey yöntemi, PIN veya parmak izi isteyen FIDO2 cihazlarıyla parolasız ve çok faktörlü doğrulama sağlar; ağdaki IdM ortamında otomatik olarak Kerberos bileti de verir. Bunun için IdM istemci ve sunucularında RHEL 9.1 ve SSSD 2.7.0 veya üstü gerekir. Geçiş dönemi uyarısı: pam_google_authenticator’ın nullok seçeneği henüz anahtar kaydetmemiş kullanıcıyı geçirir; kalıcı olarak bırakılmamalıdır. SSH’de TOTP için sshd tarafında KbdInteractiveAuthentication ve AuthenticationMethods publickey,keyboard-interactive ayarları gerekir; bunu SSH sıkılaştırma modülünde yapacağız. Kurtarma için her zaman MFA dışı, kasada saklanan bir acil durum hesabı planlayın.</aside>
+</section>

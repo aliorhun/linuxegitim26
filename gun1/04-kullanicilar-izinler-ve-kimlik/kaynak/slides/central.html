@@ -1,0 +1,16 @@
+<section id="central" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Domaine almak · Neden?</p>
+<h2>Yüz sunucuda yerel hesap yönetilmez</h2>
+<div class="grid3">
+<div class="card rise d1" style="padding:24px 32px;"><p class="tag">DNS</p><h3>Bulma</h3><p>İstemci, SRV kayıtlarıyla domain denetleyicilerini bulur. DNS yanlışsa hiçbir şey çalışmaz.</p></div>
+<div class="card rise d2" style="padding:24px 32px;"><p class="tag">Kerberos</p><h3>Doğrulama</h3><p>Parola ağda dolaşmaz; bilet alınır. Saatler senkron olmalı (chrony).</p></div>
+<div class="card rise d3" style="padding:24px 32px;"><p class="tag">LDAP</p><h3>Kimlik bilgisi</h3><p>Kullanıcılar, gruplar, UID/GID ve erişim kuralları dizinde tutulur.</p></div>
+</div>
+<div class="grid2 rise d4" style="margin-top:40px;">
+<div class="card" style="padding:24px 32px;"><h3>Kazanç</h3><p>Tek parola politikası, tek noktadan hesap kapatma, merkezi grup ve yetki, denetim izi.</p></div>
+<div class="card" style="padding:24px 32px;"><h3>Bedel</h3><p>Domain erişilemezse girişler önbelleğe bağlı kalır; her sunucuda acil durum yerel hesabı gerekir.</p></div>
+</div>
+<div class="foot"><p>Modül 4 · Kullanıcılar, Gruplar, İzinler ve Kimlik</p><p>LPIC-2 · 210.3 · LPIC-3 · 300</p></div>
+<aside>Active Directory, Samba AD ve FreeIPA/IdM aynı üç yapı taşını kullanır: DNS ile bulma, Kerberos ile doğrulama, LDAP ile kimlik bilgisi. Linux istemci açısından fark, bu üçünü konuşan istemci yazılımındadır (SSSD veya winbind). Domaine almadan önce kontrol listesi: makinenin DNS’i domain denetleyicilerini göstermeli (dig -t SRV _ldap._tcp.ornek.local), saat farkı 5 dakikanın altında olmalı (chronyc tracking), makine adı FQDN olarak tanımlı olmalı (hostnamectl).</aside>
+</section>

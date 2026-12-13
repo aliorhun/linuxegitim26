@@ -1,0 +1,16 @@
+<section id="samba">
+<div class="mark"></div>
+<p class="eyebrow">Samba · Windows dünyasıyla köprü</p>
+<h2>Samba’nın üç rolü</h2>
+<div class="grid3">
+<div class="card rise d1" style="padding:24px 32px;"><p class="tag">smbd</p><h3>Bağımsız dosya sunucusu</h3><p>Yerel kullanıcılarla SMB paylaşımı. Küçük ekip, laboratuvar, cihaz paylaşımları.</p></div>
+<div class="card blue rise d2" style="padding:24px 32px;"><p class="tag">smbd + winbindd</p><h3>Domain üyesi</h3><p>AD kullanıcı ve gruplarıyla yetkilendirilen kurumsal dosya sunucusu.</p></div>
+<div class="card red rise d3" style="padding:24px 32px;"><p class="tag">samba</p><h3>Active Directory DC</h3><p>LDAP, Kerberos KDC, DNS ve replikasyonla AD uyumlu domain denetleyicisi.</p></div>
+</div>
+<div class="grid2 rise d4" style="margin-top:40px;">
+<div class="card" style="padding:24px 32px;"><h3>Protokol</h3><p>SMB1 varsayılan olarak kapalı; SMB2/3 ve SMB3 şifreleme. Samba 4.23 ile SMB3 Unix uzantıları varsayılan açık.</p></div>
+<div class="card" style="padding:24px 32px;"><h3>Güncel sürüm</h3><p>Samba 4.25, 24 Eylül 2026’da yayımlandı; Kerberos’ta yalnızca AES şifreleme türleri varsayılan.</p></div>
+</div>
+<div class="foot"><p>Modül 4 · Kullanıcılar, Gruplar, İzinler ve Kimlik</p><p>LPIC-2 · 209.1 · LPIC-3 · 300</p></div>
+<aside>nmbd, NetBIOS ad hizmeti ve ağ gezgini içindir; modern ortamlarda genellikle gerekmez. Rol seçimi smb.conf’taki “server role” ile belirlenir. SMB3 Unix uzantıları Linux istemcilerin (cifs.ko) POSIX izinlerini ve sembolik bağları doğal biçimde görmesini sağlar. Samba 4.24 ve 4.25 ile, domain işlev düzeyi 2008 veya üstündeyse Kerberos varsayılan şifreleme türleri yalnızca AES’e indirildi (CVE-2026-20833); eski RC4’e bağımlı istemciler varsa yükseltmeden önce test edin.</aside>
+</section>

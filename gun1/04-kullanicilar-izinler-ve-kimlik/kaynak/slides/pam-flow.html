@@ -1,0 +1,16 @@
+<section id="pam-flow">
+<div class="mark"></div>
+<p class="eyebrow">PAM · Bir girişin hikâyesi</p>
+<h2>Domain kullanıcısı SSH ile girerken</h2>
+<div class="col" style="gap:6px;">
+<div style="padding:14px 32px;" class="lay u rise d1"><h3 style="width:300px;">1 · sshd</h3><p>Bağlantıyı alır, PAM’ın “sshd” servisini çağırır: /etc/pam.d/sshd</p></div>
+<div style="padding:14px 32px;" class="lay u rise d1"><h3 style="width:300px;">2 · NSS</h3><p>ali@ornek.local var mı? SSSD önbelleğine, yoksa AD’ye (LDAP) sorulur</p></div>
+<div style="padding:14px 32px;" class="lay sc rise d2"><h3 style="width:300px;">3 · auth</h3><p>pam_faillock → pam_sss: parola Kerberos ile AD’de doğrulanır, bilet alınır</p></div>
+<div style="padding:14px 32px;" class="lay sc rise d3"><h3 style="width:300px;">4 · auth (MFA)</h3><p>İsteğe bağlı ikinci faktör: TOTP, FIDO2 anahtarı veya passkey</p></div>
+<div style="padding:14px 32px;" class="lay k rise d4"><h3 style="width:300px;">5 · account</h3><p>Bu makineye girebilir mi? İzinli gruplar, GPO veya HBAC, hesap süresi</p></div>
+<div style="padding:14px 32px;" class="lay k rise d5"><h3 style="width:300px;">6 · session</h3><p>İlk girişte ev dizini (pam_mkhomedir), limitler, oturum kaydı</p></div>
+<div style="padding:14px 32px;" class="lay hw rise d6"><h3 style="width:300px;">7 · Kabuk</h3><p>Kullanıcı içeride; Kerberos bileti sayesinde diğer servislere tek oturumla erişir</p></div>
+</div>
+<div class="foot"><p>Modül 4 · Kullanıcılar, Gruplar, İzinler ve Kimlik</p><p>LPIC-2 · 210.2 · 210.3</p></div>
+<aside>Bu akış sorun gidermenin de haritasıdır. “Invalid user” → 2. adım (NSS/SSSD: id ali@ornek.local çalışıyor mu?). “Authentication failure” → 3. adım (parola, saat farkı, Kerberos; AD ile 5 dakikadan fazla saat farkı Kerberos’u bozar). “Access denied” veya bağlantı hemen kapanıyor → 5. adım (realm permit, simple_allow_groups, GPO). Günlükler: journalctl -u sshd, /var/log/secure (RHEL) veya /var/log/auth.log (Debian), SSSD için /var/log/sssd/ ve sssctl.</aside>
+</section>

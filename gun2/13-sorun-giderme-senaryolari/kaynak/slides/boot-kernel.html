@@ -1,0 +1,35 @@
+<section id="boot-kernel" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Açılış · 4 · çekirdek ve initramfs</p>
+<h2>Güncellemeden sonra panik</h2>
+<div class="grid2" style="gap:24px;align-items:start;">
+<div class="term s rise d1">
+<p><span class="c"># 1 · GRUB → Advanced options → önceki çekirdek</span></p>
+<p><span class="c"># 2 · açıldıktan sonra nedeni bul</span></p>
+<p><span class="pr">#</span> df -h /boot              <span class="c"># dolu mu?</span></p>
+<p><span class="pr">#</span> ls -lh /boot/initr*      <span class="c"># eksik ya da 0 bayt?</span></p>
+<p><span class="c"># 3 · initramfs’i yeniden üret</span></p>
+<p><span class="pr">#</span> update-initramfs -u -k all        <span class="c"># Debian</span></p>
+<p><span class="pr">#</span> dracut -f --regenerate-all        <span class="c"># RHEL</span></p>
+<p><span class="pr">#</span> lsinitramfs /boot/initrd.img-$(uname -r) | grep -c nvme</p>
+<p><span class="c"># 4 · varsayılan çekirdek (RHEL)</span></p>
+<p><span class="pr">#</span> grubby --default-kernel</p>
+<p><span class="pr">#</span> grubby --set-default /boot/vmlinuz-&lt;sürüm&gt;</p>
+</div>
+<div class="term s rise d2">
+<p><span class="c"># dracut kabuğunda: kök bulunamadı</span></p>
+<p>Warning: /dev/mapper/vg0-root does not exist</p>
+<p>dracut:/# lvm vgscan</p>
+<p>dracut:/# lvm vgchange -ay</p>
+<p>dracut:/# exit             <span class="c"># açılış devam eder</span></p>
+<p> </p>
+<p><span class="c"># kök parametresi doğru mu?</span></p>
+<p><span class="pr">$</span> cat /proc/cmdline</p>
+<p>… root=/dev/mapper/vg0-root ro</p>
+<p><span class="pr">#</span> blkid ; lsblk -f</p>
+</div>
+</div>
+<p class="lead rise d3" style="margin-top:24px;">Dolu <span class="mono">/boot</span> → yarım kalan güncelleme → bozuk initramfs: Senaryo 1 ile 4 aynı zincirin halkaları.</p>
+<div class="foot"><p>Modül 13 · Sorun Giderme Senaryoları</p><p>LPIC-2 · 201.3 · 202.2</p></div>
+<aside>Çekirdek güncellemesinden sonra açılmayan sistemde ilk hamle GRUB menüsünün Advanced options (gelişmiş seçenekler) bölümünden bir önceki çekirdekle açmaktır; paket yöneticileri bu yüzden birkaç eski çekirdeği tutar. Sistem açılınca nedene bakılır. Sahada en sık neden dolu /boot’tur: güncelleme sırasında yeni initramfs yazılamaz, dosya eksik veya 0 bayt kalır ve yeni çekirdek kök dosya sistemini bağlayamaz (Kernel panic: VFS: Unable to mount root fs). Yer açıldıktan sonra initramfs yeniden üretilir: Debian ailesinde update-initramfs, RHEL’de dracut. lsinitramfs (RHEL’de lsinitrd) initramfs içinde gerekli sürücülerin (NVMe, RAID, LVM) olup olmadığını gösterir; sanal makine başka bir hipervizöre taşındığında yeni depolama sürücüsü initramfs’te olmadığı için açılmayabilir. RHEL’de grubby varsayılan çekirdeği gösterir ve değiştirir; Debian ailesinde /etc/default/grub içindeki GRUB_DEFAULT ayarlanıp update-grub çalıştırılır. Sağ tarafta initramfs aşamasında kalma: dracut kök aygıtı bulamazsa bir kabuk açar. LVM birimleri etkinleşmemişse lvm vgchange -ay ile etkinleştirilip exit ile açılışa devam edilir; ardından kalıcı neden (initramfs’teki LVM yapılandırması, rd.lvm.lv parametresi) düzeltilir. /proc/cmdline çekirdeğe verilen root= parametresini gösterir; blkid ile karşılaştırılarak doğruluğu denetlenir. Bu senaryo, disk doldu senaryosunun nasıl bir açılış sorununa dönüşebileceğini de gösteriyor: /boot için de izleme ve eski çekirdek temizliği şarttır.</aside>
+</section>

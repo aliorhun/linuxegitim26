@@ -1,0 +1,23 @@
+<section id="disk-symptom">
+<div class="mark"></div>
+<p class="eyebrow">Disk doldu · 1 · belirti ve kapsam</p>
+<h2>Hangi dosya sistemi, ne bitti?</h2>
+<div class="term s rise d1">
+<p><span class="pr">$</span> df -hT -x tmpfs -x devtmpfs</p>
+<p>Filesystem              Type  Size  Used Avail Use% Mounted on</p>
+<p>/dev/mapper/vg0-root    ext4   20G   20G     0 100% /</p>
+<p>/dev/mapper/vg0-var     xfs    40G   18G   22G  45% /var</p>
+<p><span class="pr">$</span> df -i /                                   <span class="c"># inode da bitmiş olabilir</span></p>
+<p><span class="pr">#</span> journalctl -p err -S -1h -o cat | sort | uniq -c | sort -rn | head -3</p>
+<p>     212 nginx: open() "/var/lib/nginx/body/…" failed (28: No space left on device)</p>
+</div>
+<table class="tight rise d2" style="margin-top:28px;">
+<tr><th style="width:560px;">Gördüğün</th><th>Anlamı</th></tr>
+<tr><td class="k">Use% 100, Avail 0</td><td>Blok bitti: büyük dosya ya da çok dosya</td></tr>
+<tr><td class="k">Use% %95, Avail 0</td><td>ext4’ün root’a ayırdığı %5: root yazabilir, kullanıcı yazamaz</td></tr>
+<tr><td class="k">df yer var, IUse% 100</td><td>inode bitti: milyonlarca küçük dosya</td></tr>
+<tr><td class="k">df dolu, du az</td><td>Silinmiş ama açık tutulan dosya (Modül 12)</td></tr>
+</table>
+<div class="foot"><p>Modül 13 · Sorun Giderme Senaryoları</p><p>LPIC-1 · 104.2 · LPIC-2 · 200.1</p></div>
+<aside>İlk iş hangi dosya sisteminin dolduğunu bulmaktır; “disk doldu” şikâyeti çoğu zaman tek bir bölümün dolmasıdır. df -hT türleriyle birlikte gösterir; tmpfs gibi sanal dosya sistemlerini dışlamak çıktıyı sadeleştirir. Hata mesajındaki dosya yolu (örnekte /var/lib/nginx) ile df çıktısındaki bağlama noktası eşleştirilir: /var ayrı bir bölüm olsa bile, /var/lib/nginx kök bölümde olabilir mi? findmnt -T /var/lib/nginx bir yolun hangi dosya sisteminde olduğunu söyler. Hata numarası 28 (ENOSPC) “No space left on device” demektir ve hem blok hem inode tükenmesinde aynı mesaj çıkar; bu yüzden df -i ayrıca bakılır. Tablodaki ikinci satır sık şaşırtır: ext4 varsayılan olarak blokların %5’ini root için ayırır; kullanım %95’te Avail 0 görünür, root yazabilir ama sıradan kullanıcıyla çalışan servisler yazamaz. Bu ayrılmış alan acil durumda sistemin kurtarılabilmesi içindir. Son satır Modül 12’de gördüğümüz silinmiş ama açık dosya vakasıdır. Journal’ın hata satırlarını sayan boru hattı (Modül 12) sorunun hangi servisleri etkilediğini hızla gösterir. Kök bölüm tamamen dolduysa journal da yazamayabilir; o durumda dmesg ve doğrudan uygulamanın kendi davranışı kanıt olur.</aside>
+</section>

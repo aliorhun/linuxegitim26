@@ -1,0 +1,36 @@
+<section id="what-changed" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">İlk beş dakika</p>
+<h2>En iyi soru: ne değişti?</h2>
+<div class="grid2" style="gap:24px;align-items:start;">
+<div class="term s rise d1">
+<p><span class="c"># ne zamandır? son açılış, kim girdi?</span></p>
+<p><span class="pr">$</span> uptime ; last -x reboot | head -3</p>
+<p><span class="pr">$</span> last -n 5 ; journalctl _COMM=sudo -S -1d | grep COMMAND</p>
+<p> </p>
+<p><span class="c"># paketler ne zaman güncellendi?</span></p>
+<p><span class="pr">$</span> dnf history | head          <span class="c"># RHEL</span></p>
+<p><span class="pr">$</span> zgrep -h 'Start-Date\|Upgrade' /var/log/apt/history.log* | tail</p>
+<p><span class="pr">$</span> rpm -qa --last | head -5</p>
+<p> </p>
+<p><span class="c"># hangi yapılandırma dosyası değişti?</span></p>
+<p><span class="pr">#</span> find /etc -xdev -newermt '-2 hours' -type f</p>
+<p><span class="pr">#</span> rpm -Va | grep '^..5' ; debsums -ce</p>
+</div>
+<div class="term s rise d2">
+<p><span class="c"># sorun ne zaman başladı?</span></p>
+<p><span class="pr">$</span> journalctl -p err -S -2h -o short-iso | head</p>
+<p><span class="pr">$</span> journalctl -k -S -2h | grep -iE 'error|fail'</p>
+<p><span class="pr">$</span> systemctl --failed</p>
+<p> </p>
+<p><span class="c"># zamanlanmış iş tetiklemiş olabilir mi?</span></p>
+<p><span class="pr">$</span> systemctl list-timers --all | head</p>
+<p><span class="pr">$</span> journalctl -u cron -S -2h   <span class="c"># RHEL: crond</span></p>
+<p> </p>
+<p><span class="c"># geçmiş kaynak kullanımı (Modül 12)</span></p>
+<p><span class="pr">$</span> sar -q -s 02:00:00 -e 04:00:00</p>
+</div>
+</div>
+<div class="foot"><p>Modül 13 · Sorun Giderme Senaryoları</p><p>LPIC-1 · 108.2 · LPIC-2 · 200.1</p></div>
+<aside>Çalışan bir sistem kendiliğinden bozulmaz; çoğu arızanın arkasında bir değişiklik vardır: bir paket güncellemesi, bir yapılandırma düzenlemesi, dolan bir disk, süresi dolan bir sertifika, gece çalışan bir iş. İlk beş dakikada bu soruyu cevaplamak saatler kazandırır. Sol tarafta değişiklik izleri: uptime ve last -x reboot sistemin ne zaman yeniden başladığını, last son girişleri, sudo kayıtları kimin root olarak ne çalıştırdığını gösterir (Modül 4). Paket geçmişi RHEL’de dnf history ile, Debian ailesinde /var/log/apt/history.log dosyalarından okunur; rpm -qa --last paketleri kurulum zamanına göre sıralar. Son iki saatte değişen yapılandırma dosyalarını find -newermt bulur; rpm -Va özet değeri (5) değişmiş dosyaları, debsums -ce değişmiş yapılandırma dosyalarını listeler (Modül 10). Sağ tarafta sorunun başlangıç zamanı: hata öncelikli journal kayıtları, çekirdek mesajları ve başarısız birimler. Zamanlanmış işler (timer ve cron) sorunun zamanıyla çakışıyor mu? sar geçmiş kaynak kullanımını gösterir. Bu bilgiler birleştirilince genellikle tek bir zaman noktası ve o noktada yapılan bir değişiklik ortaya çıkar. Kurumlarda değişiklik yönetimi kaydı ve yapılandırma yönetimi (Git’te tutulan Ansible) bu soruyu çok daha hızlı cevaplar.</aside>
+</section>

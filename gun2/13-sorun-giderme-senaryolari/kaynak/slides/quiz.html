@@ -1,0 +1,27 @@
+<section id="quiz">
+<div class="mark"></div>
+<p class="eyebrow">Seviye kontrolü</p>
+<h2>Kendinizi yoklayın</h2>
+<div class="col" style="gap:0;">
+<div class="q rise d1"><p class="qn">1</p><p style="width:1576px;">df %100 diyor, büyük logu <b class="mono">rm</b> ile sildiniz, df değişmedi. Neden, şimdi ne yaparsınız?</p></div>
+<div class="q rise d1"><p class="qn">2</p><p style="width:1576px;">df’te yer var ama “No space left on device” alıyorsunuz. Neye bakarsınız?</p></div>
+<div class="q rise d2"><p class="qn">3</p><p style="width:1576px;"><b class="mono">status=203/EXEC</b> ile <b class="mono">status=1/FAILURE</b> arasındaki fark nedir? Kanıt nerede?</p></div>
+<div class="q rise d2"><p class="qn">4</p><p style="width:1576px;">Servis elle başlıyor, açılışta başlamıyor. İlk aklınıza gelen üç neden?</p></div>
+<div class="q rise d3"><p class="qn">5</p><p style="width:1576px;">SSH’ta “Connection refused” ile “Connection timed out” size ne söyler?</p></div>
+<div class="q rise d3"><p class="qn">6</p><p style="width:1576px;">Anahtar doğru, istemci “Permission denied (publickey)” diyor. Sunucuda neye bakarsınız?</p></div>
+<div class="q rise d4"><p class="qn">7</p><p style="width:1576px;">Güvenlik duvarını uzaktan değiştirirken kilitlenmemek için ne yaparsınız?</p></div>
+<div class="q rise d4"><p class="qn">8</p><p style="width:1576px;">Yeniden başlatma sonrası “emergency mode”. En olası neden ve çıkış yolu?</p></div>
+<div class="q rise d5"><p class="qn">9</p><p style="width:1576px;">RHEL’de <b class="mono">rd.break</b> ile root parolasını sıfırladınız ama yine giriş yok. Ne unutuldu?</p></div>
+</div>
+<div class="foot"><p>Modül 13 · Sorun Giderme Senaryoları</p><p>LPIC-2 · 200.1 · 202.2 · 205.3 · 212.3</p></div>
+<aside>Cevaplar:
+1) Dosyayı açık tutan bir süreç var; ad silindi ama bloklar serbest kalmadı. lsof +L1 ile süreç bulunur; servis yeniden başlatılır ya da : > /proc/PID/fd/N ile dosya boşaltılır. Bir dahaki sefere rm yerine truncate ve kalıcı olarak logrotate.
+2) df -i: inode tükenmiş olabilir; milyonlarca küçük dosyanın olduğu dizin find ile sayılarak bulunur. Ayrıca ext4’ün root’a ayırdığı %5 (servis root değilse Avail 0 görür).
+3) 203/EXEC systemd’nin süreci başlatamadığını söyler (dosya yok, x izni yok, noexec, bozuk shebang); kanıt systemd’de ve birim dosyasındadır, uygulama logunda bir şey yoktur. 1/FAILURE uygulamanın başlayıp kendi hatasıyla çıktığını söyler; kanıt journalctl -u ve uygulamanın logundadır.
+4) Sıralama: ağ (network-online.target) veya bağlama (RequiresMountsFor) hazır değildi; servis enable edilmemiş; ya da bağımlı olduğu servis (veritabanı) başlamış ama hazır değildi.
+5) Refused: sunucuya ulaşıldı, o portta dinleyen yok (sshd durmuş, başka port/adres). Timed out: paket cevapsız kaldı (güvenlik duvarı DROP, rota yok, fail2ban).
+6) Sunucu logunu bağlanırken canlı izlemek: StrictModes (ev, .ssh, authorized_keys izinleri ve sahibi), AllowUsers/AllowGroups, RHEL’de SELinux etiketi (restorecon), hesabın kilitli veya süresinin dolmuş olması.
+7) Açık oturumu kapatmamak, ikinci terminalden denemek ve otomatik geri alma kurmak: systemd-run --on-active=5m ile geri alma, başarılıysa timer’ı durdurmak. Konsol erişimini önceden hazırlamak.
+8) /etc/fstab’da açılışta bulunamayan bir aygıt (nofail yok) ya da fsck gerektiren dosya sistemi. journalctl -xb ile neden görülür, mount -o remount,rw /, fstab düzeltilir, findmnt --verify, systemctl daemon-reload ve systemctl default. Root kilitliyse init=/bin/bash.
+9) touch /.autorelabel: passwd /etc/shadow’u SELinux etiketi olmadan yazdı; yeniden etiketleme yapılmazsa sistem shadow dosyasını okuyamaz.</aside>
+</section>

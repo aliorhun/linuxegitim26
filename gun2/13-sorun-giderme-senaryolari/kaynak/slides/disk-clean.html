@@ -1,0 +1,28 @@
+<section id="disk-clean">
+<div class="mark"></div>
+<p class="eyebrow">Disk doldu · 3 · güvenli temizlik</p>
+<h2>Önce yer aç, sonra düşün</h2>
+<div class="grid2" style="gap:24px;align-items:start;">
+<div class="term s rise d1">
+<p><span class="c"># hızlı ve güvenli</span></p>
+<p><span class="pr">#</span> journalctl --vacuum-size=500M</p>
+<p><span class="pr">#</span> apt clean           <span class="c"># RHEL: dnf clean all</span></p>
+<p><span class="pr">#</span> coredumpctl list ; rm /var/lib/systemd/coredump/*</p>
+<p><span class="c"># büyük log: rm değil, boşalt</span></p>
+<p><span class="pr">#</span> truncate -s 0 /var/log/app/debug.log</p>
+<p><span class="c"># açık tutulan silinmiş dosya</span></p>
+<p><span class="pr">#</span> : &gt; /proc/2210/fd/3   <span class="c"># ya da servisi yeniden başlat</span></p>
+<p><span class="c"># eski çekirdekler</span></p>
+<p><span class="pr">#</span> apt autoremove --purge   <span class="c"># RHEL: dnf remove --oldinstallonly</span></p>
+<p><span class="c"># container (ne sildiğini bil!)</span></p>
+<p><span class="pr">#</span> docker system df ; docker image prune</p>
+</div>
+<div class="col" style="gap:14px;">
+<div class="card sm rise d2"><p class="tag">Acil nefes</p><p><span class="mono">tune2fs -m 1</span>: ayrılmış alanı %5’ten %1’e indir, iş bitince geri al</p></div>
+<div class="card sm rise d2"><p class="tag">Büyütmek (Modül 8)</p><p><span class="mono">lvextend -r -L +10G vg0/root</span>: LV ve dosya sistemi birlikte</p></div>
+<div class="card sm red rise d3"><p class="tag">Silme!</p><p>Veritabanı dosyaları, <span class="mono">/var/lib/*</span> içindekiler, <span class="mono">docker system prune -a --volumes</span></p></div>
+</div>
+</div>
+<div class="foot"><p>Modül 13 · Sorun Giderme Senaryoları</p><p>LPIC-1 · 104.2 · LPIC-2 · 203.1</p></div>
+<aside>Dolu disk sırasında öncelik servisleri hızla tekrar çalışır hale getirmektir; kalıcı çözüm sonra gelir. Sol taraftaki adımlar güvenli sırayla dizildi. journal’ı belirli bir boyuta indirmek ve paket önbelleğini temizlemek hiçbir veri kaybettirmez. Çekirdek dökümleri genellikle silinebilir, ama çöken servisi incelemek gerekecekse önce bir tanesini saklayın. Büyük bir log dosyası rm ile silinmez, çünkü uygulama açık tuttuğu sürece alan serbest kalmaz (Modül 12); truncate dosyayı sıfırlar ve alan anında açılır. Zaten silinmiş ama açık bir dosya varsa /proc/PID/fd üzerinden boşaltılır veya servis yeniden başlatılır. Eski çekirdekler paket yöneticisiyle kaldırılır; /boot’taki dosyaları elle silmek açılışı bozabilir. Docker temizliğinde ne silindiğini bilmek şarttır: image prune kullanılmayan imajları siler, ama prune -a --volumes kullanılmayan tüm veri hacimlerini, yani veritabanı verisini de silebilir. Sağdaki acil seçenekler: ext4’te tune2fs -m 1 ayrılmış alanı geçici olarak küçültüp servislerin nefes almasını sağlar; iş bitince eski değere döndürün, çünkü bu alan bir sonraki dolulukta sizi kurtaracak olandır. LVM kullanılıyorsa ve VG’de boş alan varsa lvextend -r mantıksal birimi ve dosya sistemini birlikte, çevrimiçi büyütür (Modül 8). XFS küçültülemez, yalnızca büyütülebilir. Temizlikten sonra df ile doğrulayın ve hata veren servisleri tek tek kontrol edin; bazı servisler (veritabanları) disk dolduğunda kendilerini salt okunur kipe alır ve elle müdahale ister.</aside>
+</section>

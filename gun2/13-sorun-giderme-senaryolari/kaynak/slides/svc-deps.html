@@ -1,0 +1,20 @@
+<section id="svc-deps">
+<div class="mark"></div>
+<p class="eyebrow">Servis başlamıyor · 3 · bağımlılık ve sıra</p>
+<h2>“Elle başlıyor, açılışta başlamıyor”</h2>
+<table class="tight">
+<tr><th style="width:520px;">Belirti</th><th style="width:520px;">Olası neden</th><th>Çözüm</th></tr>
+<tr><td class="k">Açılışta ağa bağlanamıyor</td><td>Ağ hazır olmadan başladı</td><td class="m">After= + Wants=network-online.target</td></tr>
+<tr><td class="k">Veri dizini boş görünüyor</td><td>Disk henüz bağlanmadı</td><td class="m">RequiresMountsFor=/srv/veri</td></tr>
+<tr><td class="k">Veritabanına bağlanamıyor</td><td>DB başladı ama hazır değil</td><td class="m">Restart=on-failure · RestartSec=5</td></tr>
+<tr><td class="k">Açılışta hiç denenmedi</td><td>enable edilmemiş, WantedBy yanlış</td><td class="m">systemctl is-enabled</td></tr>
+<tr><td class="k">Değişiklik etkisiz</td><td>daemon-reload unutuldu, drop-in eziyor</td><td class="m">systemctl cat · systemd-delta</td></tr>
+<tr><td class="k">Sürekli yeniden başlıyor</td><td>Restart=always her hatayı gizliyor</td><td class="m">systemctl show -p NRestarts</td></tr>
+</table>
+<div class="term s rise d2" style="margin-top:24px;">
+<p><span class="pr">$</span> systemctl list-dependencies app.service        <span class="c"># neye bağlı?</span></p>
+<p><span class="pr">$</span> systemd-analyze critical-chain app.service     <span class="c"># açılışta neyi bekledi, ne kadar?</span></p>
+</div>
+<div class="foot"><p>Modül 13 · Sorun Giderme Senaryoları</p><p>LPIC-1 · 101.3 · LPIC-2 · 202.1</p></div>
+<aside>Servisin elle sorunsuz başlayıp açılışta başarısız olması neredeyse her zaman bir sıralama sorunudur: açılışta yüzlerce birim paralel başlar ve servisiniz ihtiyaç duyduğu şey hazır olmadan başlamış olabilir (Modül 6). Ağa bağlanması gereken bir servis için After= ve Wants= ile network-online.target kullanılır; yalnızca After=network.target ağın gerçekten yapılandırıldığını garanti etmez. Ağ diski veya ayrı bir bölüm üzerindeki bir dizine yazan servis için RequiresMountsFor= ilgili bağlama birimini otomatik bağımlılık yapar; aksi halde servis boş bağlama noktasına yazar ve disk bağlandığında veriler “kaybolmuş” görünür (Modül 8’deki örtülen dizin). Bir veritabanının başlamış olması bağlantı kabul etmeye hazır olduğu anlamına gelmez; uygulamanın kendisi yeniden denemeli ya da Restart=on-failure ile systemd birkaç saniye sonra yeniden başlatmalıdır. Açılışta hiç denenmeyen servis enable edilmemiştir ya da [Install] bölümü yanlış hedefe bağlıdır. Birim dosyasındaki değişikliğin etkisiz kalmasının iki nedeni vardır: daemon-reload unutulmuştur ya da başka bir drop-in aynı ayarı ezmektedir. Restart=always her çöküşü sessizce yeniden başlatır ve sorun görünmez hale gelir; NRestarts sayacı servisin kaç kez yeniden başladığını gösterir, yüksek bir sayı gizli bir sorunun işaretidir. list-dependencies birimin bağımlılık ağacını, critical-chain ise açılışta hangi birimi ne kadar beklediğini gösterir.</aside>
+</section>

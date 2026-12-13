@@ -1,0 +1,18 @@
+<section id="svc-cases" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Servis başlamıyor · 4 · sahadan mesajlar</p>
+<h2>Hata mesajı → kök neden</h2>
+<table class="tight">
+<tr><th style="width:760px;">Logdaki mesaj</th><th style="width:480px;">Kök neden</th><th>İlk adım</th></tr>
+<tr><td class="m">bind() to 0.0.0.0:80 failed (98: Address already in use)</td><td>Port başka süreçte</td><td class="m">ss -ltnp</td></tr>
+<tr><td class="m">open() "/srv/site/index.html" failed (13: Permission denied)</td><td>Yol izni ya da SELinux</td><td class="m">namei -l · ausearch</td></tr>
+<tr><td class="m">/usr/bin/env: ‘bash\r’: No such file or directory</td><td>Windows satır sonu (CRLF)</td><td class="m">dos2unix</td></tr>
+<tr><td class="m">Unit app.service not found.</td><td>Ad yanlış ya da daemon-reload yok</td><td class="m">systemctl list-unit-files</td></tr>
+<tr><td class="m">unknown directive "ssl_protocol" in …/site.conf:12</td><td>Yazım hatası</td><td class="m">nginx -t</td></tr>
+<tr><td class="m">Main process exited, code=killed, status=9/KILL</td><td>OOM killer</td><td class="m">journalctl -k -g oom</td></tr>
+<tr><td class="m">Start request repeated too quickly.</td><td>Çöküş döngüsü</td><td class="m">asıl hata · reset-failed</td></tr>
+<tr><td class="m">certificate has expired / SSL routines</td><td>Sertifika süresi doldu</td><td class="m">openssl x509 -checkend</td></tr>
+</table>
+<div class="foot"><p>Modül 13 · Sorun Giderme Senaryoları</p><p>LPIC-2 · 202.1 · 208.2</p></div>
+<aside>Sahada en sık görülen servis başlatma hatalarının log satırları ve kök nedenleri. Address already in use: aynı portu kullanan başka bir süreç var; Apache ile nginx’in aynı makineye kurulması, eski bir sürecin kapanmamış olması veya yanlış bir port ayarı. ss -ltnp portu kimin tuttuğunu söyler. Permission denied: önce namei -l ile yol boyunca izinler kontrol edilir (dosya 644 olsa da üst dizin 700 ise okunamaz), izinler doğruysa RHEL’de SELinux (Modül 10). bash\r: betik Windows’ta düzenlenmiş ve satır sonları CRLF kalmış; kabuk yorumlayıcı adını “bash\r” olarak okuyor (Modül 11). Unit not found: birim adı yanlış yazılmış ya da yeni oluşturulan dosyadan sonra daemon-reload yapılmamış. unknown directive: yapılandırma dosyasında yazım hatası; nginx -t satır numarasını verir, örnekteki doğru yönerge ssl_protocols’tür. code=killed, status=9/KILL ve oom: süreç bellek yetmediği için çekirdek tarafından öldürülmüş (Modül 12). Start request repeated too quickly: servis bir döngü içinde çöküyor; bu mesaj sonuçtur, asıl hata journal’da bu satırdan önceki satırlardadır. Son satır sinsi bir vakadır: TLS kullanan bir servis (veya bağlandığı arka uç) süresi dolmuş bir sertifika yüzünden başlamaz ya da bağlantı kuramaz; Modül 10’daki sertifika ömrü ve Modül 11’deki kontrol betiği bunu önceden yakalamak içindir.</aside>
+</section>

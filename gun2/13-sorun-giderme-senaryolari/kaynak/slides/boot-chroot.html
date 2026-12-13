@@ -1,0 +1,34 @@
+<section id="boot-chroot">
+<div class="mark"></div>
+<p class="eyebrow">Açılış · 5 · son çare: kurtarma ortamı</p>
+<h2>Dışarıdan aç, chroot ile onar</h2>
+<div class="row" style="gap:24px;align-items:start;">
+<div class="term s rise d1" style="width:1000px;">
+<p><span class="c"># aynı dağıtımın kurulum/canlı ISO’su ile aç</span></p>
+<p><span class="pr">#</span> lsblk -f ; vgchange -ay</p>
+<p><span class="pr">#</span> mount /dev/mapper/vg0-root /mnt</p>
+<p><span class="pr">#</span> mount /dev/sda2 /mnt/boot ; mount /dev/sda1 /mnt/boot/efi</p>
+<p><span class="pr">#</span> for d in dev proc sys run; do mount --rbind /$d /mnt/$d; done</p>
+<p><span class="pr">#</span> chroot /mnt</p>
+<p><span class="c"># artık "içerideyiz": onar</span></p>
+<p>(chroot)# passwd root</p>
+<p>(chroot)# vi /etc/fstab</p>
+<p>(chroot)# grub-install /dev/sda &amp;&amp; update-grub</p>
+<p>(chroot)# update-initramfs -u -k all</p>
+<p>(chroot)# exit ; umount -R /mnt ; reboot</p>
+</div>
+<div class="col" style="flex:1;gap:14px;">
+<div class="term s rise d2">
+<p><span class="c"># RHEL: root parolası, rd.break</span></p>
+<p>switch_root:/# mount -o remount,rw /sysroot</p>
+<p>switch_root:/# chroot /sysroot</p>
+<p>sh-5.1# passwd root</p>
+<p>sh-5.1# touch /.autorelabel</p>
+<p>sh-5.1# exit ; exit</p>
+</div>
+<div class="card sm red rise d3"><p class="tag">Unutma</p><p><span class="mono">/.autorelabel</span> yoksa SELinux yeni parolayı okuyamaz, giriş yine olmaz.</p></div>
+</div>
+</div>
+<div class="foot"><p>Modül 13 · Sorun Giderme Senaryoları</p><p>LPIC-2 · 202.2</p></div>
+<aside>Sistem kendi diskinden hiç açılamıyorsa veya GRUB, initramfs ya da fstab onarımı için içeriden çalışmak gerekiyorsa kurtarma ortamı kullanılır: aynı dağıtımın (mümkünse aynı sürümün) kurulum veya canlı ISO’su. RHEL kurulum ISO’sunda Troubleshooting menüsü kurulu sistemi otomatik olarak /mnt/sysroot altına bağlayan bir kurtarma kipi sunar. Elle yapılışı soldaki gibidir: diskler ve LVM görünür hale getirilir, kök dosya sistemi /mnt’ye, ayrıysa /boot ve UEFI sistem bölümü (ESP) kendi yerlerine bağlanır. /dev, /proc, /sys ve /run canlı sistemden bağlanır; bunlar olmadan grub-install ve initramfs araçları çalışmaz. chroot ile kök dizin /mnt yapılır ve artık bozuk sistemin içindeymiş gibi komut çalıştırılır: root parolası sıfırlanır, fstab düzeltilir, GRUB yeniden kurulur, initramfs yeniden üretilir (RHEL’de grub2-mkconfig ve dracut). Çıkarken bağlamalar umount -R ile ayrılır. Sağ tarafta RHEL’in belgelediği root parolası sıfırlama yöntemi: GRUB’da rd.break ile initramfs’te durulur, gerçek kök /sysroot altında salt okunur bağlıdır; yazılabilir yapılır, chroot ile içine girilir, parola değiştirilir. /.autorelabel dosyası kritiktir: passwd /etc/shadow dosyasını SELinux bağlamı olmadan yeniden yazar; sonraki açılışta tüm dosya sistemi yeniden etiketlenmezse sistem shadow’u okuyamaz ve hiçbir kullanıcı giremez. Debian ve Ubuntu’da aynı iş init=/bin/bash ile yapılır: mount -o remount,rw /, passwd, ardından exec /sbin/init. Fiziksel erişimi olan herkesin bunu yapabileceğini unutmayın; GRUB parolası ve disk şifreleme (LUKS) bu yüzden vardır.</aside>
+</section>

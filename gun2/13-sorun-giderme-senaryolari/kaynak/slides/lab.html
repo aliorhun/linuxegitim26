@@ -1,0 +1,24 @@
+<section id="lab" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Uygulama · 90 dakika · önce sanal makinenin anlık görüntüsünü al</p>
+<h2>Laboratuvar: boz, bul, düzelt, kanıtla</h2>
+<div class="term s rise d1">
+<p><span class="pr">#</span> bash lab/boz.sh 1        <span class="c"># senaryoyu kur (1 · 2 · 3 · 4)</span></p>
+<p><span class="pr">#</span> bash lab/kontrol.sh 1    <span class="c"># düzelttin mi? TAMAM / HENÜZ DEĞİL</span></p>
+<p><span class="pr">#</span> bash lab/temizle.sh      <span class="c"># hepsini geri al</span></p>
+</div>
+<div class="grid2" style="gap:20px;margin-top:24px;">
+<div class="card rise d2" style="padding:22px 32px;"><p class="tag">Senaryo 1 · Disk doldu</p><p>300 MB disk %100. Veri kaybetmeden yer aç; app.log yerinde kalsın.</p></div>
+<div class="card rise d2" style="padding:22px 32px;"><p class="tag">Senaryo 2 · Servis başlamıyor</p><p>lab13-web üç ayrı nedenle başlamıyor. Root’a çevirmek çözüm değil.</p></div>
+<div class="card rise d3" style="padding:22px 32px;"><p class="tag">Senaryo 3 · SSH</p><p>lab13-ali anahtarla 2213’e giremiyor: üç neden. Parola açmak çözüm değil.</p></div>
+<div class="card red rise d3" style="padding:22px 32px;"><p class="tag">Senaryo 4 · Açılış</p><p>fstab’a bozuk satır eklenir; yeniden başlat, emergency mode’dan çık.</p></div>
+</div>
+<div class="foot"><p>Modül 13 · Sorun Giderme Senaryoları</p><p>LPIC-2 · 200.1 · 202.2 · 205.3 · 212.3</p></div>
+<aside>Laboratuvar betikleri depoda gun2/13-sorun-giderme-senaryolari/lab altındadır; YALNIZCA test sanal makinesinde ve root olarak çalıştırın. Bu laboratuvar öncekilerden farklıdır: boz.sh sistemi bilerek bozar, siz modüldeki yöntemle kanıt toplayıp düzeltirsiniz, kontrol.sh düzeltmenin doğru yapılıp yapılmadığını denetler. Senaryolar sırayla ya da gruplara bölünerek yapılabilir; birini çözmeden diğerine geçmek de mümkündür.
+
+Senaryo 1: Ayrı bir 300 MB loop diskte (/srv/lab13/veri) çalışır, sistemin kendi diskine dokunmaz. Dolduran şeyler: büyük bir app.log (bir süreç açık tutuyor: rm ile silerseniz yer açılmaz ve kontrol bunu yakalar), döndürülmüş eski loglar, eski bir veritabanı dökümü (silmeden önce sahibine sorulacak türden), gizli bir önbellek dizini ve silinip açık tutulan bir dosya. Araçlar: df, du -a, lsof +L1, truncate.
+Senaryo 2: systemd gerekir. lab13-web servisinde üç hata sırayla ortaya çıkar: var olmayan kullanıcı (217/USER), çalıştırma izni olmayan dosya (203/EXEC) ve başka bir sürecin tuttuğu port. Her düzeltmeden sonra status ve journal tekrar okunur; servisi root ile çalıştırmak kontrolde çözüm sayılmaz.
+Senaryo 3: 127.0.0.1:2213’te ayrı bir sshd çalışır (sistemin sshd’si değişmez). Anahtar ~/lab13 altındadır. Üç neden: AllowUsers, authorized_keys izni (StrictModes) ve nologin kabuk. ssh -v ile istemciyi, /var/log/lab13-sshd.log ile sunucuyu izleyin. Parola girişini açmak çözüm değildir.
+Senaryo 4: Önce anlık görüntü ve konsol erişimi şart. boz.sh 4 --anlik-goruntu-aldim fstab’a var olmayan bir UUID ekler; önce findmnt --verify ile hatanın yeniden başlatmadan önce yakalanabileceğini görün, sonra yeniden başlatın. Emergency mode’da root parolası girilir; Ubuntu’da root kilitliyse GRUB’dan init=/bin/bash ile girilir. Ek alıştırma: GRUB’dan systemd.unit=rescue.target ile açmak.
+Örnek çözüm: lab/cozum/cozum.sh N, önce kanıtı gösterir sonra düzeltir. Senaryo 1, 3 ve 4’ün fstab bölümü bir test ortamında uçtan uca denendi; Senaryo 2 ve 4’ün yeniden başlatma bölümü systemd olan bir sanal makine ister.</aside>
+</section>

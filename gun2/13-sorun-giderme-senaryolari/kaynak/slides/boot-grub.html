@@ -1,0 +1,24 @@
+<section id="boot-grub" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Açılış · 2 · GRUB</p>
+<h2>Menüyü düzenlemek, kabuktan açmak</h2>
+<div class="term s rise d1">
+<p><span class="c"># GRUB menüsünde e → "linux" ile başlayan satırın sonuna ekle → Ctrl-x</span></p>
+<p>systemd.unit=rescue.target       <span class="c"># tek kullanıcı: dosya sistemleri bağlı, root parolası ister</span></p>
+<p>systemd.unit=emergency.target    <span class="c"># en az: kök salt okunur, hiçbir servis yok</span></p>
+<p>rd.break                         <span class="c"># RHEL: initramfs’te dur (root parolası sıfırlama)</span></p>
+<p>init=/bin/bash                   <span class="c"># parola sormadan kabuk: son çare</span></p>
+<p> </p>
+<p>grub rescue&gt; ls</p>
+<p>(hd0) (hd0,gpt1) (hd0,gpt2)</p>
+<p>grub rescue&gt; set root=(hd0,gpt2)</p>
+<p>grub rescue&gt; set prefix=(hd0,gpt2)/boot/grub</p>
+<p>grub rescue&gt; insmod normal</p>
+<p>grub rescue&gt; normal                <span class="c"># menü gelir; açıldıktan sonra kalıcı onarım:</span></p>
+<p><span class="pr">#</span> grub-install /dev/sda &amp;&amp; update-grub           <span class="c"># Debian/Ubuntu, BIOS</span></p>
+<p><span class="pr">#</span> grub2-mkconfig -o /boot/grub2/grub.cfg          <span class="c"># RHEL 9+ (BIOS ve UEFI)</span></p>
+<p><span class="pr">#</span> efibootmgr -v                                    <span class="c"># UEFI önyükleme girdileri</span></p>
+</div>
+<div class="foot"><p>Modül 13 · Sorun Giderme Senaryoları</p><p>LPIC-1 · 102.2 · LPIC-2 · 202.2</p></div>
+<aside>GRUB menüsü açılış sırasında çekirdeğe parametre vermenin yoludur; menü gizliyse açılışta Shift (BIOS) veya Esc (UEFI) basılı tutulur. e tuşuyla seçili girdinin komutları düzenlenir; linux ile başlayan satırın sonuna eklenen parametre yalnızca bu açılış için geçerlidir ve Ctrl-x ile açılır. systemd.unit=rescue.target tek kullanıcı kipidir: yerel dosya sistemleri bağlanır, ağ ve servisler başlamaz, root parolası istenir. emergency.target daha da azdır: yalnızca kök dosya sistemi salt okunur bağlanır; fstab sorunlarında kullanılır. rd.break RHEL’de initramfs’in sonunda, gerçek köke geçmeden durur ve root parolasını sıfırlamanın Red Hat’in belgelediği yoludur (sonraki slaytlar). init=/bin/bash systemd yerine doğrudan bir kabuk başlatır; parola sormaz, bu yüzden GRUB’un parolayla korunması (Modül 10) fiziksel erişime karşı önemlidir. GRUB kendi dosyalarını bulamazsa grub rescue istemine düşer; burada yalnızca birkaç komut vardır. ls diskleri ve bölümleri listeler; /boot/grub dizinini içeren bölüm bulunur, root ve prefix ona ayarlanır, normal modülü yüklenir ve menü gelir. /boot ayrı bir bölümse prefix (hd0,gptN)/grub olur. Sistem açıldıktan sonra kalıcı onarım yapılır: Debian ailesinde grub-install ve update-grub, RHEL 9 ve sonrasında grub2-mkconfig, BIOS ve UEFI için aynı dosyaya yazar. UEFI ve Secure Boot’lu sistemlerde grub-install yerine shim ve grub paketlerini yeniden kurmak (apt install --reinstall shim-signed grub-efi-amd64-signed veya dnf reinstall shim-x64 grub2-efi-x64) daha güvenlidir. efibootmgr UEFI önyükleme girdilerini gösterir ve düzenler.</aside>
+</section>

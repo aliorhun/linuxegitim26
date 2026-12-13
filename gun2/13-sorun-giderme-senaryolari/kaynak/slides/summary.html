@@ -1,0 +1,16 @@
+<section id="summary">
+<div class="mark"></div>
+<p class="eyebrow">Cep kartı</p>
+<h2>Dört senaryo, ilk üç komut</h2>
+<table class="tight">
+<tr><th style="width:360px;">Senaryo</th><th style="width:420px;">1</th><th style="width:440px;">2</th><th>3</th></tr>
+<tr><td class="k">Disk doldu</td><td class="m">df -hT · df -i</td><td class="m">du -xhd1 / | sort -h</td><td class="m">lsof +L1</td></tr>
+<tr><td class="k">Servis başlamıyor</td><td class="m">systemctl status app</td><td class="m">journalctl -xeu app</td><td class="m">app -t · sudo -u app …</td></tr>
+<tr><td class="k">SSH bağlanamıyor</td><td class="m">ssh -v · nc -zv host 22</td><td class="m">journalctl -u ssh -f</td><td class="m">sshd -T · stat ~/.ssh</td></tr>
+<tr><td class="k">Sistem açılmıyor</td><td>Konsoldaki son mesaj</td><td class="m">journalctl -xb -p err</td><td class="m">findmnt --verify</td></tr>
+<tr><td class="k">Hepsi için</td><td>Ne değişti?</td><td class="m">journalctl -p err -S -2h</td><td>Olay kaydı</td></tr>
+</table>
+<div class="lay sc rise d2" style="margin-top:28px;"><h3 style="width:420px;">Altın kurallar</h3><p>Kanıt önce gelir · bir seferde tek değişiklik · açık oturumu ve yedeği koru · konsol erişimini olaydan önce hazırla</p></div>
+<div class="foot"><p>Modül 13 · Sorun Giderme Senaryoları</p><p>LPIC-2 · 200.1 · 202.2 · 205.3</p></div>
+<aside>Bu tablo dört senaryonun özeti ve bir cep kartıdır: her senaryoda ilk bakılacak üç komut. Disk dolduğunda hangi dosya sistemi ve neyin bittiği, sonra en büyük dizin, sonra silinmiş ama açık dosyalar. Servis başlamadığında systemd’nin ne dediği, journal’ın ayrıntısı, sonra yapılandırma testi ve servisin kendi kullanıcısıyla elle çalıştırılması. SSH’ta istemcinin ayrıntılı çıktısı ve portun durumu, sonra sunucu logunun canlı izlenmesi, sonra geçerli yapılandırma ve dosya izinleri. Açılışta konsoldaki son mesaj aşamayı söyler; emergency kipinde journal’ın hataları ve fstab denetimi. Son satır her senaryoda geçerli olan alışkanlıklardır: önce ne değiştiğini sor, son iki saatin hatalarına bak, bitince kaydet. Altın kurallar eğitim boyunca tekrar tekrar karşımıza çıktı: kanıtsız değişiklik yapmamak, bir seferde tek şeyi değiştirmek, değişiklik yaparken açık oturumu ve yapılandırma yedeğini korumak, ve konsol erişimini (IPMI, hipervizör, seri konsol) olay anında değil önceden hazırlamak.</aside>
+</section>

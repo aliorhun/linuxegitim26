@@ -1,0 +1,24 @@
+<section id="ssh-server">
+<div class="mark"></div>
+<p class="eyebrow">SSH · 3 · sunucu tarafı (konsoldan ya da başka bir oturumdan)</p>
+<h2>Sunucu neden reddediyor?</h2>
+<div class="term s rise d1">
+<p><span class="pr">#</span> systemctl status ssh ; ss -ltnp | grep sshd            <span class="c"># RHEL: sshd · dinliyor mu, hangi adreste?</span></p>
+<p><span class="pr">#</span> sshd -t ; sshd -T | grep -Ei '^(port|listenaddress|allowusers|allowgroups|passwordauthentication) '</p>
+<p><span class="pr">#</span> journalctl -u ssh -f                                    <span class="c"># bağlanmayı denerken izle:</span></p>
+<p>Authentication refused: bad ownership or modes for directory /home/ayse</p>
+<p>User ayse from 10.0.0.9 not allowed because not listed in AllowUsers</p>
+<p><span class="pr">#</span> stat -c '%a %U %n' /home/ayse /home/ayse/.ssh /home/ayse/.ssh/authorized_keys</p>
+<p><span class="pr">#</span> chmod 755 /home/ayse ; chmod 700 /home/ayse/.ssh ; chmod 600 /home/ayse/.ssh/authorized_keys</p>
+<p><span class="pr">#</span> restorecon -Rv /home/ayse/.ssh                          <span class="c"># RHEL: dosya taşındıysa SELinux etiketi</span></p>
+<p><span class="pr">#</span> fail2ban-client status sshd ; nft list ruleset | grep -w 22</p>
+<p><span class="pr">#</span> chage -l ayse ; passwd -S ayse ; getent passwd ayse | cut -d: -f7</p>
+</div>
+<div class="row" style="gap:16px;margin-top:24px;align-items:stretch;">
+<div class="card sm rise d2" style="flex:1;"><p class="tag">StrictModes</p><p>Ev ve .ssh başkasına yazılabilirse anahtar reddedilir</p></div>
+<div class="card sm rise d2" style="flex:1;"><p class="tag">Ubuntu: ssh.socket</p><p>Port değişince <span class="mono">daemon-reload</span> + socket’i yeniden başlat</p></div>
+<div class="card sm red rise d3" style="flex:1;"><p class="tag">Disk dolu</p><p>Giriş yarıda kalabilir: Senaryo 1</p></div>
+</div>
+<div class="foot"><p>Modül 13 · Sorun Giderme Senaryoları</p><p>LPIC-2 · 205.3 · 212.3</p></div>
+<aside>Sunucu tarafında, konsoldan veya hâlâ açık olan başka bir oturumdan bakılır. Önce servisin çalıştığı ve hangi adreste, hangi portta dinlediği doğrulanır; ListenAddress yalnızca iç ağ arayüzüne ayarlanmışsa dışarıdan refused alınır. sshd -t sözdizimini, sshd -T tüm dosyalar birleştikten sonra geçerli değerleri gösterir (Modül 10). En hızlı teşhis sunucu logunu canlı izlerken bağlanmayı denemektir: istemci yalnızca “Permission denied” der, ama sunucu gerçek nedeni yazar. Örnekteki iki satır en sık iki nedendir. İlki StrictModes: kullanıcının ev dizini, .ssh dizini veya authorized_keys dosyası grup ya da başkaları tarafından yazılabilirse sshd anahtarı güvensiz sayar ve reddeder; çözüm izinleri düzeltmektir (ev 755 veya 700, .ssh 700, authorized_keys 600) ve sahibin kullanıcı olmasıdır. İkincisi AllowUsers veya AllowGroups listesi: Modül 10’daki sıkılaştırmadan sonra yeni bir kullanıcı listeye eklenmemiştir. RHEL’de authorized_keys başka bir yerden mv ile taşınmışsa SELinux etiketi yanlış kalır ve sshd okuyamaz; restorecon düzeltir. fail2ban adresi engellemiş olabilir; güvenlik duvarında 22 numaralı port kapatılmış olabilir. Hesabın kendisi de sorun olabilir: parola süresi dolmuş, hesap kilitli (passwd -S L gösterir) veya kabuk nologin. Ubuntu 22.10’dan beri SSH soket etkinleştirmesiyle çalışır: sshd_config’te Port değiştirildiğinde systemctl daemon-reload ve systemctl restart ssh.socket gerekir, yalnızca ssh servisini yeniden başlatmak eski portta dinlemeye devam eder. Disk dolu olduğunda da oturum açma kayıtları yazılamadığı için girişler tuhaf biçimde başarısız olabilir.</aside>
+</section>

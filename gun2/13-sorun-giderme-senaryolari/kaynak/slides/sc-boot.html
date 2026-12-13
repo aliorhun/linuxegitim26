@@ -1,0 +1,8 @@
+<section id="sc-boot" class="accent" style="justify-content:center;">
+<p class="eyebrow rise">Senaryo 4 / 4</p>
+<h1 class="rise d1">Sistem açılmıyor</h1>
+<p class="lead rise d2" style="margin-top:32px;width:1400px;">“Gece güncellemeden sonra sunucuyu yeniden başlattık; konsolda ya siyah ekran, ya ‘emergency mode’, ya da ‘grub rescue’ yazıyor.”</p>
+<p class="rise d3" style="margin-top:48px;font-size:28px;">Dayandığı modüller: 2 · Açılış süreçleri — 7 · Paketler — 8 · Disk ve fstab</p>
+<div class="foot"><p>Modül 13 · Sorun Giderme Senaryoları</p><p>LPIC-2 · 202.2</p></div>
+<aside>En stresli senaryo: sunucu hiç açılmıyor ve SSH ile bağlanmak mümkün değil. Burada konsol erişimi (hipervizör, IPMI, seri konsol) şarttır. Modül 2’de gördüğümüz açılış zincirini kullanacağız: firmware, önyükleyici, çekirdek, initramfs, systemd ve giriş. Önce ekrandaki mesajdan hangi aşamada durduğunu bulacağız, sonra her aşamanın kendi kurtarma yöntemine geçeceğiz: GRUB’u düzenlemek ve GRUB kabuğu, emergency kipinde fstab ve fsck, çekirdek ve initramfs sorunları, en sonda da kurtarma ortamından chroot ile onarım ve root parolasını sıfırlama. Laboratuvarda bu senaryoyu bir test sanal makinesinde, önce anlık görüntü alarak deneyeceğiz.</aside>
+</section>

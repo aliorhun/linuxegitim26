@@ -1,0 +1,18 @@
+<section id="disk-prevent" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Disk doldu · 4 · kalıcı önlem</p>
+<h2>Bir daha dolmasın</h2>
+<table class="tight">
+<tr><th style="width:440px;">Kök neden</th><th style="width:660px;">Kalıcı önlem</th><th>Nerede gördük?</th></tr>
+<tr><td class="k">Dönmeyen uygulama logu</td><td class="m">logrotate: maxsize, rotate, compress</td><td>Modül 12</td></tr>
+<tr><td class="k">Büyüyen journal</td><td class="m">SystemMaxUse=2G</td><td>Modül 12</td></tr>
+<tr><td class="k">Container logları</td><td class="m">daemon.json: "max-size": "50m"</td><td>Modül 6 · 10</td></tr>
+<tr><td class="k">Her şey kökte</td><td>Ayrı <span class="mono">/var</span>, <span class="mono">/var/log</span>, <span class="mono">/tmp</span> bölümleri</td><td>Modül 2 · 8</td></tr>
+<tr><td class="k">Habersiz dolma</td><td>%80 ve %90 eşiğinde alarm, eğilim</td><td>Modül 11 · 12</td></tr>
+<tr><td class="k">Biriken çekirdek</td><td class="m">installonly_limit=3 · autoremove</td><td>Modül 7</td></tr>
+<tr><td class="k">Kullanıcı dosyaları</td><td>Kota (<span class="mono">quota</span>, XFS proje kotası)</td><td>Modül 8</td></tr>
+</table>
+<p class="lead rise d2" style="margin-top:24px;font-weight:600;">Alarm %100’de değil, büyüme hızına göre gelsin: “bu hızla 3 gün sonra dolar”.</p>
+<div class="foot"><p>Modül 13 · Sorun Giderme Senaryoları</p><p>LPIC-2 · 200.2 · 203.1</p></div>
+<aside>Disk tekrar dolmadıkça olay kapanmış sayılmaz; her kök nedenin bir kalıcı önlemi vardır ve hepsini eğitim boyunca gördük. Uygulama logları için logrotate yapılandırması, journal için boyut sınırı, Docker’ın json-file log sürücüsü için /etc/docker/daemon.json içinde log-opts ile max-size ve max-file (varsayılan sınırsızdır). Kurulum aşamasında /var, /var/log ve /tmp’yi ayrı bölümlere (veya LV’lere) almak, bir uygulamanın logunun tüm sistemi durdurmasını önler (Modül 2’deki ayrı bölüm önerisi ve CIS maddeleri). Modül 11’deki kontrol.sh ve Modül 12’deki izleme sistemleri disk doluluğunu önceden haber verir; en iyi alarm sabit bir yüzde değil, büyüme hızına dayalıdır: Prometheus’taki predict_linear gibi işlevler “bu hızla 72 saat içinde dolacak” uyarısı üretebilir. RHEL’de dnf’in installonly_limit ayarı aynı anda kurulu kalacak çekirdek sayısını sınırlar; Debian ailesinde autoremove eski çekirdekleri temizler. Çok kullanıcılı paylaşımlarda kota bir kullanıcının tüm alanı tüketmesini engeller. Son olarak olay kaydı: neyin doldurduğu, ne zaman fark edildiği, ne yapıldığı ve hangi önlemin alındığı yazılır.</aside>
+</section>

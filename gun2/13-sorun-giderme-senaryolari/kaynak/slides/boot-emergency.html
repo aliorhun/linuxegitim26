@@ -1,0 +1,29 @@
+<section id="boot-emergency">
+<div class="mark"></div>
+<p class="eyebrow">Açılış · 3 · emergency mode: fstab ve fsck</p>
+<h2>En sık neden: /etc/fstab</h2>
+<div class="row" style="gap:24px;align-items:start;">
+<div class="term s rise d1" style="width:1040px;">
+<p>You are in emergency mode. After logging in, type "journalctl -xb" …</p>
+<p>Give root password for maintenance (or press Control-D to continue):</p>
+<p><span class="pr">#</span> journalctl -xb -p err | head</p>
+<p>Timed out waiting for device /dev/disk/by-uuid/4f1c…</p>
+<p>Dependency failed for /srv/veri.</p>
+<p><span class="pr">#</span> mount -o remount,rw /</p>
+<p><span class="pr">#</span> vi /etc/fstab            <span class="c"># satırı düzelt, ya da nofail ekle</span></p>
+<p><span class="pr">#</span> findmnt --verify          <span class="c"># fstab’ı denetle</span></p>
+<p><span class="pr">#</span> systemctl daemon-reload ; systemctl default</p>
+<p> </p>
+<p>UNEXPECTED INCONSISTENCY; RUN fsck MANUALLY.</p>
+<p><span class="pr">#</span> fsck -y /dev/mapper/vg0-var   <span class="c"># BAĞLI DEĞİLKEN</span></p>
+<p><span class="pr">#</span> xfs_repair /dev/mapper/vg0-srv  <span class="c"># XFS</span></p>
+</div>
+<div class="col" style="flex:1;gap:14px;">
+<div class="card sm rise d2"><p class="tag">Tipik neden</p><p>Disk sökülmüş, UUID değişmiş, yazım hatası, NFS’te _netdev yok</p></div>
+<div class="card sm red rise d2"><p class="tag">root kilitli?</p><p>Ubuntu’da emergency kipi girilemez: <span class="mono">init=/bin/bash</span> ya da kurtarma ortamı</p></div>
+<div class="card sm blue rise d3"><p class="tag">Önlem</p><p>Kritik olmayan diskte <span class="mono">nofail</span>, değişiklikten sonra <span class="mono">findmnt --verify</span></p></div>
+</div>
+</div>
+<div class="foot"><p>Modül 13 · Sorun Giderme Senaryoları</p><p>LPIC-2 · 202.2 · 203.1 · 203.2</p></div>
+<aside>Emergency mode’a düşmenin en sık nedeni /etc/fstab’dır: fstab’daki bir aygıt açılışta bulunamazsa ve satırda nofail yoksa systemd yaklaşık 90 saniye bekler ve sistemi emergency hedefine düşürür. Sökülen veya değiştirilen bir disk, yeniden biçimlendirilip UUID’si değişen bir bölüm, yazım hatası veya ağ diski için eksik _netdev seçeneği tipik nedenlerdir (Modül 8). Konsolda root parolası istenir; journalctl -xb hangi aygıtın beklendiğini ve hangi bağlama noktasının başarısız olduğunu söyler. Kök dosya sistemi bu kipte salt okunur olabilir, remount ile yazılabilir yapılır; fstab düzeltilir veya satır geçici olarak yorum satırı yapılır. findmnt --verify fstab’ı sözdizimi, var olmayan aygıtlar ve dosya sistemi türleri açısından denetler; her fstab değişikliğinden sonra yeniden başlatmadan önce çalıştırılmalıdır. Ardından daemon-reload ile systemd’nin bağlama birimleri yeniden üretilir ve systemctl default ile normal açılışa devam edilir. İkinci tipik neden dosya sistemi tutarsızlığıdır: ani elektrik kesintisinden sonra ext4 için açılıştaki otomatik denetim yetmezse “RUN fsck MANUALLY” mesajı görülür. fsck yalnızca bağlı olmayan dosya sisteminde çalıştırılır; bağlı bir dosya sistemini onarmaya çalışmak veriyi bozar. XFS için xfs_repair kullanılır; günlük (log) bozuksa önce bağlayıp ayırmak önerilir, -L son çaredir ve veri kaybettirebilir. Önemli bir tuzak: Ubuntu’da root hesabı varsayılan olarak kilitlidir ve emergency kipi “root account is locked” diyerek kabuk açmaz; bu durumda GRUB’dan init=/bin/bash ile ya da kurtarma ortamıyla girilir.</aside>
+</section>

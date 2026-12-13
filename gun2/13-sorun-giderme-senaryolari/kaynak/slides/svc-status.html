@@ -1,0 +1,22 @@
+<section id="svc-status">
+<div class="mark"></div>
+<p class="eyebrow">Servis başlamıyor · 1 · systemd ne diyor?</p>
+<h2>systemctl status’u okumak</h2>
+<div class="term s rise d1">
+<p><span class="pr">$</span> systemctl status lab13-web</p>
+<p><span class="k">×</span> lab13-web.service - Lab13 web uygulaması</p>
+<p>     Active: <span class="k">failed (Result: exit-code)</span> since Sun 2026-12-13 10:42:07 +03; 3s ago</p>
+<p>    Process: 4121 ExecStart=/usr/local/bin/lab13-web (code=exited, <span class="k">status=203/EXEC</span>)</p>
+</div>
+<table class="tight rise d2" style="margin-top:28px;">
+<tr><th style="width:460px;">Görülen</th><th style="width:640px;">Anlamı</th><th>Bakılacak yer</th></tr>
+<tr><td class="m">status=203/EXEC</td><td>ExecStart çalıştırılamadı: yok, x izni yok, noexec</td><td class="m">ls -l · file</td></tr>
+<tr><td class="m">status=217/USER</td><td><span class="mono">User=</span> hesabı yok</td><td class="m">getent passwd</td></tr>
+<tr><td class="m">status=226/NAMESPACE</td><td>Yalıtım için gereken dizin yok (ReadWritePaths)</td><td class="m">systemctl cat</td></tr>
+<tr><td class="m">status=1/FAILURE</td><td>Uygulama başladı ve kendi hatasıyla çıktı</td><td class="m">journalctl -u</td></tr>
+<tr><td class="m">Result: timeout</td><td>Type= yanlış ya da başlatma çok yavaş</td><td class="m">Type= · TimeoutStartSec</td></tr>
+<tr><td class="m">Result: start-limit-hit</td><td>Kısa sürede çok çöktü, systemd vazgeçti</td><td class="m">reset-failed</td></tr>
+</table>
+<div class="foot"><p>Modül 13 · Sorun Giderme Senaryoları</p><p>LPIC-1 · 101.3 · LPIC-2 · 202.1</p></div>
+<aside>systemctl status ilk bakılacak yerdir ve iki önemli bilgi verir: Result alanı servisin neden başarısız sayıldığını, status= değeri ise sürecin çıkış kodunu söyler. 200’ün üzerindeki kodlar systemd’nin kendi kodlarıdır ve uygulama daha başlamadan, systemd’nin süreci hazırlarken başarısız olduğunu gösterir; bu durumda uygulamanın logunda hiçbir şey olmaz, nedeni systemd’dedir. 203/EXEC: ExecStart’taki dosya yok (yazım hatası, yanlış yol), çalıştırma izni yok, dosya noexec bağlanmış bir dizinde, ya da betiğin shebang satırındaki yorumlayıcı yok (CRLF satır sonu da buna yol açar). 217/USER: birimde User= ile belirtilen kullanıcı sistemde yok. 226/NAMESPACE: Modül 6 ve 10’da gördüğümüz yalıtım seçenekleri (ReadWritePaths, ProtectSystem) var olmayan bir dizine işaret ediyor. 200/CHDIR WorkingDirectory dizininin olmadığını söyler. status=1 veya başka küçük kodlar uygulamanın kendisinin çıktığını gösterir; neden uygulamanın logundadır. Result: timeout, systemd’nin beklediği başlangıç sinyalinin gelmediğini gösterir; çoğu zaman Type= yanlış seçilmiştir (forking bir uygulama simple olarak tanımlanmış veya tersi). start-limit-hit, servisin kısa sürede defalarca çöktüğünü ve systemd’nin denemeyi bıraktığını söyler; asıl hatayı düzelttikten sonra systemctl reset-failed ile sayaç sıfırlanmazsa servis başlamaz. Code=killed ve signal=KILL ile birlikte oom-kill görülüyorsa bellek tükenmiştir (Modül 12).</aside>
+</section>

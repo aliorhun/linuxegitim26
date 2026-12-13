@@ -1,0 +1,18 @@
+<section id="boot-where">
+<div class="mark"></div>
+<p class="eyebrow">Açılış · 1 · nerede durdu?</p>
+<h2>Ekrandaki mesaj aşamayı söyler</h2>
+<table class="tight">
+<tr><th style="width:240px;">Aşama</th><th style="width:760px;">Ekranda</th><th>İlk hamle</th></tr>
+<tr><td class="k">Firmware</td><td class="m">No bootable device · UEFI Shell</td><td>Önyükleme sırası, disk görünüyor mu?</td></tr>
+<tr><td class="k">GRUB</td><td class="m">grub rescue&gt; · error: no such partition</td><td>GRUB kabuğu, sonra grub-install</td></tr>
+<tr><td class="k">Çekirdek</td><td class="m">Kernel panic - not syncing: VFS: Unable to mount root fs</td><td>Eski çekirdekle aç, initramfs üret</td></tr>
+<tr><td class="k">initramfs</td><td class="m">dracut: /dev/mapper/vg0-root does not exist</td><td>root=, LVM, sürücü</td></tr>
+<tr><td class="k">systemd</td><td class="m">You are in emergency mode</td><td>fstab ya da fsck: journalctl -xb</td></tr>
+<tr><td class="k">Servisler</td><td class="m">A start job is running for … (1min 30s)</td><td>Bekleyen birim: ağ bağlaması, disk</td></tr>
+<tr><td class="k">Giriş</td><td>Ekran gelmiyor, parola bilinmiyor</td><td>rescue.target, parola sıfırlama</td></tr>
+</table>
+<p class="lead rise d2" style="margin-top:24px;">Konsol yoksa önce onu sağla: SSH bu senaryoda yardım edemez.</p>
+<div class="foot"><p>Modül 13 · Sorun Giderme Senaryoları</p><p>LPIC-1 · 101.2 · LPIC-2 · 202.2</p></div>
+<aside>Açılış zinciri Modül 2’de gördüğümüz sırayla ilerler ve her aşamanın kendine özgü bir hata görüntüsü vardır; ekrandaki son mesaj aşamayı söyler. Firmware aşamasında disk hiç görülmüyorsa sorun donanım, RAID denetleyicisi veya önyükleme sırasıdır; UEFI’de önyükleme girdisi silinmişse UEFI kabuğuna düşülür (efibootmgr ile girdiler görülür). GRUB aşamasında grub rescue istemi, GRUB’un kendi dosyalarını (/boot/grub) bulamadığını gösterir: bölüm değişmiş, /boot silinmiş veya disk sırası değişmiş. Kernel panic ile VFS: Unable to mount root fs, çekirdeğin kök dosya sistemini bağlayamadığını söyler; en sık neden eksik veya bozuk initramfs’tir (dolu /boot nedeniyle yarım kalan güncelleme). initramfs aşamasında dracut veya initramfs kabuğuna düşülmesi kök aygıtın bulunamadığını gösterir: yanlış root= parametresi, etkinleştirilmemiş LVM, eksik depolama sürücüsü. systemd aşamasında emergency mode çoğunlukla /etc/fstab’daki bir satırdan veya fsck gerektiren bir dosya sisteminden kaynaklanır. Bir “start job is running” mesajı açılışın bir birimi beklediğini gösterir; tipik olarak erişilemeyen bir NFS bağlaması (Modül 8’deki nofail ve _netdev). Son aşamada sistem açılmıştır ama giriş yapılamaz. Bu senaryonun tamamı konsol gerektirir: hipervizör konsolu, IPMI veya bulut seri konsolu önceden hazır olmalıdır.</aside>
+</section>

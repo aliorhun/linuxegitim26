@@ -1,0 +1,23 @@
+<section id="ssh-client" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">SSH · 2 · istemci tarafı</p>
+<h2>ssh -v: bağlantı nerede kesildi?</h2>
+<div class="term s rise d1">
+<p><span class="pr">$</span> ssh -v ayse@web01</p>
+<p>debug1: Connecting to web01 [10.20.5.8] port 22.</p>
+<p>debug1: Connection established.                                  <span class="c"># ağ ve port tamam</span></p>
+<p>debug1: Server host key: ssh-ed25519 SHA256:Xq3…                   <span class="c"># sunucu kimliği tamam</span></p>
+<p>debug1: Offering public key: /home/ayse/.ssh/id_ed25519 ED25519 SHA256:…</p>
+<p>debug1: Authentications that can continue: publickey              <span class="c"># anahtar REDDEDİLDİ</span></p>
+<p>ayse@web01: Permission denied (publickey).</p>
+</div>
+<div class="term s rise d2" style="margin-top:20px;">
+<p><span class="pr">$</span> nc -zv web01 22                                    <span class="c"># port açık mı? (refused / timed out)</span></p>
+<p><span class="pr">$</span> ssh-add -l                                         <span class="c"># ajan hangi anahtarları sunuyor?</span></p>
+<p><span class="pr">$</span> ssh -o IdentitiesOnly=yes -i ~/.ssh/id_ed25519 ayse@web01</p>
+<p><span class="pr">$</span> ssh -G web01 | grep -E '^(user|port|identityfile|proxyjump) '   <span class="c"># ~/.ssh/config ne diyor?</span></p>
+<p><span class="pr">$</span> ssh-keygen -R web01                                <span class="c"># yalnızca değişiklik DOĞRULANDIYSA</span></p>
+</div>
+<div class="foot"><p>Modül 13 · Sorun Giderme Senaryoları</p><p>LPIC-1 · 110.3 · LPIC-2 · 212.3</p></div>
+<aside>İstemci tarafında en değerli araç ssh -v’dir (daha fazla ayrıntı için -vv, -vvv). Çıktı bağlantının hangi aşamaya kadar ilerlediğini satır satır gösterir. Connection established görüldüyse ağ ve port sorunu yoktur. Server host key satırı sunucu kimliğinin alındığını, known_hosts ile karşılaştırıldığını gösterir. Offering public key satırından sonra “Server accepts key” görülmüyorsa sunucu anahtarı reddetmiştir; neden sunucu tarafındadır (sonraki slayt) ya da yanlış anahtar sunulmaktadır. Alttaki komutlar: nc -zv portun açık olup olmadığını ve refused ile timed out ayrımını verir. ssh-add -l ajandaki anahtarları listeler; çok sayıda anahtar varsa sunucu MaxAuthTries sınırına ulaşmadan doğru anahtar hiç denenmeyebilir, IdentitiesOnly=yes ve -i ile yalnızca belirli anahtarın sunulması sağlanır. ssh -G, ~/.ssh/config ve sistem genel ayarları uygulandıktan sonra bu bağlantı için geçerli olacak değerleri gösterir: yanlış kullanıcı adı, port veya ProxyJump çoğu zaman buradan anlaşılır (Modül 9). ssh-keygen -R known_hosts’taki eski anahtarı siler; ama yalnızca sunucunun gerçekten yeniden kurulduğu veya anahtarının değiştiği doğrulandıktan sonra. Aksi halde bir ortadaki adam saldırısına kapıyı açarsınız. Kurumlarda bu doğrulama SSHFP DNS kayıtları veya SSH sertifikalarıyla otomatikleştirilebilir.</aside>
+</section>

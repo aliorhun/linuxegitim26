@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Linux Eğitimi 2.6 - Sorun Giderme Senaryoları</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{
+  --navy:#0B1F3A;
+  --navy2:#15305A;
+  --ink:#0B1F3A;
+  --light:#F5F6F8;
+  --light2:#E8EDF4;
+  --card:#FCFCFD;
+  --red:#C8102E;
+  --red-l:#FF5C6A;
+  --blue:#1F5FAD;
+  --body:#3E4C5F;
+  --body-d:#B8C5D6;
+  --muted:#5D6B80;
+  --line:#D5DCE6;
+  --term:#0A1628;
+  --code:#E6EDF5;
+  --cmt:#8FA3BC;
+}
+
+section{padding:128px 128px 160px;background:var(--light);color:var(--ink);font-family:'Inter',Arial,sans-serif;display:flex;flex-direction:column;}
+section.dark{background:var(--navy);color:var(--light);}
+section.accent{background:var(--red);color:var(--light);}
+
+h1{font-family:'Space Grotesk',Arial,sans-serif;font-weight:700;font-size:96px;line-height:1.05;margin:0;color:var(--light);}
+h2{font-family:'Space Grotesk',Arial,sans-serif;font-weight:700;font-size:64px;line-height:1.1;margin:0 0 40px;color:var(--navy);}
+section.dark h2,section.accent h2{color:var(--light);}
+h3{font-family:'Space Grotesk',Arial,sans-serif;font-weight:700;font-size:30px;line-height:1.25;margin:0 0 12px;color:var(--navy);}
+section.dark h3,section.accent h3{color:var(--light);}
+p{margin:0;font-size:24px;line-height:1.45;color:var(--body);}
+section.dark p{color:var(--body-d);}
+section.accent p{color:var(--light);}
+
+.eyebrow{font-size:24px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--red);margin:0 0 16px;}
+section.dark .eyebrow{color:var(--red-l);}
+section.accent .eyebrow{color:var(--light);}
+.lead{font-size:30px;line-height:1.45;color:var(--body);}
+section.dark .lead{color:var(--body-d);}
+section.accent .lead{color:var(--light);}
+
+.mark{position:absolute;left:0;top:128px;width:16px;height:104px;background:var(--red);}
+section.dark .mark{background:var(--red-l);}
+
+.foot{position:absolute;left:128px;bottom:64px;width:1664px;display:flex;justify-content:space-between;align-items:center;}
+.foot p{font-size:24px;color:var(--muted);}
+section.dark .foot p{color:var(--cmt);}
+section.accent .foot p{color:var(--light);}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:32px;}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:32px;}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;}
+.row{display:flex;gap:32px;}
+.col{display:flex;flex-direction:column;gap:20px;}
+.card{background:var(--card);border-top:6px solid var(--navy);padding:32px;}
+.card.red{border-top-color:var(--red);}
+.card.blue{border-top-color:var(--blue);}
+section.dark .card{background:var(--navy2);border-top-color:var(--red-l);}
+.tag{font-family:'JetBrains Mono',monospace;font-size:24px;font-weight:600;color:var(--blue);margin:0 0 8px;}
+section.dark .tag{color:var(--red-l);}
+.chip{display:inline-block;border:2px solid var(--cmt);padding:8px 20px;border-radius:40px;}
+.chip p{font-size:24px;color:var(--code);}
+
+table{border-collapse:collapse;width:100%;}
+th{background:var(--navy);color:var(--light);font-family:'Inter',Arial,sans-serif;font-weight:600;font-size:24px;text-align:left;padding:14px 20px;}
+td{font-size:24px;line-height:1.35;color:var(--body);padding:12px 20px;border-bottom:2px solid var(--line);vertical-align:top;}
+td.m{font-family:'JetBrains Mono',monospace;color:var(--navy);font-weight:600;}
+td.k{font-weight:700;color:var(--navy);}
+
+.term{background:var(--term);padding:28px 36px;border-radius:12px;border-left:6px solid var(--red);}
+.term p{font-family:'JetBrains Mono',monospace;font-size:24px;line-height:1.55;color:var(--code);}
+section.dark .term p,section.accent .term p{color:var(--code);}
+.term .c{color:var(--cmt);}
+.term .pr{color:var(--red-l);}
+.mono{font-family:'JetBrains Mono',monospace;}
+
+.big{font-family:'Space Grotesk',Arial,sans-serif;font-weight:700;font-size:96px;line-height:1;margin:0 0 12px;color:var(--light);}
+.bigd{font-family:'Space Grotesk',Arial,sans-serif;font-weight:700;font-size:96px;line-height:1;margin:0 0 12px;color:var(--red);}
+
+.lay{display:flex;align-items:center;gap:40px;padding:18px 32px;}
+.lay h3{width:400px;margin:0;}
+.lay.u{background:var(--light2);}
+.lay.sc{background:var(--red);padding:12px 32px;}
+.lay.sc h3,.lay.sc p{color:var(--light);}
+.lay.k{background:var(--navy);}
+.lay.k h3{color:var(--light);}
+.lay.k p{color:var(--body-d);}
+.lay.hw{background:var(--term);}
+.lay.hw h3{color:var(--light);}
+.lay.hw p{color:var(--body-d);}
+
+.q{display:flex;gap:24px;align-items:flex-start;padding:16px 0;border-bottom:2px solid var(--line);}
+.qn{font-family:'Space Grotesk',Arial,sans-serif;font-weight:700;font-size:40px;line-height:1;color:var(--red);width:64px;}
+
+@keyframes rise{from{opacity:0;transform:translateY(24px);}to{opacity:1;transform:none;}}
+.rise{animation:rise 0.5s ease-out both;}
+.d1{animation-delay:0.1s;}
+.d2{animation-delay:0.2s;}
+.d3{animation-delay:0.3s;}
+.d4{animation-delay:0.4s;}
+.d5{animation-delay:0.5s;}
+.d6{animation-delay:0.6s;}
+
+table.tight td{padding:9px 20px;}
+table.tight th{padding:12px 20px;}
+
+.term.s p{font-size:22px;line-height:1.5;}
+.card.sm{padding:20px 24px;}
+.card.sm p{font-size:24px;}
+.term .k{color:#7FB3F0;}
+.term p{white-space:pre-wrap;}
+section.dark table.tight td{color:var(--body-d);border-color:#2A4470;}
+section.dark table.tight td.k{color:var(--light);}
+section.dark table.tight td.m{color:var(--code);}
+
+
+html,body{margin:0;height:100%;background:#05101F;overflow:hidden;}
+.stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center center;}
+.stage section{position:absolute;inset:0;width:1920px;height:1080px;box-sizing:border-box;overflow:hidden;display:none !important;}
+.stage section.active{display:flex !important;}
+.stage section aside{display:none;}
+x-shape{display:block;flex:none;}
+x-shape[kind="arrow-right"]{clip-path:polygon(0 30%,62% 30%,62% 0,100% 50%,62% 100%,62% 70%,0 70%);}
+.ui{position:fixed;right:16px;bottom:12px;font:14px Inter,Arial,sans-serif;color:#8FA3BC;z-index:10;user-select:none;}
+.notes{position:fixed;left:0;right:0;bottom:0;max-height:38%;overflow:auto;background:rgba(10,22,40,.96);color:#E6EDF5;
+  font:18px/1.5 Inter,Arial,sans-serif;padding:20px 28px;white-space:pre-line;display:none;z-index:9;border-top:3px solid #C8102E;}
+.notes.on{display:block;}
+@page{size:1920px 1080px;margin:0;}
+@media print{
+  html,body{overflow:visible;height:auto;background:none;}
+  .stage{position:static;transform:none !important;width:auto;height:auto;}
+  .stage section{position:relative;display:flex !important;page-break-after:always;break-after:page;}
+  .ui,.notes{display:none !important;}
+  *{animation:none !important;}
+}
+
+</style>
+</head>
+<body>
+<div class="stage">
+<section id="cover" class="dark" style="justify-content:center;">
+<div class="mark" style="top:330px;height:300px;"></div>
+<p class="eyebrow rise">Orta–İleri Seviye Linux Eğitimi · 2. Gün · Modül 13</p>
+<h1 class="rise d1">Sorun Giderme Senaryoları</h1>
+<p class="lead rise d2" style="margin-top:32px;width:1440px;">Dört gerçek vaka, tek yöntem: disk doldu, servis başlamıyor, SSH bağlantısı kurulamıyor, sistem açılmıyor. Belirtiden kanıta, kök nedenden kalıcı önleme.</p>
+<div class="row rise d3" style="margin-top:64px;gap:20px;">
+<div class="chip"><p>LPIC-2 · 202.2 · 205.3</p></div>
+<div class="chip"><p>LPIC-2 · 200.1 · 203 · 212.3</p></div>
+</div>
+<div class="foot"><p>Linux Eğitimi · Gün 2: Depolama, Ağ, Güvenlik ve Otomasyon</p><p>Modül 13 / 13</p></div>
+<aside>Eğitimin son modülü yeni bir konu anlatmaktan çok önceki on iki modülü birleştiriyor. Dört senaryonun her birinde aynı akışı izleyeceğiz: kullanıcının bildirdiği belirti, ilk beş dakikada toplanan kanıt, kök neden, güvenli düzeltme ve aynı sorunun tekrar yaşanmaması için kalıcı önlem. Senaryolar sahada en sık karşılaşılanlardan seçildi ve her biri birden fazla modüle dokunuyor: disk doldu senaryosu Modül 8 ve 12’ye, servis başlamıyor senaryosu Modül 6 ve 10’a, SSH senaryosu Modül 9 ve 10’a, açılış senaryosu Modül 2 ve 8’e dayanıyor. Laboratuvarda bu senaryoları bir test sanal makinesinde bilerek oluşturup çözeceğiz; açılış senaryosundan önce mutlaka anlık görüntü (snapshot) alınmalı.</aside>
+</section>
+
+<section id="lpic">
+<div class="mark"></div>
+<p class="eyebrow">Sertifikasyon eşleşmesi</p>
+<h2>Bu modülün LPIC karşılıkları</h2>
+<table class="tight">
+<tr><th>Bu modülde</th><th>LPIC hedefi</th><th>Derinlik</th></tr>
+<tr><td class="k">Disk doldu: df, du, inode, açık dosya</td><td class="m">LPIC-1 104.2 · LPIC-2 200.1</td><td>Derin</td></tr>
+<tr><td class="k">Dosya sistemi onarımı: fsck, xfs_repair</td><td class="m">LPIC-2 203.1 · 203.2</td><td>Uygulamalı</td></tr>
+<tr><td class="k">Servis başlamıyor: systemctl, journalctl, bağımlılık</td><td class="m">LPIC-1 101.3 · LPIC-2 202.1</td><td>Derin</td></tr>
+<tr><td class="k">SSH bağlantısı: ağ, port, kimlik, oturum</td><td class="m">LPIC-2 205.3 · 212.3</td><td>Derin</td></tr>
+<tr><td class="k">Açılış: GRUB, initramfs, rescue ve emergency</td><td class="m">LPIC-1 101.2 · 102.2 · LPIC-2 202.2</td><td>Derin</td></tr>
+<tr><td class="k">Kurtarma ortamı, chroot, root parolası</td><td class="m">LPIC-2 202.2</td><td>Uygulamalı</td></tr>
+<tr><td class="k">Loglar: journald, dmesg, kalıcı journal</td><td class="m">LPIC-1 108.2</td><td>Uygulamalı</td></tr>
+<tr><td class="k">Yöntem, değişiklik kaydı, olay sonrası inceleme</td><td class="m">LPIC dışı · saha pratiği</td><td>Uygulamalı</td></tr>
+</table>
+<div class="foot"><p>Modül 13 · Sorun Giderme Senaryoları</p><p>LPIC-1: 101, 102 · LPIC-2: 201, 202 sınavı</p></div>
+<aside>Bu modülün en ağırlıklı LPIC karşılığı LPIC-2 202.2 Sistem Kurtarma’dır: GRUB 2’nin açılışta düzenlenmesi ve kabuğu, grub-install, UEFI ve efibootmgr, initramfs, systemd’nin rescue ve emergency kipleri, fsck ve bağlama. 205.3 ağ sorunlarını gidermedir; SSH senaryosunun katmanlı yaklaşımı bu hedefin ta kendisidir. 200.1 kaynak kullanımı ve 203 dosya sistemi hedefleri disk senaryosunda, 202.1 ve LPIC-1 101.3 servis senaryosunda karşımıza çıkar. Sınav açısından önemli not: LPIC-2 202.3 (Alternatif önyükleyiciler: PXE, SYSLINUX, systemd-boot) bu modülün konusu değildir; açılış senaryosu 202.2’ye karşılık gelir.</aside>
+</section>
+
+<section id="method">
+<div class="mark"></div>
+<p class="eyebrow">Yöntem</p>
+<h2>Tahmin değil, kanıt</h2>
+<div class="row" style="gap:12px;align-items:stretch;">
+<div class="card sm rise d1" style="flex:1;"><p class="tag">1 · Belirti</p><p>Kim, ne zaman, tam hata mesajı?</p></div>
+<div class="card sm rise d1" style="flex:1;"><p class="tag">2 · Kapsam</p><p>Tek sunucu mu, hepsi mi? Ne değişti?</p></div>
+<div class="card sm blue rise d2" style="flex:1;"><p class="tag">3 · Kanıt</p><p>Log, durum, sayaç: katman katman</p></div>
+<div class="card sm blue rise d2" style="flex:1;"><p class="tag">4 · Düzelt</p><p>Tek değişiklik, geri alınabilir</p></div>
+<div class="card sm rise d3" style="flex:1;"><p class="tag">5 · Doğrula</p><p>Belirti gerçekten gitti mi?</p></div>
+<div class="card sm red rise d3" style="flex:1;"><p class="tag">6 · Önle</p><p>İzleme, otomasyon, kayıt</p></div>
+</div>
+<div class="grid2" style="gap:24px;margin-top:32px;">
+<div class="lay sc rise d4" style="margin:0;"><h3 style="width:300px;">Yap</h3><p>Komutları ve saatleri not al · önce yedek/anlık görüntü · açık oturumu kapatma</p></div>
+<div class="lay hw rise d4" style="margin:0;"><h3 style="width:300px;">Yapma</h3><p>Aynı anda üç şeyi değiştirme · SELinux’u kapatıp “düzeldi” deme · “reboot çözdü” ile yetinme</p></div>
+</div>
+<div class="foot"><p>Modül 13 · Sorun Giderme Senaryoları</p><p>LPIC-2 · 200.1 · 205.3</p></div>
+<aside>Sorun gidermede en pahalı hata, kanıt toplamadan hipotez üzerine değişiklik yapmaktır. Altı adımlı akış her senaryoda aynıdır. Belirti: “sistem çalışmıyor” bir belirti değildir; tam hata mesajı, saati ve kimin etkilendiği alınır. Kapsam: tek bir sunucu mu, bir servis mi, herkes mi? Bu soru sorunun katmanını daraltır; birden çok sunucu birden etkilendiyse ortak bileşene (DNS, depolama, ağ) bakılır. En verimli soru “ne değişti?” sorusudur; sonraki slayt bunu cevaplamanın yollarını gösteriyor. Kanıt: loglar, servis durumu, sayaçlar; alttan üste ya da üstten alta katman katman ilerlenir ve her adımda bir hipotez elenir. Düzeltme: bir seferde tek değişiklik yapılır, böylece neyin işe yaradığı bilinir; değişiklik geri alınabilir olmalıdır (yapılandırma dosyasının yedeği, anlık görüntü). Doğrulama: belirtinin gerçekten ortadan kalktığı, kullanıcının gözünden test edilir. Önleme: aynı sorun bir daha yaşanmasın diye izleme, otomasyon veya yapılandırma değişikliği yapılır ve olay kaydedilir. Yapılmaması gerekenler de bir o kadar önemli: güvenlik önlemini kapatarak sorunu “çözmek” sorunu gizler; yeniden başlatmanın düzelttiği bir sorun çoğunlukla geri gelir, kök neden bulunmadan kapatılmamalıdır.</aside>
+</section>
+
+<section id="what-changed" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">İlk beş dakika</p>
+<h2>En iyi soru: ne değişti?</h2>
+<div class="grid2" style="gap:24px;align-items:start;">
+<div class="term s rise d1">
+<p><span class="c"># ne zamandır? son açılış, kim girdi?</span></p>
+<p><span class="pr">$</span> uptime ; last -x reboot | head -3</p>
+<p><span class="pr">$</span> last -n 5 ; journalctl _COMM=sudo -S -1d | grep COMMAND</p>
+<p> </p>
+<p><span class="c"># paketler ne zaman güncellendi?</span></p>
+<p><span class="pr">$</span> dnf history | head          <span class="c"># RHEL</span></p>
+<p><span class="pr">$</span> zgrep -h 'Start-Date\|Upgrade' /var/log/apt/history.log* | tail</p>
+<p><span class="pr">$</span> rpm -qa --last | head -5</p>
+<p> </p>
+<p><span class="c"># hangi yapılandırma dosyası değişti?</span></p>
+<p><span class="pr">#</span> find /etc -xdev -newermt '-2 hours' -type f</p>
+<p><span class="pr">#</span> rpm -Va | grep '^..5' ; debsums -ce</p>
+</div>
+<div class="term s rise d2">
+<p><span class="c"># sorun ne zaman başladı?</span></p>
+<p><span class="pr">$</span> journalctl -p err -S -2h -o short-iso | head</p>
+<p><span class="pr">$</span> journalctl -k -S -2h | grep -iE 'error|fail'</p>
+<p><span class="pr">$</span> systemctl --failed</p>
+<p> </p>
+<p><span class="c"># zamanlanmış iş tetiklemiş olabilir mi?</span></p>
+<p><span class="pr">$</span> systemctl list-timers --all | head</p>
+<p><span class="pr">$</span> journalctl -u cron -S -2h   <span class="c"># RHEL: crond</span></p>
+<p> </p>
+<p><span class="c"># geçmiş kaynak kullanımı (Modül 12)</span></p>
+<p><span class="pr">$</span> sar -q -s 02:00:00 -e 04:00:00</p>
+</div>
+</div>
+<div class="foot"><p>Modül 13 · Sorun Giderme Senaryoları</p><p>LPIC-1 · 108.2 · LPIC-2 · 200.1</p></div>
+<aside>Çalışan bir sistem kendiliğinden bozulmaz; çoğu arızanın arkasında bir değişiklik vardır: bir paket güncellemesi, bir yapılandırma düzenlemesi, dolan bir disk, süresi dolan bir sertifika, gece çalışan bir iş. İlk beş dakikada bu soruyu cevaplamak saatler kazandırır. Sol tarafta değişiklik izleri: uptime ve last -x reboot sistemin ne zaman yeniden başladığını, last son girişleri, sudo kayıtları kimin root olarak ne çalıştırdığını gösterir (Modül 4). Paket geçmişi RHEL’de dnf history ile, Debian ailesinde /var/log/apt/history.log dosyalarından okunur; rpm -qa --last paketleri kurulum zamanına göre sıralar. Son iki saatte değişen yapılandırma dosyalarını find -newermt bulur; rpm -Va özet değeri (5) değişmiş dosyaları, debsums -ce değişmiş yapılandırma dosyalarını listeler (Modül 10). Sağ tarafta sorunun başlangıç zamanı: hata öncelikli journal kayıtları, çekirdek mesajları ve başarısız birimler. Zamanlanmış işler (timer ve cron) sorunun zamanıyla çakışıyor mu? sar geçmiş kaynak kullanımını gösterir. Bu bilgiler birleştirilince genellikle tek bir zaman noktası ve o noktada yapılan bir değişiklik ortaya çıkar. Kurumlarda değişiklik yönetimi kaydı ve yapılandırma yönetimi (Git’te tutulan Ansible) bu soruyu çok daha hızlı cevaplar.</aside>
+</section>
+
+<section id="sc-disk" class="accent" style="justify-content:center;">
+<p class="eyebrow rise">Senaryo 1 / 4</p>
+<h1 class="rise d1">Disk doldu</h1>
+<p class="lead rise d2" style="margin-top:32px;width:1400px;">“Uygulama ‘No space left on device’ hatası veriyor, veritabanı yazamıyor, SSH ile girince sekme tamamlama bile çalışmıyor.”</p>
+<p class="rise d3" style="margin-top:48px;font-size:28px;">Dayandığı modüller: 8 · Disk ve dosya sistemleri — 12 · İzleme ve performans</p>
+<div class="foot"><p>Modül 13 · Sorun Giderme Senaryoları</p><p>LPIC-1 · 104.2 · LPIC-2 · 200.1</p></div>
+<aside>Dolu disk, sahada en sık karşılaşılan ve en çok yan belirti üreten sorundur. Belirtiler çoğu zaman diskle ilgili görünmez: bir servis başlamaz çünkü PID dosyası yazılamaz, veritabanı salt okunur kipe geçer, SSH’ta oturum açılır ama kabuk tamamlama /tmp’ye yazamadığı için hata verir, paket yöneticisi yarıda kalır, log yazılamadığı için hata mesajı bile görünmez. Bu yüzden her sorun giderme oturumunda df -h ve df -i ilk birkaç komut arasında olmalıdır. Senaryoyu dört adımda ele alacağız: belirti ve kapsam, suçluyu bulmak, güvenli temizlik, kalıcı önlem.</aside>
+</section>
+
+<section id="disk-symptom">
+<div class="mark"></div>
+<p class="eyebrow">Disk doldu · 1 · belirti ve kapsam</p>
+<h2>Hangi dosya sistemi, ne bitti?</h2>
+<div class="term s rise d1">
+<p><span class="pr">$</span> df -hT -x tmpfs -x devtmpfs</p>
+<p>Filesystem              Type  Size  Used Avail Use% Mounted on</p>
+<p>/dev/mapper/vg0-root    ext4   20G   20G     0 100% /</p>
+<p>/dev/mapper/vg0-var     xfs    40G   18G   22G  45% /var</p>
+<p><span class="pr">$</span> df -i /                                   <span class="c"># inode da bitmiş olabilir</span></p>
+<p><span class="pr">#</span> journalctl -p err -S -1h -o cat | sort | uniq -c | sort -rn | head -3</p>
+<p>     212 nginx: open() "/var/lib/nginx/body/…" failed (28: No space left on device)</p>
+</div>
+<table class="tight rise d2" style="margin-top:28px;">
+<tr><th style="width:560px;">Gördüğün</th><th>Anlamı</th></tr>
+<tr><td class="k">Use% 100, Avail 0</td><td>Blok bitti: büyük dosya ya da çok dosya</td></tr>
+<tr><td class="k">Use% %95, Avail 0</td><td>ext4’ün root’a ayırdığı %5: root yazabilir, kullanıcı yazamaz</td></tr>
+<tr><td class="k">df yer var, IUse% 100</td><td>inode bitti: milyonlarca küçük dosya</td></tr>
+<tr><td class="k">df dolu, du az</td><td>Silinmiş ama açık tutulan dosya (Modül 12)</td></tr>
+</table>
+<div class="foot"><p>Modül 13 · Sorun Giderme Senaryoları</p><p>LPIC-1 · 104.2 · LPIC-2 · 200.1</p></div>
+<aside>İlk iş hangi dosya sisteminin dolduğunu bulmaktır; “disk doldu” şikâyeti çoğu zaman tek bir bölümün dolmasıdır. df -hT türleriyle birlikte gösterir; tmpfs gibi sanal dosya sistemlerini dışlamak çıktıyı sadeleştirir. Hata mesajındaki dosya yolu (örnekte /var/lib/nginx) ile df çıktısındaki bağlama noktası eşleştirilir: /var ayrı bir bölüm olsa bile, /var/lib/nginx kök bölümde olabilir mi? findmnt -T /var/lib/nginx bir yolun hangi dosya sisteminde olduğunu söyler. Hata numarası 28 (ENOSPC) “No space left on device” demektir ve hem blok hem inode tükenmesinde aynı mesaj çıkar; bu yüzden df -i ayrıca bakılır. Tablodaki ikinci satır sık şaşırtır: ext4 varsayılan olarak blokların %5’ini root için ayırır; kullanım %95’te Avail 0 görünür, root yazabilir ama sıradan kullanıcıyla çalışan servisler yazamaz. Bu ayrılmış alan acil durumda sistemin kurtarılabilmesi içindir. Son satır Modül 12’de gördüğümüz silinmiş ama açık dosya vakasıdır. Journal’ın hata satırlarını sayan boru hattı (Modül 12) sorunun hangi servisleri etkilediğini hızla gösterir. Kök bölüm tamamen dolduysa journal da yazamayabilir; o durumda dmesg ve doğrudan uygulamanın kendi davranışı kanıt olur.</aside>
+</section>
+
+<section id="disk-find" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Disk doldu · 2 · suçluyu bul</p>
+<h2>Yukarıdan aşağı in</h2>
+<div class="grid2" style="gap:24px;align-items:start;">
+<div class="term s rise d1">
+<p><span class="pr">#</span> du -xhd1 / 2&gt;/dev/null | sort -h | tail -4</p>
+<p>2.4G  /usr</p>
+<p>15G   /var</p>
+<p><span class="pr">#</span> du -xhd1 /var | sort -h | tail -3</p>
+<p>14G   /var/lib</p>
+<p><span class="pr">#</span> du -xhd1 /var/lib | sort -h | tail -2</p>
+<p>13G   /var/lib/docker</p>
+<p> </p>
+<p><span class="c"># silinmiş ama açık?</span></p>
+<p><span class="pr">#</span> lsof +L1 | awk '$7 &gt; 1e8'</p>
+<p><span class="c"># inode: hangi dizinde çok dosya var?</span></p>
+<p><span class="pr">#</span> find / -xdev -type f | cut -d/ -f2-4 \</p>
+<p>     | sort | uniq -c | sort -rn | head -3</p>
+</div>
+<table class="tight rise d2">
+<tr><th style="width:360px;">Sık suçlu</th><th>Bakış</th></tr>
+<tr><td class="m">/var/log</td><td>Dönmeyen log, debug açık kalmış</td></tr>
+<tr><td class="m">/var/log/journal</td><td class="m">journalctl --disk-usage</td></tr>
+<tr><td class="m">/var/lib/docker</td><td class="m">docker system df</td></tr>
+<tr><td class="m">/var/cache/apt · dnf</td><td>Paket önbelleği</td></tr>
+<tr><td class="m">/var/lib/systemd/coredump</td><td class="m">coredumpctl list</td></tr>
+<tr><td class="m">/boot</td><td>Eski çekirdekler</td></tr>
+<tr><td class="m">/home · /root · /tmp</td><td>Unutulmuş döküm, ISO, yedek</td></tr>
+</table>
+</div>
+<div class="foot"><p>Modül 13 · Sorun Giderme Senaryoları</p><p>LPIC-1 · 104.2 · LPIC-2 · 200.1</p></div>
+<aside>Dolu dosya sistemi belli olduktan sonra du ile katman katman aşağı inilir: her adımda en büyük dizine girilir. -x başka bir dosya sistemine geçmez (bağlı ağ paylaşımları ve /proc taranmaz), -d1 tek bir alt düzeyi toplar, sort -h insan okunur boyutları doğru sıralar. Dolu bir sistemde du birkaç dakika sürebilir; acil durumda ncdu daha rahattır ama kurulu olmayabilir ve kurmak için de yer gerekir. du toplamı df’nin gösterdiğinden çok küçükse sorun silinmiş ama açık dosyadır; awk ile 100 MB’tan büyük olanlar süzülür. df -i inode tükenmesini gösterdiyse sorun boyut değil dosya sayısıdır; find ile dosyaları dizinlerine göre sayan boru hattı (Modül 3 ve 12) milyonlarca küçük dosyanın nerede olduğunu bulur: oturum dosyaları, posta kuyruğu, bir uygulamanın geçici dosyaları. Tablodaki suçlular sahada en sık görülenlerdir. /var/lib/docker’da büyüyen container logları ve kullanılmayan imajlar; /var/lib/systemd/coredump’ta çöken bir servisin her seferinde bıraktığı çekirdek dökümleri; /boot’ta biriken eski çekirdekler (bir sonraki çekirdek güncellemesinin yarıda kalmasına ve açılış sorununa yol açabilir, Senaryo 4). Bir de unutulmuş büyük dosyalar: bir yöneticinin root ev dizinine aldığı veritabanı dökümü, indirilmiş ISO dosyaları.</aside>
+</section>
+
+<section id="disk-clean">
+<div class="mark"></div>
+<p class="eyebrow">Disk doldu · 3 · güvenli temizlik</p>
+<h2>Önce yer aç, sonra düşün</h2>
+<div class="grid2" style="gap:24px;align-items:start;">
+<div class="term s rise d1">
+<p><span class="c"># hızlı ve güvenli</span></p>
+<p><span class="pr">#</span> journalctl --vacuum-size=500M</p>
+<p><span class="pr">#</span> apt clean           <span class="c"># RHEL: dnf clean all</span></p>
+<p><span class="pr">#</span> coredumpctl list ; rm /var/lib/systemd/coredump/*</p>
+<p><span class="c"># büyük log: rm değil, boşalt</span></p>
+<p><span class="pr">#</span> truncate -s 0 /var/log/app/debug.log</p>
+<p><span class="c"># açık tutulan silinmiş dosya</span></p>
+<p><span class="pr">#</span> : &gt; /proc/2210/fd/3   <span class="c"># ya da servisi yeniden başlat</span></p>
+<p><span class="c"># eski çekirdekler</span></p>
+<p><span class="pr">#</span> apt autoremove --purge   <span class="c"># RHEL: dnf remove --oldinstallonly</span></p>
+<p><span class="c"># container (ne sildiğini bil!)</span></p>
+<p><span class="pr">#</span> docker system df ; docker image prune</p>
+</div>
+<div class="col" style="gap:14px;">
+<div class="card sm rise d2"><p class="tag">Acil nefes</p><p><span class="mono">tune2fs -m 1</span>: ayrılmış alanı %5’ten %1’e indir, iş bitince geri al</p></div>
+<div class="card sm rise d2"><p class="tag">Büyütmek (Modül 8)</p><p><span class="mono">lvextend -r -L +10G vg0/root</span>: LV ve dosya sistemi birlikte</p></div>
+<div class="card sm red rise d3"><p class="tag">Silme!</p><p>Veritabanı dosyaları, <span class="mono">/var/lib/*</span> içindekiler, <span class="mono">docker system prune -a --volumes</span></p></div>
+</div>
+</div>
+<div class="foot"><p>Modül 13 · Sorun Giderme Senaryoları</p><p>LPIC-1 · 104.2 · LPIC-2 · 203.1</p></div>
+<aside>Dolu disk sırasında öncelik servisleri hızla tekrar çalışır hale getirmektir; kalıcı çözüm sonra gelir. Sol taraftaki adımlar güvenli sırayla dizildi. journal’ı belirli bir boyuta indirmek ve paket önbelleğini temizlemek hiçbir veri kaybettirmez. Çekirdek dökümleri genellikle silinebilir, ama çöken servisi incelemek gerekecekse önce bir tanesini saklayın. Büyük bir log dosyası rm ile silinmez, çünkü uygulama açık tuttuğu sürece alan serbest kalmaz (Modül 12); truncate dosyayı sıfırlar ve alan anında açılır. Zaten silinmiş ama açık bir dosya varsa /proc/PID/fd üzerinden boşaltılır veya servis yeniden başlatılır. Eski çekirdekler paket yöneticisiyle kaldırılır; /boot’taki dosyaları elle silmek açılışı bozabilir. Docker temizliğinde ne silindiğini bilmek şarttır: image prune kullanılmayan imajları siler, ama prune -a --volumes kullanılmayan tüm veri hacimlerini, yani veritabanı verisini de silebilir. Sağdaki acil seçenekler: ext4’te tune2fs -m 1 ayrılmış alanı geçici olarak küçültüp servislerin nefes almasını sağlar; iş bitince eski değere döndürün, çünkü bu alan bir sonraki dolulukta sizi kurtaracak olandır. LVM kullanılıyorsa ve VG’de boş alan varsa lvextend -r mantıksal birimi ve dosya sistemini birlikte, çevrimiçi büyütür (Modül 8). XFS küçültülemez, yalnızca büyütülebilir. Temizlikten sonra df ile doğrulayın ve hata veren servisleri tek tek kontrol edin; bazı servisler (veritabanları) disk dolduğunda kendilerini salt okunur kipe alır ve elle müdahale ister.</aside>
+</section>
+
+<section id="disk-prevent" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Disk doldu · 4 · kalıcı önlem</p>
+<h2>Bir daha dolmasın</h2>
+<table class="tight">
+<tr><th style="width:440px;">Kök neden</th><th style="width:660px;">Kalıcı önlem</th><th>Nerede gördük?</th></tr>
+<tr><td class="k">Dönmeyen uygulama logu</td><td class="m">logrotate: maxsize, rotate, compress</td><td>Modül 12</td></tr>
+<tr><td class="k">Büyüyen journal</td><td class="m">SystemMaxUse=2G</td><td>Modül 12</td></tr>
+<tr><td class="k">Container logları</td><td class="m">daemon.json: "max-size": "50m"</td><td>Modül 6 · 10</td></tr>
+<tr><td class="k">Her şey kökte</td><td>Ayrı <span class="mono">/var</span>, <span class="mono">/var/log</span>, <span class="mono">/tmp</span> bölümleri</td><td>Modül 2 · 8</td></tr>
+<tr><td class="k">Habersiz dolma</td><td>%80 ve %90 eşiğinde alarm, eğilim</td><td>Modül 11 · 12</td></tr>
+<tr><td class="k">Biriken çekirdek</td><td class="m">installonly_limit=3 · autoremove</td><td>Modül 7</td></tr>
+<tr><td class="k">Kullanıcı dosyaları</td><td>Kota (<span class="mono">quota</span>, XFS proje kotası)</td><td>Modül 8</td></tr>
+</table>
+<p class="lead rise d2" style="margin-top:24px;font-weight:600;">Alarm %100’de değil, büyüme hızına göre gelsin: “bu hızla 3 gün sonra dolar”.</p>
+<div class="foot"><p>Modül 13 · Sorun Giderme Senaryoları</p><p>LPIC-2 · 200.2 · 203.1</p></div>
+<aside>Disk tekrar dolmadıkça olay kapanmış sayılmaz; her kök nedenin bir kalıcı önlemi vardır ve hepsini eğitim boyunca gördük. Uygulama logları için logrotate yapılandırması, journal için boyut sınırı, Docker’ın json-file log sürücüsü için /etc/docker/daemon.json içinde log-opts ile max-size ve max-file (varsayılan sınırsızdır). Kurulum aşamasında /var, /var/log ve /tmp’yi ayrı bölümlere (veya LV’lere) almak, bir uygulamanın logunun tüm sistemi durdurmasını önler (Modül 2’deki ayrı bölüm önerisi ve CIS maddeleri). Modül 11’deki kontrol.sh ve Modül 12’deki izleme sistemleri disk doluluğunu önceden haber verir; en iyi alarm sabit bir yüzde değil, büyüme hızına dayalıdır: Prometheus’taki predict_linear gibi işlevler “bu hızla 72 saat içinde dolacak” uyarısı üretebilir. RHEL’de dnf’in installonly_limit ayarı aynı anda kurulu kalacak çekirdek sayısını sınırlar; Debian ailesinde autoremove eski çekirdekleri temizler. Çok kullanıcılı paylaşımlarda kota bir kullanıcının tüm alanı tüketmesini engeller. Son olarak olay kaydı: neyin doldurduğu, ne zaman fark edildiği, ne yapıldığı ve hangi önlemin alındığı yazılır.</aside>
+</section>
+
+<section id="sc-svc" class="accent" style="justify-content:center;">
+<p class="eyebrow rise">Senaryo 2 / 4</p>
+<h1 class="rise d1">Servis başlamıyor</h1>
+<p class="lead rise d2" style="margin-top:32px;width:1400px;">“Yapılandırmada küçük bir değişiklik yaptık, <span class="mono">systemctl restart</span> dedik, şimdi uygulama hiç ayağa kalkmıyor.”</p>
+<p class="rise d3" style="margin-top:48px;font-size:28px;">Dayandığı modüller: 6 · systemd ve servisler — 10 · Güvenlik ve sıkılaştırma — 12 · Loglar</p>
+<div class="foot"><p>Modül 13 · Sorun Giderme Senaryoları</p><p>LPIC-1 · 101.3 · LPIC-2 · 202.1</p></div>
+<aside>İkinci senaryo bir servisin başlamaması. systemd bu konuda çok yardımcıdır: neden başlamadığını neredeyse her zaman söyler, yeter ki nereye bakacağımızı bilelim. Dört adımda ilerleyeceğiz: systemctl status çıktısını okumak ve sonuç kodlarının anlamı, kanıtı derinleştirmek (journal, yapılandırma testi, servisi elle çalıştırmak), bağımlılık ve sıralama sorunları, ve sahadan gerçek hata mesajlarıyla bir vaka tablosu.</aside>
+</section>
+
+<section id="svc-status">
+<div class="mark"></div>
+<p class="eyebrow">Servis başlamıyor · 1 · systemd ne diyor?</p>
+<h2>systemctl status’u okumak</h2>
+<div class="term s rise d1">
+<p><span class="pr">$</span> systemctl status lab13-web</p>
+<p><span class="k">×</span> lab13-web.service - Lab13 web uygulaması</p>
+<p>     Active: <span class="k">failed (Result: exit-code)</span> since Sun 2026-12-13 10:42:07 +03; 3s ago</p>
+<p>    Process: 4121 ExecStart=/usr/local/bin/lab13-web (code=exited, <span class="k">status=203/EXEC</span>)</p>
+</div>
+<table class="tight rise d2" style="margin-top:28px;">
+<tr><th style="width:460px;">Görülen</th><th style="width:640px;">Anlamı</th><th>Bakılacak yer</th></tr>
+<tr><td class="m">status=203/EXEC</td><td>ExecStart çalıştırılamadı: yok, x izni yok, noexec</td><td class="m">ls -l · file</td></tr>
+<tr><td class="m">status=217/USER</td><td><span class="mono">User=</span> hesabı yok</td><td class="m">getent passwd</td></tr>
+<tr><td class="m">status=226/NAMESPACE</td><td>Yalıtım için gereken dizin yok (ReadWritePaths)</td><td class="m">systemctl cat</td></tr>
+<tr><td class="m">status=1/FAILURE</td><td>Uygulama başladı ve kendi hatasıyla çıktı</td><td class="m">journalctl -u</td></tr>
+<tr><td class="m">Result: timeout</td><td>Type= yanlış ya da başlatma çok yavaş</td><td class="m">Type= · TimeoutStartSec</td></tr>
+<tr><td class="m">Result: start-limit-hit</td><td>Kısa sürede çok çöktü, systemd vazgeçti</td><td class="m">reset-failed</td></tr>
+</table>
+<div class="foot"><p>Modül 13 · Sorun Giderme Senaryoları</p><p>LPIC-1 · 101.3 · LPIC-2 · 202.1</p></div>
+<aside>systemctl status ilk bakılacak yerdir ve iki önemli bilgi verir: Result alanı servisin neden başarısız sayıldığını, status= değeri ise sürecin çıkış kodunu söyler. 200’ün üzerindeki kodlar systemd’nin kendi kodlarıdır ve uygulama daha başlamadan, systemd’nin süreci hazırlarken başarısız olduğunu gösterir; bu durumda uygulamanın logunda hiçbir şey olmaz, nedeni systemd’dedir. 203/EXEC: ExecStart’taki dosya yok (yazım hatası, yanlış yol), çalıştırma izni yok, dosya noexec bağlanmış bir dizinde, ya da betiğin shebang satırındaki yorumlayıcı yok (CRLF satır sonu da buna yol açar). 217/USER: birimde User= ile belirtilen kullanıcı sistemde yok. 226/NAMESPACE: Modül 6 ve 10’da gördüğümüz yalıtım seçenekleri (ReadWritePaths, ProtectSystem) var olmayan bir dizine işaret ediyor. 200/CHDIR WorkingDirectory dizininin olmadığını söyler. status=1 veya başka küçük kodlar uygulamanın kendisinin çıktığını gösterir; neden uygulamanın logundadır. Result: timeout, systemd’nin beklediği başlangıç sinyalinin gelmediğini gösterir; çoğu zaman Type= yanlış seçilmiştir (forking bir uygulama simple olarak tanımlanmış veya tersi). start-limit-hit, servisin kısa sürede defalarca çöktüğünü ve systemd’nin denemeyi bıraktığını söyler; asıl hatayı düzelttikten sonra systemctl reset-failed ile sayaç sıfırlanmazsa servis başlamaz. Code=killed ve signal=KILL ile birlikte oom-kill görülüyorsa bellek tükenmiştir (Modül 12).</aside>
+</section>
+
+<section id="svc-evidence" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Servis başlamıyor · 2 · kanıtı derinleştir</p>
+<h2>Log, test, elle çalıştırma</h2>
+<div class="grid2" style="gap:24px;align-items:start;">
+<div class="term s rise d1">
+<p><span class="c"># 1 · ne dedi?</span></p>
+<p><span class="pr">$</span> journalctl -u nginx -b -n 30 --no-pager</p>
+<p><span class="pr">$</span> journalctl -xeu nginx   <span class="c"># açıklamalı</span></p>
+<p><span class="c"># 2 · yapılandırma testi</span></p>
+<p><span class="pr">#</span> nginx -t · sshd -t · apachectl configtest</p>
+<p><span class="pr">#</span> named-checkconf · visudo -c · testparm -s</p>
+<p><span class="c"># 3 · birim dosyası ne diyor?</span></p>
+<p><span class="pr">$</span> systemctl cat nginx    <span class="c"># drop-in’ler dahil</span></p>
+<p><span class="pr">$</span> systemd-analyze verify app.service</p>
+<p><span class="pr">$</span> systemd-delta --type=extended,overridden</p>
+</div>
+<div class="term s rise d2">
+<p><span class="c"># 4 · servisin kullanıcısıyla, elle</span></p>
+<p><span class="pr">#</span> sudo -u app /opt/app/bin/app -c /etc/app.yml</p>
+<p><span class="c"># 5 · port meşgul mü?</span></p>
+<p><span class="pr">#</span> ss -ltnp 'sport = :80'</p>
+<p><span class="c"># 6 · yol boyunca izinler, MAC</span></p>
+<p><span class="pr">$</span> namei -l /srv/site/index.html</p>
+<p><span class="pr">#</span> ausearch -m AVC -ts recent</p>
+<p><span class="c"># 7 · düzelttikten sonra</span></p>
+<p><span class="pr">#</span> systemctl daemon-reload   <span class="c"># birim değiştiyse</span></p>
+<p><span class="pr">#</span> systemctl reset-failed app</p>
+<p><span class="pr">#</span> systemctl restart app &amp;&amp; systemctl is-active app</p>
+</div>
+</div>
+<div class="foot"><p>Modül 13 · Sorun Giderme Senaryoları</p><p>LPIC-1 · 108.2 · LPIC-2 · 202.1</p></div>
+<aside>status çıktısı yetmediğinde kanıt yedi adımda derinleştirilir. Journal’da yalnızca o birimin bu açılıştaki son satırlarına bakılır; -x seçeneği systemd mesajlarına açıklama ekler. Çoğu servisin bir yapılandırma test komutu vardır ve bunlar servisi yeniden başlatmadan önce çalıştırılmalıdır: nginx -t, sshd -t, apachectl configtest, named-checkconf, visudo -c, testparm. Bir değişiklikten sonra servisin başlamaması çoğu zaman bu testle saniyeler içinde açıklanır. systemctl cat birimin gerçekte hangi dosyalardan oluştuğunu, drop-in’ler dahil gösterir; sizin düzenlediğiniz dosyayı başka bir drop-in eziyor olabilir. systemd-analyze verify birim dosyasındaki hataları, systemd-delta paket dosyalarının nerede ezildiğini gösterir. Uygulama hiçbir şey yazmadan çıkıyorsa onu servisin kullanıcısıyla ve aynı parametrelerle elle çalıştırmak hatayı ekrana getirir; root ile çalıştırmak izin sorunlarını gizler, bu yüzden sudo -u kullanılır. Port çakışmasını ss gösterir. namei -l bir yolun her bileşeninin sahibini ve izinlerini sırayla listeler; “dosyanın izni doğru ama üst dizine erişim yok” durumunu hemen ortaya çıkarır. RHEL’de izinler doğruysa SELinux retlerine bakılır (Modül 10). Düzeltmeden sonra birim dosyası değiştiyse daemon-reload yapılır, start-limit sayacı reset-failed ile sıfırlanır ve servisin gerçekten aktif kaldığı birkaç saniye sonra tekrar kontrol edilir; hemen başlayıp ardından çöken servisler vardır.</aside>
+</section>
+
+<section id="svc-deps">
+<div class="mark"></div>
+<p class="eyebrow">Servis başlamıyor · 3 · bağımlılık ve sıra</p>
+<h2>“Elle başlıyor, açılışta başlamıyor”</h2>
+<table class="tight">
+<tr><th style="width:520px;">Belirti</th><th style="width:520px;">Olası neden</th><th>Çözüm</th></tr>
+<tr><td class="k">Açılışta ağa bağlanamıyor</td><td>Ağ hazır olmadan başladı</td><td class="m">After= + Wants=network-online.target</td></tr>
+<tr><td class="k">Veri dizini boş görünüyor</td><td>Disk henüz bağlanmadı</td><td class="m">RequiresMountsFor=/srv/veri</td></tr>
+<tr><td class="k">Veritabanına bağlanamıyor</td><td>DB başladı ama hazır değil</td><td class="m">Restart=on-failure · RestartSec=5</td></tr>
+<tr><td class="k">Açılışta hiç denenmedi</td><td>enable edilmemiş, WantedBy yanlış</td><td class="m">systemctl is-enabled</td></tr>
+<tr><td class="k">Değişiklik etkisiz</td><td>daemon-reload unutuldu, drop-in eziyor</td><td class="m">systemctl cat · systemd-delta</td></tr>
+<tr><td class="k">Sürekli yeniden başlıyor</td><td>Restart=always her hatayı gizliyor</td><td class="m">systemctl show -p NRestarts</td></tr>
+</table>
+<div class="term s rise d2" style="margin-top:24px;">
+<p><span class="pr">$</span> systemctl list-dependencies app.service        <span class="c"># neye bağlı?</span></p>
+<p><span class="pr">$</span> systemd-analyze critical-chain app.service     <span class="c"># açılışta neyi bekledi, ne kadar?</span></p>
+</div>
+<div class="foot"><p>Modül 13 · Sorun Giderme Senaryoları</p><p>LPIC-1 · 101.3 · LPIC-2 · 202.1</p></div>
+<aside>Servisin elle sorunsuz başlayıp açılışta başarısız olması neredeyse her zaman bir sıralama sorunudur: açılışta yüzlerce birim paralel başlar ve servisiniz ihtiyaç duyduğu şey hazır olmadan başlamış olabilir (Modül 6). Ağa bağlanması gereken bir servis için After= ve Wants= ile network-online.target kullanılır; yalnızca After=network.target ağın gerçekten yapılandırıldığını garanti etmez. Ağ diski veya ayrı bir bölüm üzerindeki bir dizine yazan servis için RequiresMountsFor= ilgili bağlama birimini otomatik bağımlılık yapar; aksi halde servis boş bağlama noktasına yazar ve disk bağlandığında veriler “kaybolmuş” görünür (Modül 8’deki örtülen dizin). Bir veritabanının başlamış olması bağlantı kabul etmeye hazır olduğu anlamına gelmez; uygulamanın kendisi yeniden denemeli ya da Restart=on-failure ile systemd birkaç saniye sonra yeniden başlatmalıdır. Açılışta hiç denenmeyen servis enable edilmemiştir ya da [Install] bölümü yanlış hedefe bağlıdır. Birim dosyasındaki değişikliğin etkisiz kalmasının iki nedeni vardır: daemon-reload unutulmuştur ya da başka bir drop-in aynı ayarı ezmektedir. Restart=always her çöküşü sessizce yeniden başlatır ve sorun görünmez hale gelir; NRestarts sayacı servisin kaç kez yeniden başladığını gösterir, yüksek bir sayı gizli bir sorunun işaretidir. list-dependencies birimin bağımlılık ağacını, critical-chain ise açılışta hangi birimi ne kadar beklediğini gösterir.</aside>
+</section>
+
+<section id="svc-cases" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Servis başlamıyor · 4 · sahadan mesajlar</p>
+<h2>Hata mesajı → kök neden</h2>
+<table class="tight">
+<tr><th style="width:760px;">Logdaki mesaj</th><th style="width:480px;">Kök neden</th><th>İlk adım</th></tr>
+<tr><td class="m">bind() to 0.0.0.0:80 failed (98: Address already in use)</td><td>Port başka süreçte</td><td class="m">ss -ltnp</td></tr>
+<tr><td class="m">open() "/srv/site/index.html" failed (13: Permission denied)</td><td>Yol izni ya da SELinux</td><td class="m">namei -l · ausearch</td></tr>
+<tr><td class="m">/usr/bin/env: ‘bash\r’: No such file or directory</td><td>Windows satır sonu (CRLF)</td><td class="m">dos2unix</td></tr>
+<tr><td class="m">Unit app.service not found.</td><td>Ad yanlış ya da daemon-reload yok</td><td class="m">systemctl list-unit-files</td></tr>
+<tr><td class="m">unknown directive "ssl_protocol" in …/site.conf:12</td><td>Yazım hatası</td><td class="m">nginx -t</td></tr>
+<tr><td class="m">Main process exited, code=killed, status=9/KILL</td><td>OOM killer</td><td class="m">journalctl -k -g oom</td></tr>
+<tr><td class="m">Start request repeated too quickly.</td><td>Çöküş döngüsü</td><td class="m">asıl hata · reset-failed</td></tr>
+<tr><td class="m">certificate has expired / SSL routines</td><td>Sertifika süresi doldu</td><td class="m">openssl x509 -checkend</td></tr>
+</table>
+<div class="foot"><p>Modül 13 · Sorun Giderme Senaryoları</p><p>LPIC-2 · 202.1 · 208.2</p></div>
+<aside>Sahada en sık görülen servis başlatma hatalarının log satırları ve kök nedenleri. Address already in use: aynı portu kullanan başka bir süreç var; Apache ile nginx’in aynı makineye kurulması, eski bir sürecin kapanmamış olması veya yanlış bir port ayarı. ss -ltnp portu kimin tuttuğunu söyler. Permission denied: önce namei -l ile yol boyunca izinler kontrol edilir (dosya 644 olsa da üst dizin 700 ise okunamaz), izinler doğruysa RHEL’de SELinux (Modül 10). bash\r: betik Windows’ta düzenlenmiş ve satır sonları CRLF kalmış; kabuk yorumlayıcı adını “bash\r” olarak okuyor (Modül 11). Unit not found: birim adı yanlış yazılmış ya da yeni oluşturulan dosyadan sonra daemon-reload yapılmamış. unknown directive: yapılandırma dosyasında yazım hatası; nginx -t satır numarasını verir, örnekteki doğru yönerge ssl_protocols’tür. code=killed, status=9/KILL ve oom: süreç bellek yetmediği için çekirdek tarafından öldürülmüş (Modül 12). Start request repeated too quickly: servis bir döngü içinde çöküyor; bu mesaj sonuçtur, asıl hata journal’da bu satırdan önceki satırlardadır. Son satır sinsi bir vakadır: TLS kullanan bir servis (veya bağlandığı arka uç) süresi dolmuş bir sertifika yüzünden başlamaz ya da bağlantı kuramaz; Modül 10’daki sertifika ömrü ve Modül 11’deki kontrol betiği bunu önceden yakalamak içindir.</aside>
+</section>
+
+<section id="sc-ssh" class="accent" style="justify-content:center;">
+<p class="eyebrow rise">Senaryo 3 / 4</p>
+<h1 class="rise d1">SSH bağlantısı kurulamıyor</h1>
+<p class="lead rise d2" style="margin-top:32px;width:1400px;">“Dün bağlanabiliyordum, bugün sunucuya giremiyorum. Hata mesajı da pek bir şey söylemiyor.”</p>
+<p class="rise d3" style="margin-top:48px;font-size:28px;">Dayandığı modüller: 4 · Kullanıcılar ve PAM — 9 · Ağ ve SSH — 10 · Güvenlik duvarı ve sıkılaştırma</p>
+<div class="foot"><p>Modül 13 · Sorun Giderme Senaryoları</p><p>LPIC-2 · 205.3 · 212.3</p></div>
+<aside>SSH bağlantı sorunları katmanlıdır ve hata mesajı hangi katmanda takıldığınızı söyler: ağ, port, servis, kimlik doğrulama, oturum. Bu senaryoda önce mesajı katmana eşleyeceğiz, sonra istemci ve sunucu tarafında kanıt toplayacağız, en sonda da en kötü durumu ele alacağız: kendinizi dışarıda bıraktığınızda nasıl geri girersiniz ve bunu en baştan nasıl önlersiniz.</aside>
+</section>
+
+<section id="ssh-layers">
+<div class="mark"></div>
+<p class="eyebrow">SSH · 1 · mesaj hangi katmanı söylüyor?</p>
+<h2>Hata mesajı → katman</h2>
+<table class="tight">
+<tr><th style="width:680px;">İstemcideki mesaj</th><th style="width:300px;">Katman</th><th>Olası neden</th></tr>
+<tr><td class="m">Could not resolve hostname</td><td class="k">DNS</td><td>Ad çözülemiyor</td></tr>
+<tr><td class="m">Connection timed out · No route to host</td><td class="k">Ağ</td><td>Güvenlik duvarı DROP, rota yok</td></tr>
+<tr><td class="m">Connection refused</td><td class="k">Port</td><td>sshd çalışmıyor ya da başka portta</td></tr>
+<tr><td class="m">Connection closed by … [preauth]</td><td class="k">sshd</td><td>AllowUsers, MaxStartups, fail2ban</td></tr>
+<tr><td class="m">Host key verification failed</td><td class="k">Güven</td><td>Sunucu anahtarı değişti</td></tr>
+<tr><td class="m">no matching host key type found</td><td class="k">Algoritma</td><td>Eski istemci ya da sunucu</td></tr>
+<tr><td class="m">Permission denied (publickey)</td><td class="k">Kimlik</td><td>Anahtar yok, izinler bozuk</td></tr>
+<tr><td class="m">Too many authentication failures</td><td class="k">Kimlik</td><td>Ajan çok anahtar sunuyor</td></tr>
+<tr><td class="m">This account is currently not available</td><td class="k">Oturum</td><td>Kabuk nologin, hesap kilitli</td></tr>
+</table>
+<div class="foot"><p>Modül 13 · Sorun Giderme Senaryoları</p><p>LPIC-2 · 205.3 · 212.3</p></div>
+<aside>Mesajları yukarıdan aşağıya okumak, bağlantının nereye kadar ilerlediğini gösterir. Ad çözülemiyorsa sorun DNS’tedir (Modül 9); IP adresiyle denemek bunu hemen ayırır. Zaman aşımı paketin hiç cevap almadığını gösterir: arada bir güvenlik duvarı paketi sessizce düşürüyor ya da rota yok. Connection refused ise sunucuya ulaşıldığını ama o portta dinleyen olmadığını söyler: sshd durmuş, başka bir porta taşınmış veya yalnızca belirli bir adreste dinliyor (Modül 9 ve 12’deki refused ile timed out farkı). Kimlik doğrulama öncesi kapanan bağlantı sunucu tarafında bir kısıtlamaya işaret eder: AllowUsers veya AllowGroups listesinde değilsiniz, eşzamanlı bağlantı sınırı (MaxStartups) doldu ya da fail2ban adresinizi engelledi (fail2ban çoğunlukla zaman aşımı olarak da görünür). Host key verification failed, sunucunun anahtarının known_hosts’takinden farklı olduğunu söyler: sunucu yeniden kurulmuş olabilir ya da araya biri girmiş olabilir; doğrulamadan ssh-keygen -R ile silmeyin. Algoritma uyuşmazlığı eski cihazlarla (ağ cihazları, eski sunucular) yaşanır: OpenSSH 8.8 SHA-1 imzalı ssh-rsa’yı, OpenSSH 10.0 DSA’yı tamamen kaldırdı. Permission denied (publickey) anahtarın sunucuda tanınmadığını gösterir; neden çoğu zaman sunucu tarafındaki izinlerdedir. Too many authentication failures, ssh-agent’taki birçok anahtarın sırayla denenip MaxAuthTries sınırının aşıldığını gösterir. Son satır girişin başarılı olduğunu ama oturumun açılamadığını söyler: kullanıcının kabuğu nologin, hesap süresi dolmuş veya /etc/nologin var.</aside>
+</section>
+
+<section id="ssh-client" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">SSH · 2 · istemci tarafı</p>
+<h2>ssh -v: bağlantı nerede kesildi?</h2>
+<div class="term s rise d1">
+<p><span class="pr">$</span> ssh -v ayse@web01</p>
+<p>debug1: Connecting to web01 [10.20.5.8] port 22.</p>
+<p>debug1: Connection established.                                  <span class="c"># ağ ve port tamam</span></p>
+<p>debug1: Server host key: ssh-ed25519 SHA256:Xq3…                   <span class="c"># sunucu kimliği tamam</span></p>
+<p>debug1: Offering public key: /home/ayse/.ssh/id_ed25519 ED25519 SHA256:…</p>
+<p>debug1: Authentications that can continue: publickey              <span class="c"># anahtar REDDEDİLDİ</span></p>
+<p>ayse@web01: Permission denied (publickey).</p>
+</div>
+<div class="term s rise d2" style="margin-top:20px;">
+<p><span class="pr">$</span> nc -zv web01 22                                    <span class="c"># port açık mı? (refused / timed out)</span></p>
+<p><span class="pr">$</span> ssh-add -l                                         <span class="c"># ajan hangi anahtarları sunuyor?</span></p>
+<p><span class="pr">$</span> ssh -o IdentitiesOnly=yes -i ~/.ssh/id_ed25519 ayse@web01</p>
+<p><span class="pr">$</span> ssh -G web01 | grep -E '^(user|port|identityfile|proxyjump) '   <span class="c"># ~/.ssh/config ne diyor?</span></p>
+<p><span class="pr">$</span> ssh-keygen -R web01                                <span class="c"># yalnızca değişiklik DOĞRULANDIYSA</span></p>
+</div>
+<div class="foot"><p>Modül 13 · Sorun Giderme Senaryoları</p><p>LPIC-1 · 110.3 · LPIC-2 · 212.3</p></div>
+<aside>İstemci tarafında en değerli araç ssh -v’dir (daha fazla ayrıntı için -vv, -vvv). Çıktı bağlantının hangi aşamaya kadar ilerlediğini satır satır gösterir. Connection established görüldüyse ağ ve port sorunu yoktur. Server host key satırı sunucu kimliğinin alındığını, known_hosts ile karşılaştırıldığını gösterir. Offering public key satırından sonra “Server accepts key” görülmüyorsa sunucu anahtarı reddetmiştir; neden sunucu tarafındadır (sonraki slayt) ya da yanlış anahtar sunulmaktadır. Alttaki komutlar: nc -zv portun açık olup olmadığını ve refused ile timed out ayrımını verir. ssh-add -l ajandaki anahtarları listeler; çok sayıda anahtar varsa sunucu MaxAuthTries sınırına ulaşmadan doğru anahtar hiç denenmeyebilir, IdentitiesOnly=yes ve -i ile yalnızca belirli anahtarın sunulması sağlanır. ssh -G, ~/.ssh/config ve sistem genel ayarları uygulandıktan sonra bu bağlantı için geçerli olacak değerleri gösterir: yanlış kullanıcı adı, port veya ProxyJump çoğu zaman buradan anlaşılır (Modül 9). ssh-keygen -R known_hosts’taki eski anahtarı siler; ama yalnızca sunucunun gerçekten yeniden kurulduğu veya anahtarının değiştiği doğrulandıktan sonra. Aksi halde bir ortadaki adam saldırısına kapıyı açarsınız. Kurumlarda bu doğrulama SSHFP DNS kayıtları veya SSH sertifikalarıyla otomatikleştirilebilir.</aside>
+</section>
+
+<section id="ssh-server">
+<div class="mark"></div>
+<p class="eyebrow">SSH · 3 · sunucu tarafı (konsoldan ya da başka bir oturumdan)</p>
+<h2>Sunucu neden reddediyor?</h2>
+<div class="term s rise d1">
+<p><span class="pr">#</span> systemctl status ssh ; ss -ltnp | grep sshd            <span class="c"># RHEL: sshd · dinliyor mu, hangi adreste?</span></p>
+<p><span class="pr">#</span> sshd -t ; sshd -T | grep -Ei '^(port|listenaddress|allowusers|allowgroups|passwordauthentication) '</p>
+<p><span class="pr">#</span> journalctl -u ssh -f                                    <span class="c"># bağlanmayı denerken izle:</span></p>
+<p>Authentication refused: bad ownership or modes for directory /home/ayse</p>
+<p>User ayse from 10.0.0.9 not allowed because not listed in AllowUsers</p>
+<p><span class="pr">#</span> stat -c '%a %U %n' /home/ayse /home/ayse/.ssh /home/ayse/.ssh/authorized_keys</p>
+<p><span class="pr">#</span> chmod 755 /home/ayse ; chmod 700 /home/ayse/.ssh ; chmod 600 /home/ayse/.ssh/authorized_keys</p>
+<p><span class="pr">#</span> restorecon -Rv /home/ayse/.ssh                          <span class="c"># RHEL: dosya taşındıysa SELinux etiketi</span></p>
+<p><span class="pr">#</span> fail2ban-client status sshd ; nft list ruleset | grep -w 22</p>
+<p><span class="pr">#</span> chage -l ayse ; passwd -S ayse ; getent passwd ayse | cut -d: -f7</p>
+</div>
+<div class="row" style="gap:16px;margin-top:24px;align-items:stretch;">
+<div class="card sm rise d2" style="flex:1;"><p class="tag">StrictModes</p><p>Ev ve .ssh başkasına yazılabilirse anahtar reddedilir</p></div>
+<div class="card sm rise d2" style="flex:1;"><p class="tag">Ubuntu: ssh.socket</p><p>Port değişince <span class="mono">daemon-reload</span> + socket’i yeniden başlat</p></div>
+<div class="card sm red rise d3" style="flex:1;"><p class="tag">Disk dolu</p><p>Giriş yarıda kalabilir: Senaryo 1</p></div>
+</div>
+<div class="foot"><p>Modül 13 · Sorun Giderme Senaryoları</p><p>LPIC-2 · 205.3 · 212.3</p></div>
+<aside>Sunucu tarafında, konsoldan veya hâlâ açık olan başka bir oturumdan bakılır. Önce servisin çalıştığı ve hangi adreste, hangi portta dinlediği doğrulanır; ListenAddress yalnızca iç ağ arayüzüne ayarlanmışsa dışarıdan refused alınır. sshd -t sözdizimini, sshd -T tüm dosyalar birleştikten sonra geçerli değerleri gösterir (Modül 10). En hızlı teşhis sunucu logunu canlı izlerken bağlanmayı denemektir: istemci yalnızca “Permission denied” der, ama sunucu gerçek nedeni yazar. Örnekteki iki satır en sık iki nedendir. İlki StrictModes: kullanıcının ev dizini, .ssh dizini veya authorized_keys dosyası grup ya da başkaları tarafından yazılabilirse sshd anahtarı güvensiz sayar ve reddeder; çözüm izinleri düzeltmektir (ev 755 veya 700, .ssh 700, authorized_keys 600) ve sahibin kullanıcı olmasıdır. İkincisi AllowUsers veya AllowGroups listesi: Modül 10’daki sıkılaştırmadan sonra yeni bir kullanıcı listeye eklenmemiştir. RHEL’de authorized_keys başka bir yerden mv ile taşınmışsa SELinux etiketi yanlış kalır ve sshd okuyamaz; restorecon düzeltir. fail2ban adresi engellemiş olabilir; güvenlik duvarında 22 numaralı port kapatılmış olabilir. Hesabın kendisi de sorun olabilir: parola süresi dolmuş, hesap kilitli (passwd -S L gösterir) veya kabuk nologin. Ubuntu 22.10’dan beri SSH soket etkinleştirmesiyle çalışır: sshd_config’te Port değiştirildiğinde systemctl daemon-reload ve systemctl restart ssh.socket gerekir, yalnızca ssh servisini yeniden başlatmak eski portta dinlemeye devam eder. Disk dolu olduğunda da oturum açma kayıtları yazılamadığı için girişler tuhaf biçimde başarısız olabilir.</aside>
+</section>
+
+<section id="ssh-lockout" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">SSH · 4 · kendini dışarıda bırakmak</p>
+<h2>Önle, olduysa konsoldan dön</h2>
+<div class="grid2" style="gap:24px;align-items:start;">
+<div class="term s rise d1">
+<p><span class="c"># açık oturumu KAPATMA, ikinci terminalden dene</span></p>
+<p><span class="pr">#</span> sshd -t &amp;&amp; systemctl reload ssh</p>
+<p><span class="c">#   reload: mevcut oturumlar kopmaz</span></p>
+<p> </p>
+<p><span class="c"># riskli değişiklikte otomatik geri alma</span></p>
+<p><span class="pr">#</span> systemd-run --on-active=5m \</p>
+<p>    --unit=geri-al ufw disable</p>
+<p><span class="pr">#</span> ufw enable          <span class="c"># dene…</span></p>
+<p><span class="pr">$</span> ssh web01 true    <span class="c"># 2. terminal</span></p>
+<p><span class="pr">#</span> systemctl stop geri-al.timer</p>
+<p><span class="c">#   giriş çalıştıysa geri almayı iptal et</span></p>
+</div>
+<div class="col" style="gap:14px;">
+<div class="card sm rise d2"><p class="tag">Sanal makine</p><p>Hipervizör konsolu: Proxmox, VMware, virt-manager</p></div>
+<div class="card sm rise d2"><p class="tag">Fiziksel sunucu</p><p>Uzak yönetim kartı: IPMI, iDRAC, iLO</p></div>
+<div class="card sm rise d3"><p class="tag">Bulut</p><p>Seri konsol ya da diski kurtarma makinesine bağla</p></div>
+<div class="card sm red rise d3"><p class="tag">Konsol da açmıyor?</p><p>Kurtarma kipi: Senaryo 4</p></div>
+</div>
+</div>
+<div class="foot"><p>Modül 13 · Sorun Giderme Senaryoları</p><p>LPIC-2 · 212.3 · 212.1</p></div>
+<aside>SSH’ı veya güvenlik duvarını uzaktan değiştirirken kendini dışarıda bırakmak her yöneticinin en az bir kez yaşadığı olaydır. Önlemenin üç kuralı: açık oturumu kapatma, değişikliği ikinci bir terminalden yeni bağlantıyla dene ve sshd için restart yerine reload kullan; reload mevcut bağlantıları koparmaz. Güvenlik duvarı gibi tek hatada tüm erişimi kesebilecek değişikliklerde otomatik geri alma kurulur: systemd-run ile beş dakika sonra çalışacak geçici bir timer (Modül 11) güvenlik duvarını kapatır veya eski yapılandırmayı geri yükler. Değişiklik uygulanır, ikinci bir terminalden bağlanılır; giriş çalışıyorsa geri alma timer’ı durdurulur. Bağlantı koparsa beş dakika sonra sistem kendini eski haline getirir. Aynı yöntem at komutuyla da yapılabilir; ağ cihazlarındaki “commit confirmed” özelliğinin Linux karşılığıdır. Yine de kilitlendiyseniz konsola ihtiyacınız var: sanal makinede hipervizörün konsolu, fiziksel sunucuda uzak yönetim kartı (IPMI, Dell iDRAC, HPE iLO), bulutta sağlayıcının seri konsolu veya diski ayırıp başka bir makineye bağlama. Bu erişimlerin parolaları ve yetkileri olay anında değil önceden hazır ve test edilmiş olmalıdır. Konsoldan da giriş yapılamıyorsa (root parolası bilinmiyor, sistem açılmıyor) Senaryo 4’teki kurtarma yöntemleri devreye girer.</aside>
+</section>
+
+<section id="sc-boot" class="accent" style="justify-content:center;">
+<p class="eyebrow rise">Senaryo 4 / 4</p>
+<h1 class="rise d1">Sistem açılmıyor</h1>
+<p class="lead rise d2" style="margin-top:32px;width:1400px;">“Gece güncellemeden sonra sunucuyu yeniden başlattık; konsolda ya siyah ekran, ya ‘emergency mode’, ya da ‘grub rescue’ yazıyor.”</p>
+<p class="rise d3" style="margin-top:48px;font-size:28px;">Dayandığı modüller: 2 · Açılış süreçleri — 7 · Paketler — 8 · Disk ve fstab</p>
+<div class="foot"><p>Modül 13 · Sorun Giderme Senaryoları</p><p>LPIC-2 · 202.2</p></div>
+<aside>En stresli senaryo: sunucu hiç açılmıyor ve SSH ile bağlanmak mümkün değil. Burada konsol erişimi (hipervizör, IPMI, seri konsol) şarttır. Modül 2’de gördüğümüz açılış zincirini kullanacağız: firmware, önyükleyici, çekirdek, initramfs, systemd ve giriş. Önce ekrandaki mesajdan hangi aşamada durduğunu bulacağız, sonra her aşamanın kendi kurtarma yöntemine geçeceğiz: GRUB’u düzenlemek ve GRUB kabuğu, emergency kipinde fstab ve fsck, çekirdek ve initramfs sorunları, en sonda da kurtarma ortamından chroot ile onarım ve root parolasını sıfırlama. Laboratuvarda bu senaryoyu bir test sanal makinesinde, önce anlık görüntü alarak deneyeceğiz.</aside>
+</section>
+
+<section id="boot-where">
+<div class="mark"></div>
+<p class="eyebrow">Açılış · 1 · nerede durdu?</p>
+<h2>Ekrandaki mesaj aşamayı söyler</h2>
+<table class="tight">
+<tr><th style="width:240px;">Aşama</th><th style="width:760px;">Ekranda</th><th>İlk hamle</th></tr>
+<tr><td class="k">Firmware</td><td class="m">No bootable device · UEFI Shell</td><td>Önyükleme sırası, disk görünüyor mu?</td></tr>
+<tr><td class="k">GRUB</td><td class="m">grub rescue&gt; · error: no such partition</td><td>GRUB kabuğu, sonra grub-install</td></tr>
+<tr><td class="k">Çekirdek</td><td class="m">Kernel panic - not syncing: VFS: Unable to mount root fs</td><td>Eski çekirdekle aç, initramfs üret</td></tr>
+<tr><td class="k">initramfs</td><td class="m">dracut: /dev/mapper/vg0-root does not exist</td><td>root=, LVM, sürücü</td></tr>
+<tr><td class="k">systemd</td><td class="m">You are in emergency mode</td><td>fstab ya da fsck: journalctl -xb</td></tr>
+<tr><td class="k">Servisler</td><td class="m">A start job is running for … (1min 30s)</td><td>Bekleyen birim: ağ bağlaması, disk</td></tr>
+<tr><td class="k">Giriş</td><td>Ekran gelmiyor, parola bilinmiyor</td><td>rescue.target, parola sıfırlama</td></tr>
+</table>
+<p class="lead rise d2" style="margin-top:24px;">Konsol yoksa önce onu sağla: SSH bu senaryoda yardım edemez.</p>
+<div class="foot"><p>Modül 13 · Sorun Giderme Senaryoları</p><p>LPIC-1 · 101.2 · LPIC-2 · 202.2</p></div>
+<aside>Açılış zinciri Modül 2’de gördüğümüz sırayla ilerler ve her aşamanın kendine özgü bir hata görüntüsü vardır; ekrandaki son mesaj aşamayı söyler. Firmware aşamasında disk hiç görülmüyorsa sorun donanım, RAID denetleyicisi veya önyükleme sırasıdır; UEFI’de önyükleme girdisi silinmişse UEFI kabuğuna düşülür (efibootmgr ile girdiler görülür). GRUB aşamasında grub rescue istemi, GRUB’un kendi dosyalarını (/boot/grub) bulamadığını gösterir: bölüm değişmiş, /boot silinmiş veya disk sırası değişmiş. Kernel panic ile VFS: Unable to mount root fs, çekirdeğin kök dosya sistemini bağlayamadığını söyler; en sık neden eksik veya bozuk initramfs’tir (dolu /boot nedeniyle yarım kalan güncelleme). initramfs aşamasında dracut veya initramfs kabuğuna düşülmesi kök aygıtın bulunamadığını gösterir: yanlış root= parametresi, etkinleştirilmemiş LVM, eksik depolama sürücüsü. systemd aşamasında emergency mode çoğunlukla /etc/fstab’daki bir satırdan veya fsck gerektiren bir dosya sisteminden kaynaklanır. Bir “start job is running” mesajı açılışın bir birimi beklediğini gösterir; tipik olarak erişilemeyen bir NFS bağlaması (Modül 8’deki nofail ve _netdev). Son aşamada sistem açılmıştır ama giriş yapılamaz. Bu senaryonun tamamı konsol gerektirir: hipervizör konsolu, IPMI veya bulut seri konsolu önceden hazır olmalıdır.</aside>
+</section>
+
+<section id="boot-grub" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Açılış · 2 · GRUB</p>
+<h2>Menüyü düzenlemek, kabuktan açmak</h2>
+<div class="term s rise d1">
+<p><span class="c"># GRUB menüsünde e → "linux" ile başlayan satırın sonuna ekle → Ctrl-x</span></p>
+<p>systemd.unit=rescue.target       <span class="c"># tek kullanıcı: dosya sistemleri bağlı, root parolası ister</span></p>
+<p>systemd.unit=emergency.target    <span class="c"># en az: kök salt okunur, hiçbir servis yok</span></p>
+<p>rd.break                         <span class="c"># RHEL: initramfs’te dur (root parolası sıfırlama)</span></p>
+<p>init=/bin/bash                   <span class="c"># parola sormadan kabuk: son çare</span></p>
+<p> </p>
+<p>grub rescue&gt; ls</p>
+<p>(hd0) (hd0,gpt1) (hd0,gpt2)</p>
+<p>grub rescue&gt; set root=(hd0,gpt2)</p>
+<p>grub rescue&gt; set prefix=(hd0,gpt2)/boot/grub</p>
+<p>grub rescue&gt; insmod normal</p>
+<p>grub rescue&gt; normal                <span class="c"># menü gelir; açıldıktan sonra kalıcı onarım:</span></p>
+<p><span class="pr">#</span> grub-install /dev/sda &amp;&amp; update-grub           <span class="c"># Debian/Ubuntu, BIOS</span></p>
+<p><span class="pr">#</span> grub2-mkconfig -o /boot/grub2/grub.cfg          <span class="c"># RHEL 9+ (BIOS ve UEFI)</span></p>
+<p><span class="pr">#</span> efibootmgr -v                                    <span class="c"># UEFI önyükleme girdileri</span></p>
+</div>
+<div class="foot"><p>Modül 13 · Sorun Giderme Senaryoları</p><p>LPIC-1 · 102.2 · LPIC-2 · 202.2</p></div>
+<aside>GRUB menüsü açılış sırasında çekirdeğe parametre vermenin yoludur; menü gizliyse açılışta Shift (BIOS) veya Esc (UEFI) basılı tutulur. e tuşuyla seçili girdinin komutları düzenlenir; linux ile başlayan satırın sonuna eklenen parametre yalnızca bu açılış için geçerlidir ve Ctrl-x ile açılır. systemd.unit=rescue.target tek kullanıcı kipidir: yerel dosya sistemleri bağlanır, ağ ve servisler başlamaz, root parolası istenir. emergency.target daha da azdır: yalnızca kök dosya sistemi salt okunur bağlanır; fstab sorunlarında kullanılır. rd.break RHEL’de initramfs’in sonunda, gerçek köke geçmeden durur ve root parolasını sıfırlamanın Red Hat’in belgelediği yoludur (sonraki slaytlar). init=/bin/bash systemd yerine doğrudan bir kabuk başlatır; parola sormaz, bu yüzden GRUB’un parolayla korunması (Modül 10) fiziksel erişime karşı önemlidir. GRUB kendi dosyalarını bulamazsa grub rescue istemine düşer; burada yalnızca birkaç komut vardır. ls diskleri ve bölümleri listeler; /boot/grub dizinini içeren bölüm bulunur, root ve prefix ona ayarlanır, normal modülü yüklenir ve menü gelir. /boot ayrı bir bölümse prefix (hd0,gptN)/grub olur. Sistem açıldıktan sonra kalıcı onarım yapılır: Debian ailesinde grub-install ve update-grub, RHEL 9 ve sonrasında grub2-mkconfig, BIOS ve UEFI için aynı dosyaya yazar. UEFI ve Secure Boot’lu sistemlerde grub-install yerine shim ve grub paketlerini yeniden kurmak (apt install --reinstall shim-signed grub-efi-amd64-signed veya dnf reinstall shim-x64 grub2-efi-x64) daha güvenlidir. efibootmgr UEFI önyükleme girdilerini gösterir ve düzenler.</aside>
+</section>
+
+<section id="boot-emergency">
+<div class="mark"></div>
+<p class="eyebrow">Açılış · 3 · emergency mode: fstab ve fsck</p>
+<h2>En sık neden: /etc/fstab</h2>
+<div class="row" style="gap:24px;align-items:start;">
+<div class="term s rise d1" style="width:1040px;">
+<p>You are in emergency mode. After logging in, type "journalctl -xb" …</p>
+<p>Give root password for maintenance (or press Control-D to continue):</p>
+<p><span class="pr">#</span> journalctl -xb -p err | head</p>
+<p>Timed out waiting for device /dev/disk/by-uuid/4f1c…</p>
+<p>Dependency failed for /srv/veri.</p>
+<p><span class="pr">#</span> mount -o remount,rw /</p>
+<p><span class="pr">#</span> vi /etc/fstab            <span class="c"># satırı düzelt, ya da nofail ekle</span></p>
+<p><span class="pr">#</span> findmnt --verify          <span class="c"># fstab’ı denetle</span></p>
+<p><span class="pr">#</span> systemctl daemon-reload ; systemctl default</p>
+<p> </p>
+<p>UNEXPECTED INCONSISTENCY; RUN fsck MANUALLY.</p>
+<p><span class="pr">#</span> fsck -y /dev/mapper/vg0-var   <span class="c"># BAĞLI DEĞİLKEN</span></p>
+<p><span class="pr">#</span> xfs_repair /dev/mapper/vg0-srv  <span class="c"># XFS</span></p>
+</div>
+<div class="col" style="flex:1;gap:14px;">
+<div class="card sm rise d2"><p class="tag">Tipik neden</p><p>Disk sökülmüş, UUID değişmiş, yazım hatası, NFS’te _netdev yok</p></div>
+<div class="card sm red rise d2"><p class="tag">root kilitli?</p><p>Ubuntu’da emergency kipi girilemez: <span class="mono">init=/bin/bash</span> ya da kurtarma ortamı</p></div>
+<div class="card sm blue rise d3"><p class="tag">Önlem</p><p>Kritik olmayan diskte <span class="mono">nofail</span>, değişiklikten sonra <span class="mono">findmnt --verify</span></p></div>
+</div>
+</div>
+<div class="foot"><p>Modül 13 · Sorun Giderme Senaryoları</p><p>LPIC-2 · 202.2 · 203.1 · 203.2</p></div>
+<aside>Emergency mode’a düşmenin en sık nedeni /etc/fstab’dır: fstab’daki bir aygıt açılışta bulunamazsa ve satırda nofail yoksa systemd yaklaşık 90 saniye bekler ve sistemi emergency hedefine düşürür. Sökülen veya değiştirilen bir disk, yeniden biçimlendirilip UUID’si değişen bir bölüm, yazım hatası veya ağ diski için eksik _netdev seçeneği tipik nedenlerdir (Modül 8). Konsolda root parolası istenir; journalctl -xb hangi aygıtın beklendiğini ve hangi bağlama noktasının başarısız olduğunu söyler. Kök dosya sistemi bu kipte salt okunur olabilir, remount ile yazılabilir yapılır; fstab düzeltilir veya satır geçici olarak yorum satırı yapılır. findmnt --verify fstab’ı sözdizimi, var olmayan aygıtlar ve dosya sistemi türleri açısından denetler; her fstab değişikliğinden sonra yeniden başlatmadan önce çalıştırılmalıdır. Ardından daemon-reload ile systemd’nin bağlama birimleri yeniden üretilir ve systemctl default ile normal açılışa devam edilir. İkinci tipik neden dosya sistemi tutarsızlığıdır: ani elektrik kesintisinden sonra ext4 için açılıştaki otomatik denetim yetmezse “RUN fsck MANUALLY” mesajı görülür. fsck yalnızca bağlı olmayan dosya sisteminde çalıştırılır; bağlı bir dosya sistemini onarmaya çalışmak veriyi bozar. XFS için xfs_repair kullanılır; günlük (log) bozuksa önce bağlayıp ayırmak önerilir, -L son çaredir ve veri kaybettirebilir. Önemli bir tuzak: Ubuntu’da root hesabı varsayılan olarak kilitlidir ve emergency kipi “root account is locked” diyerek kabuk açmaz; bu durumda GRUB’dan init=/bin/bash ile ya da kurtarma ortamıyla girilir.</aside>
+</section>
+
+<section id="boot-kernel" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Açılış · 4 · çekirdek ve initramfs</p>
+<h2>Güncellemeden sonra panik</h2>
+<div class="grid2" style="gap:24px;align-items:start;">
+<div class="term s rise d1">
+<p><span class="c"># 1 · GRUB → Advanced options → önceki çekirdek</span></p>
+<p><span class="c"># 2 · açıldıktan sonra nedeni bul</span></p>
+<p><span class="pr">#</span> df -h /boot              <span class="c"># dolu mu?</span></p>
+<p><span class="pr">#</span> ls -lh /boot/initr*      <span class="c"># eksik ya da 0 bayt?</span></p>
+<p><span class="c"># 3 · initramfs’i yeniden üret</span></p>
+<p><span class="pr">#</span> update-initramfs -u -k all        <span class="c"># Debian</span></p>
+<p><span class="pr">#</span> dracut -f --regenerate-all        <span class="c"># RHEL</span></p>
+<p><span class="pr">#</span> lsinitramfs /boot/initrd.img-$(uname -r) | grep -c nvme</p>
+<p><span class="c"># 4 · varsayılan çekirdek (RHEL)</span></p>
+<p><span class="pr">#</span> grubby --default-kernel</p>
+<p><span class="pr">#</span> grubby --set-default /boot/vmlinuz-&lt;sürüm&gt;</p>
+</div>
+<div class="term s rise d2">
+<p><span class="c"># dracut kabuğunda: kök bulunamadı</span></p>
+<p>Warning: /dev/mapper/vg0-root does not exist</p>
+<p>dracut:/# lvm vgscan</p>
+<p>dracut:/# lvm vgchange -ay</p>
+<p>dracut:/# exit             <span class="c"># açılış devam eder</span></p>
+<p> </p>
+<p><span class="c"># kök parametresi doğru mu?</span></p>
+<p><span class="pr">$</span> cat /proc/cmdline</p>
+<p>… root=/dev/mapper/vg0-root ro</p>
+<p><span class="pr">#</span> blkid ; lsblk -f</p>
+</div>
+</div>
+<p class="lead rise d3" style="margin-top:24px;">Dolu <span class="mono">/boot</span> → yarım kalan güncelleme → bozuk initramfs: Senaryo 1 ile 4 aynı zincirin halkaları.</p>
+<div class="foot"><p>Modül 13 · Sorun Giderme Senaryoları</p><p>LPIC-2 · 201.3 · 202.2</p></div>
+<aside>Çekirdek güncellemesinden sonra açılmayan sistemde ilk hamle GRUB menüsünün Advanced options (gelişmiş seçenekler) bölümünden bir önceki çekirdekle açmaktır; paket yöneticileri bu yüzden birkaç eski çekirdeği tutar. Sistem açılınca nedene bakılır. Sahada en sık neden dolu /boot’tur: güncelleme sırasında yeni initramfs yazılamaz, dosya eksik veya 0 bayt kalır ve yeni çekirdek kök dosya sistemini bağlayamaz (Kernel panic: VFS: Unable to mount root fs). Yer açıldıktan sonra initramfs yeniden üretilir: Debian ailesinde update-initramfs, RHEL’de dracut. lsinitramfs (RHEL’de lsinitrd) initramfs içinde gerekli sürücülerin (NVMe, RAID, LVM) olup olmadığını gösterir; sanal makine başka bir hipervizöre taşındığında yeni depolama sürücüsü initramfs’te olmadığı için açılmayabilir. RHEL’de grubby varsayılan çekirdeği gösterir ve değiştirir; Debian ailesinde /etc/default/grub içindeki GRUB_DEFAULT ayarlanıp update-grub çalıştırılır. Sağ tarafta initramfs aşamasında kalma: dracut kök aygıtı bulamazsa bir kabuk açar. LVM birimleri etkinleşmemişse lvm vgchange -ay ile etkinleştirilip exit ile açılışa devam edilir; ardından kalıcı neden (initramfs’teki LVM yapılandırması, rd.lvm.lv parametresi) düzeltilir. /proc/cmdline çekirdeğe verilen root= parametresini gösterir; blkid ile karşılaştırılarak doğruluğu denetlenir. Bu senaryo, disk doldu senaryosunun nasıl bir açılış sorununa dönüşebileceğini de gösteriyor: /boot için de izleme ve eski çekirdek temizliği şarttır.</aside>
+</section>
+
+<section id="boot-chroot">
+<div class="mark"></div>
+<p class="eyebrow">Açılış · 5 · son çare: kurtarma ortamı</p>
+<h2>Dışarıdan aç, chroot ile onar</h2>
+<div class="row" style="gap:24px;align-items:start;">
+<div class="term s rise d1" style="width:1000px;">
+<p><span class="c"># aynı dağıtımın kurulum/canlı ISO’su ile aç</span></p>
+<p><span class="pr">#</span> lsblk -f ; vgchange -ay</p>
+<p><span class="pr">#</span> mount /dev/mapper/vg0-root /mnt</p>
+<p><span class="pr">#</span> mount /dev/sda2 /mnt/boot ; mount /dev/sda1 /mnt/boot/efi</p>
+<p><span class="pr">#</span> for d in dev proc sys run; do mount --rbind /$d /mnt/$d; done</p>
+<p><span class="pr">#</span> chroot /mnt</p>
+<p><span class="c"># artık "içerideyiz": onar</span></p>
+<p>(chroot)# passwd root</p>
+<p>(chroot)# vi /etc/fstab</p>
+<p>(chroot)# grub-install /dev/sda &amp;&amp; update-grub</p>
+<p>(chroot)# update-initramfs -u -k all</p>
+<p>(chroot)# exit ; umount -R /mnt ; reboot</p>
+</div>
+<div class="col" style="flex:1;gap:14px;">
+<div class="term s rise d2">
+<p><span class="c"># RHEL: root parolası, rd.break</span></p>
+<p>switch_root:/# mount -o remount,rw /sysroot</p>
+<p>switch_root:/# chroot /sysroot</p>
+<p>sh-5.1# passwd root</p>
+<p>sh-5.1# touch /.autorelabel</p>
+<p>sh-5.1# exit ; exit</p>
+</div>
+<div class="card sm red rise d3"><p class="tag">Unutma</p><p><span class="mono">/.autorelabel</span> yoksa SELinux yeni parolayı okuyamaz, giriş yine olmaz.</p></div>
+</div>
+</div>
+<div class="foot"><p>Modül 13 · Sorun Giderme Senaryoları</p><p>LPIC-2 · 202.2</p></div>
+<aside>Sistem kendi diskinden hiç açılamıyorsa veya GRUB, initramfs ya da fstab onarımı için içeriden çalışmak gerekiyorsa kurtarma ortamı kullanılır: aynı dağıtımın (mümkünse aynı sürümün) kurulum veya canlı ISO’su. RHEL kurulum ISO’sunda Troubleshooting menüsü kurulu sistemi otomatik olarak /mnt/sysroot altına bağlayan bir kurtarma kipi sunar. Elle yapılışı soldaki gibidir: diskler ve LVM görünür hale getirilir, kök dosya sistemi /mnt’ye, ayrıysa /boot ve UEFI sistem bölümü (ESP) kendi yerlerine bağlanır. /dev, /proc, /sys ve /run canlı sistemden bağlanır; bunlar olmadan grub-install ve initramfs araçları çalışmaz. chroot ile kök dizin /mnt yapılır ve artık bozuk sistemin içindeymiş gibi komut çalıştırılır: root parolası sıfırlanır, fstab düzeltilir, GRUB yeniden kurulur, initramfs yeniden üretilir (RHEL’de grub2-mkconfig ve dracut). Çıkarken bağlamalar umount -R ile ayrılır. Sağ tarafta RHEL’in belgelediği root parolası sıfırlama yöntemi: GRUB’da rd.break ile initramfs’te durulur, gerçek kök /sysroot altında salt okunur bağlıdır; yazılabilir yapılır, chroot ile içine girilir, parola değiştirilir. /.autorelabel dosyası kritiktir: passwd /etc/shadow dosyasını SELinux bağlamı olmadan yeniden yazar; sonraki açılışta tüm dosya sistemi yeniden etiketlenmezse sistem shadow’u okuyamaz ve hiçbir kullanıcı giremez. Debian ve Ubuntu’da aynı iş init=/bin/bash ile yapılır: mount -o remount,rw /, passwd, ardından exec /sbin/init. Fiziksel erişimi olan herkesin bunu yapabileceğini unutmayın; GRUB parolası ve disk şifreleme (LUKS) bu yüzden vardır.</aside>
+</section>
+
+<section id="postmortem" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Olay sonrası</p>
+<h2>Düzeldi; şimdi bir daha olmasın</h2>
+<div class="grid2" style="gap:24px;align-items:start;">
+<div class="term s rise d1">
+<p><span class="c"># Olay kaydı · 2026-12-13 · web01</span></p>
+<p><span class="k">Etki:</span>   Sipariş API'si 02:10–02:55 hata verdi</p>
+<p><span class="k">Belirti:</span> 503, nginx "No space left on device"</p>
+<p><span class="k">Kök neden:</span> /var/log/app/debug.log 18 GB;</p>
+<p>         debug kipi açık unutulmuş, logrotate yok</p>
+<p><span class="k">Zaman çizelgesi:</span></p>
+<p>  02:10 alarm yok, müşteri bildirdi</p>
+<p>  02:25 df: / %100 · du: /var/log/app</p>
+<p>  02:40 truncate, nginx yeniden başladı</p>
+<p>  02:55 doğrulandı</p>
+<p><span class="k">Önlemler:</span> logrotate (maxsize), %80 alarmı,</p>
+<p>          debug kipine süre sınırı</p>
+</div>
+<div class="col" style="gap:14px;">
+<div class="card sm rise d2"><p class="tag">Suçlamasız</p><p>Soru “kim yaptı?” değil, “sistem buna neden izin verdi?”</p></div>
+<div class="card sm rise d2"><p class="tag">Kanıt</p><p>Komutlar, saatler, log satırları: olay anında not alınır</p></div>
+<div class="card sm rise d3"><p class="tag">Eylem</p><p>Her önlemin sahibi ve tarihi var</p></div>
+<div class="card sm blue rise d3"><p class="tag">Runbook</p><p>Aynı belirti tekrar gelirse adım adım ne yapılır</p></div>
+</div>
+</div>
+<div class="foot"><p>Modül 13 · Sorun Giderme Senaryoları</p><p>LPIC dışı · saha pratiği</p></div>
+<aside>Sorun giderildiğinde iş bitmez; olay kaydı yazılmadıysa aynı sorun bir gün tekrar yaşanır ve aynı süre tekrar harcanır. Örnek, Senaryo 1’in sahadaki bir sürümüdür: etkisi (kim, ne kadar süre etkilendi), belirti, kök neden, zaman çizelgesi ve alınan önlemler. Zaman çizelgesi özellikle değerlidir: örnekte sorunu bir müşteri bildirmiş, yani izleme çalışmıyormuş; tespitten düzeltmeye geçen süre ve kök nedene ulaşma süresi ölçülebilir hale gelir. Suçlamasız (blameless) yaklaşım olay kaydının temelidir: amaç bir kişiyi bulmak değil, bir insanın hata yapmasına izin veren sistemi düzeltmektir; insanlar suçlanacaklarından korkarsa bilgi saklar ve ders çıkarılamaz. Kanıt olay anında toplanır: hangi komut ne zaman çalıştırıldı, hangi log satırı görüldü; sonradan hatırlamak güvenilir değildir (script komutu terminal oturumunu kaydeder). Her önlemin bir sahibi ve bitiş tarihi olmalıdır, aksi halde kayıt bir dilek listesine dönüşür. Tekrarlayabilecek olaylar için runbook yazılır: bu modüldeki slaytlar aslında dört senaryonun runbook taslaklarıdır. Runbook’ta tekrar eden adımlar zamanla Modül 11’deki gibi betiklere ve otomatik düzeltmelere dönüşür.</aside>
+</section>
+
+<section id="summary">
+<div class="mark"></div>
+<p class="eyebrow">Cep kartı</p>
+<h2>Dört senaryo, ilk üç komut</h2>
+<table class="tight">
+<tr><th style="width:360px;">Senaryo</th><th style="width:420px;">1</th><th style="width:440px;">2</th><th>3</th></tr>
+<tr><td class="k">Disk doldu</td><td class="m">df -hT · df -i</td><td class="m">du -xhd1 / | sort -h</td><td class="m">lsof +L1</td></tr>
+<tr><td class="k">Servis başlamıyor</td><td class="m">systemctl status app</td><td class="m">journalctl -xeu app</td><td class="m">app -t · sudo -u app …</td></tr>
+<tr><td class="k">SSH bağlanamıyor</td><td class="m">ssh -v · nc -zv host 22</td><td class="m">journalctl -u ssh -f</td><td class="m">sshd -T · stat ~/.ssh</td></tr>
+<tr><td class="k">Sistem açılmıyor</td><td>Konsoldaki son mesaj</td><td class="m">journalctl -xb -p err</td><td class="m">findmnt --verify</td></tr>
+<tr><td class="k">Hepsi için</td><td>Ne değişti?</td><td class="m">journalctl -p err -S -2h</td><td>Olay kaydı</td></tr>
+</table>
+<div class="lay sc rise d2" style="margin-top:28px;"><h3 style="width:420px;">Altın kurallar</h3><p>Kanıt önce gelir · bir seferde tek değişiklik · açık oturumu ve yedeği koru · konsol erişimini olaydan önce hazırla</p></div>
+<div class="foot"><p>Modül 13 · Sorun Giderme Senaryoları</p><p>LPIC-2 · 200.1 · 202.2 · 205.3</p></div>
+<aside>Bu tablo dört senaryonun özeti ve bir cep kartıdır: her senaryoda ilk bakılacak üç komut. Disk dolduğunda hangi dosya sistemi ve neyin bittiği, sonra en büyük dizin, sonra silinmiş ama açık dosyalar. Servis başlamadığında systemd’nin ne dediği, journal’ın ayrıntısı, sonra yapılandırma testi ve servisin kendi kullanıcısıyla elle çalıştırılması. SSH’ta istemcinin ayrıntılı çıktısı ve portun durumu, sonra sunucu logunun canlı izlenmesi, sonra geçerli yapılandırma ve dosya izinleri. Açılışta konsoldaki son mesaj aşamayı söyler; emergency kipinde journal’ın hataları ve fstab denetimi. Son satır her senaryoda geçerli olan alışkanlıklardır: önce ne değiştiğini sor, son iki saatin hatalarına bak, bitince kaydet. Altın kurallar eğitim boyunca tekrar tekrar karşımıza çıktı: kanıtsız değişiklik yapmamak, bir seferde tek şeyi değiştirmek, değişiklik yaparken açık oturumu ve yapılandırma yedeğini korumak, ve konsol erişimini (IPMI, hipervizör, seri konsol) olay anında değil önceden hazırlamak.</aside>
+</section>
+
+<section id="lab" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Uygulama · 90 dakika · önce sanal makinenin anlık görüntüsünü al</p>
+<h2>Laboratuvar: boz, bul, düzelt, kanıtla</h2>
+<div class="term s rise d1">
+<p><span class="pr">#</span> bash lab/boz.sh 1        <span class="c"># senaryoyu kur (1 · 2 · 3 · 4)</span></p>
+<p><span class="pr">#</span> bash lab/kontrol.sh 1    <span class="c"># düzelttin mi? TAMAM / HENÜZ DEĞİL</span></p>
+<p><span class="pr">#</span> bash lab/temizle.sh      <span class="c"># hepsini geri al</span></p>
+</div>
+<div class="grid2" style="gap:20px;margin-top:24px;">
+<div class="card rise d2" style="padding:22px 32px;"><p class="tag">Senaryo 1 · Disk doldu</p><p>300 MB disk %100. Veri kaybetmeden yer aç; app.log yerinde kalsın.</p></div>
+<div class="card rise d2" style="padding:22px 32px;"><p class="tag">Senaryo 2 · Servis başlamıyor</p><p>lab13-web üç ayrı nedenle başlamıyor. Root’a çevirmek çözüm değil.</p></div>
+<div class="card rise d3" style="padding:22px 32px;"><p class="tag">Senaryo 3 · SSH</p><p>lab13-ali anahtarla 2213’e giremiyor: üç neden. Parola açmak çözüm değil.</p></div>
+<div class="card red rise d3" style="padding:22px 32px;"><p class="tag">Senaryo 4 · Açılış</p><p>fstab’a bozuk satır eklenir; yeniden başlat, emergency mode’dan çık.</p></div>
+</div>
+<div class="foot"><p>Modül 13 · Sorun Giderme Senaryoları</p><p>LPIC-2 · 200.1 · 202.2 · 205.3 · 212.3</p></div>
+<aside>Laboratuvar betikleri depoda gun2/13-sorun-giderme-senaryolari/lab altındadır; YALNIZCA test sanal makinesinde ve root olarak çalıştırın. Bu laboratuvar öncekilerden farklıdır: boz.sh sistemi bilerek bozar, siz modüldeki yöntemle kanıt toplayıp düzeltirsiniz, kontrol.sh düzeltmenin doğru yapılıp yapılmadığını denetler. Senaryolar sırayla ya da gruplara bölünerek yapılabilir; birini çözmeden diğerine geçmek de mümkündür.
+
+Senaryo 1: Ayrı bir 300 MB loop diskte (/srv/lab13/veri) çalışır, sistemin kendi diskine dokunmaz. Dolduran şeyler: büyük bir app.log (bir süreç açık tutuyor: rm ile silerseniz yer açılmaz ve kontrol bunu yakalar), döndürülmüş eski loglar, eski bir veritabanı dökümü (silmeden önce sahibine sorulacak türden), gizli bir önbellek dizini ve silinip açık tutulan bir dosya. Araçlar: df, du -a, lsof +L1, truncate.
+Senaryo 2: systemd gerekir. lab13-web servisinde üç hata sırayla ortaya çıkar: var olmayan kullanıcı (217/USER), çalıştırma izni olmayan dosya (203/EXEC) ve başka bir sürecin tuttuğu port. Her düzeltmeden sonra status ve journal tekrar okunur; servisi root ile çalıştırmak kontrolde çözüm sayılmaz.
+Senaryo 3: 127.0.0.1:2213’te ayrı bir sshd çalışır (sistemin sshd’si değişmez). Anahtar ~/lab13 altındadır. Üç neden: AllowUsers, authorized_keys izni (StrictModes) ve nologin kabuk. ssh -v ile istemciyi, /var/log/lab13-sshd.log ile sunucuyu izleyin. Parola girişini açmak çözüm değildir.
+Senaryo 4: Önce anlık görüntü ve konsol erişimi şart. boz.sh 4 --anlik-goruntu-aldim fstab’a var olmayan bir UUID ekler; önce findmnt --verify ile hatanın yeniden başlatmadan önce yakalanabileceğini görün, sonra yeniden başlatın. Emergency mode’da root parolası girilir; Ubuntu’da root kilitliyse GRUB’dan init=/bin/bash ile girilir. Ek alıştırma: GRUB’dan systemd.unit=rescue.target ile açmak.
+Örnek çözüm: lab/cozum/cozum.sh N, önce kanıtı gösterir sonra düzeltir. Senaryo 1, 3 ve 4’ün fstab bölümü bir test ortamında uçtan uca denendi; Senaryo 2 ve 4’ün yeniden başlatma bölümü systemd olan bir sanal makine ister.</aside>
+</section>
+
+<section id="quiz">
+<div class="mark"></div>
+<p class="eyebrow">Seviye kontrolü</p>
+<h2>Kendinizi yoklayın</h2>
+<div class="col" style="gap:0;">
+<div class="q rise d1"><p class="qn">1</p><p style="width:1576px;">df %100 diyor, büyük logu <b class="mono">rm</b> ile sildiniz, df değişmedi. Neden, şimdi ne yaparsınız?</p></div>
+<div class="q rise d1"><p class="qn">2</p><p style="width:1576px;">df’te yer var ama “No space left on device” alıyorsunuz. Neye bakarsınız?</p></div>
+<div class="q rise d2"><p class="qn">3</p><p style="width:1576px;"><b class="mono">status=203/EXEC</b> ile <b class="mono">status=1/FAILURE</b> arasındaki fark nedir? Kanıt nerede?</p></div>
+<div class="q rise d2"><p class="qn">4</p><p style="width:1576px;">Servis elle başlıyor, açılışta başlamıyor. İlk aklınıza gelen üç neden?</p></div>
+<div class="q rise d3"><p class="qn">5</p><p style="width:1576px;">SSH’ta “Connection refused” ile “Connection timed out” size ne söyler?</p></div>
+<div class="q rise d3"><p class="qn">6</p><p style="width:1576px;">Anahtar doğru, istemci “Permission denied (publickey)” diyor. Sunucuda neye bakarsınız?</p></div>
+<div class="q rise d4"><p class="qn">7</p><p style="width:1576px;">Güvenlik duvarını uzaktan değiştirirken kilitlenmemek için ne yaparsınız?</p></div>
+<div class="q rise d4"><p class="qn">8</p><p style="width:1576px;">Yeniden başlatma sonrası “emergency mode”. En olası neden ve çıkış yolu?</p></div>
+<div class="q rise d5"><p class="qn">9</p><p style="width:1576px;">RHEL’de <b class="mono">rd.break</b> ile root parolasını sıfırladınız ama yine giriş yok. Ne unutuldu?</p></div>
+</div>
+<div class="foot"><p>Modül 13 · Sorun Giderme Senaryoları</p><p>LPIC-2 · 200.1 · 202.2 · 205.3 · 212.3</p></div>
+<aside>Cevaplar:
+1) Dosyayı açık tutan bir süreç var; ad silindi ama bloklar serbest kalmadı. lsof +L1 ile süreç bulunur; servis yeniden başlatılır ya da : > /proc/PID/fd/N ile dosya boşaltılır. Bir dahaki sefere rm yerine truncate ve kalıcı olarak logrotate.
+2) df -i: inode tükenmiş olabilir; milyonlarca küçük dosyanın olduğu dizin find ile sayılarak bulunur. Ayrıca ext4’ün root’a ayırdığı %5 (servis root değilse Avail 0 görür).
+3) 203/EXEC systemd’nin süreci başlatamadığını söyler (dosya yok, x izni yok, noexec, bozuk shebang); kanıt systemd’de ve birim dosyasındadır, uygulama logunda bir şey yoktur. 1/FAILURE uygulamanın başlayıp kendi hatasıyla çıktığını söyler; kanıt journalctl -u ve uygulamanın logundadır.
+4) Sıralama: ağ (network-online.target) veya bağlama (RequiresMountsFor) hazır değildi; servis enable edilmemiş; ya da bağımlı olduğu servis (veritabanı) başlamış ama hazır değildi.
+5) Refused: sunucuya ulaşıldı, o portta dinleyen yok (sshd durmuş, başka port/adres). Timed out: paket cevapsız kaldı (güvenlik duvarı DROP, rota yok, fail2ban).
+6) Sunucu logunu bağlanırken canlı izlemek: StrictModes (ev, .ssh, authorized_keys izinleri ve sahibi), AllowUsers/AllowGroups, RHEL’de SELinux etiketi (restorecon), hesabın kilitli veya süresinin dolmuş olması.
+7) Açık oturumu kapatmamak, ikinci terminalden denemek ve otomatik geri alma kurmak: systemd-run --on-active=5m ile geri alma, başarılıysa timer’ı durdurmak. Konsol erişimini önceden hazırlamak.
+8) /etc/fstab’da açılışta bulunamayan bir aygıt (nofail yok) ya da fsck gerektiren dosya sistemi. journalctl -xb ile neden görülür, mount -o remount,rw /, fstab düzeltilir, findmnt --verify, systemctl daemon-reload ve systemctl default. Root kilitliyse init=/bin/bash.
+9) touch /.autorelabel: passwd /etc/shadow’u SELinux etiketi olmadan yazdı; yeniden etiketleme yapılmazsa sistem shadow dosyasını okuyamaz.</aside>
+</section>
+
+<section id="closing" class="dark" style="justify-content:center;">
+<div class="mark" style="top:250px;height:420px;"></div>
+<p class="eyebrow rise">Linux Eğitimi · 13 modül tamamlandı</p>
+<h1 class="rise d1">Teşekkürler</h1>
+<div class="grid2 rise d2" style="gap:24px;margin-top:40px;width:1500px;">
+<div class="card" style="padding:24px 30px;"><p class="tag">1. Gün · Sistem temeli</p><p>Hızlı tekrar · açılış ve FHS · komut satırı · kullanıcılar, izinler, kimlik · süreçler · systemd · paketler</p></div>
+<div class="card" style="padding:24px 30px;"><p class="tag">2. Gün · İşletim</p><p>Disk ve LVM · ağ, DNS, SSH · güvenlik ve sıkılaştırma · Bash ile otomasyon · izleme ve performans · sorun giderme</p></div>
+</div>
+<p class="lead rise d3" style="margin-top:40px;width:1500px;">Sunumlar, PDF’ler ve laboratuvar betikleri: <span class="mono">github.com/aliorhun/linuxegitim26</span></p>
+<div class="foot"><p>Linux Eğitimi · Gün 2: Depolama, Ağ, Güvenlik ve Otomasyon</p><p>Modül 13 / 13</p></div>
+<aside>Eğitimin sonu. İki günde Linux sisteminin temelinden (açılış, dosya sistemi hiyerarşisi, komut satırı, kimlik ve izinler, süreçler, systemd, paketler) işletim konularına (disk ve LVM, ağ ve servisler, güvenlik ve sıkılaştırma, otomasyon, izleme) ve son olarak bunların hepsini birleştiren sorun giderme senaryolarına geldik. Her modülün sunumu, PDF’i ve test sanal makinesinde çalıştırılabilecek laboratuvar betikleri depodadır; laboratuvarlar tekrar tekrar kurulup temizlenebilir. Sertifikasyon hedefleyenler için modüllerin LPIC-1 ve LPIC-2 karşılıkları her sunumun ikinci slaytında ve depodaki README’de listelendi. Önerilen sonraki adımlar: laboratuvarları kendi test ortamınızda tekrar etmek, kendi sunucularınız için bu modüldeki dört senaryonun runbook’larını yazmak ve günlük işlerinizden birini Modül 11’deki şablonla betiğe dönüştürmek.</aside>
+</section>
+
+</div>
+<div class="notes"></div>
+<div class="ui"></div>
+<script>
+const S=[...document.querySelectorAll('.stage section')];
+const stage=document.querySelector('.stage'), ui=document.querySelector('.ui'), notes=document.querySelector('.notes');
+let i=Math.max(0,Math.min(S.length-1,(parseInt(location.hash.slice(1))||1)-1));
+function fit(){const k=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform=`translate(-50%,-50%) scale(${k})`;}
+function show(n){
+  i=Math.max(0,Math.min(S.length-1,n));
+  S.forEach((s,k)=>s.classList.toggle('active',k===i));
+  history.replaceState(null,'','#'+(i+1));
+  ui.textContent=(i+1)+' / '+S.length+'   ←/→ gezin · N notlar · F tam ekran';
+  const a=S[i].querySelector('aside'); notes.textContent=a?a.textContent.trim():'';
+}
+addEventListener('resize',fit);
+addEventListener('keydown',e=>{
+  if(['ArrowRight','PageDown',' ','Enter'].includes(e.key)){show(i+1);e.preventDefault();}
+  else if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){show(i-1);e.preventDefault();}
+  else if(e.key==='Home')show(0); else if(e.key==='End')show(S.length-1);
+  else if(e.key==='n'||e.key==='N')notes.classList.toggle('on');
+  else if(e.key==='f'||e.key==='F'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();}
+});
+addEventListener('click',e=>{if(!notes.contains(e.target))show(e.clientX>innerWidth/2?i+1:i-1);});
+fit();show(i);
+</script>
+</body>
+</html>

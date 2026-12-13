@@ -1,0 +1,29 @@
+<section id="postmortem" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Olay sonrası</p>
+<h2>Düzeldi; şimdi bir daha olmasın</h2>
+<div class="grid2" style="gap:24px;align-items:start;">
+<div class="term s rise d1">
+<p><span class="c"># Olay kaydı · 2026-12-13 · web01</span></p>
+<p><span class="k">Etki:</span>   Sipariş API'si 02:10–02:55 hata verdi</p>
+<p><span class="k">Belirti:</span> 503, nginx "No space left on device"</p>
+<p><span class="k">Kök neden:</span> /var/log/app/debug.log 18 GB;</p>
+<p>         debug kipi açık unutulmuş, logrotate yok</p>
+<p><span class="k">Zaman çizelgesi:</span></p>
+<p>  02:10 alarm yok, müşteri bildirdi</p>
+<p>  02:25 df: / %100 · du: /var/log/app</p>
+<p>  02:40 truncate, nginx yeniden başladı</p>
+<p>  02:55 doğrulandı</p>
+<p><span class="k">Önlemler:</span> logrotate (maxsize), %80 alarmı,</p>
+<p>          debug kipine süre sınırı</p>
+</div>
+<div class="col" style="gap:14px;">
+<div class="card sm rise d2"><p class="tag">Suçlamasız</p><p>Soru “kim yaptı?” değil, “sistem buna neden izin verdi?”</p></div>
+<div class="card sm rise d2"><p class="tag">Kanıt</p><p>Komutlar, saatler, log satırları: olay anında not alınır</p></div>
+<div class="card sm rise d3"><p class="tag">Eylem</p><p>Her önlemin sahibi ve tarihi var</p></div>
+<div class="card sm blue rise d3"><p class="tag">Runbook</p><p>Aynı belirti tekrar gelirse adım adım ne yapılır</p></div>
+</div>
+</div>
+<div class="foot"><p>Modül 13 · Sorun Giderme Senaryoları</p><p>LPIC dışı · saha pratiği</p></div>
+<aside>Sorun giderildiğinde iş bitmez; olay kaydı yazılmadıysa aynı sorun bir gün tekrar yaşanır ve aynı süre tekrar harcanır. Örnek, Senaryo 1’in sahadaki bir sürümüdür: etkisi (kim, ne kadar süre etkilendi), belirti, kök neden, zaman çizelgesi ve alınan önlemler. Zaman çizelgesi özellikle değerlidir: örnekte sorunu bir müşteri bildirmiş, yani izleme çalışmıyormuş; tespitten düzeltmeye geçen süre ve kök nedene ulaşma süresi ölçülebilir hale gelir. Suçlamasız (blameless) yaklaşım olay kaydının temelidir: amaç bir kişiyi bulmak değil, bir insanın hata yapmasına izin veren sistemi düzeltmektir; insanlar suçlanacaklarından korkarsa bilgi saklar ve ders çıkarılamaz. Kanıt olay anında toplanır: hangi komut ne zaman çalıştırıldı, hangi log satırı görüldü; sonradan hatırlamak güvenilir değildir (script komutu terminal oturumunu kaydeder). Her önlemin bir sahibi ve bitiş tarihi olmalıdır, aksi halde kayıt bir dilek listesine dönüşür. Tekrarlayabilecek olaylar için runbook yazılır: bu modüldeki slaytlar aslında dört senaryonun runbook taslaklarıdır. Runbook’ta tekrar eden adımlar zamanla Modül 11’deki gibi betiklere ve otomatik düzeltmelere dönüşür.</aside>
+</section>

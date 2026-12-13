@@ -1,0 +1,28 @@
+<section id="ssh-lockout" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">SSH · 4 · kendini dışarıda bırakmak</p>
+<h2>Önle, olduysa konsoldan dön</h2>
+<div class="grid2" style="gap:24px;align-items:start;">
+<div class="term s rise d1">
+<p><span class="c"># açık oturumu KAPATMA, ikinci terminalden dene</span></p>
+<p><span class="pr">#</span> sshd -t &amp;&amp; systemctl reload ssh</p>
+<p><span class="c">#   reload: mevcut oturumlar kopmaz</span></p>
+<p> </p>
+<p><span class="c"># riskli değişiklikte otomatik geri alma</span></p>
+<p><span class="pr">#</span> systemd-run --on-active=5m \</p>
+<p>    --unit=geri-al ufw disable</p>
+<p><span class="pr">#</span> ufw enable          <span class="c"># dene…</span></p>
+<p><span class="pr">$</span> ssh web01 true    <span class="c"># 2. terminal</span></p>
+<p><span class="pr">#</span> systemctl stop geri-al.timer</p>
+<p><span class="c">#   giriş çalıştıysa geri almayı iptal et</span></p>
+</div>
+<div class="col" style="gap:14px;">
+<div class="card sm rise d2"><p class="tag">Sanal makine</p><p>Hipervizör konsolu: Proxmox, VMware, virt-manager</p></div>
+<div class="card sm rise d2"><p class="tag">Fiziksel sunucu</p><p>Uzak yönetim kartı: IPMI, iDRAC, iLO</p></div>
+<div class="card sm rise d3"><p class="tag">Bulut</p><p>Seri konsol ya da diski kurtarma makinesine bağla</p></div>
+<div class="card sm red rise d3"><p class="tag">Konsol da açmıyor?</p><p>Kurtarma kipi: Senaryo 4</p></div>
+</div>
+</div>
+<div class="foot"><p>Modül 13 · Sorun Giderme Senaryoları</p><p>LPIC-2 · 212.3 · 212.1</p></div>
+<aside>SSH’ı veya güvenlik duvarını uzaktan değiştirirken kendini dışarıda bırakmak her yöneticinin en az bir kez yaşadığı olaydır. Önlemenin üç kuralı: açık oturumu kapatma, değişikliği ikinci bir terminalden yeni bağlantıyla dene ve sshd için restart yerine reload kullan; reload mevcut bağlantıları koparmaz. Güvenlik duvarı gibi tek hatada tüm erişimi kesebilecek değişikliklerde otomatik geri alma kurulur: systemd-run ile beş dakika sonra çalışacak geçici bir timer (Modül 11) güvenlik duvarını kapatır veya eski yapılandırmayı geri yükler. Değişiklik uygulanır, ikinci bir terminalden bağlanılır; giriş çalışıyorsa geri alma timer’ı durdurulur. Bağlantı koparsa beş dakika sonra sistem kendini eski haline getirir. Aynı yöntem at komutuyla da yapılabilir; ağ cihazlarındaki “commit confirmed” özelliğinin Linux karşılığıdır. Yine de kilitlendiyseniz konsola ihtiyacınız var: sanal makinede hipervizörün konsolu, fiziksel sunucuda uzak yönetim kartı (IPMI, Dell iDRAC, HPE iLO), bulutta sağlayıcının seri konsolu veya diski ayırıp başka bir makineye bağlama. Bu erişimlerin parolaları ve yetkileri olay anında değil önceden hazır ve test edilmiş olmalıdır. Konsoldan da giriş yapılamıyorsa (root parolası bilinmiyor, sistem açılmıyor) Senaryo 4’teki kurtarma yöntemleri devreye girer.</aside>
+</section>

@@ -1,0 +1,19 @@
+<section id="ssh-layers">
+<div class="mark"></div>
+<p class="eyebrow">SSH · 1 · mesaj hangi katmanı söylüyor?</p>
+<h2>Hata mesajı → katman</h2>
+<table class="tight">
+<tr><th style="width:680px;">İstemcideki mesaj</th><th style="width:300px;">Katman</th><th>Olası neden</th></tr>
+<tr><td class="m">Could not resolve hostname</td><td class="k">DNS</td><td>Ad çözülemiyor</td></tr>
+<tr><td class="m">Connection timed out · No route to host</td><td class="k">Ağ</td><td>Güvenlik duvarı DROP, rota yok</td></tr>
+<tr><td class="m">Connection refused</td><td class="k">Port</td><td>sshd çalışmıyor ya da başka portta</td></tr>
+<tr><td class="m">Connection closed by … [preauth]</td><td class="k">sshd</td><td>AllowUsers, MaxStartups, fail2ban</td></tr>
+<tr><td class="m">Host key verification failed</td><td class="k">Güven</td><td>Sunucu anahtarı değişti</td></tr>
+<tr><td class="m">no matching host key type found</td><td class="k">Algoritma</td><td>Eski istemci ya da sunucu</td></tr>
+<tr><td class="m">Permission denied (publickey)</td><td class="k">Kimlik</td><td>Anahtar yok, izinler bozuk</td></tr>
+<tr><td class="m">Too many authentication failures</td><td class="k">Kimlik</td><td>Ajan çok anahtar sunuyor</td></tr>
+<tr><td class="m">This account is currently not available</td><td class="k">Oturum</td><td>Kabuk nologin, hesap kilitli</td></tr>
+</table>
+<div class="foot"><p>Modül 13 · Sorun Giderme Senaryoları</p><p>LPIC-2 · 205.3 · 212.3</p></div>
+<aside>Mesajları yukarıdan aşağıya okumak, bağlantının nereye kadar ilerlediğini gösterir. Ad çözülemiyorsa sorun DNS’tedir (Modül 9); IP adresiyle denemek bunu hemen ayırır. Zaman aşımı paketin hiç cevap almadığını gösterir: arada bir güvenlik duvarı paketi sessizce düşürüyor ya da rota yok. Connection refused ise sunucuya ulaşıldığını ama o portta dinleyen olmadığını söyler: sshd durmuş, başka bir porta taşınmış veya yalnızca belirli bir adreste dinliyor (Modül 9 ve 12’deki refused ile timed out farkı). Kimlik doğrulama öncesi kapanan bağlantı sunucu tarafında bir kısıtlamaya işaret eder: AllowUsers veya AllowGroups listesinde değilsiniz, eşzamanlı bağlantı sınırı (MaxStartups) doldu ya da fail2ban adresinizi engelledi (fail2ban çoğunlukla zaman aşımı olarak da görünür). Host key verification failed, sunucunun anahtarının known_hosts’takinden farklı olduğunu söyler: sunucu yeniden kurulmuş olabilir ya da araya biri girmiş olabilir; doğrulamadan ssh-keygen -R ile silmeyin. Algoritma uyuşmazlığı eski cihazlarla (ağ cihazları, eski sunucular) yaşanır: OpenSSH 8.8 SHA-1 imzalı ssh-rsa’yı, OpenSSH 10.0 DSA’yı tamamen kaldırdı. Permission denied (publickey) anahtarın sunucuda tanınmadığını gösterir; neden çoğu zaman sunucu tarafındaki izinlerdedir. Too many authentication failures, ssh-agent’taki birçok anahtarın sırayla denenip MaxAuthTries sınırının aşıldığını gösterir. Son satır girişin başarılı olduğunu ama oturumun açılamadığını söyler: kullanıcının kabuğu nologin, hesap süresi dolmuş veya /etc/nologin var.</aside>
+</section>

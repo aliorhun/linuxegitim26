@@ -1,0 +1,34 @@
+<section id="svc-evidence" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Servis başlamıyor · 2 · kanıtı derinleştir</p>
+<h2>Log, test, elle çalıştırma</h2>
+<div class="grid2" style="gap:24px;align-items:start;">
+<div class="term s rise d1">
+<p><span class="c"># 1 · ne dedi?</span></p>
+<p><span class="pr">$</span> journalctl -u nginx -b -n 30 --no-pager</p>
+<p><span class="pr">$</span> journalctl -xeu nginx   <span class="c"># açıklamalı</span></p>
+<p><span class="c"># 2 · yapılandırma testi</span></p>
+<p><span class="pr">#</span> nginx -t · sshd -t · apachectl configtest</p>
+<p><span class="pr">#</span> named-checkconf · visudo -c · testparm -s</p>
+<p><span class="c"># 3 · birim dosyası ne diyor?</span></p>
+<p><span class="pr">$</span> systemctl cat nginx    <span class="c"># drop-in’ler dahil</span></p>
+<p><span class="pr">$</span> systemd-analyze verify app.service</p>
+<p><span class="pr">$</span> systemd-delta --type=extended,overridden</p>
+</div>
+<div class="term s rise d2">
+<p><span class="c"># 4 · servisin kullanıcısıyla, elle</span></p>
+<p><span class="pr">#</span> sudo -u app /opt/app/bin/app -c /etc/app.yml</p>
+<p><span class="c"># 5 · port meşgul mü?</span></p>
+<p><span class="pr">#</span> ss -ltnp 'sport = :80'</p>
+<p><span class="c"># 6 · yol boyunca izinler, MAC</span></p>
+<p><span class="pr">$</span> namei -l /srv/site/index.html</p>
+<p><span class="pr">#</span> ausearch -m AVC -ts recent</p>
+<p><span class="c"># 7 · düzelttikten sonra</span></p>
+<p><span class="pr">#</span> systemctl daemon-reload   <span class="c"># birim değiştiyse</span></p>
+<p><span class="pr">#</span> systemctl reset-failed app</p>
+<p><span class="pr">#</span> systemctl restart app &amp;&amp; systemctl is-active app</p>
+</div>
+</div>
+<div class="foot"><p>Modül 13 · Sorun Giderme Senaryoları</p><p>LPIC-1 · 108.2 · LPIC-2 · 202.1</p></div>
+<aside>status çıktısı yetmediğinde kanıt yedi adımda derinleştirilir. Journal’da yalnızca o birimin bu açılıştaki son satırlarına bakılır; -x seçeneği systemd mesajlarına açıklama ekler. Çoğu servisin bir yapılandırma test komutu vardır ve bunlar servisi yeniden başlatmadan önce çalıştırılmalıdır: nginx -t, sshd -t, apachectl configtest, named-checkconf, visudo -c, testparm. Bir değişiklikten sonra servisin başlamaması çoğu zaman bu testle saniyeler içinde açıklanır. systemctl cat birimin gerçekte hangi dosyalardan oluştuğunu, drop-in’ler dahil gösterir; sizin düzenlediğiniz dosyayı başka bir drop-in eziyor olabilir. systemd-analyze verify birim dosyasındaki hataları, systemd-delta paket dosyalarının nerede ezildiğini gösterir. Uygulama hiçbir şey yazmadan çıkıyorsa onu servisin kullanıcısıyla ve aynı parametrelerle elle çalıştırmak hatayı ekrana getirir; root ile çalıştırmak izin sorunlarını gizler, bu yüzden sudo -u kullanılır. Port çakışmasını ss gösterir. namei -l bir yolun her bileşeninin sahibini ve izinlerini sırayla listeler; “dosyanın izni doğru ama üst dizine erişim yok” durumunu hemen ortaya çıkarır. RHEL’de izinler doğruysa SELinux retlerine bakılır (Modül 10). Düzeltmeden sonra birim dosyası değiştiyse daemon-reload yapılır, start-limit sayacı reset-failed ile sıfırlanır ve servisin gerçekten aktif kaldığı birkaç saniye sonra tekrar kontrol edilir; hemen başlayıp ardından çöken servisler vardır.</aside>
+</section>

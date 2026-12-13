@@ -1,0 +1,34 @@
+<section id="disk-find" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Disk doldu · 2 · suçluyu bul</p>
+<h2>Yukarıdan aşağı in</h2>
+<div class="grid2" style="gap:24px;align-items:start;">
+<div class="term s rise d1">
+<p><span class="pr">#</span> du -xhd1 / 2&gt;/dev/null | sort -h | tail -4</p>
+<p>2.4G  /usr</p>
+<p>15G   /var</p>
+<p><span class="pr">#</span> du -xhd1 /var | sort -h | tail -3</p>
+<p>14G   /var/lib</p>
+<p><span class="pr">#</span> du -xhd1 /var/lib | sort -h | tail -2</p>
+<p>13G   /var/lib/docker</p>
+<p> </p>
+<p><span class="c"># silinmiş ama açık?</span></p>
+<p><span class="pr">#</span> lsof +L1 | awk '$7 &gt; 1e8'</p>
+<p><span class="c"># inode: hangi dizinde çok dosya var?</span></p>
+<p><span class="pr">#</span> find / -xdev -type f | cut -d/ -f2-4 \</p>
+<p>     | sort | uniq -c | sort -rn | head -3</p>
+</div>
+<table class="tight rise d2">
+<tr><th style="width:360px;">Sık suçlu</th><th>Bakış</th></tr>
+<tr><td class="m">/var/log</td><td>Dönmeyen log, debug açık kalmış</td></tr>
+<tr><td class="m">/var/log/journal</td><td class="m">journalctl --disk-usage</td></tr>
+<tr><td class="m">/var/lib/docker</td><td class="m">docker system df</td></tr>
+<tr><td class="m">/var/cache/apt · dnf</td><td>Paket önbelleği</td></tr>
+<tr><td class="m">/var/lib/systemd/coredump</td><td class="m">coredumpctl list</td></tr>
+<tr><td class="m">/boot</td><td>Eski çekirdekler</td></tr>
+<tr><td class="m">/home · /root · /tmp</td><td>Unutulmuş döküm, ISO, yedek</td></tr>
+</table>
+</div>
+<div class="foot"><p>Modül 13 · Sorun Giderme Senaryoları</p><p>LPIC-1 · 104.2 · LPIC-2 · 200.1</p></div>
+<aside>Dolu dosya sistemi belli olduktan sonra du ile katman katman aşağı inilir: her adımda en büyük dizine girilir. -x başka bir dosya sistemine geçmez (bağlı ağ paylaşımları ve /proc taranmaz), -d1 tek bir alt düzeyi toplar, sort -h insan okunur boyutları doğru sıralar. Dolu bir sistemde du birkaç dakika sürebilir; acil durumda ncdu daha rahattır ama kurulu olmayabilir ve kurmak için de yer gerekir. du toplamı df’nin gösterdiğinden çok küçükse sorun silinmiş ama açık dosyadır; awk ile 100 MB’tan büyük olanlar süzülür. df -i inode tükenmesini gösterdiyse sorun boyut değil dosya sayısıdır; find ile dosyaları dizinlerine göre sayan boru hattı (Modül 3 ve 12) milyonlarca küçük dosyanın nerede olduğunu bulur: oturum dosyaları, posta kuyruğu, bir uygulamanın geçici dosyaları. Tablodaki suçlular sahada en sık görülenlerdir. /var/lib/docker’da büyüyen container logları ve kullanılmayan imajlar; /var/lib/systemd/coredump’ta çöken bir servisin her seferinde bıraktığı çekirdek dökümleri; /boot’ta biriken eski çekirdekler (bir sonraki çekirdek güncellemesinin yarıda kalmasına ve açılış sorununa yol açabilir, Senaryo 4). Bir de unutulmuş büyük dosyalar: bir yöneticinin root ev dizinine aldığı veritabanı dökümü, indirilmiş ISO dosyaları.</aside>
+</section>

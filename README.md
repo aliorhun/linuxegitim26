@@ -36,17 +36,20 @@ Modül 1 hazır. Diğer modüllerdeki LPIC eşleşmeleri plandır; sunumlar haz�
 ## Dizin yapısı
 
 ```
+pdf/
+  sunum-1p1.pdf                  # Gün 1 · Modül 1 (yazdırma ve paylaşım)
 gun1/
   01-linux-ve-hizli-tekrar/
-    sunum.html   # tek dosyalık sunum (tarayıcıda açılır)
-    sunum.pdf    # yazdırma ve paylaşım için
-    kaynak/      # slayt kaynakları: deck.json, deck.css, slides/*.html
+    sunum-1p1.html               # tek dosyalık sunum (tarayıcıda açılır)
+    kaynak/                      # slayt kaynakları: deck.json, deck.css, slides/*.html
 ```
+
+Dosya adlarındaki `1p1` gün ve modül numarasıdır: `1p1` = 1. Gün, Modül 1; `1p2` = 1. Gün, Modül 2.
 
 ## Sunumu açmak
 
-- **HTML:** `sunum.html` dosyasını indirip tarayıcıda açın. `←` / `→` ile gezinin, `N` ile konuşmacı notlarını açın, `F` ile tam ekrana geçin. Yazı tipleri Google Fonts’tan yüklenir; internet yoksa sistem yazı tipine düşer.
-- **PDF:** `sunum.pdf` 16:9, slayt başına bir sayfadır. Konuşmacı notları PDF’te yer almaz.
+- **HTML:** modül klasöründeki `sunum-XpY.html` dosyasını indirip tarayıcıda açın. `←` / `→` ile gezinin, `N` ile konuşmacı notlarını açın, `F` ile tam ekrana geçin. Yazı tipleri Google Fonts’tan yüklenir; internet yoksa sistem yazı tipine düşer.
+- **PDF:** `pdf/` klasöründeki `sunum-XpY.pdf` dosyaları 16:9, slayt başına bir sayfadır. Konuşmacı notları PDF’te yer almaz.
 
 ## Tasarım
 
@@ -57,4 +60,4 @@ gun1/
 ## Notlar
 
 - Sürüm ve destek tarihleri Aralık 2026 itibarıyladır; sunumdan önce üretici yaşam döngüsü sayfalarından kontrol edin.
-- Seviye kontrolü sorularının ve laboratuvar görevlerinin cevapları konuşmacı notlarındadır (`sunum.html` içinde `N` tuşu).
+- Seviye kontrolü sorularının ve laboratuvar görevlerinin cevapları konuşmacı notlarındadır (HTML sunumda `N` tuşu).

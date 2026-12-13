@@ -1,0 +1,22 @@
+<section id="lab" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Seviye kontrolü · Uygulama · 15 dakika</p>
+<h2>Isınma laboratuvarı</h2>
+<div class="grid2" style="gap:24px;">
+<div class="card rise d1" style="padding:24px 32px;"><p class="tag">Görev 1</p><p>Dağıtım adını, çekirdek sürümünü ve açık kalma süresini <b>tek satırda</b> yazdır.</p></div>
+<div class="card rise d1" style="padding:24px 32px;"><p class="tag">Görev 2</p><p>/etc altındaki en büyük 5 dosyayı boyutlarıyla listele.</p></div>
+<div class="card rise d2" style="padding:24px 32px;"><p class="tag">Görev 3</p><p>~/lab/gun1 altında notlar, betikler, loglar dizinlerini <b>tek komutla</b> oluştur.</p></div>
+<div class="card rise d2" style="padding:24px 32px;"><p class="tag">Görev 4</p><p>Giriş shell’i bash olan kullanıcı sayısını bul.</p></div>
+<div class="card rise d3" style="padding:24px 32px;"><p class="tag">Görev 5</p><p>Bu açılışta err ve üstü öncelikli kaç log kaydı var?</p></div>
+<div class="card rise d3" style="padding:24px 32px;"><p class="tag">Görev 6</p><p>Dinleyen TCP portlarını ve onları açan süreçleri listele.</p></div>
+</div>
+<div class="foot"><p>Modül 1 · Linux ve Hızlı Tekrar</p><p>LPIC-1 · 103.1 · 103.2 · 103.3</p></div>
+<aside>Örnek çözümler (birden fazla doğru yol var):
+1) echo "$(. /etc/os-release; echo $PRETTY_NAME) | $(uname -r) | $(uptime -p)"
+2) sudo find /etc -type f -printf '%s %p\n' 2&gt;/dev/null | sort -rn | head -5   veya   sudo du -ah /etc 2&gt;/dev/null | sort -rh | head -5
+3) mkdir -p ~/lab/gun1/{notlar,betikler,loglar}
+4) grep -c '/bash$' /etc/passwd
+5) journalctl -b -p err --no-pager -q | wc -l
+6) sudo ss -tlpn
+Gözlem: Görev 1 ve 3’ü 2 dakikada çözenler ileri gruptadır; Görev 2’de sort -h ve 2&gt;/dev/null kullanımı tartışma açar.</aside>
+</section>

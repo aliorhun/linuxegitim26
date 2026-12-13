@@ -1,0 +1,13 @@
+<section id="sec-ops">
+<div class="mark"></div>
+<p class="eyebrow">Güvenlik operasyonu</p>
+<h2>Güvenlik yaması: üç ailede aynı iş</h2>
+<table>
+<tr><th style="width:340px;">Görev</th><th>RHEL / Oracle Linux</th><th>Debian / Ubuntu</th><th>SUSE</th></tr>
+<tr><td class="k">Güvenlik güncellemelerini listele</td><td class="m">dnf updateinfo list --security</td><td class="m">apt list --upgradable</td><td class="m">zypper list-patches --category security</td></tr>
+<tr><td class="k">Yalnızca güvenlik yamalarını kur</td><td class="m">dnf upgrade --security</td><td class="m">unattended-upgrade · pro fix CVE-…</td><td class="m">zypper patch --category security</td></tr>
+<tr><td class="k">CVE pakete yamalanmış mı?</td><td class="m">rpm -q --changelog openssl | grep CVE-</td><td class="m">apt changelog openssl | grep CVE-</td><td class="m">rpm -q --changelog openssl | grep CVE-</td></tr>
+<tr><td class="k">Yeniden başlatma gerekli mi?</td><td class="m">needs-restarting -r</td><td class="m">ls /var/run/reboot-required</td><td class="m">zypper ps -s</td></tr></table>
+<div class="foot"><p>Modül 1 · Linux ve Hızlı Tekrar</p><p>LPIC-1 · 102.4 · 102.5 · 110.1</p></div>
+<aside>Klasik hata: çekirdek paketi güncellenir ama sistem yeniden başlatılmaz; tarayıcı “güncel” der, çalışan çekirdek hâlâ açıklıdır. uname -r ile çalışan sürümü, rpm -q kernel veya dpkg -l 'linux-image-*' ile kurulu sürümleri karşılaştırın. Ubuntu’da “pro fix CVE-XXXX-YYYY” komutu Ubuntu Pro aboneliği ile CVE bazında düzeltme yapar. Paket yönetiminin ayrıntıları Modül 7’de.</aside>
+</section>

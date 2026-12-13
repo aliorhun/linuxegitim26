@@ -1,0 +1,17 @@
+<section id="compare">
+<div class="mark"></div>
+<p class="eyebrow">Bağlantıyı kuralım</p>
+<h2>Aynı çekirdek, iki farklı işletme modeli</h2>
+<table>
+<tr><th style="width:300px;"></th><th>Gömülü sistem</th><th>Sunucu sistemi</th></tr>
+<tr><td class="k">Hedef</td><td>Tek görev, kısıtlı kaynak, belirli gecikme</td><td>Çok servis, yüksek erişilebilirlik</td></tr>
+<tr><td class="k">Sistem nasıl oluşur</td><td>Yocto/Buildroot ile özel imaj</td><td>Hazır kurumsal dağıtım: RHEL, Ubuntu, SLES…</td></tr>
+<tr><td class="k">Paket yönetimi</td><td>Çoğunlukla yok; imaj bütün halinde değişir</td><td>apt, dnf, zypper ile paket bazında</td></tr>
+<tr><td class="k">Init</td><td>BusyBox init, systemd veya özel</td><td>systemd</td></tr>
+<tr><td class="k">Güncelleme</td><td>A/B imaj, OTA, geri dönüş</td><td>Yama döngüsü, bakım penceresi, livepatch</td></tr>
+<tr><td class="k">Güvenlik odağı</td><td>Secure boot, salt-okunur rootfs, fiziksel erişim</td><td>Ağ yüzeyi, erişim kontrolü, SELinux/AppArmor</td></tr>
+<tr><td class="k">Ortak payda</td><td colspan="2" style="color:var(--red);font-weight:700;">Aynı sistem çağrıları, aynı /proc ve /sys, aynı shell becerisi</td></tr>
+</table>
+<div class="foot"><p>Modül 1 · Linux ve Hızlı Tekrar</p><p>LPIC-1 · 101.1 · LPIC-2 · 201</p></div>
+<aside>Bu tablo eğitimin geri kalanı için bir pusula: bu iki gün sunucu tarafına odaklanıyoruz, ama öğrendiğiniz komut satırı, süreç, izin ve log becerileri gömülü bir hedefte de birebir geçerli. Gömülü cihazda debug yaparken de ps, dmesg, /proc ve strace kullanırsınız.</aside>
+</section>

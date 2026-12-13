@@ -1,0 +1,34 @@
+<section id="cmd-sys">
+<div class="mark"></div>
+<p class="eyebrow">Temel komutlar · 3/3</p>
+<h2>Bir sunucuya ilk girişte: 12 komutluk keşif</h2>
+<div class="grid2">
+<div class="rise d1">
+<table>
+<tr><th style="width:360px;">Kimlik ve sistem</th><th>Ne gösterir?</th></tr>
+<tr><td class="m">uname -r</td><td>Çalışan çekirdek</td></tr>
+<tr><td class="m">cat /etc/os-release</td><td>Dağıtım ve sürüm</td></tr>
+<tr><td class="m">hostnamectl</td><td>Ad, sanallaştırma, mimari</td></tr>
+<tr><td class="m">id</td><td>Kullanıcı ve gruplar</td></tr>
+<tr><td class="m">w · last -n 5</td><td>Oturumlar ve son girişler</td></tr>
+<tr><td class="m">uptime</td><td>Açık kalma süresi ve yük</td></tr>
+</table>
+</div>
+<div class="rise d2">
+<table>
+<tr><th style="width:360px;">Kaynak, ağ ve servis</th><th>Ne gösterir?</th></tr>
+<tr><td class="m">free -h</td><td>Bellek ve swap</td></tr>
+<tr><td class="m">df -hT</td><td>Disk doluluğu, FS türü</td></tr>
+<tr><td class="m">lsblk</td><td>Diskler ve bölümler</td></tr>
+<tr><td class="m">ip -br a</td><td>Arayüzler ve IP’ler</td></tr>
+<tr><td class="m">ss -tulpn</td><td>Dinleyen portlar</td></tr>
+<tr><td class="m">systemctl --failed</td><td>Hata veren servisler</td></tr>
+</table>
+</div>
+</div>
+<div class="term rise d3" style="margin-top:32px;">
+<p><span class="pr">#</span> journalctl -b -p err --no-pager | tail -20 <span class="c"># bu açılıştaki hatalar</span></p>
+</div>
+<div class="foot"><p>Modül 1 · Linux ve Hızlı Tekrar</p><p>LPIC-1 · 103.1 · 110.1 · LPIC-2 · 200.1</p></div>
+<aside>Bu liste aynı zamanda 2. Gün’deki sorun giderme senaryolarının ilk adımıdır: bir sunucuya bağlandığınızda önce ne olduğunu (dağıtım, çekirdek, kaynaklar, servisler) anlarsınız, sonra müdahale edersiniz. Her komut ilgili modülde derinleşir: df/lsblk Modül 8, ip/ss Modül 9, systemctl/journalctl Modül 6.</aside>
+</section>

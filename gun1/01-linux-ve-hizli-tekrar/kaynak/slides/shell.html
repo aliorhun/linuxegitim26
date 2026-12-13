@@ -1,0 +1,24 @@
+<section id="shell" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Shell kavramı</p>
+<h2>Terminal, konsol, shell: üç ayrı şey</h2>
+<div class="row" style="gap:48px;">
+<div class="col" style="width:880px;gap:24px;">
+<div class="card rise d1" style="padding:24px 32px;"><h3>Terminal (emülatör)</h3><p>Girdi/çıktıyı gösteren pencere: GNOME Terminal, PuTTY. Arkada bir pseudo-terminal (/dev/pts/N) var.</p></div>
+<div class="card rise d2" style="padding:24px 32px;"><h3>Konsol</h3><p>Sisteme doğrudan bağlı ana terminal: /dev/tty1, seri konsol, BMC konsolu.</p></div>
+<div class="card rise d3" style="padding:24px 32px;"><h3>Shell</h3><p>Komutu okuyan, yorumlayan, çalıştıran program. Varsayılan çoğunlukla bash; Debian’da /bin/sh → dash.</p></div>
+</div>
+<div class="col" style="width:736px;gap:24px;">
+<div class="term rise d2">
+<p><span class="pr">$</span> echo $SHELL <span class="c"># giriş shell’i</span></p>
+<p><span class="pr">$</span> echo $0 <span class="c"># şu anki shell</span></p>
+<p><span class="pr">$</span> cat /etc/shells</p>
+<p><span class="pr">$</span> tty <span class="c"># örn. /dev/pts/0</span></p>
+<p><span class="pr">$</span> readlink -f /bin/sh</p>
+</div>
+<div class="card rise d4" style="padding:24px 32px;"><h3>Login ve etkileşimli</h3><p>Login shell /etc/profile ve ~/.bash_profile okur; etkileşimli shell ~/.bashrc okur.</p></div>
+</div>
+</div>
+<div class="foot"><p>Modül 1 · Linux ve Hızlı Tekrar</p><p>LPIC-1 · 103.1 · 105.1</p></div>
+<aside>Sık karşılaşılan hata: ~/.bashrc’ye eklenen bir değişkenin SSH ile çalıştırılan bir betikte görünmemesi. Neden: etkileşimli olmayan shell .bashrc’yi okumaz. LPIC-1 105.1 başlangıç dosyalarının okunma sırasını sorar: /etc/profile → ~/.bash_profile | ~/.bash_login | ~/.profile (ilk bulunan) → genellikle o da ~/.bashrc’yi çağırır.</aside>
+</section>

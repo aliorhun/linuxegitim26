@@ -1,0 +1,18 @@
+<section id="expansion">
+<div class="mark"></div>
+<p class="eyebrow">Shell kavramı</p>
+<h2>Tırnaklar ve genişletmeler</h2>
+<table>
+<tr><th style="width:300px;">Yazım</th><th>Ne olur?</th><th style="width:620px;">Örnek</th></tr>
+<tr><td class="m">'metin'</td><td>Hiçbir genişletme yapılmaz</td><td class="m">echo '$HOME'  → $HOME</td></tr>
+<tr><td class="m">"metin"</td><td>$ ve $( ) genişler; glob ve sözcük bölme olmaz</td><td class="m">echo "$HOME"  → /home/kullanici</td></tr>
+<tr><td class="m">~</td><td>Ev dizini</td><td class="m">cd ~/proje</td></tr>
+<tr><td class="m">${VAR}</td><td>Değişken; süslü parantez sınırı belirler</td><td class="m">cp a.log ${USER}_a.log</td></tr>
+<tr><td class="m">$(komut)</td><td>Komut ikamesi</td><td class="m">yedek=etc-$(date +%F).tar</td></tr>
+<tr><td class="m">$((ifade))</td><td>Tam sayı aritmetiği</td><td class="m">echo $((60*60*24))</td></tr>
+<tr><td class="m">* ? [ ]</td><td>Glob: dosya adı eşleme</td><td class="m">ls /var/log/*.log</td></tr>
+<tr><td class="m">{a,b} {1..5}</td><td>Küme genişletme</td><td class="m">mkdir -p lab/{a,b,c}</td></tr>
+</table>
+<div class="foot"><p>Modül 1 · Linux ve Hızlı Tekrar</p><p>LPIC-1 · 103.1 · 103.3</p></div>
+<aside>Altın kural: değişkeni her zaman çift tırnakla kullanın: rm "$dosya". Tırnaksız kullanımda boşluk içeren bir dosya adı iki ayrı argümana bölünür; değişken boşsa komut beklenmedik bir hedefe uygulanabilir. Bu, Bash otomasyonu modülündeki set -u ve ShellCheck konularının girişidir.</aside>
+</section>

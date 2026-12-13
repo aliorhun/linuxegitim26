@@ -1,0 +1,20 @@
+<section id="cmd-text">
+<div class="mark"></div>
+<p class="eyebrow">Temel komutlar · 2/3</p>
+<h2>İçerik görüntüleme ve metin süzgeçleri</h2>
+<table class="tight">
+<tr><th style="width:240px;">Komut</th><th style="width:520px;">Ne yapar?</th><th>Sık kullanılan biçim</th></tr>
+<tr><td class="m">cat</td><td>Gösterir, birleştirir</td><td class="m">cat -A dosya  <span style="color:var(--muted);font-weight:400;"># gizli karakterler</span></td></tr>
+<tr><td class="m">less</td><td>Sayfa sayfa okur</td><td class="m">less +F /var/log/syslog</td></tr>
+<tr><td class="m">head · tail</td><td>Baştan / sondan satır</td><td class="m">tail -n 50 -f app.log</td></tr>
+<tr><td class="m">wc</td><td>Satır, sözcük, bayt sayar</td><td class="m">wc -l /etc/passwd</td></tr>
+<tr><td class="m">sort</td><td>Sıralar</td><td class="m">sort -t: -k3 -n /etc/passwd</td></tr>
+<tr><td class="m">uniq</td><td>Ardışık tekrarları ayıklar</td><td class="m">sort ips.txt | uniq -c | sort -rn</td></tr>
+<tr><td class="m">cut</td><td>Sütun keser</td><td class="m">cut -d: -f1,7 /etc/passwd</td></tr>
+<tr><td class="m">tr</td><td>Karakter çevirir, siler</td><td class="m">tr -s ' ' &lt; girdi.txt</td></tr>
+<tr><td class="m">grep</td><td>Desen arar</td><td class="m">grep -rin "error" /var/log/</td></tr>
+<tr><td class="m">diff</td><td>Farkları gösterir</td><td class="m">diff -u eski.conf yeni.conf</td></tr>
+</table>
+<div class="foot"><p>Modül 1 · Linux ve Hızlı Tekrar</p><p>LPIC-1 · 103.2 · 103.7</p></div>
+<aside>Bu komutlar Modül 3’ün (Komut satırında ustalık) yapı taşlarıdır; orada pipe, yönlendirme, grep, sed, awk ve düzenli ifadelerle birleştireceğiz. uniq yalnızca ardışık tekrarları ayıklar; bu yüzden hemen her zaman sort’tan sonra kullanılır.</aside>
+</section>

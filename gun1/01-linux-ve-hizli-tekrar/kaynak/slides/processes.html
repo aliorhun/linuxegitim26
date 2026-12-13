@@ -1,0 +1,21 @@
+<section id="processes">
+<div class="mark"></div>
+<p class="eyebrow">Çalışma mantığı</p>
+<h2>Süreç modeli: her şey PID 1’den doğar</h2>
+<div class="row rise d1" style="gap:16px;align-items:center;">
+<div style="background:var(--red);padding:24px 28px;width:340px;"><h3 style="color:var(--light);margin:0;">systemd</h3><p style="color:var(--light);" class="mono">PID 1</p></div>
+<x-shape kind="arrow-right" style="background:var(--muted);width:56px;height:32px;"></x-shape>
+<div style="background:var(--navy);padding:24px 28px;width:340px;"><h3 style="color:var(--light);margin:0;">sshd</h3><p style="color:var(--body-d);">servis</p></div>
+<x-shape kind="arrow-right" style="background:var(--muted);width:56px;height:32px;"></x-shape>
+<div style="background:var(--navy);padding:24px 28px;width:340px;"><h3 style="color:var(--light);margin:0;">bash</h3><p style="color:var(--body-d);">sizin oturumunuz</p></div>
+<x-shape kind="arrow-right" style="background:var(--muted);width:56px;height:32px;"></x-shape>
+<div style="background:var(--light2);padding:24px 28px;width:340px;"><h3 style="margin:0;">ls</h3><p>kısa ömürlü komut</p></div>
+</div>
+<div class="grid3" style="margin-top:40px;">
+<div class="card rise d2"><p class="tag">fork()</p><p>Ebeveyn kendinin bir kopyasını oluşturur; yeni PID, aynı ortam değişkenleri.</p></div>
+<div class="card blue rise d3"><p class="tag">execve()</p><p>Kopya, belleğini yeni bir programla değiştirir. Shell her harici komutta bunu yapar.</p></div>
+<div class="card red rise d4"><p class="tag">exit + wait()</p><p>Çocuk çıkış kodunu bırakır, ebeveyn toplar. Toplanmazsa zombi kalır.</p></div>
+</div>
+<div class="foot"><p>Modül 1 · Linux ve Hızlı Tekrar</p><p>LPIC-1 · 103.5 · 103.6</p></div>
+<aside>Gösterim: “ps -o pid,ppid,cmd -p $$” ve “pstree -p $$” ile kendi shell’inizin ebeveyn zincirini gösterin. “echo $?” ile son komutun çıkış kodunu inceleyin. Çıkış kodu 0 başarı, 0 dışı hata demektir; bu, Bash otomasyonu modülünde set -e’nin temelini oluşturur. PID 1 sonlanırsa çekirdek panic olur; açılış sürecinde PID 1’in nasıl başladığını bir sonraki modülde göreceğiz.</aside>
+</section>

@@ -1,0 +1,21 @@
+<section id="embedded">
+<div class="mark"></div>
+<p class="eyebrow">Gömülü sistemler</p>
+<h2>Gömülü Linux: küçük ve uzun ömürlü</h2>
+<div class="row" style="gap:48px;">
+<div class="col" style="width:760px;gap:8px;">
+<div class="lay u rise d1"><h3 style="width:220px;">Uygulama</h3><p>Tek amaçlı servis, HMI veya kontrol yazılımı</p></div>
+<div class="lay u rise d2"><h3 style="width:220px;">Rootfs</h3><p>BusyBox, musl/glibc, salt-okunur imaj</p></div>
+<div class="lay k rise d3"><h3 style="width:220px;">Kernel + DT</h3><p>Kırpılmış yapılandırma, device tree, PREEMPT_RT</p></div>
+<div class="lay hw rise d4"><h3 style="width:220px;">Bootloader</h3><p>U-Boot; imzalı imajla secure boot</p></div>
+<div class="lay sc rise d5"><h3 style="width:220px;">Donanım</h3><p>ARM / RISC-V SoC, kısıtlı bellek</p></div>
+</div>
+<div class="col" style="width:856px;gap:24px;">
+<div class="card rise d2" style="padding:24px 32px;"><h3>Kendi dağıtımını üretirsin</h3><p>Yocto Project veya Buildroot ile çapraz derleme; imaja yalnızca gereken paketler girer.</p></div>
+<div class="card blue rise d3" style="padding:24px 32px;"><h3>Gerçek zaman artık ana çekirdekte</h3><p>PREEMPT_RT, Linux 6.12 ile ana çekirdeğe alındı; ayrı çekirdek ağacı gerekmiyor.</p></div>
+<div class="card red rise d4" style="padding:24px 32px;"><h3>Ömür ve güncelleme</h3><p>Sahada 10–20 yıl kalan cihaz: A/B bölümlü güncelleme, SBOM, uzun süreli bakım.</p></div>
+</div>
+</div>
+<div class="foot"><p>Modül 1 · Linux ve Hızlı Tekrar</p><p>LPIC-2 · 201.1 Çekirdek bileşenleri</p></div>
+<aside>Sunucu yöneticisinin gözünden fark: gömülü cihazda genellikle apt ya da dnf yoktur; sistem bir imaj olarak derlenir ve bütün halinde güncellenir. Açılış zinciri (bootloader → kernel → init) sonraki modülün konusu; orada sunucu tarafındaki UEFI/GRUB akışıyla karşılaştıracağız.</aside>
+</section>

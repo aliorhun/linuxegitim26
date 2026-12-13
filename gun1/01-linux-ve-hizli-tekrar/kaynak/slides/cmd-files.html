@@ -1,0 +1,20 @@
+<section id="cmd-files">
+<div class="mark"></div>
+<p class="eyebrow">Temel komutlar · 1/3</p>
+<h2>Dosya ve dizin işlemleri</h2>
+<table class="tight">
+<tr><th style="width:240px;">Komut</th><th style="width:520px;">Ne yapar?</th><th>Sık kullanılan biçim</th></tr>
+<tr><td class="m">pwd</td><td>Çalışma dizinini gösterir</td><td class="m">pwd -P  <span style="color:var(--muted);font-weight:400;"># sembolik bağları çöz</span></td></tr>
+<tr><td class="m">cd</td><td>Dizin değiştirir</td><td class="m">cd -  <span style="color:var(--muted);font-weight:400;"># bir önceki dizin</span></td></tr>
+<tr><td class="m">ls</td><td>Listeler</td><td class="m">ls -lah · ls -ltr</td></tr>
+<tr><td class="m">cp</td><td>Kopyalar</td><td class="m">cp -a kaynak/ hedef/  <span style="color:var(--muted);font-weight:400;"># izinleri koru</span></td></tr>
+<tr><td class="m">mv</td><td>Taşır, yeniden adlandırır</td><td class="m">mv -i eski yeni</td></tr>
+<tr><td class="m">rm</td><td>Siler — çöp kutusu yok</td><td class="m">rm -ri dizin/</td></tr>
+<tr><td class="m">mkdir</td><td>Dizin oluşturur</td><td class="m">mkdir -p a/b/c</td></tr>
+<tr><td class="m">touch</td><td>Boş dosya, zaman damgası</td><td class="m">touch rapor.txt</td></tr>
+<tr><td class="m">ln</td><td>Sert veya sembolik bağ</td><td class="m">ln -s /hedef bag_adi</td></tr>
+<tr><td class="m">file · stat</td><td>Tür ve metadata</td><td class="m">stat -c '%A %U %s' dosya</td></tr>
+</table>
+<div class="foot"><p>Modül 1 · Linux ve Hızlı Tekrar</p><p>LPIC-1 · 103.3 · 104.6</p></div>
+<aside>Hızlı soru: cp -a ile cp -r farkı nedir? -a (archive) özyinelemeli kopyalamanın yanında izin, sahiplik, zaman damgası ve sembolik bağları korur. Sert bağ (ln) aynı inode’u paylaşır ve dosya sistemi sınırını geçemez; sembolik bağ (ln -s) yol gösteren ayrı bir dosyadır.</aside>
+</section>

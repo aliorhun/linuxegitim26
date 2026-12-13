@@ -1,0 +1,20 @@
+<section id="architecture">
+<div class="mark"></div>
+<p class="eyebrow">Çalışma mantığı</p>
+<h2>Linux katman katman: her istek çekirdekten geçer</h2>
+<div class="row" style="gap:40px;">
+<div class="col" style="width:1144px;gap:8px;">
+<div class="lay u rise d1"><h3>Uygulamalar ve shell</h3><p>bash, nginx, sshd, python, kendi servisiniz</p></div>
+<div class="lay u rise d2"><h3>Kütüphaneler</h3><p>glibc, libssl, libsystemd, libz</p></div>
+<div class="lay sc rise d3"><h3>Sistem çağrıları</h3><p class="mono">open · read · write · fork · execve · mmap</p></div>
+<div class="lay k rise d4"><h3>Linux çekirdeği</h3><p>Zamanlayıcı, bellek yönetimi, VFS, ağ yığını, sürücüler, LSM (SELinux/AppArmor)</p></div>
+<div class="lay hw rise d5"><h3>Donanım</h3><p>CPU, RAM, disk, ağ kartı, aygıtlar</p></div>
+</div>
+<div class="col" style="width:480px;gap:24px;">
+<div class="card blue rise d2"><h3>Kullanıcı alanı</h3><p>Korumalı bellek, kısıtlı yetki. Donanıma yalnızca sistem çağrısıyla ulaşır.</p></div>
+<div class="card red rise d4"><h3>Çekirdek alanı</h3><p>Tam yetki. Buradaki tek hata tüm sistemi düşürebilir: kernel panic.</p></div>
+</div>
+</div>
+<div class="foot"><p>Modül 1 · Linux ve Hızlı Tekrar</p><p>LPIC-1 · 101.1 · LPIC-2 · 201.1</p></div>
+<aside>Canlı gösterim: “strace -c ls” ile basit bir ls komutunun kaç sistem çağrısı yaptığını gösterin; “strace -e trace=openat cat /etc/hostname” ile dosya açılışını izleyin. Çekirdek modüllerini görmek için lsmod, modinfo ve modprobe (LPIC-1 101.1, LPIC-2 201.3). LSM katmanı, SELinux ve AppArmor’un neden “çekirdek içinde” çalıştığını açıklar.</aside>
+</section>

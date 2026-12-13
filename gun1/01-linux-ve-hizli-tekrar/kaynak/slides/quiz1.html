@@ -1,0 +1,19 @@
+<section id="quiz1">
+<div class="mark"></div>
+<p class="eyebrow">Seviye kontrolü · Sorular 1–5</p>
+<h2>Kendinizi yoklayın</h2>
+<div class="col" style="gap:0;">
+<div class="q rise d1"><p class="qn">1</p><p style="width:1576px;"><b class="mono">drwxr-x---</b> ne anlatır? Sekizlik (octal) karşılığı nedir?</p></div>
+<div class="q rise d2"><p class="qn">2</p><p style="width:1576px;"><b class="mono">komut &gt; out.log 2&gt;&amp;1</b> ile <b class="mono">komut 2&gt;&amp;1 &gt; out.log</b> arasındaki fark nedir?</p></div>
+<div class="q rise d3"><p class="qn">3</p><p style="width:1576px;"><b class="mono">/usr/bin/ssh</b> dosyasının hangi pakete ait olduğunu Debian’da ve RHEL’de nasıl bulursunuz?</p></div>
+<div class="q rise d4"><p class="qn">4</p><p style="width:1576px;"><b class="mono">kill -15</b> ile <b class="mono">kill -9</b> farkı nedir? Neden önce 15 denenir?</p></div>
+<div class="q rise d5"><p class="qn">5</p><p style="width:1576px;">Sert bağ (hard link) ile sembolik bağ arasındaki iki farkı söyleyin.</p></div>
+</div>
+<div class="foot"><p>Modül 1 · Linux ve Hızlı Tekrar</p><p>LPIC-1 · 103.3 · 103.4 · 103.5 · 104.5 · 104.6</p></div>
+<aside>Cevaplar:
+1) Dizin; sahip okuma-yazma-çalıştırma, grup okuma-çalıştırma, diğerleri hiçbir izin yok. Sekizlik: 750.
+2) Yönlendirmeler soldan sağa işlenir. İlkinde stdout dosyaya gider, sonra stderr stdout’un yeni hedefine (dosyaya) kopyalanır: ikisi de dosyada. İkincisinde stderr önce stdout’un o anki hedefine (terminale) kopyalanır, sonra stdout dosyaya yönlenir: hatalar ekranda kalır.
+3) Debian: dpkg -S /usr/bin/ssh · RHEL: rpm -qf /usr/bin/ssh (ya da dnf provides).
+4) 15 = SIGTERM: süreç yakalayıp temiz kapanabilir (dosyaları kapatır, geçici dosyaları siler). 9 = SIGKILL: yakalanamaz, çekirdek süreci anında sonlandırır; veri kaybı ve yarım kalmış işler olabilir.
+5) Sert bağ aynı inode’u paylaşır, dosya sistemi sınırını geçemez, (normalde) dizine verilemez; asıl dosya silinse de veri durur. Sembolik bağ ayrı bir inode’dur, yol bilgisi tutar, sınır geçebilir, hedef silinirse kırık bağ kalır.</aside>
+</section>

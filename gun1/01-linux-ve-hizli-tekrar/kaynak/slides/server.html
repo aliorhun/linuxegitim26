@@ -1,0 +1,15 @@
+<section id="server">
+<div class="mark"></div>
+<p class="eyebrow">Sunucu sistemleri</p>
+<h2>Sunucu Linux: kararlı, uzaktan, ölçekli</h2>
+<div class="grid3">
+<div class="card rise d1"><h3>Ekransız ve uzaktan</h3><p>SSH, seri konsol, BMC/IPMI. Her şey komut satırından ve otomasyondan.</p></div>
+<div class="card rise d1"><h3>Uzun destekli sürümler</h3><p>Kurumsal sürümler 10 yıl ve üzeri yama alır; değişiklikler kontrollüdür.</p></div>
+<div class="card red rise d2"><h3>Backport politikası</h3><p>Sürüm numarası eski görünür ama yama içerir. Tarayıcı bulgusunu changelog ile doğrula.</p></div>
+<div class="card blue rise d2"><h3>Sanallaştırma ve konteyner</h3><p>KVM/libvirt, Podman/Docker, Kubernetes; izolasyonu aynı çekirdek sağlar.</p></div>
+<div class="card blue rise d3"><h3>Servisler ve loglar</h3><p>systemd ile servis, timer ve kaynak sınırı; journald ile merkezi log.</p></div>
+<div class="card rise d3"><h3>Otomasyon ve ölçek</h3><p>Ansible, cloud-init, imaj tabanlı kurulum: yüzlerce sunucu, tek tanım.</p></div>
+</div>
+<div class="foot"><p>Modül 1 · Linux ve Hızlı Tekrar</p><p>LPIC-1 · 102.4 / 102.5 · LPIC-2 · 200</p></div>
+<aside>Backport örneği: RHEL’de “rpm -q --changelog openssl | grep CVE-” veya Debian/Ubuntu’da “apt changelog openssl” ile bir CVE’nin pakete yamalanıp yamalanmadığı görülür. Güvenlik tarayıcıları yalnızca sürüm numarasına baktığında yanlış pozitif üretir; kurumsal ortamda bu çok sık karşılaşılan bir tartışmadır.</aside>
+</section>

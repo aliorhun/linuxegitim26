@@ -1,0 +1,24 @@
+<section id="xz-case" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Vaka incelemesi · CVE-2024-3094</p>
+<h2>xz-utils: kod değil, güven istismar edildi</h2>
+<div class="row" style="gap:48px;">
+<div class="col" style="width:840px;gap:16px;">
+<div class="row rise d1" style="gap:20px;"><p class="qn" style="color:var(--red-l);width:48px;">1</p><p style="width:772px;">Bir katkıcı yaklaşık iki yıl boyunca projede güven kazanıp bakımcı yetkisi aldı.</p></div>
+<div class="row rise d2" style="gap:20px;"><p class="qn" style="color:var(--red-l);width:48px;">2</p><p style="width:772px;">Zararlı kod git deposunda değil, 5.6.0 ve 5.6.1 sürüm arşivlerindeki derleme betiğindeydi.</p></div>
+<div class="row rise d3" style="gap:20px;"><p class="qn" style="color:var(--red-l);width:48px;">3</p><p style="width:772px;">Paket derlenirken liblzma’ya gizli nesne kodu eklendi.</p></div>
+<div class="row rise d4" style="gap:20px;"><p class="qn" style="color:var(--red-l);width:48px;">4</p><p style="width:772px;">Bazı dağıtımlarda sshd → libsystemd → liblzma zinciri kuruluyordu; arka kapı sshd’nin kimlik doğrulamasına kanca attı.</p></div>
+<div class="row rise d5" style="gap:20px;"><p class="qn" style="color:var(--red-l);width:48px;">5</p><p style="width:772px;">29 Mart 2024: Andres Freund, SSH girişlerindeki yarım saniyelik gecikmeyi izleyerek açığı buldu.</p></div>
+</div>
+<div class="col" style="width:776px;gap:24px;">
+<div class="card rise d3"><h3>Kim etkilendi?</h3><p>Fedora ön sürümleri ve Rawhide, Debian testing/unstable, openSUSE Tumbleweed gibi hızlı akan dallar. RHEL, Debian stable ve Ubuntu LTS etkilenmedi.</p></div>
+<div class="term rise d4">
+<p><span class="pr">$</span> xz --version</p>
+<p><span class="pr">$</span> ldd $(command -v sshd) | grep -E 'lzma|systemd'</p>
+<p><span class="pr">$</span> rpm -q xz-libs <span class="c"># veya: dpkg -l liblzma5</span></p>
+</div>
+</div>
+</div>
+<div class="foot"><p>Modül 1 · Linux ve Hızlı Tekrar</p><p>LPIC-1 · 110.1 · LPIC-2 · 212</p></div>
+<aside>Bu vaka kurumsal dağıtım tartışmasının en güçlü örneği: arka kapı birkaç hafta içinde yakalandı ve kararlı kurumsal sürümlere hiç ulaşmadı. Gösterim: ldd çıktısında sshd’nin hangi kütüphaneleri yüklediğini görmek, “bağımlılık zinciri saldırı yüzeyidir” fikrini somutlaştırır. Freund bir PostgreSQL geliştiricisi; açığı performans ölçümü yaparken, valgrind uyarıları ve CPU kullanımındaki anormalliği takip ederek buldu.</aside>
+</section>

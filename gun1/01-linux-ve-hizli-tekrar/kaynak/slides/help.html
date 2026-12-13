@@ -1,0 +1,31 @@
+<section id="help">
+<div class="mark"></div>
+<p class="eyebrow">Shell kavramı</p>
+<h2>Yardım her zaman sistemin içinde</h2>
+<div class="row" style="gap:48px;">
+<div style="width:760px;" class="rise d1">
+<table>
+<tr><th style="width:120px;">Bölüm</th><th>man içeriği</th></tr>
+<tr><td class="m">1</td><td>Kullanıcı komutları</td></tr>
+<tr><td class="m">2</td><td>Sistem çağrıları</td></tr>
+<tr><td class="m">3</td><td>Kütüphane fonksiyonları</td></tr>
+<tr><td class="m">5</td><td>Dosya biçimleri ve yapılandırma</td></tr>
+<tr><td class="m">7</td><td>Genel kavramlar</td></tr>
+<tr><td class="m">8</td><td>Sistem yönetimi komutları</td></tr>
+</table>
+<p style="margin-top:24px;">man içinde: <b class="mono">/kelime</b> ara · <b class="mono">n</b> sonraki · <b class="mono">q</b> çık</p>
+</div>
+<div class="term rise d2" style="width:856px;">
+<p><span class="pr">$</span> man 5 passwd <span class="c"># dosya biçimi</span></p>
+<p><span class="pr">$</span> man -k firewall <span class="c"># = apropos</span></p>
+<p><span class="pr">$</span> whatis crontab</p>
+<p><span class="pr">$</span> ls --help | less</p>
+<p><span class="pr">$</span> help cd <span class="c"># builtin yardımı</span></p>
+<p><span class="pr">$</span> info coreutils</p>
+<p><span class="pr">$</span> ls /usr/share/doc/openssh*</p>
+<p><span class="pr">#</span> mandb <span class="c"># man -k indeksini güncelle</span></p>
+</div>
+</div>
+<div class="foot"><p>Modül 1 · Linux ve Hızlı Tekrar</p><p>LPIC-1 · 103.1</p></div>
+<aside>LPIC-1 sınavında man bölümleri sık sorulur: “passwd” hem komut (bölüm 1) hem dosya biçimidir (bölüm 5); man passwd birinciyi, man 5 passwd ikinciyi açar. Kapalı ağ ortamlarında internet erişimi olmadığında man ve /usr/share/doc birincil başvuru kaynağıdır; minimal kurulumlarda man-db ve man-pages paketlerinin kurulu olduğundan emin olun.</aside>
+</section>

@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Linux Eğitimi 1.1 - Linux ve Hızlı Tekrar</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{
+  --navy:#0B1F3A;
+  --navy2:#15305A;
+  --ink:#0B1F3A;
+  --light:#F5F6F8;
+  --light2:#E8EDF4;
+  --card:#FCFCFD;
+  --red:#C8102E;
+  --red-l:#FF5C6A;
+  --blue:#1F5FAD;
+  --body:#3E4C5F;
+  --body-d:#B8C5D6;
+  --muted:#5D6B80;
+  --line:#D5DCE6;
+  --term:#0A1628;
+  --code:#E6EDF5;
+  --cmt:#8FA3BC;
+}
+
+section{padding:128px 128px 160px;background:var(--light);color:var(--ink);font-family:'Inter',Arial,sans-serif;display:flex;flex-direction:column;}
+section.dark{background:var(--navy);color:var(--light);}
+section.accent{background:var(--red);color:var(--light);}
+
+h1{font-family:'Space Grotesk',Arial,sans-serif;font-weight:700;font-size:96px;line-height:1.05;margin:0;color:var(--light);}
+h2{font-family:'Space Grotesk',Arial,sans-serif;font-weight:700;font-size:64px;line-height:1.1;margin:0 0 40px;color:var(--navy);}
+section.dark h2,section.accent h2{color:var(--light);}
+h3{font-family:'Space Grotesk',Arial,sans-serif;font-weight:700;font-size:30px;line-height:1.25;margin:0 0 12px;color:var(--navy);}
+section.dark h3,section.accent h3{color:var(--light);}
+p{margin:0;font-size:24px;line-height:1.45;color:var(--body);}
+section.dark p{color:var(--body-d);}
+section.accent p{color:var(--light);}
+
+.eyebrow{font-size:24px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--red);margin:0 0 16px;}
+section.dark .eyebrow{color:var(--red-l);}
+section.accent .eyebrow{color:var(--light);}
+.lead{font-size:30px;line-height:1.45;color:var(--body);}
+section.dark .lead{color:var(--body-d);}
+section.accent .lead{color:var(--light);}
+
+.mark{position:absolute;left:0;top:128px;width:16px;height:104px;background:var(--red);}
+section.dark .mark{background:var(--red-l);}
+
+.foot{position:absolute;left:128px;bottom:64px;width:1664px;display:flex;justify-content:space-between;align-items:center;}
+.foot p{font-size:24px;color:var(--muted);}
+section.dark .foot p{color:var(--cmt);}
+section.accent .foot p{color:var(--light);}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:32px;}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:32px;}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;}
+.row{display:flex;gap:32px;}
+.col{display:flex;flex-direction:column;gap:20px;}
+.card{background:var(--card);border-top:6px solid var(--navy);padding:32px;}
+.card.red{border-top-color:var(--red);}
+.card.blue{border-top-color:var(--blue);}
+section.dark .card{background:var(--navy2);border-top-color:var(--red-l);}
+.tag{font-family:'JetBrains Mono',monospace;font-size:24px;font-weight:600;color:var(--blue);margin:0 0 8px;}
+section.dark .tag{color:var(--red-l);}
+.chip{display:inline-block;border:2px solid var(--cmt);padding:8px 20px;border-radius:40px;}
+.chip p{font-size:24px;color:var(--code);}
+
+table{border-collapse:collapse;width:100%;}
+th{background:var(--navy);color:var(--light);font-family:'Inter',Arial,sans-serif;font-weight:600;font-size:24px;text-align:left;padding:14px 20px;}
+td{font-size:24px;line-height:1.35;color:var(--body);padding:12px 20px;border-bottom:2px solid var(--line);vertical-align:top;}
+td.m{font-family:'JetBrains Mono',monospace;color:var(--navy);font-weight:600;}
+td.k{font-weight:700;color:var(--navy);}
+
+.term{background:var(--term);padding:28px 36px;border-radius:12px;border-left:6px solid var(--red);}
+.term p{font-family:'JetBrains Mono',monospace;font-size:24px;line-height:1.55;color:var(--code);}
+section.dark .term p,section.accent .term p{color:var(--code);}
+.term .c{color:var(--cmt);}
+.term .pr{color:var(--red-l);}
+.mono{font-family:'JetBrains Mono',monospace;}
+
+.big{font-family:'Space Grotesk',Arial,sans-serif;font-weight:700;font-size:96px;line-height:1;margin:0 0 12px;color:var(--light);}
+.bigd{font-family:'Space Grotesk',Arial,sans-serif;font-weight:700;font-size:96px;line-height:1;margin:0 0 12px;color:var(--red);}
+
+.lay{display:flex;align-items:center;gap:40px;padding:18px 32px;}
+.lay h3{width:400px;margin:0;}
+.lay.u{background:var(--light2);}
+.lay.sc{background:var(--red);padding:12px 32px;}
+.lay.sc h3,.lay.sc p{color:var(--light);}
+.lay.k{background:var(--navy);}
+.lay.k h3{color:var(--light);}
+.lay.k p{color:var(--body-d);}
+.lay.hw{background:var(--term);}
+.lay.hw h3{color:var(--light);}
+.lay.hw p{color:var(--body-d);}
+
+.q{display:flex;gap:24px;align-items:flex-start;padding:16px 0;border-bottom:2px solid var(--line);}
+.qn{font-family:'Space Grotesk',Arial,sans-serif;font-weight:700;font-size:40px;line-height:1;color:var(--red);width:64px;}
+
+@keyframes rise{from{opacity:0;transform:translateY(24px);}to{opacity:1;transform:none;}}
+.rise{animation:rise 0.5s ease-out both;}
+.d1{animation-delay:0.1s;}
+.d2{animation-delay:0.2s;}
+.d3{animation-delay:0.3s;}
+.d4{animation-delay:0.4s;}
+.d5{animation-delay:0.5s;}
+.d6{animation-delay:0.6s;}
+
+table.tight td{padding:9px 20px;}
+table.tight th{padding:12px 20px;}
+
+
+html,body{margin:0;height:100%;background:#05101F;overflow:hidden;}
+.stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center center;}
+.stage section{position:absolute;inset:0;width:1920px;height:1080px;box-sizing:border-box;overflow:hidden;display:none !important;}
+.stage section.active{display:flex !important;}
+.stage section aside{display:none;}
+x-shape{display:block;flex:none;}
+x-shape[kind="arrow-right"]{clip-path:polygon(0 30%,62% 30%,62% 0,100% 50%,62% 100%,62% 70%,0 70%);}
+.ui{position:fixed;right:16px;bottom:12px;font:14px Inter,Arial,sans-serif;color:#8FA3BC;z-index:10;user-select:none;}
+.notes{position:fixed;left:0;right:0;bottom:0;max-height:38%;overflow:auto;background:rgba(10,22,40,.96);color:#E6EDF5;
+  font:18px/1.5 Inter,Arial,sans-serif;padding:20px 28px;white-space:pre-line;display:none;z-index:9;border-top:3px solid #C8102E;}
+.notes.on{display:block;}
+@page{size:1920px 1080px;margin:0;}
+@media print{
+  html,body{overflow:visible;height:auto;background:none;}
+  .stage{position:static;transform:none !important;width:auto;height:auto;}
+  .stage section{position:relative;display:flex !important;page-break-after:always;break-after:page;}
+  .ui,.notes{display:none !important;}
+  *{animation:none !important;}
+}
+
+</style>
+</head>
+<body>
+<div class="stage">
+<section id="cover" class="dark" style="justify-content:center;">
+<div class="mark" style="top:330px;height:300px;"></div>
+<p class="eyebrow rise">Orta–İleri Seviye Linux Eğitimi · 1. Gün · Modül 1</p>
+<h1 class="rise d1">Linux ve Hızlı Tekrar</h1>
+<p class="lead rise d2" style="margin-top:32px;width:1300px;">Linux’un ne olduğu, gömülüden sunucuya kullanım alanları, dağıtım aileleri, kurumsal güvenlik ve shell’e dönüş</p>
+<div class="row rise d3" style="margin-top:64px;gap:20px;">
+<div class="chip"><p>LPIC-1 · 101 · 103 · 105 · 110</p></div>
+<div class="chip"><p>LPIC-2 · 201 · 212 ön bakış</p></div>
+</div>
+<div class="foot"><p>Linux Eğitimi · Gün 1: Sistemi Derinlemesine Tanımak ve Yönetmek</p><p>Modül 1 / 7</p></div>
+<aside>Hoş geldiniz. Bu modül bir ısınma ve ortak zemin kurma bölümü: herkesin aynı terminolojiyle ilerlemesini sağlıyoruz. Sonunda kısa bir seviye kontrolü yapacağız; sonuca göre sonraki modüllerde tempo ayarlanacak.</aside>
+</section>
+
+<section id="roadmap">
+<div class="mark"></div>
+<p class="eyebrow">Eğitimin akışı</p>
+<h2>İki gün, on üç modül</h2>
+<div class="grid2">
+<div class="card red rise d1">
+<h3>1. Gün · Sistemi derinlemesine tanımak ve yönetmek</h3>
+<p style="color:var(--red);font-weight:700;margin-top:12px;">1 · Linux ve hızlı tekrar — bu modül</p>
+<p>2 · Açılış süreçleri, FHS, sunucu ve servisler</p>
+<p>3 · Komut satırında ustalık: pipe, grep/sed/awk, find, regex, tmux</p>
+<p>4 · Kullanıcılar, gruplar ve izinler: SUID/SGID, ACL, umask, sudoers</p>
+<p>5 · Süreç yönetimi: ps/top, sinyaller, nice, jobs, /proc</p>
+<p>6 · systemd: systemctl, unit dosyaları, journalctl, timer</p>
+<p>7 · Paket yönetimi: apt/dnf, depolar, sürüm sabitleme</p>
+</div>
+<div class="card blue rise d2">
+<h3>2. Gün · Depolama, ağ, güvenlik ve otomasyon</h3>
+<p style="margin-top:12px;">8 · Disk ve dosya sistemleri: mkfs, fstab, LVM, swap</p>
+<p>9 · Ağ yönetimi: ip/ss, dig, netplan/nmcli, SSH, rsync</p>
+<p>10 · Güvenlik ve sıkılaştırma: ufw/firewalld, fail2ban, SELinux/AppArmor</p>
+<p>11 · Bash ile otomasyon: set -euo pipefail, cron ve timer</p>
+<p>12 · İzleme ve performans: vmstat, iostat, lsof, log analizi</p>
+<p>13 · Sorun giderme senaryoları: disk, servis, SSH, açılış</p>
+</div>
+</div>
+<div class="foot"><p>Modül 1 · Linux ve Hızlı Tekrar</p><p>Yol haritası</p></div>
+<aside>Her modül ayrı bir sunum. Bu ilk modül diğerlerinin ön koşulu: burada açtığımız her başlık ilerideki bir modülde derinleşiyor. Katılımcılara hangi modülde hangi LPIC hedefinin karşılandığını her slaytın alt satırında gösteriyoruz.</aside>
+</section>
+
+<section id="lpic">
+<div class="mark"></div>
+<p class="eyebrow">Sertifikasyon eşleşmesi</p>
+<h2>Bu modülün LPIC karşılıkları</h2>
+<table>
+<tr><th>Bu modülde</th><th>LPIC hedefi</th><th>Derinlik</th></tr>
+<tr><td class="k">Kernel, dağıtım, kullanım alanları</td><td class="m">LPIC-1 101.1 · LPIC-2 201.1</td><td>Giriş</td></tr>
+<tr><td class="k">Dağıtım aileleri ve paket formatları</td><td class="m">LPIC-1 102.4 · 102.5</td><td>Ön bakış — Modül 7’de derin</td></tr>
+<tr><td class="k">Kurumsal güvenlik, CVE ve sıkılaştırma</td><td class="m">LPIC-1 110.1 · 110.2 · LPIC-2 212</td><td>Farkındalık — Modül 10’da derin</td></tr>
+<tr><td class="k">Çalışma mantığı: kernel/user space, /proc, /sys</td><td class="m">LPIC-1 101.1 · 103.5</td><td>Tekrar</td></tr>
+<tr><td class="k">Shell, ortam değişkenleri, PATH, man</td><td class="m">LPIC-1 103.1 · 105.1</td><td>Tekrar</td></tr>
+<tr><td class="k">Temel dosya ve metin komutları</td><td class="m">LPIC-1 103.2 · 103.3 · 104.6</td><td>Tekrar</td></tr>
+<tr><td class="k">Sistem bilgisi ve kaynak görünümü</td><td class="m">LPIC-2 200.1</td><td>Ön bakış — Modül 12’de derin</td></tr>
+</table>
+<div class="foot"><p>Modül 1 · Linux ve Hızlı Tekrar</p><p>LPIC-1 sınavları: 101 ve 102 · LPIC-2: 201 ve 202</p></div>
+<aside>LPIC-1 iki sınavdan oluşur: 101 (konu 101–104) ve 102 (konu 105–110). LPIC-2 için 201 (konu 200–206) ve 202 (konu 207–212). Bu modül çoğunlukla LPIC-1 101 sınavının 101 ve 103 konularını tekrar eder; güvenlik kısmı 110 ve LPIC-2 212’ye köprü kurar.</aside>
+</section>
+
+<section id="what-is">
+<div class="mark"></div>
+<p class="eyebrow">Linux nedir?</p>
+<h2>“Linux” aslında bir çekirdek; kullandığımız sistem üç katmanın toplamı</h2>
+<div class="grid3">
+<div class="card rise d1">
+<p class="tag">01 · Çekirdek</p>
+<h3>Linux kernel</h3>
+<p>1991’de Linus Torvalds’ın başlattığı, GPLv2 lisanslı, monolitik ama modüler çekirdek. Donanımı, belleği, süreçleri ve ağı yönetir. Bugün 7.x serisinde.</p>
+</div>
+<div class="card blue rise d2">
+<p class="tag">02 · Kullanıcı alanı</p>
+<h3>GNU araçları ve kütüphaneler</h3>
+<p>glibc, coreutils, bash, systemd, OpenSSH… Çekirdeği kullanılabilir bir işletim sistemine dönüştüren her şey. Bu yüzden “GNU/Linux” adı da kullanılır.</p>
+</div>
+<div class="card red rise d3">
+<p class="tag">03 · Dağıtım</p>
+<h3>Bir arada paketlenmiş karar seti</h3>
+<p>Paket formatı, init sistemi, güvenlik çerçevesi, sürüm döngüsü ve destek süresi. Debian, RHEL, Ubuntu, SUSE farkı burada başlar.</p>
+</div>
+</div>
+<div class="foot"><p>Modül 1 · Linux ve Hızlı Tekrar</p><p>LPIC-2 · 201.1 Çekirdek bileşenleri</p></div>
+<aside>Katılımcılara sorun: “uname -r ile cat /etc/os-release arasındaki fark ne?” Biri çekirdeğin sürümünü, diğeri dağıtımın sürümünü verir. Aynı dağıtım farklı çekirdeklerle (örneğin Oracle Linux’ta RHCK ya da UEK) çalışabilir.</aside>
+</section>
+
+<section id="everywhere" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Kullanım alanları</p>
+<h2>Aynı çekirdek, birbirinden çok farklı dünyalar</h2>
+<div class="grid4">
+<div class="card rise d1"><h3>Süper bilgisayarlar</h3><p>TOP500 listesinin tamamı 2017’den bu yana Linux çalıştırıyor.</p></div>
+<div class="card rise d1"><h3>Bulut ve veri merkezi</h3><p>KVM, konteynerler, Kubernetes; bulut sanal makinelerinin büyük çoğunluğu.</p></div>
+<div class="card rise d2"><h3>Mobil</h3><p>Android, Linux çekirdeği üzerinde çalışır.</p></div>
+<div class="card rise d2"><h3>Ağ ve telekom</h3><p>Router, firewall, 5G çekirdek ağları, SDN ve NFV platformları.</p></div>
+<div class="card rise d3"><h3>Gömülü ve IoT</h3><p>Endüstriyel kontrol, akıllı cihazlar, tek kartlı bilgisayarlar.</p></div>
+<div class="card rise d3"><h3>Otomotiv</h3><p>Bilgi-eğlence ve araç içi platformlar (ör. Automotive Grade Linux).</p></div>
+<div class="card rise d4"><h3>Savunma ve havacılık</h3><p>Simülatörler, komuta-kontrol ve görev sistemleri, güvenli iş istasyonları.</p></div>
+<div class="card rise d4"><h3>Geliştirici masası</h3><p>İş istasyonları, WSL, CI/CD çalıştırıcıları ve derleme sunucuları.</p></div>
+</div>
+<div class="foot"><p>Modül 1 · Linux ve Hızlı Tekrar</p><p>LPIC-1 · 101.1 Donanım ve sistem mimarisi</p></div>
+<aside>Ana mesaj: Linux’u tek bir “ürün” olarak değil, bir çekirdek ve ekosistem olarak düşünmek gerekiyor. Aynı kaynak kod ağacı bir uçuş simülatörünün görüntü bilgisayarında da, bir 5G çekirdeğinde de, bir akıllı sayaçta da çalışıyor; fark yapılandırmada ve kullanıcı alanında.</aside>
+</section>
+
+<section id="embedded">
+<div class="mark"></div>
+<p class="eyebrow">Gömülü sistemler</p>
+<h2>Gömülü Linux: küçük ve uzun ömürlü</h2>
+<div class="row" style="gap:48px;">
+<div class="col" style="width:760px;gap:8px;">
+<div class="lay u rise d1"><h3 style="width:220px;">Uygulama</h3><p>Tek amaçlı servis, HMI veya kontrol yazılımı</p></div>
+<div class="lay u rise d2"><h3 style="width:220px;">Rootfs</h3><p>BusyBox, musl/glibc, salt-okunur imaj</p></div>
+<div class="lay k rise d3"><h3 style="width:220px;">Kernel + DT</h3><p>Kırpılmış yapılandırma, device tree, PREEMPT_RT</p></div>
+<div class="lay hw rise d4"><h3 style="width:220px;">Bootloader</h3><p>U-Boot; imzalı imajla secure boot</p></div>
+<div class="lay sc rise d5"><h3 style="width:220px;">Donanım</h3><p>ARM / RISC-V SoC, kısıtlı bellek</p></div>
+</div>
+<div class="col" style="width:856px;gap:24px;">
+<div class="card rise d2" style="padding:24px 32px;"><h3>Kendi dağıtımını üretirsin</h3><p>Yocto Project veya Buildroot ile çapraz derleme; imaja yalnızca gereken paketler girer.</p></div>
+<div class="card blue rise d3" style="padding:24px 32px;"><h3>Gerçek zaman artık ana çekirdekte</h3><p>PREEMPT_RT, Linux 6.12 ile ana çekirdeğe alındı; ayrı çekirdek ağacı gerekmiyor.</p></div>
+<div class="card red rise d4" style="padding:24px 32px;"><h3>Ömür ve güncelleme</h3><p>Sahada 10–20 yıl kalan cihaz: A/B bölümlü güncelleme, SBOM, uzun süreli bakım.</p></div>
+</div>
+</div>
+<div class="foot"><p>Modül 1 · Linux ve Hızlı Tekrar</p><p>LPIC-2 · 201.1 Çekirdek bileşenleri</p></div>
+<aside>Sunucu yöneticisinin gözünden fark: gömülü cihazda genellikle apt ya da dnf yoktur; sistem bir imaj olarak derlenir ve bütün halinde güncellenir. Açılış zinciri (bootloader → kernel → init) sonraki modülün konusu; orada sunucu tarafındaki UEFI/GRUB akışıyla karşılaştıracağız.</aside>
+</section>
+
+<section id="server">
+<div class="mark"></div>
+<p class="eyebrow">Sunucu sistemleri</p>
+<h2>Sunucu Linux: kararlı, uzaktan, ölçekli</h2>
+<div class="grid3">
+<div class="card rise d1"><h3>Ekransız ve uzaktan</h3><p>SSH, seri konsol, BMC/IPMI. Her şey komut satırından ve otomasyondan.</p></div>
+<div class="card rise d1"><h3>Uzun destekli sürümler</h3><p>Kurumsal sürümler 10 yıl ve üzeri yama alır; değişiklikler kontrollüdür.</p></div>
+<div class="card red rise d2"><h3>Backport politikası</h3><p>Sürüm numarası eski görünür ama yama içerir. Tarayıcı bulgusunu changelog ile doğrula.</p></div>
+<div class="card blue rise d2"><h3>Sanallaştırma ve konteyner</h3><p>KVM/libvirt, Podman/Docker, Kubernetes; izolasyonu aynı çekirdek sağlar.</p></div>
+<div class="card blue rise d3"><h3>Servisler ve loglar</h3><p>systemd ile servis, timer ve kaynak sınırı; journald ile merkezi log.</p></div>
+<div class="card rise d3"><h3>Otomasyon ve ölçek</h3><p>Ansible, cloud-init, imaj tabanlı kurulum: yüzlerce sunucu, tek tanım.</p></div>
+</div>
+<div class="foot"><p>Modül 1 · Linux ve Hızlı Tekrar</p><p>LPIC-1 · 102.4 / 102.5 · LPIC-2 · 200</p></div>
+<aside>Backport örneği: RHEL’de “rpm -q --changelog openssl | grep CVE-” veya Debian/Ubuntu’da “apt changelog openssl” ile bir CVE’nin pakete yamalanıp yamalanmadığı görülür. Güvenlik tarayıcıları yalnızca sürüm numarasına baktığında yanlış pozitif üretir; kurumsal ortamda bu çok sık karşılaşılan bir tartışmadır.</aside>
+</section>
+
+<section id="compare">
+<div class="mark"></div>
+<p class="eyebrow">Bağlantıyı kuralım</p>
+<h2>Aynı çekirdek, iki farklı işletme modeli</h2>
+<table>
+<tr><th style="width:300px;"></th><th>Gömülü sistem</th><th>Sunucu sistemi</th></tr>
+<tr><td class="k">Hedef</td><td>Tek görev, kısıtlı kaynak, belirli gecikme</td><td>Çok servis, yüksek erişilebilirlik</td></tr>
+<tr><td class="k">Sistem nasıl oluşur</td><td>Yocto/Buildroot ile özel imaj</td><td>Hazır kurumsal dağıtım: RHEL, Ubuntu, SLES…</td></tr>
+<tr><td class="k">Paket yönetimi</td><td>Çoğunlukla yok; imaj bütün halinde değişir</td><td>apt, dnf, zypper ile paket bazında</td></tr>
+<tr><td class="k">Init</td><td>BusyBox init, systemd veya özel</td><td>systemd</td></tr>
+<tr><td class="k">Güncelleme</td><td>A/B imaj, OTA, geri dönüş</td><td>Yama döngüsü, bakım penceresi, livepatch</td></tr>
+<tr><td class="k">Güvenlik odağı</td><td>Secure boot, salt-okunur rootfs, fiziksel erişim</td><td>Ağ yüzeyi, erişim kontrolü, SELinux/AppArmor</td></tr>
+<tr><td class="k">Ortak payda</td><td colspan="2" style="color:var(--red);font-weight:700;">Aynı sistem çağrıları, aynı /proc ve /sys, aynı shell becerisi</td></tr>
+</table>
+<div class="foot"><p>Modül 1 · Linux ve Hızlı Tekrar</p><p>LPIC-1 · 101.1 · LPIC-2 · 201</p></div>
+<aside>Bu tablo eğitimin geri kalanı için bir pusula: bu iki gün sunucu tarafına odaklanıyoruz, ama öğrendiğiniz komut satırı, süreç, izin ve log becerileri gömülü bir hedefte de birebir geçerli. Gömülü cihazda debug yaparken de ps, dmesg, /proc ve strace kullanırsınız.</aside>
+</section>
+
+<section id="families">
+<div class="mark"></div>
+<p class="eyebrow">Dağıtım aileleri</p>
+<h2>Debian, Red Hat ve SUSE kökleri</h2>
+<div class="grid3">
+<div class="card red rise d1">
+<h3>Debian ailesi</h3>
+<p class="mono" style="color:var(--blue);font-weight:600;margin-bottom:16px;">Debian → Ubuntu, Pardus, Kali, Mint</p>
+<p><b>Paket:</b> .deb · dpkg / apt</p>
+<p><b>MAC:</b> AppArmor</p>
+<p><b>Güvenlik duvarı:</b> ufw / nftables</p>
+<p><b>Yönetici grubu:</b> sudo</p>
+<p><b>Sistem logu:</b> journal, /var/log/syslog</p>
+</div>
+<div class="card rise d2">
+<h3>Red Hat ailesi</h3>
+<p class="mono" style="color:var(--blue);font-weight:600;margin-bottom:16px;">Fedora → CentOS Stream → RHEL → Oracle Linux, Rocky, Alma</p>
+<p><b>Paket:</b> .rpm · rpm / dnf</p>
+<p><b>MAC:</b> SELinux (enforcing)</p>
+<p><b>Güvenlik duvarı:</b> firewalld</p>
+<p><b>Yönetici grubu:</b> wheel</p>
+<p><b>Sistem logu:</b> journal, /var/log/messages</p>
+</div>
+<div class="card blue rise d3">
+<h3>SUSE ailesi</h3>
+<p class="mono" style="color:var(--blue);font-weight:600;margin-bottom:16px;">openSUSE Tumbleweed → Leap → SLES</p>
+<p><b>Paket:</b> .rpm · rpm / zypper</p>
+<p><b>MAC:</b> SELinux (SLES 16 ile varsayılan)</p>
+<p><b>Güvenlik duvarı:</b> firewalld</p>
+<p><b>Yönetici grubu:</b> wheel</p>
+<p><b>Sistem logu:</b> journal</p>
+</div>
+</div>
+<div class="foot"><p>Modül 1 · Linux ve Hızlı Tekrar</p><p>LPIC-1 · 102.4 Debian · 102.5 RPM/YUM</p></div>
+<aside>LPIC-1 sınavı dağıtımdan bağımsızdır ama hem Debian (102.4) hem RPM (102.5) paket yönetimini ister; bu yüzden eğitim boyunca her komutu iki aile için de göstereceğiz. Not: SUSE, SLES 16 ile varsayılan MAC çerçevesini AppArmor’dan SELinux’a taşıdı; Pardus 25 ise Debian 13 tabanlıdır.</aside>
+</section>
+
+<section id="enterprise">
+<div class="mark"></div>
+<p class="eyebrow">Kurumsal dağıtımlar · Aralık 2026 itibarıyla</p>
+<h2>Kurumsal Linux haritası</h2>
+<table>
+<tr><th>Dağıtım</th><th>Güncel ana sürüm</th><th>Destek ufku</th><th>Öne çıkan</th></tr>
+<tr><td class="k">RHEL</td><td>10 · Mayıs 2025</td><td>Bakım 2035’e kadar, ELS ile daha uzun</td><td>SELinux enforcing, kpatch, Satellite</td></tr>
+<tr><td class="k">Oracle Linux</td><td>10 · 2025</td><td>Premier destek 10 yıl</td><td>RHEL 10 ile ikili uyumlu; UEK 8.1 çekirdeği, Ksplice</td></tr>
+<tr><td class="k">Ubuntu LTS</td><td>26.04 · Nisan 2026</td><td>5 yıl standart, Ubuntu Pro ile 10+ yıl</td><td>AppArmor, Livepatch, Landscape</td></tr>
+<tr><td class="k">SLES</td><td>16 · Kasım 2025</td><td>Genel destek 2035’e kadar</td><td>SELinux varsayılan, Agama kurulum, Live Patching</td></tr>
+<tr><td class="k">Debian</td><td>13 “trixie” · Ağustos 2025</td><td>3 yıl tam + LTS ile 2030</td><td>Topluluk modeli; Ubuntu ve Pardus 25’in tabanı</td></tr>
+</table>
+<p class="lead" style="margin-top:32px;">Seçim kriteri sürüm numarası değil: destek süresi, sertifikasyon, ekosistem ve ekibin yetkinliği.</p>
+<div class="foot"><p>Modül 1 · Linux ve Hızlı Tekrar</p><p>Kaynak: üretici yaşam döngüsü sayfaları</p></div>
+<aside>Oracle Linux, RHEL ile birebir ikili uyumludur; fark ek olarak sunulan Unbreakable Enterprise Kernel (UEK) ve Ksplice ile yeniden başlatmasız yamadır. Kurumsal ortamlarda sık sorulan soru “hangisi daha güvenli?” değil, “hangisinin yaşam döngüsü ve sertifikasyonu projemize uyuyor?” sorusudur. Destek tarihlerini sunum öncesi üretici sayfalarından tekrar kontrol edin.</aside>
+</section>
+
+<section id="why-enterprise">
+<div class="mark"></div>
+<p class="eyebrow">Kurumsallık</p>
+<h2>“Kurumsal” dağıtım neyi garanti eder?</h2>
+<div class="grid3">
+<div class="card rise d1"><h3>Öngörülebilir yaşam döngüsü</h3><p>Sabit ABI ve çekirdek ABI’si, planlı ara sürümler, belgelenmiş destek bitiş tarihleri.</p></div>
+<div class="card red rise d1"><h3>Sertifikasyon</h3><p>FIPS 140-3 doğrulanmış kripto modülleri, Common Criteria, DISA STIG profilleri.</p></div>
+<div class="card blue rise d2"><h3>Yeniden başlatmadan yama</h3><p>kpatch (RHEL), Ksplice (Oracle), Livepatch (Ubuntu), Live Patching (SUSE).</p></div>
+<div class="card rise d2"><h3>Güvenlik bildirimleri</h3><p>RHSA, ELSA, USN, SUSE-SU, DSA: her CVE için etki analizi ve düzeltilmiş paket.</p></div>
+<div class="card red rise d3"><h3>Kapalı ağ yönetimi</h3><p>Satellite, Landscape, SUSE RMT ve yerel depo aynaları ile internetsiz ortamda yama.</p></div>
+<div class="card blue rise d3"><h3>Uyumluluk taraması</h3><p>OpenSCAP, CIS Benchmark, Ubuntu Security Guide ile sıkılaştırmayı ölç ve raporla.</p></div>
+</div>
+<div class="foot"><p>Modül 1 · Linux ve Hızlı Tekrar</p><p>LPIC-1 · 110.1 · LPIC-2 · 212</p></div>
+<aside>Savunma ve kamu projelerinde kurumsal dağıtım seçiminin asıl nedeni çoğu zaman bu sütunlardır: denetlenebilirlik, sertifikasyon ve kapalı ağda güncellenebilirlik. OpenSCAP ve STIG profillerini Modül 10’da (Güvenlik ve sıkılaştırma) uygulamalı olarak kullanacağız.</aside>
+</section>
+
+<section id="cve-flood" class="accent">
+<p class="eyebrow">Güvenlik araştırmaları</p>
+<h2>Linux çekirdeği artık en çok CVE alan yazılım</h2>
+<div class="grid3" style="gap:48px;">
+<div class="rise d1">
+<p class="big">2024</p>
+<p>Çekirdek ekibi 13 Şubat 2024’te kendi CVE Numaralandırma Otoritesi (CNA) oldu; düzeltilen hataların çoğu artık CVE alıyor.</p>
+</div>
+<div class="rise d2">
+<p class="big">5.803</p>
+<p>2025’te yayımlanan çekirdek CVE’si. Yaklaşık %85’inde CVSS puanı yok; çekirdek CNA’sı bilinçli olarak puan vermiyor.</p>
+</div>
+<div class="rise d3">
+<p class="big">1.500+</p>
+<p>Linux 7.2’de sürüm başına düzeltilen CVE. 6.x serisinde bu sayı ortalama 500 civarındaydı; yapay zekâ destekli bulgular hızı artırıyor.</p>
+</div>
+</div>
+<p class="lead rise d4" style="margin-top:56px;font-weight:600;">Ders: CVE sayısını değil, maruziyeti yönet — çalışan çekirdek, yüklü modül, açık servis.</p>
+<div class="foot"><p>Kaynaklar: kernel.org CNA, Mondoo (Ocak 2026), Phoronix (Ağustos 2026)</p><p>LPIC-1 · 110.1</p></div>
+<aside>2025’te yayımlanan toplam CVE sayısı yaklaşık 48 bin ve ürün bazında ilk sırada Linux çekirdeği var. Bu, çekirdeğin “daha güvensiz” olduğu anlamına gelmiyor; şeffaflık politikası ve yeni keşif araçları sayıyı büyütüyor. Pratik sonuç: tarayıcı raporunu körü körüne uygulamak yerine dağıtım üreticisinin bildirimine (RHSA, USN vb.) ve sistemde gerçekten yüklü olan modüle bakmak gerekiyor. Örnek: “lsmod | grep sctp” boşsa SCTP CVE’si o makinede pratik risk taşımayabilir.</aside>
+</section>
+
+<section id="history">
+<div class="mark"></div>
+<p class="eyebrow">Vaka dersleri</p>
+<h2>Beş açık, beş ders</h2>
+<div class="col" style="gap:0;">
+<div class="q rise d1"><p class="qn" style="width:120px;">2016</p><div style="width:440px;"><h3 style="margin:0;">Dirty COW</h3><p class="mono">CVE-2016-5195 · çekirdek</p></div><p style="width:1056px;">Copy-on-write yarışıyla yerel yetki yükseltme; ~9 yıl fark edilmedi. <b>Ders:</b> çekirdek yamasını yeniden başlatma veya livepatch ile tamamla.</p></div>
+<div class="q rise d2"><p class="qn" style="width:120px;">2022</p><div style="width:440px;"><h3 style="margin:0;">Dirty Pipe</h3><p class="mono">CVE-2022-0847 · çekirdek 5.8+</p></div><p style="width:1056px;">Salt-okunur dosyaların üzerine yazma. <b>Ders:</b> konteyner, paylaşılan çekirdeğin hatasına karşı izolasyon sağlamaz.</p></div>
+<div class="q rise d3"><p class="qn" style="width:120px;">2023</p><div style="width:440px;"><h3 style="margin:0;">Looney Tunables</h3><p class="mono">CVE-2023-4911 · glibc ld.so</p></div><p style="width:1056px;">GLIBC_TUNABLES değişkeniyle SUID ikililer üzerinden yerel root. <b>Ders:</b> SUID yüzeyini küçük tut (Modül 4).</p></div>
+<div class="q rise d4"><p class="qn" style="width:120px;">2024</p><div style="width:440px;"><h3 style="margin:0;">xz-utils arka kapısı</h3><p class="mono">CVE-2024-3094 · CVSS 10</p></div><p style="width:1056px;">Güvenilen bir bakımcının eklediği tedarik zinciri saldırısı. <b>Ders:</b> kararlı sürümler etkilenmedi; üretimde test dalı olmaz.</p></div>
+<div class="q rise d5"><p class="qn" style="width:120px;">2024</p><div style="width:440px;"><h3 style="margin:0;">regreSSHion</h3><p class="mono">CVE-2024-6387 · OpenSSH</p></div><p style="width:1056px;">sshd sinyal işleyicisinde yarış; kimlik doğrulamasız root kod çalıştırma, 2006 hatasının dönüşü. <b>Ders:</b> SSH yüzeyini daralt.</p></div>
+</div>
+<div class="foot"><p>Modül 1 · Linux ve Hızlı Tekrar</p><p>LPIC-1 · 110.1 · 110.2 · LPIC-2 · 212</p></div>
+<aside>Her vaka eğitimde bir modüle bağlanıyor: Dirty COW ve Dirty Pipe çekirdek güncelleme disiplini (Modül 7), Looney Tunables SUID ve ortam değişkenleri (Modül 4), xz tedarik zinciri ve depo güvenliği (Modül 7), regreSSHion SSH sıkılaştırma (Modül 10). regreSSHion, glibc tabanlı Linux’larda OpenSSH 8.5p1–9.7p1 sürümlerini etkiledi.</aside>
+</section>
+
+<section id="xz-case" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Vaka incelemesi · CVE-2024-3094</p>
+<h2>xz-utils: kod değil, güven istismar edildi</h2>
+<div class="row" style="gap:48px;">
+<div class="col" style="width:840px;gap:16px;">
+<div class="row rise d1" style="gap:20px;"><p class="qn" style="color:var(--red-l);width:48px;">1</p><p style="width:772px;">Bir katkıcı yaklaşık iki yıl boyunca projede güven kazanıp bakımcı yetkisi aldı.</p></div>
+<div class="row rise d2" style="gap:20px;"><p class="qn" style="color:var(--red-l);width:48px;">2</p><p style="width:772px;">Zararlı kod git deposunda değil, 5.6.0 ve 5.6.1 sürüm arşivlerindeki derleme betiğindeydi.</p></div>
+<div class="row rise d3" style="gap:20px;"><p class="qn" style="color:var(--red-l);width:48px;">3</p><p style="width:772px;">Paket derlenirken liblzma’ya gizli nesne kodu eklendi.</p></div>
+<div class="row rise d4" style="gap:20px;"><p class="qn" style="color:var(--red-l);width:48px;">4</p><p style="width:772px;">Bazı dağıtımlarda sshd → libsystemd → liblzma zinciri kuruluyordu; arka kapı sshd’nin kimlik doğrulamasına kanca attı.</p></div>
+<div class="row rise d5" style="gap:20px;"><p class="qn" style="color:var(--red-l);width:48px;">5</p><p style="width:772px;">29 Mart 2024: Andres Freund, SSH girişlerindeki yarım saniyelik gecikmeyi izleyerek açığı buldu.</p></div>
+</div>
+<div class="col" style="width:776px;gap:24px;">
+<div class="card rise d3"><h3>Kim etkilendi?</h3><p>Fedora ön sürümleri ve Rawhide, Debian testing/unstable, openSUSE Tumbleweed gibi hızlı akan dallar. RHEL, Debian stable ve Ubuntu LTS etkilenmedi.</p></div>
+<div class="term rise d4">
+<p><span class="pr">$</span> xz --version</p>
+<p><span class="pr">$</span> ldd $(command -v sshd) | grep -E 'lzma|systemd'</p>
+<p><span class="pr">$</span> rpm -q xz-libs <span class="c"># veya: dpkg -l liblzma5</span></p>
+</div>
+</div>
+</div>
+<div class="foot"><p>Modül 1 · Linux ve Hızlı Tekrar</p><p>LPIC-1 · 110.1 · LPIC-2 · 212</p></div>
+<aside>Bu vaka kurumsal dağıtım tartışmasının en güçlü örneği: arka kapı birkaç hafta içinde yakalandı ve kararlı kurumsal sürümlere hiç ulaşmadı. Gösterim: ldd çıktısında sshd’nin hangi kütüphaneleri yüklediğini görmek, “bağımlılık zinciri saldırı yüzeyidir” fikrini somutlaştırır. Freund bir PostgreSQL geliştiricisi; açığı performans ölçümü yaparken, valgrind uyarıları ve CPU kullanımındaki anormalliği takip ederek buldu.</aside>
+</section>
+
+<section id="sec-ops">
+<div class="mark"></div>
+<p class="eyebrow">Güvenlik operasyonu</p>
+<h2>Güvenlik yaması: üç ailede aynı iş</h2>
+<table>
+<tr><th style="width:340px;">Görev</th><th>RHEL / Oracle Linux</th><th>Debian / Ubuntu</th><th>SUSE</th></tr>
+<tr><td class="k">Güvenlik güncellemelerini listele</td><td class="m">dnf updateinfo list --security</td><td class="m">apt list --upgradable</td><td class="m">zypper list-patches --category security</td></tr>
+<tr><td class="k">Yalnızca güvenlik yamalarını kur</td><td class="m">dnf upgrade --security</td><td class="m">unattended-upgrade · pro fix CVE-…</td><td class="m">zypper patch --category security</td></tr>
+<tr><td class="k">CVE pakete yamalanmış mı?</td><td class="m">rpm -q --changelog openssl | grep CVE-</td><td class="m">apt changelog openssl | grep CVE-</td><td class="m">rpm -q --changelog openssl | grep CVE-</td></tr>
+<tr><td class="k">Yeniden başlatma gerekli mi?</td><td class="m">needs-restarting -r</td><td class="m">ls /var/run/reboot-required</td><td class="m">zypper ps -s</td></tr></table>
+<div class="foot"><p>Modül 1 · Linux ve Hızlı Tekrar</p><p>LPIC-1 · 102.4 · 102.5 · 110.1</p></div>
+<aside>Klasik hata: çekirdek paketi güncellenir ama sistem yeniden başlatılmaz; tarayıcı “güncel” der, çalışan çekirdek hâlâ açıklıdır. uname -r ile çalışan sürümü, rpm -q kernel veya dpkg -l 'linux-image-*' ile kurulu sürümleri karşılaştırın. Ubuntu’da “pro fix CVE-XXXX-YYYY” komutu Ubuntu Pro aboneliği ile CVE bazında düzeltme yapar. Paket yönetiminin ayrıntıları Modül 7’de.</aside>
+</section>
+
+<section id="architecture">
+<div class="mark"></div>
+<p class="eyebrow">Çalışma mantığı</p>
+<h2>Linux katman katman: her istek çekirdekten geçer</h2>
+<div class="row" style="gap:40px;">
+<div class="col" style="width:1144px;gap:8px;">
+<div class="lay u rise d1"><h3>Uygulamalar ve shell</h3><p>bash, nginx, sshd, python, kendi servisiniz</p></div>
+<div class="lay u rise d2"><h3>Kütüphaneler</h3><p>glibc, libssl, libsystemd, libz</p></div>
+<div class="lay sc rise d3"><h3>Sistem çağrıları</h3><p class="mono">open · read · write · fork · execve · mmap</p></div>
+<div class="lay k rise d4"><h3>Linux çekirdeği</h3><p>Zamanlayıcı, bellek yönetimi, VFS, ağ yığını, sürücüler, LSM (SELinux/AppArmor)</p></div>
+<div class="lay hw rise d5"><h3>Donanım</h3><p>CPU, RAM, disk, ağ kartı, aygıtlar</p></div>
+</div>
+<div class="col" style="width:480px;gap:24px;">
+<div class="card blue rise d2"><h3>Kullanıcı alanı</h3><p>Korumalı bellek, kısıtlı yetki. Donanıma yalnızca sistem çağrısıyla ulaşır.</p></div>
+<div class="card red rise d4"><h3>Çekirdek alanı</h3><p>Tam yetki. Buradaki tek hata tüm sistemi düşürebilir: kernel panic.</p></div>
+</div>
+</div>
+<div class="foot"><p>Modül 1 · Linux ve Hızlı Tekrar</p><p>LPIC-1 · 101.1 · LPIC-2 · 201.1</p></div>
+<aside>Canlı gösterim: “strace -c ls” ile basit bir ls komutunun kaç sistem çağrısı yaptığını gösterin; “strace -e trace=openat cat /etc/hostname” ile dosya açılışını izleyin. Çekirdek modüllerini görmek için lsmod, modinfo ve modprobe (LPIC-1 101.1, LPIC-2 201.3). LSM katmanı, SELinux ve AppArmor’un neden “çekirdek içinde” çalıştığını açıklar.</aside>
+</section>
+
+<section id="everything-file">
+<div class="mark"></div>
+<p class="eyebrow">Çalışma mantığı</p>
+<h2>“Her şey bir dosyadır”</h2>
+<div class="row" style="gap:48px;">
+<div style="width:820px;" class="rise d1">
+<table>
+<tr><th style="width:100px;">ls -l</th><th>Tür</th><th>Örnek</th></tr>
+<tr><td class="m">-</td><td>Normal dosya</td><td class="m">/etc/hostname</td></tr>
+<tr><td class="m">d</td><td>Dizin</td><td class="m">/var/log</td></tr>
+<tr><td class="m">l</td><td>Sembolik bağ</td><td class="m">/bin → usr/bin</td></tr>
+<tr><td class="m">c</td><td>Karakter aygıtı</td><td class="m">/dev/null, /dev/tty</td></tr>
+<tr><td class="m">b</td><td>Blok aygıt</td><td class="m">/dev/sda, /dev/nvme0n1</td></tr>
+<tr><td class="m">s</td><td>Soket</td><td class="m">/dev/log</td></tr>
+<tr><td class="m">p</td><td>Adlandırılmış boru</td><td class="m">mkfifo ile oluşur</td></tr>
+</table>
+</div>
+<div class="col" style="width:796px;gap:24px;">
+<div class="card red rise d2"><h3>Sanal dosya sistemleri</h3><p><b>/proc</b>: süreçler ve çekirdek ayarları · <b>/sys</b>: aygıt ve sürücü ağacı · <b>/dev</b>: aygıt dosyaları. Diskte yer kaplamazlar, okununca üretilirler.</p></div>
+<div class="term rise d3">
+<p><span class="pr">$</span> cat /proc/loadavg</p>
+<p><span class="pr">$</span> cat /proc/$$/status | head -5</p>
+<p><span class="pr">$</span> ls /sys/class/net/</p>
+<p><span class="pr">#</span> sysctl net.ipv4.ip_forward <span class="c"># = /proc/sys/…</span></p>
+</div>
+</div>
+</div>
+<div class="foot"><p>Modül 1 · Linux ve Hızlı Tekrar</p><p>LPIC-1 · 101.1 · 103.3 · 104.7</p></div>
+<aside>Bu fikir Unix’in temel tasarım ilkesi: aygıta, sürece ve çekirdek ayarına aynı araçlarla (cat, echo, ls, grep) erişebilirsiniz. Modern dağıtımlarda /bin, /sbin ve /lib dizinleri /usr altına taşınmış ve sembolik bağ haline gelmiştir (usr-merge). Dosya sistemi hiyerarşisi (FHS) bir sonraki modülün konusu.</aside>
+</section>
+
+<section id="processes">
+<div class="mark"></div>
+<p class="eyebrow">Çalışma mantığı</p>
+<h2>Süreç modeli: her şey PID 1’den doğar</h2>
+<div class="row rise d1" style="gap:16px;align-items:center;">
+<div style="background:var(--red);padding:24px 28px;width:340px;"><h3 style="color:var(--light);margin:0;">systemd</h3><p style="color:var(--light);" class="mono">PID 1</p></div>
+<x-shape kind="arrow-right" style="background:var(--muted);width:56px;height:32px;"></x-shape>
+<div style="background:var(--navy);padding:24px 28px;width:340px;"><h3 style="color:var(--light);margin:0;">sshd</h3><p style="color:var(--body-d);">servis</p></div>
+<x-shape kind="arrow-right" style="background:var(--muted);width:56px;height:32px;"></x-shape>
+<div style="background:var(--navy);padding:24px 28px;width:340px;"><h3 style="color:var(--light);margin:0;">bash</h3><p style="color:var(--body-d);">sizin oturumunuz</p></div>
+<x-shape kind="arrow-right" style="background:var(--muted);width:56px;height:32px;"></x-shape>
+<div style="background:var(--light2);padding:24px 28px;width:340px;"><h3 style="margin:0;">ls</h3><p>kısa ömürlü komut</p></div>
+</div>
+<div class="grid3" style="margin-top:40px;">
+<div class="card rise d2"><p class="tag">fork()</p><p>Ebeveyn kendinin bir kopyasını oluşturur; yeni PID, aynı ortam değişkenleri.</p></div>
+<div class="card blue rise d3"><p class="tag">execve()</p><p>Kopya, belleğini yeni bir programla değiştirir. Shell her harici komutta bunu yapar.</p></div>
+<div class="card red rise d4"><p class="tag">exit + wait()</p><p>Çocuk çıkış kodunu bırakır, ebeveyn toplar. Toplanmazsa zombi kalır.</p></div>
+</div>
+<div class="foot"><p>Modül 1 · Linux ve Hızlı Tekrar</p><p>LPIC-1 · 103.5 · 103.6</p></div>
+<aside>Gösterim: “ps -o pid,ppid,cmd -p $$” ve “pstree -p $$” ile kendi shell’inizin ebeveyn zincirini gösterin. “echo $?” ile son komutun çıkış kodunu inceleyin. Çıkış kodu 0 başarı, 0 dışı hata demektir; bu, Bash otomasyonu modülünde set -e’nin temelini oluşturur. PID 1 sonlanırsa çekirdek panic olur; açılış sürecinde PID 1’in nasıl başladığını bir sonraki modülde göreceğiz.</aside>
+</section>
+
+<section id="shell" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Shell kavramı</p>
+<h2>Terminal, konsol, shell: üç ayrı şey</h2>
+<div class="row" style="gap:48px;">
+<div class="col" style="width:880px;gap:24px;">
+<div class="card rise d1" style="padding:24px 32px;"><h3>Terminal (emülatör)</h3><p>Girdi/çıktıyı gösteren pencere: GNOME Terminal, PuTTY. Arkada bir pseudo-terminal (/dev/pts/N) var.</p></div>
+<div class="card rise d2" style="padding:24px 32px;"><h3>Konsol</h3><p>Sisteme doğrudan bağlı ana terminal: /dev/tty1, seri konsol, BMC konsolu.</p></div>
+<div class="card rise d3" style="padding:24px 32px;"><h3>Shell</h3><p>Komutu okuyan, yorumlayan, çalıştıran program. Varsayılan çoğunlukla bash; Debian’da /bin/sh → dash.</p></div>
+</div>
+<div class="col" style="width:736px;gap:24px;">
+<div class="term rise d2">
+<p><span class="pr">$</span> echo $SHELL <span class="c"># giriş shell’i</span></p>
+<p><span class="pr">$</span> echo $0 <span class="c"># şu anki shell</span></p>
+<p><span class="pr">$</span> cat /etc/shells</p>
+<p><span class="pr">$</span> tty <span class="c"># örn. /dev/pts/0</span></p>
+<p><span class="pr">$</span> readlink -f /bin/sh</p>
+</div>
+<div class="card rise d4" style="padding:24px 32px;"><h3>Login ve etkileşimli</h3><p>Login shell /etc/profile ve ~/.bash_profile okur; etkileşimli shell ~/.bashrc okur.</p></div>
+</div>
+</div>
+<div class="foot"><p>Modül 1 · Linux ve Hızlı Tekrar</p><p>LPIC-1 · 103.1 · 105.1</p></div>
+<aside>Sık karşılaşılan hata: ~/.bashrc’ye eklenen bir değişkenin SSH ile çalıştırılan bir betikte görünmemesi. Neden: etkileşimli olmayan shell .bashrc’yi okumaz. LPIC-1 105.1 başlangıç dosyalarının okunma sırasını sorar: /etc/profile → ~/.bash_profile | ~/.bash_login | ~/.profile (ilk bulunan) → genellikle o da ~/.bashrc’yi çağırır.</aside>
+</section>
+
+<section id="resolve">
+<div class="mark"></div>
+<p class="eyebrow">Shell kavramı</p>
+<h2>Enter’a bastığınızda ne olur?</h2>
+<div class="row" style="gap:48px;">
+<div class="col" style="width:1040px;gap:0;">
+<div class="q rise d1"><p class="qn">1</p><p style="width:952px;"><b>Okuma ve ayrıştırma:</b> satır sözcüklere ve operatörlere bölünür.</p></div>
+<div class="q rise d2"><p class="qn">2</p><p style="width:952px;"><b>Genişletmeler:</b> tilde, değişken, komut ikamesi, aritmetik, glob.</p></div>
+<div class="q rise d3"><p class="qn">3</p><p style="width:952px;"><b>Yönlendirmeler:</b> &gt;, &lt;, 2&gt;, | için dosya tanımlayıcıları kurulur.</p></div>
+<div class="q rise d4"><p class="qn">4</p><p style="width:952px;"><b>Komut çözümü:</b> alias → anahtar sözcük → fonksiyon → builtin → $PATH.</p></div>
+<div class="q rise d5"><p class="qn">5</p><p style="width:952px;"><b>Çalıştırma:</b> builtin ise shell içinde; değilse fork + execve.</p></div>
+<div class="q rise d6"><p class="qn">6</p><p style="width:952px;"><b>Sonuç:</b> çıkış kodu $? içine yazılır; 0 başarı, 0 dışı hata.</p></div>
+</div>
+<div class="term rise d3" style="width:576px;">
+<p><span class="pr">$</span> type -a ls</p>
+<p><span class="pr">$</span> type cd <span class="c"># builtin</span></p>
+<p><span class="pr">$</span> command -v python3</p>
+<p><span class="pr">$</span> echo $PATH | tr : '\n'</p>
+<p><span class="pr">$</span> hash <span class="c"># önbellek</span></p>
+<p><span class="pr">$</span> \ls <span class="c"># alias’ı atla</span></p>
+<p><span class="pr">$</span> false; echo $?</p>
+</div>
+</div>
+<div class="foot"><p>Modül 1 · Linux ve Hızlı Tekrar</p><p>LPIC-1 · 103.1</p></div>
+<aside>Neden önemli: cd bir builtin’dir, çünkü ayrı bir süreç kendi ebeveyninin çalışma dizinini değiştiremez. Güvenlik notu: PATH içinde “.” veya yazılabilir bir dizinin başta olması, sahte bir “ls” ile komut kaçırmaya yol açabilir; root’un PATH’i bu yüzden sıkı tutulur (sudoers secure_path, Modül 4).</aside>
+</section>
+
+<section id="expansion">
+<div class="mark"></div>
+<p class="eyebrow">Shell kavramı</p>
+<h2>Tırnaklar ve genişletmeler</h2>
+<table>
+<tr><th style="width:300px;">Yazım</th><th>Ne olur?</th><th style="width:620px;">Örnek</th></tr>
+<tr><td class="m">'metin'</td><td>Hiçbir genişletme yapılmaz</td><td class="m">echo '$HOME'  → $HOME</td></tr>
+<tr><td class="m">"metin"</td><td>$ ve $( ) genişler; glob ve sözcük bölme olmaz</td><td class="m">echo "$HOME"  → /home/kullanici</td></tr>
+<tr><td class="m">~</td><td>Ev dizini</td><td class="m">cd ~/proje</td></tr>
+<tr><td class="m">${VAR}</td><td>Değişken; süslü parantez sınırı belirler</td><td class="m">cp a.log ${USER}_a.log</td></tr>
+<tr><td class="m">$(komut)</td><td>Komut ikamesi</td><td class="m">yedek=etc-$(date +%F).tar</td></tr>
+<tr><td class="m">$((ifade))</td><td>Tam sayı aritmetiği</td><td class="m">echo $((60*60*24))</td></tr>
+<tr><td class="m">* ? [ ]</td><td>Glob: dosya adı eşleme</td><td class="m">ls /var/log/*.log</td></tr>
+<tr><td class="m">{a,b} {1..5}</td><td>Küme genişletme</td><td class="m">mkdir -p lab/{a,b,c}</td></tr>
+</table>
+<div class="foot"><p>Modül 1 · Linux ve Hızlı Tekrar</p><p>LPIC-1 · 103.1 · 103.3</p></div>
+<aside>Altın kural: değişkeni her zaman çift tırnakla kullanın: rm "$dosya". Tırnaksız kullanımda boşluk içeren bir dosya adı iki ayrı argümana bölünür; değişken boşsa komut beklenmedik bir hedefe uygulanabilir. Bu, Bash otomasyonu modülündeki set -u ve ShellCheck konularının girişidir.</aside>
+</section>
+
+<section id="help">
+<div class="mark"></div>
+<p class="eyebrow">Shell kavramı</p>
+<h2>Yardım her zaman sistemin içinde</h2>
+<div class="row" style="gap:48px;">
+<div style="width:760px;" class="rise d1">
+<table>
+<tr><th style="width:120px;">Bölüm</th><th>man içeriği</th></tr>
+<tr><td class="m">1</td><td>Kullanıcı komutları</td></tr>
+<tr><td class="m">2</td><td>Sistem çağrıları</td></tr>
+<tr><td class="m">3</td><td>Kütüphane fonksiyonları</td></tr>
+<tr><td class="m">5</td><td>Dosya biçimleri ve yapılandırma</td></tr>
+<tr><td class="m">7</td><td>Genel kavramlar</td></tr>
+<tr><td class="m">8</td><td>Sistem yönetimi komutları</td></tr>
+</table>
+<p style="margin-top:24px;">man içinde: <b class="mono">/kelime</b> ara · <b class="mono">n</b> sonraki · <b class="mono">q</b> çık</p>
+</div>
+<div class="term rise d2" style="width:856px;">
+<p><span class="pr">$</span> man 5 passwd <span class="c"># dosya biçimi</span></p>
+<p><span class="pr">$</span> man -k firewall <span class="c"># = apropos</span></p>
+<p><span class="pr">$</span> whatis crontab</p>
+<p><span class="pr">$</span> ls --help | less</p>
+<p><span class="pr">$</span> help cd <span class="c"># builtin yardımı</span></p>
+<p><span class="pr">$</span> info coreutils</p>
+<p><span class="pr">$</span> ls /usr/share/doc/openssh*</p>
+<p><span class="pr">#</span> mandb <span class="c"># man -k indeksini güncelle</span></p>
+</div>
+</div>
+<div class="foot"><p>Modül 1 · Linux ve Hızlı Tekrar</p><p>LPIC-1 · 103.1</p></div>
+<aside>LPIC-1 sınavında man bölümleri sık sorulur: “passwd” hem komut (bölüm 1) hem dosya biçimidir (bölüm 5); man passwd birinciyi, man 5 passwd ikinciyi açar. Kapalı ağ ortamlarında internet erişimi olmadığında man ve /usr/share/doc birincil başvuru kaynağıdır; minimal kurulumlarda man-db ve man-pages paketlerinin kurulu olduğundan emin olun.</aside>
+</section>
+
+<section id="cmd-files">
+<div class="mark"></div>
+<p class="eyebrow">Temel komutlar · 1/3</p>
+<h2>Dosya ve dizin işlemleri</h2>
+<table class="tight">
+<tr><th style="width:240px;">Komut</th><th style="width:520px;">Ne yapar?</th><th>Sık kullanılan biçim</th></tr>
+<tr><td class="m">pwd</td><td>Çalışma dizinini gösterir</td><td class="m">pwd -P  <span style="color:var(--muted);font-weight:400;"># sembolik bağları çöz</span></td></tr>
+<tr><td class="m">cd</td><td>Dizin değiştirir</td><td class="m">cd -  <span style="color:var(--muted);font-weight:400;"># bir önceki dizin</span></td></tr>
+<tr><td class="m">ls</td><td>Listeler</td><td class="m">ls -lah · ls -ltr</td></tr>
+<tr><td class="m">cp</td><td>Kopyalar</td><td class="m">cp -a kaynak/ hedef/  <span style="color:var(--muted);font-weight:400;"># izinleri koru</span></td></tr>
+<tr><td class="m">mv</td><td>Taşır, yeniden adlandırır</td><td class="m">mv -i eski yeni</td></tr>
+<tr><td class="m">rm</td><td>Siler — çöp kutusu yok</td><td class="m">rm -ri dizin/</td></tr>
+<tr><td class="m">mkdir</td><td>Dizin oluşturur</td><td class="m">mkdir -p a/b/c</td></tr>
+<tr><td class="m">touch</td><td>Boş dosya, zaman damgası</td><td class="m">touch rapor.txt</td></tr>
+<tr><td class="m">ln</td><td>Sert veya sembolik bağ</td><td class="m">ln -s /hedef bag_adi</td></tr>
+<tr><td class="m">file · stat</td><td>Tür ve metadata</td><td class="m">stat -c '%A %U %s' dosya</td></tr>
+</table>
+<div class="foot"><p>Modül 1 · Linux ve Hızlı Tekrar</p><p>LPIC-1 · 103.3 · 104.6</p></div>
+<aside>Hızlı soru: cp -a ile cp -r farkı nedir? -a (archive) özyinelemeli kopyalamanın yanında izin, sahiplik, zaman damgası ve sembolik bağları korur. Sert bağ (ln) aynı inode’u paylaşır ve dosya sistemi sınırını geçemez; sembolik bağ (ln -s) yol gösteren ayrı bir dosyadır.</aside>
+</section>
+
+<section id="cmd-text">
+<div class="mark"></div>
+<p class="eyebrow">Temel komutlar · 2/3</p>
+<h2>İçerik görüntüleme ve metin süzgeçleri</h2>
+<table class="tight">
+<tr><th style="width:240px;">Komut</th><th style="width:520px;">Ne yapar?</th><th>Sık kullanılan biçim</th></tr>
+<tr><td class="m">cat</td><td>Gösterir, birleştirir</td><td class="m">cat -A dosya  <span style="color:var(--muted);font-weight:400;"># gizli karakterler</span></td></tr>
+<tr><td class="m">less</td><td>Sayfa sayfa okur</td><td class="m">less +F /var/log/syslog</td></tr>
+<tr><td class="m">head · tail</td><td>Baştan / sondan satır</td><td class="m">tail -n 50 -f app.log</td></tr>
+<tr><td class="m">wc</td><td>Satır, sözcük, bayt sayar</td><td class="m">wc -l /etc/passwd</td></tr>
+<tr><td class="m">sort</td><td>Sıralar</td><td class="m">sort -t: -k3 -n /etc/passwd</td></tr>
+<tr><td class="m">uniq</td><td>Ardışık tekrarları ayıklar</td><td class="m">sort ips.txt | uniq -c | sort -rn</td></tr>
+<tr><td class="m">cut</td><td>Sütun keser</td><td class="m">cut -d: -f1,7 /etc/passwd</td></tr>
+<tr><td class="m">tr</td><td>Karakter çevirir, siler</td><td class="m">tr -s ' ' &lt; girdi.txt</td></tr>
+<tr><td class="m">grep</td><td>Desen arar</td><td class="m">grep -rin "error" /var/log/</td></tr>
+<tr><td class="m">diff</td><td>Farkları gösterir</td><td class="m">diff -u eski.conf yeni.conf</td></tr>
+</table>
+<div class="foot"><p>Modül 1 · Linux ve Hızlı Tekrar</p><p>LPIC-1 · 103.2 · 103.7</p></div>
+<aside>Bu komutlar Modül 3’ün (Komut satırında ustalık) yapı taşlarıdır; orada pipe, yönlendirme, grep, sed, awk ve düzenli ifadelerle birleştireceğiz. uniq yalnızca ardışık tekrarları ayıklar; bu yüzden hemen her zaman sort’tan sonra kullanılır.</aside>
+</section>
+
+<section id="cmd-sys">
+<div class="mark"></div>
+<p class="eyebrow">Temel komutlar · 3/3</p>
+<h2>Bir sunucuya ilk girişte: 12 komutluk keşif</h2>
+<div class="grid2">
+<div class="rise d1">
+<table>
+<tr><th style="width:360px;">Kimlik ve sistem</th><th>Ne gösterir?</th></tr>
+<tr><td class="m">uname -r</td><td>Çalışan çekirdek</td></tr>
+<tr><td class="m">cat /etc/os-release</td><td>Dağıtım ve sürüm</td></tr>
+<tr><td class="m">hostnamectl</td><td>Ad, sanallaştırma, mimari</td></tr>
+<tr><td class="m">id</td><td>Kullanıcı ve gruplar</td></tr>
+<tr><td class="m">w · last -n 5</td><td>Oturumlar ve son girişler</td></tr>
+<tr><td class="m">uptime</td><td>Açık kalma süresi ve yük</td></tr>
+</table>
+</div>
+<div class="rise d2">
+<table>
+<tr><th style="width:360px;">Kaynak, ağ ve servis</th><th>Ne gösterir?</th></tr>
+<tr><td class="m">free -h</td><td>Bellek ve swap</td></tr>
+<tr><td class="m">df -hT</td><td>Disk doluluğu, FS türü</td></tr>
+<tr><td class="m">lsblk</td><td>Diskler ve bölümler</td></tr>
+<tr><td class="m">ip -br a</td><td>Arayüzler ve IP’ler</td></tr>
+<tr><td class="m">ss -tulpn</td><td>Dinleyen portlar</td></tr>
+<tr><td class="m">systemctl --failed</td><td>Hata veren servisler</td></tr>
+</table>
+</div>
+</div>
+<div class="term rise d3" style="margin-top:32px;">
+<p><span class="pr">#</span> journalctl -b -p err --no-pager | tail -20 <span class="c"># bu açılıştaki hatalar</span></p>
+</div>
+<div class="foot"><p>Modül 1 · Linux ve Hızlı Tekrar</p><p>LPIC-1 · 103.1 · 110.1 · LPIC-2 · 200.1</p></div>
+<aside>Bu liste aynı zamanda 2. Gün’deki sorun giderme senaryolarının ilk adımıdır: bir sunucuya bağlandığınızda önce ne olduğunu (dağıtım, çekirdek, kaynaklar, servisler) anlarsınız, sonra müdahale edersiniz. Her komut ilgili modülde derinleşir: df/lsblk Modül 8, ip/ss Modül 9, systemctl/journalctl Modül 6.</aside>
+</section>
+
+<section id="deb-rhel">
+<div class="mark"></div>
+<p class="eyebrow">Dağıtımlar arası sözlük</p>
+<h2>Aynı iş, iki aile</h2>
+<table class="tight">
+<tr><th style="width:420px;">Görev</th><th>Debian / Ubuntu / Pardus</th><th>RHEL / Oracle Linux / Rocky</th></tr>
+<tr><td class="k">Paket kur</td><td class="m">apt install nginx</td><td class="m">dnf install nginx</td></tr>
+<tr><td class="k">Kurulu paketleri listele</td><td class="m">dpkg -l</td><td class="m">rpm -qa</td></tr>
+<tr><td class="k">Dosya hangi pakette?</td><td class="m">dpkg -S /usr/bin/ssh</td><td class="m">rpm -qf /usr/bin/ssh</td></tr>
+<tr><td class="k">Paketin dosyaları</td><td class="m">dpkg -L openssh-client</td><td class="m">rpm -ql openssh-clients</td></tr>
+<tr><td class="k">Ağ yapılandırması</td><td class="m">netplan · ifupdown</td><td class="m">nmcli · NetworkManager</td></tr>
+<tr><td class="k">Güvenlik duvarı</td><td class="m">ufw status</td><td class="m">firewall-cmd --list-all</td></tr>
+<tr><td class="k">MAC durumu</td><td class="m">aa-status</td><td class="m">getenforce · sestatus</td></tr>
+<tr><td class="k">Yönetici yetkisi ver</td><td class="m">usermod -aG sudo ali</td><td class="m">usermod -aG wheel ali</td></tr>
+<tr><td class="k">Ana sistem logu</td><td class="m">/var/log/syslog</td><td class="m">/var/log/messages</td></tr>
+</table>
+<p class="lead" style="margin-top:28px;">Her iki tarafta ortak olan: <b class="mono">systemctl</b>, <b class="mono">journalctl</b>, <b class="mono">ip</b>, <b class="mono">ss</b>.</p>
+<div class="foot"><p>Modül 1 · Linux ve Hızlı Tekrar</p><p>LPIC-1 · 102.4 · 102.5 · 110.2</p></div>
+<aside>Not: paket adları ailelere göre değişebilir (openssh-client ↔ openssh-clients, apache2 ↔ httpd). Ubuntu masaüstü ve sunucu kurulumlarında /var/log/syslog rsyslog ile oluşur; minimal kurulumlarda yalnızca journal bulunabilir. systemd sayesinde servis ve log yönetimi artık iki ailede neredeyse aynıdır.</aside>
+</section>
+
+<section id="lab" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Seviye kontrolü · Uygulama · 15 dakika</p>
+<h2>Isınma laboratuvarı</h2>
+<div class="grid2" style="gap:24px;">
+<div class="card rise d1" style="padding:24px 32px;"><p class="tag">Görev 1</p><p>Dağıtım adını, çekirdek sürümünü ve açık kalma süresini <b>tek satırda</b> yazdır.</p></div>
+<div class="card rise d1" style="padding:24px 32px;"><p class="tag">Görev 2</p><p>/etc altındaki en büyük 5 dosyayı boyutlarıyla listele.</p></div>
+<div class="card rise d2" style="padding:24px 32px;"><p class="tag">Görev 3</p><p>~/lab/gun1 altında notlar, betikler, loglar dizinlerini <b>tek komutla</b> oluştur.</p></div>
+<div class="card rise d2" style="padding:24px 32px;"><p class="tag">Görev 4</p><p>Giriş shell’i bash olan kullanıcı sayısını bul.</p></div>
+<div class="card rise d3" style="padding:24px 32px;"><p class="tag">Görev 5</p><p>Bu açılışta err ve üstü öncelikli kaç log kaydı var?</p></div>
+<div class="card rise d3" style="padding:24px 32px;"><p class="tag">Görev 6</p><p>Dinleyen TCP portlarını ve onları açan süreçleri listele.</p></div>
+</div>
+<div class="foot"><p>Modül 1 · Linux ve Hızlı Tekrar</p><p>LPIC-1 · 103.1 · 103.2 · 103.3</p></div>
+<aside>Örnek çözümler (birden fazla doğru yol var):
+1) echo "$(. /etc/os-release; echo $PRETTY_NAME) | $(uname -r) | $(uptime -p)"
+2) sudo find /etc -type f -printf '%s %p\n' 2&gt;/dev/null | sort -rn | head -5   veya   sudo du -ah /etc 2&gt;/dev/null | sort -rh | head -5
+3) mkdir -p ~/lab/gun1/{notlar,betikler,loglar}
+4) grep -c '/bash$' /etc/passwd
+5) journalctl -b -p err --no-pager -q | wc -l
+6) sudo ss -tlpn
+Gözlem: Görev 1 ve 3’ü 2 dakikada çözenler ileri gruptadır; Görev 2’de sort -h ve 2&gt;/dev/null kullanımı tartışma açar.</aside>
+</section>
+
+<section id="quiz1">
+<div class="mark"></div>
+<p class="eyebrow">Seviye kontrolü · Sorular 1–5</p>
+<h2>Kendinizi yoklayın</h2>
+<div class="col" style="gap:0;">
+<div class="q rise d1"><p class="qn">1</p><p style="width:1576px;"><b class="mono">drwxr-x---</b> ne anlatır? Sekizlik (octal) karşılığı nedir?</p></div>
+<div class="q rise d2"><p class="qn">2</p><p style="width:1576px;"><b class="mono">komut &gt; out.log 2&gt;&amp;1</b> ile <b class="mono">komut 2&gt;&amp;1 &gt; out.log</b> arasındaki fark nedir?</p></div>
+<div class="q rise d3"><p class="qn">3</p><p style="width:1576px;"><b class="mono">/usr/bin/ssh</b> dosyasının hangi pakete ait olduğunu Debian’da ve RHEL’de nasıl bulursunuz?</p></div>
+<div class="q rise d4"><p class="qn">4</p><p style="width:1576px;"><b class="mono">kill -15</b> ile <b class="mono">kill -9</b> farkı nedir? Neden önce 15 denenir?</p></div>
+<div class="q rise d5"><p class="qn">5</p><p style="width:1576px;">Sert bağ (hard link) ile sembolik bağ arasındaki iki farkı söyleyin.</p></div>
+</div>
+<div class="foot"><p>Modül 1 · Linux ve Hızlı Tekrar</p><p>LPIC-1 · 103.3 · 103.4 · 103.5 · 104.5 · 104.6</p></div>
+<aside>Cevaplar:
+1) Dizin; sahip okuma-yazma-çalıştırma, grup okuma-çalıştırma, diğerleri hiçbir izin yok. Sekizlik: 750.
+2) Yönlendirmeler soldan sağa işlenir. İlkinde stdout dosyaya gider, sonra stderr stdout’un yeni hedefine (dosyaya) kopyalanır: ikisi de dosyada. İkincisinde stderr önce stdout’un o anki hedefine (terminale) kopyalanır, sonra stdout dosyaya yönlenir: hatalar ekranda kalır.
+3) Debian: dpkg -S /usr/bin/ssh · RHEL: rpm -qf /usr/bin/ssh (ya da dnf provides).
+4) 15 = SIGTERM: süreç yakalayıp temiz kapanabilir (dosyaları kapatır, geçici dosyaları siler). 9 = SIGKILL: yakalanamaz, çekirdek süreci anında sonlandırır; veri kaybı ve yarım kalmış işler olabilir.
+5) Sert bağ aynı inode’u paylaşır, dosya sistemi sınırını geçemez, (normalde) dizine verilemez; asıl dosya silinse de veri durur. Sembolik bağ ayrı bir inode’dur, yol bilgisi tutar, sınır geçebilir, hedef silinirse kırık bağ kalır.</aside>
+</section>
+
+<section id="quiz2">
+<div class="mark"></div>
+<p class="eyebrow">Seviye kontrolü · Sorular 6–10</p>
+<h2>Kendinizi yoklayın</h2>
+<div class="col" style="gap:0;">
+<div class="q rise d1"><p class="qn">6</p><p style="width:1576px;"><b class="mono">echo '$HOME'</b> ve <b class="mono">echo "$HOME"</b> çıktıları neden farklıdır?</p></div>
+<div class="q rise d2"><p class="qn">7</p><p style="width:1576px;">Çalışan çekirdek sürümünü ve dağıtım sürümünü hangi komutlarla öğrenirsiniz?</p></div>
+<div class="q rise d3"><p class="qn">8</p><p style="width:1576px;"><b class="mono">/proc</b> ve <b class="mono">/sys</b> diskte yer kaplar mı? Ne işe yararlar?</p></div>
+<div class="q rise d4"><p class="qn">9</p><p style="width:1576px;"><b class="mono">cd</b> neden harici bir program değil de shell builtin’idir?</p></div>
+<div class="q rise d5"><p class="qn">10</p><p style="width:1576px;"><b class="mono">sudo -l</b> ne gösterir, neden güvenlik denetiminde ilk bakılan komutlardandır?</p></div>
+</div>
+<p class="lead rise d6" style="margin-top:32px;"><b>Değerlendirme:</b> 9–10 doğru ileri · 6–8 orta · 0–5 için Modül 3 öncesi tekrar önerilir.</p>
+<div class="foot"><p>Modül 1 · Linux ve Hızlı Tekrar</p><p>LPIC-1 · 101.1 · 103.1 · 110.1</p></div>
+<aside>Cevaplar:
+6) Tek tırnak içinde hiçbir genişletme yapılmaz, metin olduğu gibi yazılır. Çift tırnak içinde değişken genişletilir ama sözcük bölme ve glob yapılmaz.
+7) Çekirdek: uname -r. Dağıtım: cat /etc/os-release (veya hostnamectl, lsb_release -a).
+8) Hayır; ikisi de çekirdeğin bellekte ürettiği sanal dosya sistemleridir. /proc süreç bilgisi ve çekirdek ayarlarını (/proc/sys, sysctl), /sys aygıt, sürücü ve çekirdek nesnelerini sunar.
+9) Ayrı bir süreç yalnızca kendi çalışma dizinini değiştirebilir; ebeveyni olan shell’in dizinini değiştiremez. Bu yüzden cd shell’in kendi içinde çalışmalıdır.
+10) Mevcut kullanıcının sudo ile hangi komutları, hangi kullanıcı olarak çalıştırabileceğini listeler. Aşırı geniş yetkiler (ör. NOPASSWD: ALL, vim veya find gibi kabuk açabilen komutlar) yetki yükseltme yoludur; Modül 4’te sudoers yapılandırmasında derinleşeceğiz.</aside>
+</section>
+
+<section id="next" class="dark" style="justify-content:center;">
+<div class="mark" style="top:300px;height:340px;"></div>
+<p class="eyebrow rise">Sıradaki modül · 1. Gün · Modül 2</p>
+<h1 class="rise d1">Açılış süreçleri</h1>
+<p class="lead rise d2" style="margin-top:32px;width:1300px;">UEFI/BIOS → GRUB → çekirdek ve initramfs → systemd. Dosya sistemi hiyerarşisi (FHS), sunucular ve servisler.</p>
+<div class="row rise d3" style="margin-top:64px;gap:20px;">
+<div class="chip"><p>LPIC-1 · 101.2 · 101.3 · 102.2 · 104.7</p></div>
+<div class="chip"><p>LPIC-2 · 202</p></div>
+</div>
+<div class="foot"><p>Linux Eğitimi · Gün 1: Sistemi Derinlemesine Tanımak ve Yönetmek</p><p>Modül 1 tamamlandı</p></div>
+<aside>Kapanış: Bu modülde ortak dili kurduk. Seviye kontrolü sonuçlarına göre Modül 3’te (Komut satırında ustalık) temponun nasıl ayarlanacağına karar verin. Sonraki modülde “Enter’a bastığınızda ne olur?” sorusunu “Güç düğmesine bastığınızda ne olur?” sorusuyla devam ettiriyoruz.</aside>
+</section>
+
+</div>
+<div class="notes"></div>
+<div class="ui"></div>
+<script>
+const S=[...document.querySelectorAll('.stage section')];
+const stage=document.querySelector('.stage'), ui=document.querySelector('.ui'), notes=document.querySelector('.notes');
+let i=Math.max(0,Math.min(S.length-1,(parseInt(location.hash.slice(1))||1)-1));
+function fit(){const k=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform=`translate(-50%,-50%) scale(${k})`;}
+function show(n){
+  i=Math.max(0,Math.min(S.length-1,n));
+  S.forEach((s,k)=>s.classList.toggle('active',k===i));
+  history.replaceState(null,'','#'+(i+1));
+  ui.textContent=(i+1)+' / '+S.length+'   ←/→ gezin · N notlar · F tam ekran';
+  const a=S[i].querySelector('aside'); notes.textContent=a?a.textContent.trim():'';
+}
+addEventListener('resize',fit);
+addEventListener('keydown',e=>{
+  if(['ArrowRight','PageDown',' ','Enter'].includes(e.key)){show(i+1);e.preventDefault();}
+  else if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){show(i-1);e.preventDefault();}
+  else if(e.key==='Home')show(0); else if(e.key==='End')show(S.length-1);
+  else if(e.key==='n'||e.key==='N')notes.classList.toggle('on');
+  else if(e.key==='f'||e.key==='F'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();}
+});
+addEventListener('click',e=>{if(!notes.contains(e.target))show(e.clientX>innerWidth/2?i+1:i-1);});
+fit();show(i);
+</script>
+</body>
+</html>

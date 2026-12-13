@@ -1,0 +1,20 @@
+<section id="quiz2">
+<div class="mark"></div>
+<p class="eyebrow">Seviye kontrolü · Sorular 6–10</p>
+<h2>Kendinizi yoklayın</h2>
+<div class="col" style="gap:0;">
+<div class="q rise d1"><p class="qn">6</p><p style="width:1576px;"><b class="mono">echo '$HOME'</b> ve <b class="mono">echo "$HOME"</b> çıktıları neden farklıdır?</p></div>
+<div class="q rise d2"><p class="qn">7</p><p style="width:1576px;">Çalışan çekirdek sürümünü ve dağıtım sürümünü hangi komutlarla öğrenirsiniz?</p></div>
+<div class="q rise d3"><p class="qn">8</p><p style="width:1576px;"><b class="mono">/proc</b> ve <b class="mono">/sys</b> diskte yer kaplar mı? Ne işe yararlar?</p></div>
+<div class="q rise d4"><p class="qn">9</p><p style="width:1576px;"><b class="mono">cd</b> neden harici bir program değil de shell builtin’idir?</p></div>
+<div class="q rise d5"><p class="qn">10</p><p style="width:1576px;"><b class="mono">sudo -l</b> ne gösterir, neden güvenlik denetiminde ilk bakılan komutlardandır?</p></div>
+</div>
+<p class="lead rise d6" style="margin-top:32px;"><b>Değerlendirme:</b> 9–10 doğru ileri · 6–8 orta · 0–5 için Modül 3 öncesi tekrar önerilir.</p>
+<div class="foot"><p>Modül 1 · Linux ve Hızlı Tekrar</p><p>LPIC-1 · 101.1 · 103.1 · 110.1</p></div>
+<aside>Cevaplar:
+6) Tek tırnak içinde hiçbir genişletme yapılmaz, metin olduğu gibi yazılır. Çift tırnak içinde değişken genişletilir ama sözcük bölme ve glob yapılmaz.
+7) Çekirdek: uname -r. Dağıtım: cat /etc/os-release (veya hostnamectl, lsb_release -a).
+8) Hayır; ikisi de çekirdeğin bellekte ürettiği sanal dosya sistemleridir. /proc süreç bilgisi ve çekirdek ayarlarını (/proc/sys, sysctl), /sys aygıt, sürücü ve çekirdek nesnelerini sunar.
+9) Ayrı bir süreç yalnızca kendi çalışma dizinini değiştirebilir; ebeveyni olan shell’in dizinini değiştiremez. Bu yüzden cd shell’in kendi içinde çalışmalıdır.
+10) Mevcut kullanıcının sudo ile hangi komutları, hangi kullanıcı olarak çalıştırabileceğini listeler. Aşırı geniş yetkiler (ör. NOPASSWD: ALL, vim veya find gibi kabuk açabilen komutlar) yetki yükseltme yoludur; Modül 4’te sudoers yapılandırmasında derinleşeceğiz.</aside>
+</section>

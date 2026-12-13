@@ -1,0 +1,36 @@
+<section id="families">
+<div class="mark"></div>
+<p class="eyebrow">Dağıtım aileleri</p>
+<h2>Debian, Red Hat ve SUSE kökleri</h2>
+<div class="grid3">
+<div class="card red rise d1">
+<h3>Debian ailesi</h3>
+<p class="mono" style="color:var(--blue);font-weight:600;margin-bottom:16px;">Debian → Ubuntu, Pardus, Kali, Mint</p>
+<p><b>Paket:</b> .deb · dpkg / apt</p>
+<p><b>MAC:</b> AppArmor</p>
+<p><b>Güvenlik duvarı:</b> ufw / nftables</p>
+<p><b>Yönetici grubu:</b> sudo</p>
+<p><b>Sistem logu:</b> journal, /var/log/syslog</p>
+</div>
+<div class="card rise d2">
+<h3>Red Hat ailesi</h3>
+<p class="mono" style="color:var(--blue);font-weight:600;margin-bottom:16px;">Fedora → CentOS Stream → RHEL → Oracle Linux, Rocky, Alma</p>
+<p><b>Paket:</b> .rpm · rpm / dnf</p>
+<p><b>MAC:</b> SELinux (enforcing)</p>
+<p><b>Güvenlik duvarı:</b> firewalld</p>
+<p><b>Yönetici grubu:</b> wheel</p>
+<p><b>Sistem logu:</b> journal, /var/log/messages</p>
+</div>
+<div class="card blue rise d3">
+<h3>SUSE ailesi</h3>
+<p class="mono" style="color:var(--blue);font-weight:600;margin-bottom:16px;">openSUSE Tumbleweed → Leap → SLES</p>
+<p><b>Paket:</b> .rpm · rpm / zypper</p>
+<p><b>MAC:</b> SELinux (SLES 16 ile varsayılan)</p>
+<p><b>Güvenlik duvarı:</b> firewalld</p>
+<p><b>Yönetici grubu:</b> wheel</p>
+<p><b>Sistem logu:</b> journal</p>
+</div>
+</div>
+<div class="foot"><p>Modül 1 · Linux ve Hızlı Tekrar</p><p>LPIC-1 · 102.4 Debian · 102.5 RPM/YUM</p></div>
+<aside>LPIC-1 sınavı dağıtımdan bağımsızdır ama hem Debian (102.4) hem RPM (102.5) paket yönetimini ister; bu yüzden eğitim boyunca her komutu iki aile için de göstereceğiz. Not: SUSE, SLES 16 ile varsayılan MAC çerçevesini AppArmor’dan SELinux’a taşıdı; Pardus 25 ise Debian 13 tabanlıdır.</aside>
+</section>

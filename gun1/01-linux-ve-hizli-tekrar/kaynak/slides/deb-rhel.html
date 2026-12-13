@@ -1,0 +1,20 @@
+<section id="deb-rhel">
+<div class="mark"></div>
+<p class="eyebrow">Dağıtımlar arası sözlük</p>
+<h2>Aynı iş, iki aile</h2>
+<table class="tight">
+<tr><th style="width:420px;">Görev</th><th>Debian / Ubuntu / Pardus</th><th>RHEL / Oracle Linux / Rocky</th></tr>
+<tr><td class="k">Paket kur</td><td class="m">apt install nginx</td><td class="m">dnf install nginx</td></tr>
+<tr><td class="k">Kurulu paketleri listele</td><td class="m">dpkg -l</td><td class="m">rpm -qa</td></tr>
+<tr><td class="k">Dosya hangi pakette?</td><td class="m">dpkg -S /usr/bin/ssh</td><td class="m">rpm -qf /usr/bin/ssh</td></tr>
+<tr><td class="k">Paketin dosyaları</td><td class="m">dpkg -L openssh-client</td><td class="m">rpm -ql openssh-clients</td></tr>
+<tr><td class="k">Ağ yapılandırması</td><td class="m">netplan · ifupdown</td><td class="m">nmcli · NetworkManager</td></tr>
+<tr><td class="k">Güvenlik duvarı</td><td class="m">ufw status</td><td class="m">firewall-cmd --list-all</td></tr>
+<tr><td class="k">MAC durumu</td><td class="m">aa-status</td><td class="m">getenforce · sestatus</td></tr>
+<tr><td class="k">Yönetici yetkisi ver</td><td class="m">usermod -aG sudo ali</td><td class="m">usermod -aG wheel ali</td></tr>
+<tr><td class="k">Ana sistem logu</td><td class="m">/var/log/syslog</td><td class="m">/var/log/messages</td></tr>
+</table>
+<p class="lead" style="margin-top:28px;">Her iki tarafta ortak olan: <b class="mono">systemctl</b>, <b class="mono">journalctl</b>, <b class="mono">ip</b>, <b class="mono">ss</b>.</p>
+<div class="foot"><p>Modül 1 · Linux ve Hızlı Tekrar</p><p>LPIC-1 · 102.4 · 102.5 · 110.2</p></div>
+<aside>Not: paket adları ailelere göre değişebilir (openssh-client ↔ openssh-clients, apache2 ↔ httpd). Ubuntu masaüstü ve sunucu kurulumlarında /var/log/syslog rsyslog ile oluşur; minimal kurulumlarda yalnızca journal bulunabilir. systemd sayesinde servis ve log yönetimi artık iki ailede neredeyse aynıdır.</aside>
+</section>

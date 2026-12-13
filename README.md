@@ -1,0 +1,60 @@
+# Linux Eğitimi 2026 — Orta–İleri Seviye
+
+HAVELSAN kurumsal renklerinde hazırlanan, iki günlük orta–ileri seviye Linux eğitiminin sunum dizisi. Her başlık ayrı bir sunumdur ve içerik LPIC-1 / LPIC-2 hedefleriyle eşleştirilerek ilerler.
+
+## Hedef kitle
+
+Linux’u temel düzeyde kullanmış; sunucu yönetimi, güvenlik ve otomasyon tarafında derinleşmek isteyen sistem yöneticileri, DevOps ve güvenlik ekipleri.
+
+## Program ve LPIC eşleşmesi
+
+Modül 1 hazır. Diğer modüllerdeki LPIC eşleşmeleri plandır; sunumlar hazırlandıkça netleşecek.
+
+### 1. Gün — Sistemi derinlemesine tanımak ve yönetmek
+
+| # | Modül | Konular | LPIC | Durum |
+|---|-------|---------|------|-------|
+| 1 | [Linux ve hızlı tekrar](gun1/01-linux-ve-hizli-tekrar/) | Çalışma mantığı, dağıtım aileleri, kurumsal dağıtımlar ve güvenlik, shell’e giriş, temel komutlar, seviye kontrolü | LPIC-1 101.1 · 102.4 · 102.5 · 103.1–103.3 · 105.1 · 110.1 — LPIC-2 201.1 · 212 (ön bakış) | ✅ Hazır |
+| 2 | Açılış süreçleri | Açılış zinciri, FHS, sunucu ve servisler | LPIC-1 101.2 · 101.3 · 102.2 · 104.7 — LPIC-2 202 | Planlandı |
+| 3 | Komut satırında ustalık | Pipe ve yönlendirme, `grep`/`sed`/`awk`, `find`/`xargs`, regex, `tmux` | LPIC-1 103.2 · 103.4 · 103.7 | Planlandı |
+| 4 | Kullanıcılar, gruplar ve izinler | Kullanıcı/grup yönetimi, SUID/SGID/sticky bit, ACL, `umask`, `sudoers` | LPIC-1 104.5 · 107.1 · 110.1 | Planlandı |
+| 5 | Süreç yönetimi | `ps`/`top`/`htop`, sinyaller, `nice`/`renice`, `jobs`/`bg`/`fg`, `/proc` | LPIC-1 103.5 · 103.6 — LPIC-2 200.1 | Planlandı |
+| 6 | systemd ve servis yönetimi | `systemctl`, unit dosyaları, `journalctl`, timer’lar | LPIC-1 101.3 · 107.2 · 108.2 — LPIC-2 202.1 | Planlandı |
+| 7 | Paket yönetimi | `apt`/`dnf`, depo yönetimi, sürüm sabitleme | LPIC-1 102.4 · 102.5 | Planlandı |
+
+### 2. Gün — Depolama, ağ, güvenlik ve otomasyon
+
+| # | Modül | Konular | LPIC | Durum |
+|---|-------|---------|------|-------|
+| 8 | Disk ve dosya sistemleri | `lsblk`/`blkid`/`parted`, `mkfs`, `mount` ve `/etc/fstab`, LVM, swap | LPIC-1 102.1 · 104.1–104.3 — LPIC-2 203 · 204.3 | Planlandı |
+| 9 | Ağ yönetimi | `ip`/`ss`, `dig`, netplan/nmcli, SSH anahtarları ve tünelleme, `scp`/`rsync` | LPIC-1 109.1–109.4 · 110.3 — LPIC-2 205 | Planlandı |
+| 10 | Güvenlik ve sıkılaştırma | ufw/firewalld, SSH sıkılaştırma, fail2ban, SELinux/AppArmor | LPIC-1 110.1–110.3 — LPIC-2 212 | Planlandı |
+| 11 | Bash ile otomasyon | Değişkenler, koşullar, döngüler, fonksiyonlar, `set -euo pipefail`, cron ve timer | LPIC-1 105.2 · 107.2 | Planlandı |
+| 12 | İzleme ve performans | `vmstat`/`iostat`/`free`, `df`/`du`, `lsof`, log analizi | LPIC-2 200.1 · 200.2 | Planlandı |
+| 13 | Sorun giderme senaryoları | Disk doldu, servis başlamıyor, SSH bağlanmıyor, sistem açılmıyor | LPIC-2 202.3 · 205.2 | Planlandı |
+
+## Dizin yapısı
+
+```
+gun1/
+  01-linux-ve-hizli-tekrar/
+    sunum.html   # tek dosyalık sunum (tarayıcıda açılır)
+    sunum.pdf    # yazdırma ve paylaşım için
+    kaynak/      # slayt kaynakları: deck.json, deck.css, slides/*.html
+```
+
+## Sunumu açmak
+
+- **HTML:** `sunum.html` dosyasını indirip tarayıcıda açın. `←` / `→` ile gezinin, `N` ile konuşmacı notlarını açın, `F` ile tam ekrana geçin. Yazı tipleri Google Fonts’tan yüklenir; internet yoksa sistem yazı tipine düşer.
+- **PDF:** `sunum.pdf` 16:9, slayt başına bir sayfadır. Konuşmacı notları PDF’te yer almaz.
+
+## Tasarım
+
+- Renkler HAVELSAN logosunun lacivert ve kırmızı tonlarından türetildi: lacivert `#0B1F3A`, kırmızı `#C8102E`, açık zemin `#F5F6F8`. Resmî kurumsal kimlik kılavuzundaki kodlarla güncellenebilir.
+- Yazı tipleri: Space Grotesk (başlık), Inter (metin), JetBrains Mono (kod).
+- Her slaytın alt satırında ilgili LPIC hedef numarası yer alır.
+
+## Notlar
+
+- Sürüm ve destek tarihleri Aralık 2026 itibarıyladır; sunumdan önce üretici yaşam döngüsü sayfalarından kontrol edin.
+- Seviye kontrolü sorularının ve laboratuvar görevlerinin cevapları konuşmacı notlarındadır (`sunum.html` içinde `N` tuşu).

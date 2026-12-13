@@ -1,0 +1,14 @@
+<section id="history">
+<div class="mark"></div>
+<p class="eyebrow">Vaka dersleri</p>
+<h2>Beş açık, beş ders</h2>
+<div class="col" style="gap:0;">
+<div class="q rise d1"><p class="qn" style="width:120px;">2016</p><div style="width:440px;"><h3 style="margin:0;">Dirty COW</h3><p class="mono">CVE-2016-5195 · çekirdek</p></div><p style="width:1056px;">Copy-on-write yarışıyla yerel yetki yükseltme; ~9 yıl fark edilmedi. <b>Ders:</b> çekirdek yamasını yeniden başlatma veya livepatch ile tamamla.</p></div>
+<div class="q rise d2"><p class="qn" style="width:120px;">2022</p><div style="width:440px;"><h3 style="margin:0;">Dirty Pipe</h3><p class="mono">CVE-2022-0847 · çekirdek 5.8+</p></div><p style="width:1056px;">Salt-okunur dosyaların üzerine yazma. <b>Ders:</b> konteyner, paylaşılan çekirdeğin hatasına karşı izolasyon sağlamaz.</p></div>
+<div class="q rise d3"><p class="qn" style="width:120px;">2023</p><div style="width:440px;"><h3 style="margin:0;">Looney Tunables</h3><p class="mono">CVE-2023-4911 · glibc ld.so</p></div><p style="width:1056px;">GLIBC_TUNABLES değişkeniyle SUID ikililer üzerinden yerel root. <b>Ders:</b> SUID yüzeyini küçük tut (Modül 4).</p></div>
+<div class="q rise d4"><p class="qn" style="width:120px;">2024</p><div style="width:440px;"><h3 style="margin:0;">xz-utils arka kapısı</h3><p class="mono">CVE-2024-3094 · CVSS 10</p></div><p style="width:1056px;">Güvenilen bir bakımcının eklediği tedarik zinciri saldırısı. <b>Ders:</b> kararlı sürümler etkilenmedi; üretimde test dalı olmaz.</p></div>
+<div class="q rise d5"><p class="qn" style="width:120px;">2024</p><div style="width:440px;"><h3 style="margin:0;">regreSSHion</h3><p class="mono">CVE-2024-6387 · OpenSSH</p></div><p style="width:1056px;">sshd sinyal işleyicisinde yarış; kimlik doğrulamasız root kod çalıştırma, 2006 hatasının dönüşü. <b>Ders:</b> SSH yüzeyini daralt.</p></div>
+</div>
+<div class="foot"><p>Modül 1 · Linux ve Hızlı Tekrar</p><p>LPIC-1 · 110.1 · 110.2 · LPIC-2 · 212</p></div>
+<aside>Her vaka eğitimde bir modüle bağlanıyor: Dirty COW ve Dirty Pipe çekirdek güncelleme disiplini (Modül 7), Looney Tunables SUID ve ortam değişkenleri (Modül 4), xz tedarik zinciri ve depo güvenliği (Modül 7), regreSSHion SSH sıkılaştırma (Modül 10). regreSSHion, glibc tabanlı Linux’larda OpenSSH 8.5p1–9.7p1 sürümlerini etkiledi.</aside>
+</section>

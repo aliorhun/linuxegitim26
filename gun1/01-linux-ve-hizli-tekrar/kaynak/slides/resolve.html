@@ -1,0 +1,26 @@
+<section id="resolve">
+<div class="mark"></div>
+<p class="eyebrow">Shell kavramı</p>
+<h2>Enter’a bastığınızda ne olur?</h2>
+<div class="row" style="gap:48px;">
+<div class="col" style="width:1040px;gap:0;">
+<div class="q rise d1"><p class="qn">1</p><p style="width:952px;"><b>Okuma ve ayrıştırma:</b> satır sözcüklere ve operatörlere bölünür.</p></div>
+<div class="q rise d2"><p class="qn">2</p><p style="width:952px;"><b>Genişletmeler:</b> tilde, değişken, komut ikamesi, aritmetik, glob.</p></div>
+<div class="q rise d3"><p class="qn">3</p><p style="width:952px;"><b>Yönlendirmeler:</b> &gt;, &lt;, 2&gt;, | için dosya tanımlayıcıları kurulur.</p></div>
+<div class="q rise d4"><p class="qn">4</p><p style="width:952px;"><b>Komut çözümü:</b> alias → anahtar sözcük → fonksiyon → builtin → $PATH.</p></div>
+<div class="q rise d5"><p class="qn">5</p><p style="width:952px;"><b>Çalıştırma:</b> builtin ise shell içinde; değilse fork + execve.</p></div>
+<div class="q rise d6"><p class="qn">6</p><p style="width:952px;"><b>Sonuç:</b> çıkış kodu $? içine yazılır; 0 başarı, 0 dışı hata.</p></div>
+</div>
+<div class="term rise d3" style="width:576px;">
+<p><span class="pr">$</span> type -a ls</p>
+<p><span class="pr">$</span> type cd <span class="c"># builtin</span></p>
+<p><span class="pr">$</span> command -v python3</p>
+<p><span class="pr">$</span> echo $PATH | tr : '\n'</p>
+<p><span class="pr">$</span> hash <span class="c"># önbellek</span></p>
+<p><span class="pr">$</span> \ls <span class="c"># alias’ı atla</span></p>
+<p><span class="pr">$</span> false; echo $?</p>
+</div>
+</div>
+<div class="foot"><p>Modül 1 · Linux ve Hızlı Tekrar</p><p>LPIC-1 · 103.1</p></div>
+<aside>Neden önemli: cd bir builtin’dir, çünkü ayrı bir süreç kendi ebeveyninin çalışma dizinini değiştiremez. Güvenlik notu: PATH içinde “.” veya yazılabilir bir dizinin başta olması, sahte bir “ls” ile komut kaçırmaya yol açabilir; root’un PATH’i bu yüzden sıkı tutulur (sudoers secure_path, Modül 4).</aside>
+</section>

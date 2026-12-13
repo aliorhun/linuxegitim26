@@ -1,6 +1,6 @@
 # Linux Eğitimi 2026 — Orta–İleri Seviye
 
-HAVELSAN kurumsal renklerinde hazırlanan, iki günlük orta–ileri seviye Linux eğitiminin sunum dizisi. Her başlık ayrı bir sunumdur ve içerik LPIC-1 / LPIC-2 hedefleriyle eşleştirilerek ilerler.
+İki günlük orta–ileri seviye Linux eğitiminin sunum dizisi. Her başlık ayrı bir sunumdur ve içerik LPIC-1 / LPIC-2 hedefleriyle eşleştirilerek ilerler.
 
 ## Hedef kitle
 

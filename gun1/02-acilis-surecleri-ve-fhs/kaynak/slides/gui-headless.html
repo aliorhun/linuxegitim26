@@ -1,0 +1,17 @@
+<section id="gui-headless">
+<div class="mark"></div>
+<p class="eyebrow">Arayüzlü ve arayüzsüz</p>
+<h2>Grafik arayüz bir sunucuya ne ekler?</h2>
+<table class="tight rise d1">
+<tr><th style="width:320px;"></th><th>Arayüzlü kurulum</th><th>Arayüzsüz kurulum</th></tr>
+<tr><td class="k">Varsayılan hedef</td><td class="m">graphical.target</td><td class="m">multi-user.target</td></tr>
+<tr><td class="k">Ek bileşenler</td><td>Görüntü yöneticisi (gdm, sddm), Wayland/Xorg, masaüstü, ses, Bluetooth</td><td>Yok</td></tr>
+<tr><td class="k">Kurulum profili</td><td>RHEL “Server with GUI”, Ubuntu Desktop</td><td>RHEL “Minimal Install”, Ubuntu Server</td></tr>
+<tr><td class="k">Saldırı yüzeyi</td><td>Yüzlerce ek paket: daha çok CVE, yama ve yeniden başlatma</td><td>Küçük ve denetlenebilir</td></tr>
+<tr><td class="k">Kaynak tüketimi</td><td>Sürekli çalışan grafik süreçleri bellek ve CPU kullanır</td><td>Kaynaklar iş yüküne kalır</td></tr>
+<tr><td class="k">Güvenlik skoru</td><td>CIS sunucu profili GDM ve X sunucusunun kaldırılmasını ister</td><td>Madde baştan karşılanır</td></tr>
+<tr><td class="k">Yönetim</td><td>Yerel konsol</td><td>SSH, Cockpit (web), Ansible</td></tr>
+</table>
+<div class="foot"><p>Modül 2 · Açılış Süreçleri ve FHS</p><p>LPIC-1 · 106.1 · 106.2 · 101.3</p></div>
+<aside>Metin moduna geçmek: systemctl set-default multi-user.target (bir sonraki açılıştan itibaren). Arayüzlü sunucunun meşru kullanımları vardır: simülasyon ve görselleştirme iş istasyonları, operatör konsolları, bazı ticari kurulum sihirbazları. Bu durumda bile grafik arayüzü kurup yalnızca ihtiyaç anında başlatmak (varsayılan hedef multi-user, gerektiğinde systemctl isolate graphical.target) iyi bir uzlaşmadır. Uzaktan web tabanlı yönetim için Cockpit (varsayılan port 9090) grafik masaüstü kurmadan arayüz sağlar; açılacaksa güvenlik duvarında yalnızca yönetim ağına izin verin.</aside>
+</section>

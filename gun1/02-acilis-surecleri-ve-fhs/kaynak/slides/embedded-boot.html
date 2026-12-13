@@ -1,0 +1,25 @@
+<section id="embedded-boot" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Gömülü ve sunucu · Açılış</p>
+<h2>İki açılış zinciri yan yana</h2>
+<div class="grid2" style="gap:64px;">
+<div class="col" style="gap:8px;">
+<p class="tag rise d1" style="margin-bottom:8px;">Gömülü kart (ARM SoC)</p>
+<div style="padding:14px 32px;" class="lay hw rise d1"><h3 style="width:280px;">Boot ROM</h3><p>SoC içinde, değiştirilemez</p></div>
+<div style="padding:14px 32px;background:var(--navy2);" class="lay k rise d2"><h3 style="width:280px;">SPL</h3><p>DRAM’i başlatan küçük yükleyici</p></div>
+<div style="padding:14px 32px;background:var(--navy2);" class="lay k rise d2"><h3 style="width:280px;">U-Boot</h3><p>Ortam değişkenleri, FIT imajı</p></div>
+<div style="padding:14px 32px;background:var(--navy2);" class="lay k rise d3"><h3 style="width:280px;">Çekirdek + DTB</h3><p>Donanımı device tree tarif eder</p></div>
+<div style="padding:14px 32px;" class="lay sc rise d4"><h3 style="width:280px;">init</h3><p>BusyBox init veya systemd → uygulama</p></div>
+</div>
+<div class="col" style="gap:8px;">
+<p class="tag rise d1" style="margin-bottom:8px;">Sunucu (x86_64)</p>
+<div style="padding:14px 32px;" class="lay hw rise d1"><h3 style="width:280px;">UEFI</h3><p>POST, NVRAM önyükleme girdileri</p></div>
+<div style="padding:14px 32px;background:var(--navy2);" class="lay k rise d2"><h3 style="width:280px;">shim + GRUB</h3><p>Secure Boot, menü, parametreler</p></div>
+<div style="padding:14px 32px;background:var(--navy2);" class="lay k rise d2"><h3 style="width:280px;">Çekirdek</h3><p>Donanımı ACPI ile keşfeder</p></div>
+<div style="padding:14px 32px;background:var(--navy2);" class="lay k rise d3"><h3 style="width:280px;">initramfs</h3><p>LVM, LUKS, RAID, kök bağlama</p></div>
+<div style="padding:14px 32px;" class="lay sc rise d4"><h3 style="width:280px;">systemd</h3><p>Yüzlerce unit → multi-user.target</p></div>
+</div>
+</div>
+<div class="foot"><p>Modül 2 · Açılış Süreçleri ve FHS</p><p>LPIC-1 · 101.2 · LPIC-2 · 201.1</p></div>
+<aside>Temel fark donanım keşfinde: x86 sunucuda firmware ACPI tablolarıyla donanımı çekirdeğe anlatır; ARM gömülü kartta bunu device tree (DTB) yapar. Gömülüde initramfs çoğu zaman yoktur çünkü kök aygıt ve sürücüsü sabittir; hedef birkaç saniyede açılmaktır. Sunucuda ise donanım çeşitliliği, LVM ve şifreleme initramfs’i neredeyse zorunlu kılar. ARM sunucular (ör. aarch64 bulut sunucuları) ise UEFI ve ACPI ile sunucu zincirini kullanır.</aside>
+</section>

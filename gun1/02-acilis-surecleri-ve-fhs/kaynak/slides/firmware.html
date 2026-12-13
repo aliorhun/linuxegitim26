@@ -1,0 +1,20 @@
+<section id="firmware">
+<div class="mark"></div>
+<p class="eyebrow">Açılış zinciri · 01 Firmware</p>
+<h2>Legacy BIOS ve UEFI</h2>
+<table class="tight">
+<tr><th style="width:380px;"></th><th>Legacy BIOS</th><th>UEFI</th></tr>
+<tr><td class="k">Kökeni</td><td>1980’ler; 16-bit gerçek kip</td><td>EFI’dan gelen standart; 32/64-bit</td></tr>
+<tr><td class="k">Bölüm tablosu</td><td>MBR (GPT ile ek BIOS boot bölümü gerekir)</td><td>GPT</td></tr>
+<tr><td class="k">Önyükleme kodu</td><td>Diskin ilk 446 baytı + GRUB core.img</td><td>ESP (FAT32) içindeki .efi dosyaları</td></tr>
+<tr><td class="k">Önyükleme sırası</td><td>Firmware menüsünde aygıt sırası</td><td>NVRAM girdileri — efibootmgr ile yönetilir</td></tr>
+<tr><td class="k">Güvenlik</td><td>Doğrulama yok</td><td>Secure Boot, TPM ile ölçülmüş açılış</td></tr>
+<tr><td class="k">Linux’ta anlamak</td><td class="m">/sys/firmware/efi yok</td><td class="m">/sys/firmware/efi var</td></tr>
+<tr><td class="k">Bugün</td><td>CSM ile uyumluluk; yeni platformlarda kalkıyor</td><td>Sunucu ve masaüstünde varsayılan</td></tr>
+</table>
+<div class="term rise d2" style="margin-top:28px;">
+<p><span class="pr">$</span> [ -d /sys/firmware/efi ] &amp;&amp; echo UEFI || echo BIOS   <span class="pr">#</span> efibootmgr -v</p>
+</div>
+<div class="foot"><p>Modül 2 · Açılış Süreçleri ve FHS</p><p>LPIC-1 · 101.2 · 102.1</p></div>
+<aside>Pratik sonuç: kurulum ortamı hangi kipte açıldıysa sistem o kipte kurulur. UEFI makineye CSM açıkken legacy kipte kurulum yapılırsa ESP oluşmaz ve Secure Boot kullanılamaz. Sanal makinelerde de (KVM/libvirt’te OVMF, VMware’de EFI seçeneği) firmware türü kurulumdan önce seçilmelidir. efibootmgr -v ile NVRAM’daki önyükleme girdileri ve sırası görülür.</aside>
+</section>

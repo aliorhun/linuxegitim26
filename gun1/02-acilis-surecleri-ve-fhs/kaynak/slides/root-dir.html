@@ -1,0 +1,21 @@
+<section id="root-dir" class="accent">
+<p class="eyebrow">Dosya sistemi hiyerarşisi</p>
+<h2>Kök dizin: tek ağaç, birçok disk</h2>
+<div class="grid3" style="gap:48px;">
+<div class="rise d1">
+<p class="big mono">/</p>
+<p>Ağacın başlangıcı. Her disk, bölüm ve sanal dosya sistemi bu ağacın bir dalına bağlanır. C:, D: gibi sürücü harfleri yoktur.</p>
+</div>
+<div class="rise d2">
+<p class="big mono">/root</p>
+<p>root kullanıcısının ev dizini. /home bağlanamasa bile yönetici çalışabilsin diye kök dosya sisteminde durur.</p>
+</div>
+<div class="rise d3">
+<p class="big mono">UID 0</p>
+<p>root kullanıcısı. “Kök dizin” ile “kök kullanıcı” farklı kavramlardır; ikisi de İngilizcede “root” diye anılır.</p>
+</div>
+</div>
+<p class="lead rise d4" style="margin-top:56px;font-weight:600;">Kök dosya sistemini initramfs bağlar; diğer bölümler /etc/fstab ile bu ağaca eklenir.</p>
+<div class="foot"><p>Modül 2 · Açılış Süreçleri ve FHS</p><p>LPIC-1 · 104.7 · 104.3</p></div>
+<aside>Windows’tan gelen katılımcılar için iyi bir benzetme: Linux’ta “D: sürücüsü” yerine ikinci disk örneğin /data dizinine bağlanır ve ağacın bir parçası olur. findmnt komutu ağacın hangi dalının hangi aygıttan geldiğini ağaç biçiminde gösterir. Bir sonraki slaytta bu ağacın standart dallarını (FHS 3.0) inceleyeceğiz.</aside>
+</section>

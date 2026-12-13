@@ -1,0 +1,22 @@
+<section id="grub">
+<div class="mark"></div>
+<p class="eyebrow">Açılış zinciri · 02 Önyükleyici</p>
+<h2>GRUB 2: yapılandırma elle değil, üretilerek değişir</h2>
+<div class="row rise d1" style="gap:16px;align-items:center;margin-bottom:32px;">
+<div style="background:var(--light2);padding:18px 24px;width:520px;"><p class="mono" style="color:var(--navy);font-weight:600;">/etc/default/grub + /etc/grub.d/</p></div>
+<x-shape kind="arrow-right" style="background:var(--muted);width:56px;height:32px;"></x-shape>
+<div style="background:var(--red);padding:18px 24px;width:400px;"><p class="mono" style="color:var(--light);font-weight:600;">grub2-mkconfig</p></div>
+<x-shape kind="arrow-right" style="background:var(--muted);width:56px;height:32px;"></x-shape>
+<div style="background:var(--navy);padding:18px 24px;width:520px;"><p class="mono" style="color:var(--light);font-weight:600;">grub.cfg — elle düzenlenmez</p></div>
+</div>
+<table class="tight rise d2">
+<tr><th style="width:420px;">Görev</th><th>RHEL / Oracle Linux</th><th>Debian / Ubuntu</th></tr>
+<tr><td class="k">Yapılandırmayı üret</td><td class="m">grub2-mkconfig -o /boot/grub2/grub.cfg</td><td class="m">update-grub</td></tr>
+<tr><td class="k">Kalıcı çekirdek parametresi</td><td class="m">grubby --update-kernel=ALL --args="audit=1"</td><td class="m">GRUB_CMDLINE_LINUX + update-grub</td></tr>
+<tr><td class="k">Varsayılan çekirdek</td><td class="m">grubby --set-default /boot/vmlinuz-…</td><td class="m">GRUB_DEFAULT + update-grub</td></tr>
+<tr><td class="k">Çalışan parametreler</td><td class="m" colspan="2">cat /proc/cmdline</td></tr>
+<tr><td class="k">Tek seferlik değişiklik</td><td colspan="2">Menüde <b class="mono">e</b> tuşu → satırı düzenle → <b class="mono">Ctrl+X</b> ile aç</td></tr>
+</table>
+<div class="foot"><p>Modül 2 · Açılış Süreçleri ve FHS</p><p>LPIC-1 · 102.2 · LPIC-2 · 202.2</p></div>
+<aside>RHEL ailesi çekirdek girdilerini Boot Loader Specification biçiminde /boot/loader/entries/ altında tutar; grubby bu dosyaları düzenler. Güvenlik notu: fiziksel veya konsol erişimi olan biri menüde “e” ile init=/bin/bash ekleyip root kabuğu alabilir; bu yüzden CIS ve STIG GRUB parolası ister (RHEL’de grub2-setpassword). Önyükleyiciyi yeniden kurmak: BIOS’ta grub2-install /dev/sda; UEFI’de RHEL’de shim ve grub2-efi paketlerini yeniden kurmak.</aside>
+</section>

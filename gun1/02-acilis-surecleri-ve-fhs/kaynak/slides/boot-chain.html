@@ -1,0 +1,15 @@
+<section id="boot-chain">
+<div class="mark"></div>
+<p class="eyebrow">Açılış zinciri</p>
+<h2>Güç düğmesinden giriş ekranına altı aşama</h2>
+<div class="grid3">
+<div class="card red rise d1"><p class="tag">01 · Firmware</p><h3>UEFI veya BIOS</h3><p>POST, donanımı başlatma, önyükleme aygıtını ve önyükleyiciyi bulma.</p></div>
+<div class="card rise d2"><p class="tag">02 · Önyükleyici</p><h3>shim + GRUB 2</h3><p>Menü, çekirdek seçimi, çekirdek parametreleri; çekirdeği ve initramfs’i belleğe yükler.</p></div>
+<div class="card rise d3"><p class="tag">03 · Çekirdek</p><h3>vmlinuz</h3><p>Bellek, CPU ve temel sürücüleri başlatır; initramfs’i geçici kök olarak açar.</p></div>
+<div class="card rise d4"><p class="tag">04 · initramfs</p><h3>Geçici kök dosya sistemi</h3><p>Disk sürücüsü, LVM, LUKS, RAID; asıl kök dosya sistemini bulup bağlar.</p></div>
+<div class="card blue rise d5"><p class="tag">05 · PID 1</p><h3>systemd</h3><p>fstab bağlamaları, udev, servisler; bağımlılık grafiğine göre paralel başlatma.</p></div>
+<div class="card blue rise d6"><p class="tag">06 · Hedef</p><h3>multi-user / graphical</h3><p>Giriş istemi veya grafik oturum; sistem “çalışıyor” durumuna geçer.</p></div>
+</div>
+<div class="foot"><p>Modül 2 · Açılış Süreçleri ve FHS</p><p>LPIC-1 · 101.2</p></div>
+<aside>Bu altı aşama modülün omurgası: sorun giderirken ilk soru “hangi aşamada takıldı?” olmalı. Ekranda hiçbir şey yoksa firmware; “grub rescue>” görüyorsanız önyükleyici; kernel panic çekirdek veya initramfs; “emergency mode” ise systemd aşamasıdır. Çekirdek mesajları için dmesg, tüm açılış için journalctl -b.</aside>
+</section>

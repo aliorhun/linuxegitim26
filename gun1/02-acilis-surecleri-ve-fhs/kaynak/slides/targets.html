@@ -1,0 +1,28 @@
+<section id="targets">
+<div class="mark"></div>
+<p class="eyebrow">systemd · Hedefler</p>
+<h2>Runlevel’dan target’a</h2>
+<div class="row" style="gap:48px;">
+<div style="width:1000px;" class="rise d1">
+<table class="tight">
+<tr><th style="width:150px;">Runlevel</th><th style="width:330px;">Target</th><th>Anlamı</th></tr>
+<tr><td class="m">0</td><td class="m">poweroff.target</td><td>Kapatma</td></tr>
+<tr><td class="m">1</td><td class="m">rescue.target</td><td>Tek kullanıcı, temel servisler, root parolası</td></tr>
+<tr><td class="m">2 · 3 · 4</td><td class="m">multi-user.target</td><td>Ağ ve metin konsolu — sunucu varsayılanı</td></tr>
+<tr><td class="m">5</td><td class="m">graphical.target</td><td>multi-user + görüntü yöneticisi</td></tr>
+<tr><td class="m">6</td><td class="m">reboot.target</td><td>Yeniden başlatma</td></tr>
+<tr><td class="m">—</td><td class="m">emergency.target</td><td>En az ortam: kök salt-okunur, servis yok</td></tr>
+</table>
+</div>
+<div class="term rise d2" style="width:616px;">
+<p><span class="pr">$</span> systemctl get-default</p>
+<p><span class="pr">#</span> systemctl set-default \</p>
+<p>    multi-user.target</p>
+<p><span class="pr">#</span> systemctl isolate rescue.target</p>
+<p><span class="pr">$</span> who -r <span class="c"># eski usul</span></p>
+<p><span class="pr">#</span> systemctl reboot</p>
+</div>
+</div>
+<div class="foot"><p>Modül 2 · Açılış Süreçleri ve FHS</p><p>LPIC-1 · 101.3</p></div>
+<aside>LPIC-1 101.3 hem SysV runlevel’larını hem systemd target’larını sorar; runlevel, telinit ve /etc/inittab eski sistemlerde geçerliydi. rescue ile emergency farkı: rescue yerel dosya sistemlerini bağlar ve temel servisleri başlatır; emergency neredeyse hiçbir şey başlatmaz ve kökü salt-okunur bağlar — fstab hatası gibi durumlarda devreye girer. Açılışta tek seferlik hedef seçmek için çekirdek satırına systemd.unit=rescue.target eklenir.</aside>
+</section>

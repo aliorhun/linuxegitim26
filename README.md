@@ -8,14 +8,14 @@ Linux’u temel düzeyde kullanmış; sunucu yönetimi, güvenlik ve otomasyon t
 
 ## Program ve LPIC eşleşmesi
 
-Modül 1 hazır. Diğer modüllerdeki LPIC eşleşmeleri plandır; sunumlar hazırlandıkça netleşecek.
+Modül 1 ve 2 hazır. Diğer modüllerdeki LPIC eşleşmeleri plandır; sunumlar hazırlandıkça netleşecek.
 
 ### 1. Gün — Sistemi derinlemesine tanımak ve yönetmek
 
 | # | Modül | Konular | LPIC | Durum |
 |---|-------|---------|------|-------|
 | 1 | [Linux ve hızlı tekrar](gun1/01-linux-ve-hizli-tekrar/) | Çalışma mantığı, dağıtım aileleri, kurumsal dağıtımlar ve güvenlik, shell’e giriş, temel komutlar, seviye kontrolü | LPIC-1 101.1 · 102.4 · 102.5 · 103.1–103.3 · 105.1 · 110.1 — LPIC-2 201.1 · 212 (ön bakış) | ✅ Hazır |
-| 2 | Açılış süreçleri | Açılış zinciri, FHS, sunucu ve servisler | LPIC-1 101.2 · 101.3 · 102.2 · 104.7 — LPIC-2 202 | Planlandı |
+| 2 | [Açılış süreçleri ve FHS](gun1/02-acilis-surecleri-ve-fhs/) | UEFI/legacy BIOS, MBR/GPT, Secure Boot, GRUB 2, initramfs, systemd ve servis sırası, FHS, ayrı bölümler ve güvenlik skorları (CIS/STIG), gömülü–sunucu ve arayüzlü–arayüzsüz farkları, açılış sorunları ve kurtarma | LPIC-1 101.2 · 101.3 · 102.1 · 102.2 · 104.3 · 104.7 · 106 — LPIC-2 202.1 · 202.2 · 212 | ✅ Hazır |
 | 3 | Komut satırında ustalık | Pipe ve yönlendirme, `grep`/`sed`/`awk`, `find`/`xargs`, regex, `tmux` | LPIC-1 103.2 · 103.4 · 103.7 | Planlandı |
 | 4 | Kullanıcılar, gruplar ve izinler | Kullanıcı/grup yönetimi, SUID/SGID/sticky bit, ACL, `umask`, `sudoers` | LPIC-1 104.5 · 107.1 · 110.1 | Planlandı |
 | 5 | Süreç yönetimi | `ps`/`top`/`htop`, sinyaller, `nice`/`renice`, `jobs`/`bg`/`fg`, `/proc` | LPIC-1 103.5 · 103.6 — LPIC-2 200.1 | Planlandı |
@@ -38,10 +38,14 @@ Modül 1 hazır. Diğer modüllerdeki LPIC eşleşmeleri plandır; sunumlar haz�
 ```
 pdf/
   sunum-1p1.pdf                  # Gün 1 · Modül 1 (yazdırma ve paylaşım)
+  sunum-1p2.pdf                  # Gün 1 · Modül 2
 gun1/
   01-linux-ve-hizli-tekrar/
     sunum-1p1.html               # tek dosyalık sunum (tarayıcıda açılır)
     kaynak/                      # slayt kaynakları: deck.json, deck.css, slides/*.html
+  02-acilis-surecleri-ve-fhs/
+    sunum-1p2.html
+    kaynak/
 ```
 
 Dosya adlarındaki `1p1` gün ve modül numarasıdır: `1p1` = 1. Gün, Modül 1; `1p2` = 1. Gün, Modül 2.

@@ -1,0 +1,13 @@
+<section id="fhs-matrix">
+<div class="mark"></div>
+<p class="eyebrow">Dosya sistemi hiyerarşisi · Tasarım mantığı</p>
+<h2>FHS’in iki ekseni: değişir mi, paylaşılır mı?</h2>
+<table class="rise d1">
+<tr><th style="width:280px;"></th><th>Paylaşılabilir</th><th>Paylaşılamaz (makineye özgü)</th></tr>
+<tr><td class="k" style="padding:28px 20px;">Statik</td><td style="padding:28px 20px;"><b class="mono" style="color:var(--navy);">/usr  /opt</b><br>Salt-okunur bağlanabilir; birçok makine aynı kopyayı kullanabilir.</td><td style="padding:28px 20px;"><b class="mono" style="color:var(--navy);">/etc  /boot</b><br>Bu makinenin kimliği ve açılışı; yedeği şarttır.</td></tr>
+<tr><td class="k" style="padding:28px 20px;">Değişken</td><td style="padding:28px 20px;"><b class="mono" style="color:var(--navy);">/var/mail  /var/spool/news</b><br>Paylaşılan veri; sık sık /home da ağ üzerinden bağlanır.</td><td style="padding:28px 20px;"><b class="mono" style="color:var(--navy);">/run  /var/lock</b><br>Çalışma zamanı durumu; her açılışta yeniden oluşur.</td></tr>
+</table>
+<p class="lead rise d2" style="margin-top:40px;"><b>Sonuç:</b> statik olanı salt-okunur ve kilitli tutabilir, değişken olanı kendi bölümünde büyümeye bırakabilirsiniz. Bölümleme kararlarının ve güvenlik seçeneklerinin temeli budur.</p>
+<div class="foot"><p>Modül 2 · Açılış Süreçleri ve FHS</p><p>LPIC-1 · 104.7 · 102.1</p></div>
+<aside>Bu matris FHS belgesinin kendisinde yer alır ve “neden /var ayrı?” sorusunun teorik cevabıdır. Gömülü sistemlerde aynı mantık uç noktaya taşınır: tüm statik kısım salt-okunur bir imajdır, değişken veri ayrı bir yazılabilir bölümdedir. Konteyner imajları da aynı ayrımı yapar: imaj katmanları statik, volume’lar değişkendir.</aside>
+</section>

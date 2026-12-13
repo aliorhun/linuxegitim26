@@ -1,0 +1,25 @@
+<section id="disk-layout">
+<div class="mark"></div>
+<p class="eyebrow">Açılış zinciri · Disk düzeni</p>
+<h2>MBR, GPT ve EFI sistem bölümü</h2>
+<div class="row" style="gap:48px;">
+<div class="col" style="width:800px;gap:24px;">
+<div class="card rise d1" style="padding:24px 32px;"><h3>MBR</h3><p>İlk sektörde tek tablo; en fazla 4 birincil bölüm, 2 TiB sınırı.</p></div>
+<div class="card blue rise d2" style="padding:24px 32px;"><h3>GPT</h3><p>128 bölüm, pratikte boyut sınırı yok; diskin sonunda yedek başlık ve CRC.</p></div>
+<div class="term rise d3">
+<p><span class="pr">$</span> lsblk -f</p>
+<p><span class="pr">#</span> parted -l <span class="c"># veya: fdisk -l, gdisk -l</span></p>
+<p><span class="pr">$</span> findmnt /boot/efi</p>
+</div>
+</div>
+<div class="col" style="width:816px;gap:8px;">
+<p class="tag rise d2" style="margin-bottom:8px;">Tipik UEFI sunucu diski</p>
+<div class="lay sc rise d2"><h3 style="width:200px;">sda1</h3><p>ESP · FAT32 · ~600 MiB → /boot/efi</p></div>
+<div class="lay u rise d3"><h3 style="width:200px;">sda2</h3><p>/boot · xfs veya ext4 · ~1 GiB</p></div>
+<div class="lay k rise d4"><h3 style="width:200px;">sda3</h3><p>LVM fiziksel birim → / , /var, /var/log, /home, /tmp, swap</p></div>
+<p class="rise d5" style="margin-top:16px;">ESP, önyükleyicilerin .efi dosyalarını tutar: <b class="mono">EFI/&lt;dağıtım&gt;/shimx64.efi</b>, <b class="mono">grubx64.efi</b> ve yedek yol <b class="mono">EFI/BOOT/BOOTX64.EFI</b>.</p>
+</div>
+</div>
+<div class="foot"><p>Modül 2 · Açılış Süreçleri ve FHS</p><p>LPIC-1 · 101.2 · 102.1</p></div>
+<aside>/boot ayrı tutulur çünkü önyükleyici çekirdek ve initramfs’i şifreli veya LVM üzerindeki bir kökten okumakta zorlanabilir. ESP mutlaka FAT tabanlıdır, çünkü UEFI firmware yalnızca FAT okuyabilir. Bölümleme, LVM ve dosya sistemi oluşturma 2. Gün Modül 8’de uygulamalı olarak işlenecek.</aside>
+</section>

@@ -1,0 +1,18 @@
+<section id="cis-mounts">
+<div class="mark"></div>
+<p class="eyebrow">Bölümleme ve güvenlik · Skorlar</p>
+<h2>Güvenlik taramaları bölümlere ne bakar?</h2>
+<table class="tight rise d1">
+<tr><th style="width:320px;">Bağlama noktası</th><th>Ayrı bölüm</th><th>nodev</th><th>nosuid</th><th>noexec</th><th style="width:560px;">Neden?</th></tr>
+<tr><td class="m">/tmp</td><td>Evet</td><td>Evet</td><td>Evet</td><td>Evet</td><td>Herkes yazabilir; saldırganın ilk durağı</td></tr>
+<tr><td class="m">/dev/shm</td><td>Evet</td><td>Evet</td><td>Evet</td><td>Evet</td><td>Paylaşılan bellek; aynı risk</td></tr>
+<tr><td class="m">/var/tmp</td><td>Evet</td><td>Evet</td><td>Evet</td><td>Evet</td><td>Açılışlar arasında kalıcı geçici alan</td></tr>
+<tr><td class="m">/var/log</td><td>Evet</td><td>Evet</td><td>Evet</td><td>Evet</td><td>Log taşması kökü doldurmasın</td></tr>
+<tr><td class="m">/var/log/audit</td><td>Evet</td><td>Evet</td><td>Evet</td><td>Evet</td><td>Denetim kaydı kesintisiz sürsün</td></tr>
+<tr><td class="m">/var</td><td>Evet</td><td>Evet</td><td>Evet</td><td>Hayır</td><td>Servis verisi büyür</td></tr>
+<tr><td class="m">/home</td><td>Evet</td><td>Evet</td><td>Evet</td><td>Hayır</td><td>Kullanıcı verisi sistemden ayrılır</td></tr>
+</table>
+<p class="rise d2" style="margin-top:28px;"><b class="mono">nodev</b>: aygıt dosyası yorumlanmaz · <b class="mono">nosuid</b>: SUID/SGID bitleri etkisiz · <b class="mono">noexec</b>: buradan program doğrudan çalışmaz</p>
+<div class="foot"><p>Kaynak: CIS RHEL 9 Benchmark v2.0.0, bölüm 1.1.2 · DISA STIG RHEL 9</p><p>LPIC-1 · 104.3 · 110.2 · LPIC-2 · 212</p></div>
+<aside>CIS’te ayrı bölüm maddelerinin çoğu Level 2 sunucu profilindedir (/tmp ve /dev/shm Level 1); bağlama seçenekleri ise bölüm varsa Level 1’de denetlenir. DISA STIG de RHEL 9 için /var/log/audit’in ayrı dosya sisteminde olmasını ister (RHEL-09-231030). Pratik sonuç: kurulumda tek bölüm seçilen bir sunucu, sonradan sıkılaştırılsa bile bu maddelerden puan kaybeder; düzeltmek yeniden bölümleme gerektirir. Kontrol: findmnt -no OPTIONS /tmp; tarama: oscap ile CIS profili veya lynis audit system. Uyarı: noexec /tmp bazı kurulum betiklerini bozabilir; uygulamadan önce test edin.</aside>
+</section>

@@ -1,0 +1,23 @@
+<section id="quiz">
+<div class="mark"></div>
+<p class="eyebrow">Seviye kontrolü</p>
+<h2>Kendinizi yoklayın</h2>
+<div class="col" style="gap:0;">
+<div class="q rise d1"><p class="qn">1</p><p style="width:1576px;">Bir sistemin UEFI ile açıldığını nasıl anlarsınız? ESP neden FAT32’dir ve nereye bağlanır?</p></div>
+<div class="q rise d1"><p class="qn">2</p><p style="width:1576px;">initramfs hangi sorunu çözer? Hangi durumda yeniden üretmek gerekir?</p></div>
+<div class="q rise d2"><p class="qn">3</p><p style="width:1576px;"><b class="mono">Requires=</b> ile <b class="mono">After=</b> arasındaki fark nedir?</p></div>
+<div class="q rise d2"><p class="qn">4</p><p style="width:1576px;"><b class="mono">rescue.target</b> ile <b class="mono">emergency.target</b> arasındaki fark nedir?</p></div>
+<div class="q rise d3"><p class="qn">5</p><p style="width:1576px;"><b class="mono">/var/log/audit</b> neden ayrı bölümde ve <b class="mono">noexec</b> ile bağlanır?</p></div>
+<div class="q rise d3"><p class="qn">6</p><p style="width:1576px;">fstab’daki hatalı bir satır açılışı hangi aşamada durdurur? Nasıl önlersiniz?</p></div>
+<div class="q rise d4"><p class="qn">7</p><p style="width:1576px;">Bir sunucuda grafik arayüzün güvenlik skoruna etkisi nedir?</p></div>
+</div>
+<div class="foot"><p>Modül 2 · Açılış Süreçleri ve FHS</p><p>LPIC-1 · 101.2 · 101.3 · 102.1 · 104.7 · 106</p></div>
+<aside>Cevaplar:
+1) /sys/firmware/efi dizini vardır, efibootmgr çalışır. UEFI firmware yalnızca FAT dosya sistemini okuyabildiği için ESP FAT32’dir; /boot/efi’ye bağlanır.
+2) Kök dosya sistemini okumak için gereken sürücü ve araçlar (disk denetleyicisi, LVM, LUKS, RAID) kökün içinde olduğu için çekirdek kökü tek başına bağlayamaz; initramfs bunları belleğe önceden getirir. Disk denetleyicisi/hipervizör değişince, LVM/LUKS/multipath yapısı değişince, kök aygıt değişince yeniden üretilir.
+3) Requires= bağımlılıktır (o da başlatılır, o durursa ben dururum); After= yalnızca sıradır. Requires tek başına iki unit’i paralel başlatır.
+4) rescue yerel dosya sistemlerini bağlar, temel servisleri başlatır; emergency neredeyse hiçbir şey başlatmaz ve kökü salt-okunur bağlar.
+5) Denetim kayıtları dolarsa auditd kayıt tutamaz (politikaya göre sistem durabilir) ve diğer verilerle birlikte kökü doldurmamalıdır; noexec, nodev, nosuid ile bu alandan kod çalıştırılması ve aygıt/SUID kötüye kullanımı engellenir. CIS ve STIG bunu ister.
+6) systemd aşamasında (local-fs.target); sistem emergency moda düşer. Önlem: UUID kullanmak, findmnt --verify ile doğrulamak, kritik olmayan diskler için nofail.
+7) CIS sunucu profili GDM ve X sunucusunun kaldırılmasını ister; arayüz kurulu sunucu bu maddelerden puan kaybeder, ayrıca daha fazla paket daha fazla CVE demektir.</aside>
+</section>

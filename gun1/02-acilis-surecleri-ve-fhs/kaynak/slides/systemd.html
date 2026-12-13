@@ -1,0 +1,21 @@
+<section id="systemd" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">systemd · 05 PID 1</p>
+<h2>systemd: her şey bir “unit”</h2>
+<div class="grid4">
+<div class="card rise d1"><p class="tag">.service</p><p>Daemon ve tek seferlik işler: sshd, nginx</p></div>
+<div class="card rise d1"><p class="tag">.target</p><p>Unit grupları; eski runlevel’ların yerini alır</p></div>
+<div class="card rise d2"><p class="tag">.mount</p><p>Bağlama noktaları; fstab’dan otomatik üretilir</p></div>
+<div class="card rise d2"><p class="tag">.socket</p><p>Bağlantı gelince servisi başlatan soket</p></div>
+<div class="card rise d3"><p class="tag">.timer</p><p>Zamanlanmış görev; cron’un alternatifi</p></div>
+<div class="card rise d3"><p class="tag">.path</p><p>Dosya veya dizin değişince tetiklenir</p></div>
+<div class="card rise d4"><p class="tag">.device</p><p>udev’in bildirdiği aygıtlar</p></div>
+<div class="card rise d4"><p class="tag">.slice</p><p>cgroup ile CPU ve bellek sınırları</p></div>
+</div>
+<div class="term rise d5" style="margin-top:32px;">
+<p><span class="c"># Öncelik sırası: yönetici &gt; çalışma zamanı &gt; paket</span></p>
+<p>/etc/systemd/system/   /run/systemd/system/   /usr/lib/systemd/system/</p>
+</div>
+<div class="foot"><p>Modül 2 · Açılış Süreçleri ve FHS</p><p>LPIC-1 · 101.3 · LPIC-2 · 202.1</p></div>
+<aside>systemd yalnızca init değil; journald (log), udevd (aygıt), logind (oturum), resolved, timesyncd ve networkd gibi bileşenlerden oluşan bir sistem yöneticisidir. Paketlerin getirdiği unit dosyaları /usr/lib/systemd/system altındadır; bunları değiştirmek yerine /etc/systemd/system altında geçersiz kılma (systemctl edit) yazılır, böylece paket güncellemesi değişikliği ezmez. Unit dosyası yazmayı Modül 6’da yapacağız.</aside>
+</section>

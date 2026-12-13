@@ -1,0 +1,17 @@
+<section id="embedded-fs">
+<div class="mark"></div>
+<p class="eyebrow">Gömülü ve sunucu · Dosya sistemi</p>
+<h2>Aynı FHS, farklı işletme</h2>
+<table class="tight rise d1">
+<tr><th style="width:320px;"></th><th>Gömülü sistem</th><th>Sunucu</th></tr>
+<tr><td class="k">Kök dosya sistemi</td><td>Salt-okunur imaj (squashfs, ro ext4)</td><td>Yazılabilir xfs veya ext4</td></tr>
+<tr><td class="k">Yazılabilir alan</td><td>Ayrı /data bölümü, overlayfs</td><td>/var, /home, /tmp bölümleri</td></tr>
+<tr><td class="k">Güncelleme</td><td>A/B kök bölümleri, imaj bütün halinde, geri dönüş</td><td>Paket bazında: dnf, apt</td></tr>
+<tr><td class="k">Depolama</td><td>eMMC, NAND (UBIFS), SD — yazma ömrü sınırlı</td><td>SSD/NVMe, RAID, SAN</td></tr>
+<tr><td class="k">Loglar</td><td>RAM’de (tmpfs, geçici journal) veya uzağa</td><td>/var/log, kalıcı journal, merkezi log</td></tr>
+<tr><td class="k">Bütünlük</td><td>dm-verity, imzalı imaj</td><td>Secure Boot, AIDE, IMA</td></tr>
+<tr><td class="k">Açılış hedefi</td><td>Saniyeler</td><td>Dakikalar kabul edilebilir</td></tr>
+</table>
+<div class="foot"><p>Modül 2 · Açılış Süreçleri ve FHS</p><p>LPIC-1 · 104.7 · LPIC-2 · 203</p></div>
+<aside>Gömülü sistemde FHS’in “statik/değişken” ayrımı en uç hâline taşınır: statik her şey tek bir salt-okunur imajdır, değişken her şey küçük bir yazılabilir alandadır. Flash bellek yazma ömrü sınırlı olduğu için loglar çoğu zaman RAM’de tutulur ya da ağ üzerinden gönderilir. Sunucuda aynı güvenlik hedefi (değişmeyen sistem dosyaları) bütünlük denetimi araçlarıyla (AIDE, IMA) sağlanır.</aside>
+</section>

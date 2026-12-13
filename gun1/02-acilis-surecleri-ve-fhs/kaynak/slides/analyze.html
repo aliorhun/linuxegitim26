@@ -1,0 +1,25 @@
+<section id="analyze">
+<div class="mark"></div>
+<p class="eyebrow">systemd · Açılışı ölçmek</p>
+<h2>systemd-analyze ile açılışı okumak</h2>
+<div class="row" style="gap:48px;">
+<div class="term rise d1" style="width:880px;">
+<p><span class="pr">$</span> systemd-analyze <span class="c"># firmware, loader, kernel, userspace</span></p>
+<p><span class="pr">$</span> systemd-analyze blame | head</p>
+<p><span class="pr">$</span> systemd-analyze critical-chain</p>
+<p><span class="pr">$</span> systemd-analyze plot &gt; acilis.svg</p>
+<p><span class="pr">$</span> systemd-analyze verify app.service</p>
+<p><span class="pr">$</span> systemctl list-dependencies \</p>
+<p>    multi-user.target</p>
+<p><span class="pr">$</span> systemctl list-units --type=service \</p>
+<p>    --state=running</p>
+</div>
+<div class="col" style="width:736px;gap:24px;">
+<div class="card rise d2" style="padding:24px 32px;"><h3>blame yanıltabilir</h3><p>Uzun süren bir servis açılışı geciktirmeyebilir; gerçek darboğazı critical-chain gösterir.</p></div>
+<div class="card red rise d3" style="padding:24px 32px;"><h3>Klasik yavaşlık</h3><p>NetworkManager-wait-online: ağın “online” olmasını bekleyen servisler.</p></div>
+<div class="card blue rise d4" style="padding:24px 32px;"><h3>Firmware süresi</h3><p>Fiziksel sunucuda en uzun kısım çoğu zaman POST ve RAID denetleyicisidir.</p></div>
+</div>
+</div>
+<div class="foot"><p>Modül 2 · Açılış Süreçleri ve FHS</p><p>LPIC-1 · 101.2 · 101.3</p></div>
+<aside>Canlı gösterim: systemd-analyze plot çıktısını tarayıcıda açın; paralel başlatmayı ve bekleme noktalarını görsel olarak gösterir. critical-chain çıktısındaki “@” başlangıç zamanını, “+” ise unit’in kendi süresini gösterir. Gömülü sistemlerde hedef birkaç saniyelik açılış olduğu için bu araçlar orada daha da kritiktir.</aside>
+</section>

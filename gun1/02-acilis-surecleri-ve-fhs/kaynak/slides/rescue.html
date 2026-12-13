@@ -1,0 +1,32 @@
+<section id="rescue" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Açılış sorunları · Kurtarma</p>
+<h2>Kurtarma için dört kapı ve bir chroot</h2>
+<div class="row" style="gap:48px;">
+<div class="col" style="width:820px;gap:24px;">
+<div class="rise d1">
+<table class="tight">
+<tr><th style="width:430px;">Çekirdek satırına ekle</th><th>Sonuç</th></tr>
+<tr><td class="m" style="color:var(--code);">systemd.unit=rescue.target</td><td style="color:var(--body-d);">Rescue modu; root parolası ister</td></tr>
+<tr><td class="m" style="color:var(--code);">systemd.unit=emergency.target</td><td style="color:var(--body-d);">En az ortam; kök salt-okunur</td></tr>
+<tr><td class="m" style="color:var(--code);">rd.break</td><td style="color:var(--body-d);">initramfs içinde, kök bağlanmadan önce kabuk</td></tr>
+<tr><td class="m" style="color:var(--code);">init=/bin/bash</td><td style="color:var(--body-d);">systemd yerine doğrudan kabuk</td></tr>
+</table>
+</div>
+<div class="card rise d3" style="padding:24px 32px;"><h3>Bu yüzden GRUB parolası</h3><p>Konsola erişen herkes bu kapıları kullanabilir; GRUB parolası ve fiziksel güvenlik bu riski kapatır.</p></div>
+</div>
+<div class="term rise d2" style="width:748px;">
+<p><span class="c"># Kurtarma ortamından chroot</span></p>
+<p><span class="pr">#</span> mount /dev/vg/root /mnt</p>
+<p><span class="pr">#</span> mount /dev/sda2 /mnt/boot</p>
+<p><span class="pr">#</span> mount /dev/sda1 /mnt/boot/efi</p>
+<p><span class="pr">#</span> for d in dev proc sys run; do</p>
+<p>    mount --rbind /$d /mnt/$d; done</p>
+<p><span class="pr">#</span> chroot /mnt</p>
+<p><span class="pr">#</span> dracut -f --regenerate-all</p>
+<p><span class="pr">#</span> grub2-mkconfig -o /boot/grub2/grub.cfg</p>
+</div>
+</div>
+<div class="foot"><p>Modül 2 · Açılış Süreçleri ve FHS</p><p>LPIC-1 · 101.2 · 101.3 · LPIC-2 · 202.2</p></div>
+<aside>Root parolasını sıfırlama (RHEL ailesi): menüde e → linux satırına rd.break → Ctrl+X; mount -o remount,rw /sysroot; chroot /sysroot; passwd; touch /.autorelabel (SELinux etiketlerinin yeniden yazılması için); iki kez exit. Debian/Ubuntu’da init=/bin/bash ile benzer adımlar: mount -o remount,rw /; passwd; exec /sbin/init. Chroot sonrası Debian ailesinde update-initramfs -u -k all ve update-grub kullanılır. Gösterim bir test sanal makinesinde yapılmalı.</aside>
+</section>

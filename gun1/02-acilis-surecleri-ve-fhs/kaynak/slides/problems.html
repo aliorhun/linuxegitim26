@@ -1,0 +1,15 @@
+<section id="problems">
+<div class="mark"></div>
+<p class="eyebrow">Açılış sorunları</p>
+<h2>Ekrandaki mesaj, takılan aşamayı söyler</h2>
+<div class="grid3">
+<div class="card rise d1" style="padding:24px 32px;"><p class="tag">Firmware</p><p class="mono" style="color:var(--navy);font-weight:600;">No bootable device</p><p>NVRAM girdisi silinmiş, disk görünmüyor. Firmware menüsü, efibootmgr.</p></div>
+<div class="card rise d1" style="padding:24px 32px;"><p class="tag">Önyükleyici</p><p class="mono" style="color:var(--navy);font-weight:600;">grub rescue&gt;</p><p>ESP veya /boot bozuk, UUID değişmiş. Kurtarma ortamı, chroot, GRUB’ı yeniden kur.</p></div>
+<div class="card rise d2" style="padding:24px 32px;"><p class="tag">Önyükleyici</p><p class="mono" style="color:var(--navy);font-weight:600;">Secure Boot violation</p><p>İmzasız çekirdek veya modül, eski shim. Güncelle veya MOK ile imzala.</p></div>
+<div class="card red rise d2" style="padding:24px 32px;"><p class="tag">Çekirdek</p><p class="mono" style="color:var(--navy);font-weight:600;">Kernel panic … VFS: Unable to mount root fs</p><p>initramfs eksik/eski veya yanlış root=. Menüden eski çekirdekle aç.</p></div>
+<div class="card red rise d3" style="padding:24px 32px;"><p class="tag">initramfs</p><p class="mono" style="color:var(--navy);font-weight:600;">dracut-initqueue timeout</p><p>Kök disk bulunamıyor: UUID, LVM, sürücü. blkid, lvm vgchange -ay.</p></div>
+<div class="card blue rise d3" style="padding:24px 32px;"><p class="tag">systemd</p><p class="mono" style="color:var(--navy);font-weight:600;">You are in emergency mode</p><p>fstab’da hatalı satır veya eksik disk. journalctl -xb, fstab’ı düzelt.</p></div>
+</div>
+<div class="foot"><p>Modül 2 · Açılış Süreçleri ve FHS</p><p>LPIC-1 · 101.2 · LPIC-2 · 202.2</p></div>
+<aside>Bir ek belirti: “A start job is running for dev-disk-by…uuid (1min 30s)”. systemd fstab’daki bir aygıtı bekliyor demektir; disk yoksa 90 saniye sonra emergency moda düşer. Kritik olmayan diskler için fstab’a nofail, ağ diskleri için _netdev, bekleme süresi için x-systemd.device-timeout=10s eklenir. En yaygın gerçek hayat nedeni: disk değiştirildikten sonra fstab’da eski UUID’nin kalması. Bu senaryolar 2. Gün Modül 13’te (“Sistem açılmıyor”) uygulamalı çözülecek.</aside>
+</section>

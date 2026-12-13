@@ -1,0 +1,20 @@
+<section id="layout">
+<div class="mark"></div>
+<p class="eyebrow">Bölümleme ve güvenlik · Kurulum planı</p>
+<h2>Örnek sunucu bölümleme planı</h2>
+<table class="tight rise d1">
+<tr><th style="width:360px;">Bağlama noktası</th><th style="width:300px;">Başlangıç boyutu</th><th style="width:300px;">Dosya sistemi</th><th>Seçenekler</th></tr>
+<tr><td class="m">/boot/efi</td><td>600 MiB</td><td>vfat</td><td class="m">umask=0077</td></tr>
+<tr><td class="m">/boot</td><td>1 GiB</td><td>xfs</td><td class="m">defaults</td></tr>
+<tr><td class="m">/</td><td>20 GiB · LVM</td><td>xfs</td><td class="m">defaults</td></tr>
+<tr><td class="m">/var</td><td>20 GiB · LVM</td><td>xfs</td><td class="m">nodev,nosuid</td></tr>
+<tr><td class="m">/var/log</td><td>10 GiB · LVM</td><td>xfs</td><td class="m">nodev,nosuid,noexec</td></tr>
+<tr><td class="m">/var/log/audit</td><td>5 GiB · LVM</td><td>xfs</td><td class="m">nodev,nosuid,noexec</td></tr>
+<tr><td class="m">/var/tmp</td><td>5 GiB · LVM</td><td>xfs</td><td class="m">nodev,nosuid,noexec</td></tr>
+<tr><td class="m">/tmp</td><td>5 GiB · LVM</td><td>xfs veya tmpfs</td><td class="m">nodev,nosuid,noexec</td></tr>
+<tr><td class="m">/home</td><td>10 GiB · LVM</td><td>xfs</td><td class="m">nodev,nosuid</td></tr>
+<tr><td class="m">swap</td><td>İş yüküne göre · LVM</td><td>swap</td><td class="m">—</td></tr>
+</table>
+<div class="foot"><p>Boyutlar örnektir; iş yüküne ve log saklama politikasına göre ayarlayın</p><p>LPIC-1 · 102.1 · 104.3</p></div>
+<aside>Bu plan CIS ve STIG bölümleme maddelerini kurulum anında karşılar. LVM’de grupta boş alan bırakmak, en çok büyüyen bölümleri (genellikle /var ve /var/log) sonradan lvextend -r ile büyütmeyi kolaylaştırır. Kickstart (RHEL) veya autoinstall (Ubuntu) ile bu plan tüm sunuculara aynı şekilde uygulanabilir. Kurulum sonrası skor için: oscap xccdf eval --profile cis_server_l1 (RHEL ailesinde scap-security-guide paketi) veya lynis audit system. LVM oluşturma ve genişletme Modül 8’de uygulamalı.</aside>
+</section>

@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Linux Eğitimi 1.2 - Açılış Süreçleri ve Dosya Sistemi Hiyerarşisi</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{
+  --navy:#0B1F3A;
+  --navy2:#15305A;
+  --ink:#0B1F3A;
+  --light:#F5F6F8;
+  --light2:#E8EDF4;
+  --card:#FCFCFD;
+  --red:#C8102E;
+  --red-l:#FF5C6A;
+  --blue:#1F5FAD;
+  --body:#3E4C5F;
+  --body-d:#B8C5D6;
+  --muted:#5D6B80;
+  --line:#D5DCE6;
+  --term:#0A1628;
+  --code:#E6EDF5;
+  --cmt:#8FA3BC;
+}
+
+section{padding:128px 128px 160px;background:var(--light);color:var(--ink);font-family:'Inter',Arial,sans-serif;display:flex;flex-direction:column;}
+section.dark{background:var(--navy);color:var(--light);}
+section.accent{background:var(--red);color:var(--light);}
+
+h1{font-family:'Space Grotesk',Arial,sans-serif;font-weight:700;font-size:96px;line-height:1.05;margin:0;color:var(--light);}
+h2{font-family:'Space Grotesk',Arial,sans-serif;font-weight:700;font-size:64px;line-height:1.1;margin:0 0 40px;color:var(--navy);}
+section.dark h2,section.accent h2{color:var(--light);}
+h3{font-family:'Space Grotesk',Arial,sans-serif;font-weight:700;font-size:30px;line-height:1.25;margin:0 0 12px;color:var(--navy);}
+section.dark h3,section.accent h3{color:var(--light);}
+p{margin:0;font-size:24px;line-height:1.45;color:var(--body);}
+section.dark p{color:var(--body-d);}
+section.accent p{color:var(--light);}
+
+.eyebrow{font-size:24px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--red);margin:0 0 16px;}
+section.dark .eyebrow{color:var(--red-l);}
+section.accent .eyebrow{color:var(--light);}
+.lead{font-size:30px;line-height:1.45;color:var(--body);}
+section.dark .lead{color:var(--body-d);}
+section.accent .lead{color:var(--light);}
+
+.mark{position:absolute;left:0;top:128px;width:16px;height:104px;background:var(--red);}
+section.dark .mark{background:var(--red-l);}
+
+.foot{position:absolute;left:128px;bottom:64px;width:1664px;display:flex;justify-content:space-between;align-items:center;}
+.foot p{font-size:24px;color:var(--muted);}
+section.dark .foot p{color:var(--cmt);}
+section.accent .foot p{color:var(--light);}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:32px;}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:32px;}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;}
+.row{display:flex;gap:32px;}
+.col{display:flex;flex-direction:column;gap:20px;}
+.card{background:var(--card);border-top:6px solid var(--navy);padding:32px;}
+.card.red{border-top-color:var(--red);}
+.card.blue{border-top-color:var(--blue);}
+section.dark .card{background:var(--navy2);border-top-color:var(--red-l);}
+.tag{font-family:'JetBrains Mono',monospace;font-size:24px;font-weight:600;color:var(--blue);margin:0 0 8px;}
+section.dark .tag{color:var(--red-l);}
+.chip{display:inline-block;border:2px solid var(--cmt);padding:8px 20px;border-radius:40px;}
+.chip p{font-size:24px;color:var(--code);}
+
+table{border-collapse:collapse;width:100%;}
+th{background:var(--navy);color:var(--light);font-family:'Inter',Arial,sans-serif;font-weight:600;font-size:24px;text-align:left;padding:14px 20px;}
+td{font-size:24px;line-height:1.35;color:var(--body);padding:12px 20px;border-bottom:2px solid var(--line);vertical-align:top;}
+td.m{font-family:'JetBrains Mono',monospace;color:var(--navy);font-weight:600;}
+td.k{font-weight:700;color:var(--navy);}
+
+.term{background:var(--term);padding:28px 36px;border-radius:12px;border-left:6px solid var(--red);}
+.term p{font-family:'JetBrains Mono',monospace;font-size:24px;line-height:1.55;color:var(--code);}
+section.dark .term p,section.accent .term p{color:var(--code);}
+.term .c{color:var(--cmt);}
+.term .pr{color:var(--red-l);}
+.mono{font-family:'JetBrains Mono',monospace;}
+
+.big{font-family:'Space Grotesk',Arial,sans-serif;font-weight:700;font-size:96px;line-height:1;margin:0 0 12px;color:var(--light);}
+.bigd{font-family:'Space Grotesk',Arial,sans-serif;font-weight:700;font-size:96px;line-height:1;margin:0 0 12px;color:var(--red);}
+
+.lay{display:flex;align-items:center;gap:40px;padding:18px 32px;}
+.lay h3{width:400px;margin:0;}
+.lay.u{background:var(--light2);}
+.lay.sc{background:var(--red);padding:12px 32px;}
+.lay.sc h3,.lay.sc p{color:var(--light);}
+.lay.k{background:var(--navy);}
+.lay.k h3{color:var(--light);}
+.lay.k p{color:var(--body-d);}
+.lay.hw{background:var(--term);}
+.lay.hw h3{color:var(--light);}
+.lay.hw p{color:var(--body-d);}
+
+.q{display:flex;gap:24px;align-items:flex-start;padding:16px 0;border-bottom:2px solid var(--line);}
+.qn{font-family:'Space Grotesk',Arial,sans-serif;font-weight:700;font-size:40px;line-height:1;color:var(--red);width:64px;}
+
+@keyframes rise{from{opacity:0;transform:translateY(24px);}to{opacity:1;transform:none;}}
+.rise{animation:rise 0.5s ease-out both;}
+.d1{animation-delay:0.1s;}
+.d2{animation-delay:0.2s;}
+.d3{animation-delay:0.3s;}
+.d4{animation-delay:0.4s;}
+.d5{animation-delay:0.5s;}
+.d6{animation-delay:0.6s;}
+
+table.tight td{padding:9px 20px;}
+table.tight th{padding:12px 20px;}
+
+
+html,body{margin:0;height:100%;background:#05101F;overflow:hidden;}
+.stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center center;}
+.stage section{position:absolute;inset:0;width:1920px;height:1080px;box-sizing:border-box;overflow:hidden;display:none !important;}
+.stage section.active{display:flex !important;}
+.stage section aside{display:none;}
+x-shape{display:block;flex:none;}
+x-shape[kind="arrow-right"]{clip-path:polygon(0 30%,62% 30%,62% 0,100% 50%,62% 100%,62% 70%,0 70%);}
+.ui{position:fixed;right:16px;bottom:12px;font:14px Inter,Arial,sans-serif;color:#8FA3BC;z-index:10;user-select:none;}
+.notes{position:fixed;left:0;right:0;bottom:0;max-height:38%;overflow:auto;background:rgba(10,22,40,.96);color:#E6EDF5;
+  font:18px/1.5 Inter,Arial,sans-serif;padding:20px 28px;white-space:pre-line;display:none;z-index:9;border-top:3px solid #C8102E;}
+.notes.on{display:block;}
+@page{size:1920px 1080px;margin:0;}
+@media print{
+  html,body{overflow:visible;height:auto;background:none;}
+  .stage{position:static;transform:none !important;width:auto;height:auto;}
+  .stage section{position:relative;display:flex !important;page-break-after:always;break-after:page;}
+  .ui,.notes{display:none !important;}
+  *{animation:none !important;}
+}
+
+</style>
+</head>
+<body>
+<div class="stage">
+<section id="cover" class="dark" style="justify-content:center;">
+<div class="mark" style="top:300px;height:360px;"></div>
+<p class="eyebrow rise">Orta–İleri Seviye Linux Eğitimi · 1. Gün · Modül 2</p>
+<h1 class="rise d1">Açılış Süreçleri ve Dosya Sistemi Hiyerarşisi</h1>
+<p class="lead rise d2" style="margin-top:32px;width:1400px;">UEFI ve legacy BIOS, GRUB, initramfs, systemd ve servis sırası; FHS, ayrı bölümlerin güvenlik anlamı, gömülü–sunucu ve arayüzlü–arayüzsüz farkları, açılış sorunları</p>
+<div class="row rise d3" style="margin-top:64px;gap:20px;">
+<div class="chip"><p>LPIC-1 · 101.2 · 101.3 · 102.1 · 102.2 · 104.7 · 106</p></div>
+<div class="chip"><p>LPIC-2 · 202 · 212 ön bakış</p></div>
+</div>
+<div class="foot"><p>Linux Eğitimi · Gün 1: Sistemi Derinlemesine Tanımak ve Yönetmek</p><p>Modül 2 / 7</p></div>
+<aside>Modül 1’de “Enter’a bastığınızda ne olur?” sorusunu cevapladık. Bu modülün sorusu: “Güç düğmesine bastığınızda ne olur ve sistem açıldığında dosyalar neden bu dizinlerde durur?” Modülün sonunda katılımcılar açılmayan bir sistemin hangi aşamada takıldığını belirleyebilmeli.</aside>
+</section>
+
+<section id="lpic">
+<div class="mark"></div>
+<p class="eyebrow">Sertifikasyon eşleşmesi</p>
+<h2>Bu modülün LPIC karşılıkları</h2>
+<table class="tight">
+<tr><th>Bu modülde</th><th>LPIC hedefi</th><th>Derinlik</th></tr>
+<tr><td class="k">Açılış zinciri, BIOS/UEFI, açılış mesajları</td><td class="m">LPIC-1 101.2</td><td>Derin</td></tr>
+<tr><td class="k">Disk düzeni: MBR/GPT, ESP, bölümleme planı</td><td class="m">LPIC-1 102.1</td><td>Derin — Modül 8’de uygulama</td></tr>
+<tr><td class="k">GRUB 2, çekirdek parametreleri, initramfs</td><td class="m">LPIC-1 102.2 · LPIC-2 202.2</td><td>Derin</td></tr>
+<tr><td class="k">systemd, hedefler, servislerin açılış sırası</td><td class="m">LPIC-1 101.3 · LPIC-2 202.1</td><td>Derin — Modül 6’da unit yazımı</td></tr>
+<tr><td class="k">Kök dizin, FHS, sistem dosyaları</td><td class="m">LPIC-1 104.7</td><td>Derin</td></tr>
+<tr><td class="k">Bağlama seçenekleri ve güvenlik skorları</td><td class="m">LPIC-1 104.3 · 110.2 · LPIC-2 212</td><td>Farkındalık — Modül 10’da derin</td></tr>
+<tr><td class="k">Arayüzlü ve arayüzsüz kurulum</td><td class="m">LPIC-1 106.1 · 106.2</td><td>Giriş</td></tr>
+<tr><td class="k">Açılış sorunları ve kurtarma</td><td class="m">LPIC-2 202.2</td><td>Uygulamalı — Modül 13’te senaryo</td></tr>
+</table>
+<div class="foot"><p>Modül 2 · Açılış Süreçleri ve FHS</p><p>LPIC-1: 101 ve 102 sınavları · LPIC-2: 201 ve 202</p></div>
+<aside>101.2 (Boot the system) ve 101.3 (runlevel/boot target değiştirme) LPIC-1 101 sınavının en sık sorulan konularındandır. 102.2 önyükleyici kurulumunu, 104.7 ise FHS’i ve dosya bulma araçlarını kapsar. LPIC-2 202 sınav konusu sistem başlangıcının özelleştirilmesi ve kurtarmayı ister.</aside>
+</section>
+
+<section id="boot-chain">
+<div class="mark"></div>
+<p class="eyebrow">Açılış zinciri</p>
+<h2>Güç düğmesinden giriş ekranına altı aşama</h2>
+<div class="grid3">
+<div class="card red rise d1"><p class="tag">01 · Firmware</p><h3>UEFI veya BIOS</h3><p>POST, donanımı başlatma, önyükleme aygıtını ve önyükleyiciyi bulma.</p></div>
+<div class="card rise d2"><p class="tag">02 · Önyükleyici</p><h3>shim + GRUB 2</h3><p>Menü, çekirdek seçimi, çekirdek parametreleri; çekirdeği ve initramfs’i belleğe yükler.</p></div>
+<div class="card rise d3"><p class="tag">03 · Çekirdek</p><h3>vmlinuz</h3><p>Bellek, CPU ve temel sürücüleri başlatır; initramfs’i geçici kök olarak açar.</p></div>
+<div class="card rise d4"><p class="tag">04 · initramfs</p><h3>Geçici kök dosya sistemi</h3><p>Disk sürücüsü, LVM, LUKS, RAID; asıl kök dosya sistemini bulup bağlar.</p></div>
+<div class="card blue rise d5"><p class="tag">05 · PID 1</p><h3>systemd</h3><p>fstab bağlamaları, udev, servisler; bağımlılık grafiğine göre paralel başlatma.</p></div>
+<div class="card blue rise d6"><p class="tag">06 · Hedef</p><h3>multi-user / graphical</h3><p>Giriş istemi veya grafik oturum; sistem “çalışıyor” durumuna geçer.</p></div>
+</div>
+<div class="foot"><p>Modül 2 · Açılış Süreçleri ve FHS</p><p>LPIC-1 · 101.2</p></div>
+<aside>Bu altı aşama modülün omurgası: sorun giderirken ilk soru “hangi aşamada takıldı?” olmalı. Ekranda hiçbir şey yoksa firmware; “grub rescue>” görüyorsanız önyükleyici; kernel panic çekirdek veya initramfs; “emergency mode” ise systemd aşamasıdır. Çekirdek mesajları için dmesg, tüm açılış için journalctl -b.</aside>
+</section>
+
+<section id="firmware">
+<div class="mark"></div>
+<p class="eyebrow">Açılış zinciri · 01 Firmware</p>
+<h2>Legacy BIOS ve UEFI</h2>
+<table class="tight">
+<tr><th style="width:380px;"></th><th>Legacy BIOS</th><th>UEFI</th></tr>
+<tr><td class="k">Kökeni</td><td>1980’ler; 16-bit gerçek kip</td><td>EFI’dan gelen standart; 32/64-bit</td></tr>
+<tr><td class="k">Bölüm tablosu</td><td>MBR (GPT ile ek BIOS boot bölümü gerekir)</td><td>GPT</td></tr>
+<tr><td class="k">Önyükleme kodu</td><td>Diskin ilk 446 baytı + GRUB core.img</td><td>ESP (FAT32) içindeki .efi dosyaları</td></tr>
+<tr><td class="k">Önyükleme sırası</td><td>Firmware menüsünde aygıt sırası</td><td>NVRAM girdileri — efibootmgr ile yönetilir</td></tr>
+<tr><td class="k">Güvenlik</td><td>Doğrulama yok</td><td>Secure Boot, TPM ile ölçülmüş açılış</td></tr>
+<tr><td class="k">Linux’ta anlamak</td><td class="m">/sys/firmware/efi yok</td><td class="m">/sys/firmware/efi var</td></tr>
+<tr><td class="k">Bugün</td><td>CSM ile uyumluluk; yeni platformlarda kalkıyor</td><td>Sunucu ve masaüstünde varsayılan</td></tr>
+</table>
+<div class="term rise d2" style="margin-top:28px;">
+<p><span class="pr">$</span> [ -d /sys/firmware/efi ] &amp;&amp; echo UEFI || echo BIOS   <span class="pr">#</span> efibootmgr -v</p>
+</div>
+<div class="foot"><p>Modül 2 · Açılış Süreçleri ve FHS</p><p>LPIC-1 · 101.2 · 102.1</p></div>
+<aside>Pratik sonuç: kurulum ortamı hangi kipte açıldıysa sistem o kipte kurulur. UEFI makineye CSM açıkken legacy kipte kurulum yapılırsa ESP oluşmaz ve Secure Boot kullanılamaz. Sanal makinelerde de (KVM/libvirt’te OVMF, VMware’de EFI seçeneği) firmware türü kurulumdan önce seçilmelidir. efibootmgr -v ile NVRAM’daki önyükleme girdileri ve sırası görülür.</aside>
+</section>
+
+<section id="disk-layout">
+<div class="mark"></div>
+<p class="eyebrow">Açılış zinciri · Disk düzeni</p>
+<h2>MBR, GPT ve EFI sistem bölümü</h2>
+<div class="row" style="gap:48px;">
+<div class="col" style="width:800px;gap:24px;">
+<div class="card rise d1" style="padding:24px 32px;"><h3>MBR</h3><p>İlk sektörde tek tablo; en fazla 4 birincil bölüm, 2 TiB sınırı.</p></div>
+<div class="card blue rise d2" style="padding:24px 32px;"><h3>GPT</h3><p>128 bölüm, pratikte boyut sınırı yok; diskin sonunda yedek başlık ve CRC.</p></div>
+<div class="term rise d3">
+<p><span class="pr">$</span> lsblk -f</p>
+<p><span class="pr">#</span> parted -l <span class="c"># veya: fdisk -l, gdisk -l</span></p>
+<p><span class="pr">$</span> findmnt /boot/efi</p>
+</div>
+</div>
+<div class="col" style="width:816px;gap:8px;">
+<p class="tag rise d2" style="margin-bottom:8px;">Tipik UEFI sunucu diski</p>
+<div class="lay sc rise d2"><h3 style="width:200px;">sda1</h3><p>ESP · FAT32 · ~600 MiB → /boot/efi</p></div>
+<div class="lay u rise d3"><h3 style="width:200px;">sda2</h3><p>/boot · xfs veya ext4 · ~1 GiB</p></div>
+<div class="lay k rise d4"><h3 style="width:200px;">sda3</h3><p>LVM fiziksel birim → / , /var, /var/log, /home, /tmp, swap</p></div>
+<p class="rise d5" style="margin-top:16px;">ESP, önyükleyicilerin .efi dosyalarını tutar: <b class="mono">EFI/&lt;dağıtım&gt;/shimx64.efi</b>, <b class="mono">grubx64.efi</b> ve yedek yol <b class="mono">EFI/BOOT/BOOTX64.EFI</b>.</p>
+</div>
+</div>
+<div class="foot"><p>Modül 2 · Açılış Süreçleri ve FHS</p><p>LPIC-1 · 101.2 · 102.1</p></div>
+<aside>/boot ayrı tutulur çünkü önyükleyici çekirdek ve initramfs’i şifreli veya LVM üzerindeki bir kökten okumakta zorlanabilir. ESP mutlaka FAT tabanlıdır, çünkü UEFI firmware yalnızca FAT okuyabilir. Bölümleme, LVM ve dosya sistemi oluşturma 2. Gün Modül 8’de uygulamalı olarak işlenecek.</aside>
+</section>
+
+<section id="secure-boot" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Açılış zinciri · Güven zinciri</p>
+<h2>Secure Boot: her halka bir sonrakini doğrular</h2>
+<div class="row" style="gap:48px;">
+<div class="col" style="width:880px;gap:8px;">
+<div class="lay hw rise d1" style="border:2px solid var(--navy2);"><h3 style="width:240px;">UEFI db</h3><p>Firmware’e gömülü güvenilir sertifikalar</p></div>
+<div class="lay sc rise d2"><h3 style="width:240px;">shim</h3><p>Microsoft UEFI CA ile imzalı ilk aşama</p></div>
+<div class="lay k rise d3" style="background:var(--navy2);"><h3 style="width:240px;">GRUB 2</h3><p>Dağıtımın anahtarıyla imzalı</p></div>
+<div class="lay k rise d4" style="background:var(--navy2);"><h3 style="width:240px;">Çekirdek</h3><p>Dağıtımın anahtarıyla imzalı</p></div>
+<div class="lay k rise d5" style="background:var(--navy2);"><h3 style="width:240px;">Modüller</h3><p>İmzasız modül yüklenmez; kernel lockdown</p></div>
+</div>
+<div class="col" style="width:736px;gap:24px;">
+<div class="card rise d3" style="padding:24px 32px;"><h3>2026’nın gündemi</h3><p>Shim’i imzalayan Microsoft UEFI CA 2011, 27 Haziran 2026’da sona erdi; yerini 2038’e kadar geçerli UEFI CA 2023 aldı. Kurulu sistemler açılmaya devam eder; yeni shim’ler çift imzalı. Shim’i ve firmware db’yi güncel tutun.</p></div>
+<div class="term rise d4">
+<p><span class="pr">$</span> mokutil --sb-state</p>
+<p><span class="pr">#</span> fwupdmgr get-updates <span class="c"># db/KEK</span></p>
+</div>
+</div>
+</div>
+<div class="foot"><p>Modül 2 · Açılış Süreçleri ve FHS</p><p>LPIC-1 · 101.2 · LPIC-2 · 212</p></div>
+<aside>Kendi derlediğiniz bir çekirdek modülü (ör. üçüncü taraf sürücü) Secure Boot açıkken yüklenmez; MOK (Machine Owner Key) ile kendi anahtarınızı kaydedip modülü imzalamanız gerekir (mokutil --import). Sertifika değişimi: Red Hat, Debian, Ubuntu ve AlmaLinux 2011 ve 2023 sertifikalarıyla çift imzalı shim yayımladı. Firmware db güncellemesi TPM ölçümlerini değiştirir; TPM’e bağlı disk şifrelemesi kurtarma anahtarı isteyebilir — bakım penceresinde planlayın.</aside>
+</section>
+
+<section id="grub">
+<div class="mark"></div>
+<p class="eyebrow">Açılış zinciri · 02 Önyükleyici</p>
+<h2>GRUB 2: yapılandırma elle değil, üretilerek değişir</h2>
+<div class="row rise d1" style="gap:16px;align-items:center;margin-bottom:32px;">
+<div style="background:var(--light2);padding:18px 24px;width:520px;"><p class="mono" style="color:var(--navy);font-weight:600;">/etc/default/grub + /etc/grub.d/</p></div>
+<x-shape kind="arrow-right" style="background:var(--muted);width:56px;height:32px;"></x-shape>
+<div style="background:var(--red);padding:18px 24px;width:400px;"><p class="mono" style="color:var(--light);font-weight:600;">grub2-mkconfig</p></div>
+<x-shape kind="arrow-right" style="background:var(--muted);width:56px;height:32px;"></x-shape>
+<div style="background:var(--navy);padding:18px 24px;width:520px;"><p class="mono" style="color:var(--light);font-weight:600;">grub.cfg — elle düzenlenmez</p></div>
+</div>
+<table class="tight rise d2">
+<tr><th style="width:420px;">Görev</th><th>RHEL / Oracle Linux</th><th>Debian / Ubuntu</th></tr>
+<tr><td class="k">Yapılandırmayı üret</td><td class="m">grub2-mkconfig -o /boot/grub2/grub.cfg</td><td class="m">update-grub</td></tr>
+<tr><td class="k">Kalıcı çekirdek parametresi</td><td class="m">grubby --update-kernel=ALL --args="audit=1"</td><td class="m">GRUB_CMDLINE_LINUX + update-grub</td></tr>
+<tr><td class="k">Varsayılan çekirdek</td><td class="m">grubby --set-default /boot/vmlinuz-…</td><td class="m">GRUB_DEFAULT + update-grub</td></tr>
+<tr><td class="k">Çalışan parametreler</td><td class="m" colspan="2">cat /proc/cmdline</td></tr>
+<tr><td class="k">Tek seferlik değişiklik</td><td colspan="2">Menüde <b class="mono">e</b> tuşu → satırı düzenle → <b class="mono">Ctrl+X</b> ile aç</td></tr>
+</table>
+<div class="foot"><p>Modül 2 · Açılış Süreçleri ve FHS</p><p>LPIC-1 · 102.2 · LPIC-2 · 202.2</p></div>
+<aside>RHEL ailesi çekirdek girdilerini Boot Loader Specification biçiminde /boot/loader/entries/ altında tutar; grubby bu dosyaları düzenler. Güvenlik notu: fiziksel veya konsol erişimi olan biri menüde “e” ile init=/bin/bash ekleyip root kabuğu alabilir; bu yüzden CIS ve STIG GRUB parolası ister (RHEL’de grub2-setpassword). Önyükleyiciyi yeniden kurmak: BIOS’ta grub2-install /dev/sda; UEFI’de RHEL’de shim ve grub2-efi paketlerini yeniden kurmak.</aside>
+</section>
+
+<section id="initramfs">
+<div class="mark"></div>
+<p class="eyebrow">Açılış zinciri · 04 initramfs</p>
+<h2>initramfs: kök dosya sistemine giden köprü</h2>
+<div class="row" style="gap:48px;">
+<div class="col" style="width:680px;gap:24px;">
+<div class="card red rise d1" style="padding:24px 32px;"><h3>Neden var?</h3><p>Kökü okumak için gereken sürücü kökün içindedir. initramfs bu döngüyü kırar: disk, LVM, LUKS, RAID ve ağ sürücüleri belleğe önceden yüklenir.</p></div>
+<div class="card rise d2" style="padding:24px 32px;"><h3>Ne zaman yeniden üretilir?</h3><p>Disk denetleyicisi veya hipervizör değiştiğinde (ör. VMware’den KVM’e taşıma), LVM/LUKS/multipath değiştiğinde, kök aygıt değiştiğinde.</p></div>
+</div>
+<div style="width:936px;" class="rise d2">
+<table class="tight">
+<tr><th style="width:300px;"></th><th>dracut</th><th>initramfs-tools</th></tr>
+<tr><td class="k">Kim kullanır?</td><td>RHEL ailesi, SUSE, Ubuntu masaüstü (25.10+)</td><td>Debian, Pardus, eski Ubuntu kurulumları</td></tr>
+<tr><td class="k">Yeniden üret</td><td class="m">dracut -f</td><td class="m">update-initramfs -u</td></tr>
+<tr><td class="k">İçeriği listele</td><td class="m">lsinitrd</td><td class="m">lsinitramfs &lt;dosya&gt;</td></tr>
+<tr><td class="k">Dosya adı</td><td class="m">initramfs-&lt;sürüm&gt;.img</td><td class="m">initrd.img-&lt;sürüm&gt;</td></tr>
+<tr><td class="k">Hata ayıklama kabuğu</td><td class="m">rd.break</td><td class="m">break=premount</td></tr>
+</table>
+</div>
+</div>
+<div class="foot"><p>Modül 2 · Açılış Süreçleri ve FHS</p><p>LPIC-1 · 101.2 · LPIC-2 · 201.2 · 202.2</p></div>
+<aside>Sahada en sık görülen senaryo: bir sanal makine başka bir hipervizöre taşınır, yeni sanal disk denetleyicisinin (ör. virtio) sürücüsü initramfs’te olmadığı için açılış “dracut-initqueue timeout” ve emergency kabuğuyla durur. Çözüm: eski ortamda dracut -f --add-drivers ile sürücüyü ekleyip taşımak veya kurtarma ortamında chroot ile yeniden üretmek. Ubuntu, masaüstünde 25.10 ile dracut’a geçti; sunucu kurulumlarında hangi aracın kullanıldığını dpkg -l dracut initramfs-tools ile kontrol edin.</aside>
+</section>
+
+<section id="systemd" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">systemd · 05 PID 1</p>
+<h2>systemd: her şey bir “unit”</h2>
+<div class="grid4">
+<div class="card rise d1"><p class="tag">.service</p><p>Daemon ve tek seferlik işler: sshd, nginx</p></div>
+<div class="card rise d1"><p class="tag">.target</p><p>Unit grupları; eski runlevel’ların yerini alır</p></div>
+<div class="card rise d2"><p class="tag">.mount</p><p>Bağlama noktaları; fstab’dan otomatik üretilir</p></div>
+<div class="card rise d2"><p class="tag">.socket</p><p>Bağlantı gelince servisi başlatan soket</p></div>
+<div class="card rise d3"><p class="tag">.timer</p><p>Zamanlanmış görev; cron’un alternatifi</p></div>
+<div class="card rise d3"><p class="tag">.path</p><p>Dosya veya dizin değişince tetiklenir</p></div>
+<div class="card rise d4"><p class="tag">.device</p><p>udev’in bildirdiği aygıtlar</p></div>
+<div class="card rise d4"><p class="tag">.slice</p><p>cgroup ile CPU ve bellek sınırları</p></div>
+</div>
+<div class="term rise d5" style="margin-top:32px;">
+<p><span class="c"># Öncelik sırası: yönetici &gt; çalışma zamanı &gt; paket</span></p>
+<p>/etc/systemd/system/   /run/systemd/system/   /usr/lib/systemd/system/</p>
+</div>
+<div class="foot"><p>Modül 2 · Açılış Süreçleri ve FHS</p><p>LPIC-1 · 101.3 · LPIC-2 · 202.1</p></div>
+<aside>systemd yalnızca init değil; journald (log), udevd (aygıt), logind (oturum), resolved, timesyncd ve networkd gibi bileşenlerden oluşan bir sistem yöneticisidir. Paketlerin getirdiği unit dosyaları /usr/lib/systemd/system altındadır; bunları değiştirmek yerine /etc/systemd/system altında geçersiz kılma (systemctl edit) yazılır, böylece paket güncellemesi değişikliği ezmez. Unit dosyası yazmayı Modül 6’da yapacağız.</aside>
+</section>
+
+<section id="targets">
+<div class="mark"></div>
+<p class="eyebrow">systemd · Hedefler</p>
+<h2>Runlevel’dan target’a</h2>
+<div class="row" style="gap:48px;">
+<div style="width:1000px;" class="rise d1">
+<table class="tight">
+<tr><th style="width:150px;">Runlevel</th><th style="width:330px;">Target</th><th>Anlamı</th></tr>
+<tr><td class="m">0</td><td class="m">poweroff.target</td><td>Kapatma</td></tr>
+<tr><td class="m">1</td><td class="m">rescue.target</td><td>Tek kullanıcı, temel servisler, root parolası</td></tr>
+<tr><td class="m">2 · 3 · 4</td><td class="m">multi-user.target</td><td>Ağ ve metin konsolu — sunucu varsayılanı</td></tr>
+<tr><td class="m">5</td><td class="m">graphical.target</td><td>multi-user + görüntü yöneticisi</td></tr>
+<tr><td class="m">6</td><td class="m">reboot.target</td><td>Yeniden başlatma</td></tr>
+<tr><td class="m">—</td><td class="m">emergency.target</td><td>En az ortam: kök salt-okunur, servis yok</td></tr>
+</table>
+</div>
+<div class="term rise d2" style="width:616px;">
+<p><span class="pr">$</span> systemctl get-default</p>
+<p><span class="pr">#</span> systemctl set-default \</p>
+<p>    multi-user.target</p>
+<p><span class="pr">#</span> systemctl isolate rescue.target</p>
+<p><span class="pr">$</span> who -r <span class="c"># eski usul</span></p>
+<p><span class="pr">#</span> systemctl reboot</p>
+</div>
+</div>
+<div class="foot"><p>Modül 2 · Açılış Süreçleri ve FHS</p><p>LPIC-1 · 101.3</p></div>
+<aside>LPIC-1 101.3 hem SysV runlevel’larını hem systemd target’larını sorar; runlevel, telinit ve /etc/inittab eski sistemlerde geçerliydi. rescue ile emergency farkı: rescue yerel dosya sistemlerini bağlar ve temel servisleri başlatır; emergency neredeyse hiçbir şey başlatmaz ve kökü salt-okunur bağlar — fstab hatası gibi durumlarda devreye girer. Açılışta tek seferlik hedef seçmek için çekirdek satırına systemd.unit=rescue.target eklenir.</aside>
+</section>
+
+<section id="boot-order">
+<div class="mark"></div>
+<p class="eyebrow">systemd · Servislerin açılış sırası</p>
+<h2>Açılış: sıra değil, bağımlılık grafiği</h2>
+<div class="row" style="gap:48px;">
+<div class="col" style="width:1136px;gap:6px;">
+<div style="padding:14px 32px;" class="lay u rise d1"><h3 class="mono" style="width:380px;font-size:24px;">erken aşama</h3><p>systemd-journald, systemd-udevd, cryptsetup, fsck</p></div>
+<div style="padding:14px 32px;" class="lay u rise d1"><h3 class="mono" style="width:380px;font-size:24px;">local-fs.target</h3><p>fstab’daki bağlamalar (.mount) ve swap.target</p></div>
+<div style="padding:14px 32px;" class="lay k rise d2"><h3 class="mono" style="width:380px;font-size:24px;">sysinit.target</h3><p>Temel sistem hazır: saat, sysctl, SELinux etiketi</p></div>
+<div style="padding:14px 32px;" class="lay u rise d3"><h3 class="mono" style="width:380px;font-size:24px;">sockets · timers · paths</h3><p>Soket, zamanlayıcı ve yol tetikleyicileri</p></div>
+<div style="padding:14px 32px;" class="lay k rise d3"><h3 class="mono" style="width:380px;font-size:24px;">basic.target</h3><p>Servisler artık başlayabilir</p></div>
+<div style="padding:14px 32px;" class="lay u rise d4"><h3 class="mono" style="width:380px;font-size:24px;">network(-online).target</h3><p>Ağ arayüzleri; “online” bağlantıyı bekler</p></div>
+<div style="padding:14px 32px;" class="lay sc rise d5"><h3 class="mono" style="width:380px;font-size:24px;">multi-user.target</h3><p>sshd, crond, auditd, chronyd, uygulamalar</p></div>
+<div style="padding:14px 32px;" class="lay k rise d6"><h3 class="mono" style="width:380px;font-size:24px;">graphical.target</h3><p>display-manager (gdm, sddm…)</p></div>
+</div>
+<div class="col" style="width:480px;gap:24px;">
+<div class="card red rise d3" style="padding:24px 32px;"><h3>Paralel başlatma</h3><p>Aynı seviyedeki unit’ler aynı anda başlar; sıra yalnızca After/Before ile belirlenir.</p></div>
+<div class="card rise d4" style="padding:24px 32px;"><h3>Kaynak</h3><p class="mono">man bootup</p></div>
+</div>
+</div>
+<div class="foot"><p>Modül 2 · Açılış Süreçleri ve FHS</p><p>LPIC-1 · 101.3 · LPIC-2 · 202.1</p></div>
+<aside>Bu akış man 7 bootup sayfasındaki diyagramın sadeleştirilmiş hâlidir. Önemli: network.target “ağ yığını hazır” demektir, bağlantı kurulduğu anlamına gelmez; uzak bir veritabanına bağlanması gereken servis network-online.target’ı beklemelidir. Sistemin bu grafiği nasıl kurduğunu görmek için: systemctl list-dependencies multi-user.target.</aside>
+</section>
+
+<section id="deps">
+<div class="mark"></div>
+<p class="eyebrow">systemd · Bağımlılık ve sıra</p>
+<h2>“İste” ve “sırala” ayrı şeylerdir</h2>
+<div class="row" style="gap:48px;">
+<div style="width:1000px;" class="rise d1">
+<table class="tight">
+<tr><th style="width:280px;">Yönerge</th><th>Anlamı</th></tr>
+<tr><td class="m">Wants=</td><td>Zayıf bağımlılık: onu da başlat; başarısız olsa da devam et</td></tr>
+<tr><td class="m">Requires=</td><td>Güçlü bağımlılık: o durursa ben de dururum</td></tr>
+<tr><td class="m">After= · Before=</td><td>Yalnızca sıra; başlatma isteği değildir</td></tr>
+<tr><td class="m">BindsTo=</td><td>Requires’tan sıkı: aygıt kaybolursa durur</td></tr>
+<tr><td class="m">Conflicts=</td><td>Birlikte çalışamaz; biri başlarsa diğeri durur</td></tr>
+<tr><td class="m">WantedBy=</td><td>[Install]: enable edilince .wants/ bağlantısı kurar</td></tr>
+</table>
+</div>
+<div class="col" style="width:616px;gap:24px;">
+<div class="term rise d2">
+<p><span class="c"># sshd.service (kısaltılmış)</span></p>
+<p>[Unit]</p>
+<p>After=network.target</p>
+<p>    sshd-keygen.target</p>
+<p>Wants=sshd-keygen.target</p>
+<p>[Install]</p>
+<p>WantedBy=multi-user.target</p>
+</div>
+<div class="card red rise d3" style="padding:24px 32px;"><h3>Sık hata</h3><p>After olmadan Requires, iki unit’i aynı anda başlatır.</p></div>
+</div>
+</div>
+<div class="foot"><p>Modül 2 · Açılış Süreçleri ve FHS</p><p>LPIC-1 · 101.3 · LPIC-2 · 202.1</p></div>
+<aside>systemctl enable sshd aslında /etc/systemd/system/multi-user.target.wants/sshd.service adında bir sembolik bağ oluşturur; açılışta multi-user.target bu dizindeki her şeyi “ister”. systemctl disable bağı siler; mask ise unit’i /dev/null’a bağlayarak elle başlatılmasını da engeller. Bunları Modül 6’da unit dosyası yazarken uygulayacağız.</aside>
+</section>
+
+<section id="analyze">
+<div class="mark"></div>
+<p class="eyebrow">systemd · Açılışı ölçmek</p>
+<h2>systemd-analyze ile açılışı okumak</h2>
+<div class="row" style="gap:48px;">
+<div class="term rise d1" style="width:880px;">
+<p><span class="pr">$</span> systemd-analyze <span class="c"># firmware, loader, kernel, userspace</span></p>
+<p><span class="pr">$</span> systemd-analyze blame | head</p>
+<p><span class="pr">$</span> systemd-analyze critical-chain</p>
+<p><span class="pr">$</span> systemd-analyze plot &gt; acilis.svg</p>
+<p><span class="pr">$</span> systemd-analyze verify app.service</p>
+<p><span class="pr">$</span> systemctl list-dependencies \</p>
+<p>    multi-user.target</p>
+<p><span class="pr">$</span> systemctl list-units --type=service \</p>
+<p>    --state=running</p>
+</div>
+<div class="col" style="width:736px;gap:24px;">
+<div class="card rise d2" style="padding:24px 32px;"><h3>blame yanıltabilir</h3><p>Uzun süren bir servis açılışı geciktirmeyebilir; gerçek darboğazı critical-chain gösterir.</p></div>
+<div class="card red rise d3" style="padding:24px 32px;"><h3>Klasik yavaşlık</h3><p>NetworkManager-wait-online: ağın “online” olmasını bekleyen servisler.</p></div>
+<div class="card blue rise d4" style="padding:24px 32px;"><h3>Firmware süresi</h3><p>Fiziksel sunucuda en uzun kısım çoğu zaman POST ve RAID denetleyicisidir.</p></div>
+</div>
+</div>
+<div class="foot"><p>Modül 2 · Açılış Süreçleri ve FHS</p><p>LPIC-1 · 101.2 · 101.3</p></div>
+<aside>Canlı gösterim: systemd-analyze plot çıktısını tarayıcıda açın; paralel başlatmayı ve bekleme noktalarını görsel olarak gösterir. critical-chain çıktısındaki “@” başlangıç zamanını, “+” ise unit’in kendi süresini gösterir. Gömülü sistemlerde hedef birkaç saniyelik açılış olduğu için bu araçlar orada daha da kritiktir.</aside>
+</section>
+
+<section id="root-dir" class="accent">
+<p class="eyebrow">Dosya sistemi hiyerarşisi</p>
+<h2>Kök dizin: tek ağaç, birçok disk</h2>
+<div class="grid3" style="gap:48px;">
+<div class="rise d1">
+<p class="big mono">/</p>
+<p>Ağacın başlangıcı. Her disk, bölüm ve sanal dosya sistemi bu ağacın bir dalına bağlanır. C:, D: gibi sürücü harfleri yoktur.</p>
+</div>
+<div class="rise d2">
+<p class="big mono">/root</p>
+<p>root kullanıcısının ev dizini. /home bağlanamasa bile yönetici çalışabilsin diye kök dosya sisteminde durur.</p>
+</div>
+<div class="rise d3">
+<p class="big mono">UID 0</p>
+<p>root kullanıcısı. “Kök dizin” ile “kök kullanıcı” farklı kavramlardır; ikisi de İngilizcede “root” diye anılır.</p>
+</div>
+</div>
+<p class="lead rise d4" style="margin-top:56px;font-weight:600;">Kök dosya sistemini initramfs bağlar; diğer bölümler /etc/fstab ile bu ağaca eklenir.</p>
+<div class="foot"><p>Modül 2 · Açılış Süreçleri ve FHS</p><p>LPIC-1 · 104.7 · 104.3</p></div>
+<aside>Windows’tan gelen katılımcılar için iyi bir benzetme: Linux’ta “D: sürücüsü” yerine ikinci disk örneğin /data dizinine bağlanır ve ağacın bir parçası olur. findmnt komutu ağacın hangi dalının hangi aygıttan geldiğini ağaç biçiminde gösterir. Bir sonraki slaytta bu ağacın standart dallarını (FHS 3.0) inceleyeceğiz.</aside>
+</section>
+
+<section id="fhs-tree">
+<div class="mark"></div>
+<p class="eyebrow">Dosya sistemi hiyerarşisi · FHS 3.0</p>
+<h2>Hangi dizin ne için var?</h2>
+<div class="grid2">
+<div class="rise d1">
+<table class="tight">
+<tr><th style="width:200px;">Dizin</th><th>Sistem ve programlar</th></tr>
+<tr><td class="m">/boot</td><td>Çekirdek, initramfs, GRUB</td></tr>
+<tr><td class="m">/etc</td><td>Yapılandırma (düz metin)</td></tr>
+<tr><td class="m">/usr</td><td>Programlar ve kütüphaneler</td></tr>
+<tr><td class="m">/bin /sbin /lib</td><td>Bugün /usr altına bağlantı</td></tr>
+<tr><td class="m">/opt</td><td>Üçüncü taraf paketler</td></tr>
+<tr><td class="m">/home · /root</td><td>Kullanıcı ve root ev dizinleri</td></tr>
+<tr><td class="m">/srv</td><td>Sunulan veri: web, ftp</td></tr>
+<tr><td class="m">/mnt · /media</td><td>Geçici ve çıkarılabilir bağlamalar</td></tr>
+</table>
+</div>
+<div class="rise d2">
+<table class="tight">
+<tr><th style="width:200px;">Dizin</th><th>Değişken ve sanal</th></tr>
+<tr><td class="m">/var</td><td>Değişken veri: log, kuyruk, önbellek</td></tr>
+<tr><td class="m">/var/log</td><td>Sistem ve servis logları</td></tr>
+<tr><td class="m">/var/lib</td><td>Servis durumu: veritabanı, paket DB</td></tr>
+<tr><td class="m">/tmp · /var/tmp</td><td>Geçici dosyalar (her kullanıcı yazar)</td></tr>
+<tr><td class="m">/run</td><td>Çalışma zamanı: PID, soket (tmpfs)</td></tr>
+<tr><td class="m">/dev</td><td>Aygıt dosyaları (devtmpfs)</td></tr>
+<tr><td class="m">/proc</td><td>Süreç ve çekirdek bilgisi (sanal)</td></tr>
+<tr><td class="m">/sys</td><td>Aygıt ve sürücü ağacı (sanal)</td></tr>
+</table>
+</div>
+</div>
+<div class="foot"><p>Modül 2 · Açılış Süreçleri ve FHS</p><p>LPIC-1 · 104.7</p></div>
+<aside>FHS (Filesystem Hierarchy Standard) 3.0, Linux Foundation tarafından yayımlanır; dağıtımlar küçük sapmalarla uyar. Sık sorulan: /tmp ile /var/tmp farkı — /tmp açılışta temizlenebilir (çoğu zaman tmpfs), /var/tmp yeniden başlatmalar arasında korunur. Gösterim: man hier ve man file-hierarchy (systemd’nin yorumu); findmnt ve df -hT ile hangi dizinin ayrı bölüm olduğunu görün.</aside>
+</section>
+
+<section id="fhs-matrix">
+<div class="mark"></div>
+<p class="eyebrow">Dosya sistemi hiyerarşisi · Tasarım mantığı</p>
+<h2>FHS’in iki ekseni: değişir mi, paylaşılır mı?</h2>
+<table class="rise d1">
+<tr><th style="width:280px;"></th><th>Paylaşılabilir</th><th>Paylaşılamaz (makineye özgü)</th></tr>
+<tr><td class="k" style="padding:28px 20px;">Statik</td><td style="padding:28px 20px;"><b class="mono" style="color:var(--navy);">/usr  /opt</b><br>Salt-okunur bağlanabilir; birçok makine aynı kopyayı kullanabilir.</td><td style="padding:28px 20px;"><b class="mono" style="color:var(--navy);">/etc  /boot</b><br>Bu makinenin kimliği ve açılışı; yedeği şarttır.</td></tr>
+<tr><td class="k" style="padding:28px 20px;">Değişken</td><td style="padding:28px 20px;"><b class="mono" style="color:var(--navy);">/var/mail  /var/spool/news</b><br>Paylaşılan veri; sık sık /home da ağ üzerinden bağlanır.</td><td style="padding:28px 20px;"><b class="mono" style="color:var(--navy);">/run  /var/lock</b><br>Çalışma zamanı durumu; her açılışta yeniden oluşur.</td></tr>
+</table>
+<p class="lead rise d2" style="margin-top:40px;"><b>Sonuç:</b> statik olanı salt-okunur ve kilitli tutabilir, değişken olanı kendi bölümünde büyümeye bırakabilirsiniz. Bölümleme kararlarının ve güvenlik seçeneklerinin temeli budur.</p>
+<div class="foot"><p>Modül 2 · Açılış Süreçleri ve FHS</p><p>LPIC-1 · 104.7 · 102.1</p></div>
+<aside>Bu matris FHS belgesinin kendisinde yer alır ve “neden /var ayrı?” sorusunun teorik cevabıdır. Gömülü sistemlerde aynı mantık uç noktaya taşınır: tüm statik kısım salt-okunur bir imajdır, değişken veri ayrı bir yazılabilir bölümdedir. Konteyner imajları da aynı ayrımı yapar: imaj katmanları statik, volume’lar değişkendir.</aside>
+</section>
+
+<section id="key-files">
+<div class="mark"></div>
+<p class="eyebrow">Dosya sistemi hiyerarşisi · Önemli dosyalar</p>
+<h2>Bir sistemi tanıtan dosyalar</h2>
+<table class="tight rise d1">
+<tr><th style="width:500px;">Dosya</th><th>Ne anlatır?</th><th style="width:440px;">Nasıl bakılır?</th></tr>
+<tr><td class="m">/etc/fstab</td><td>Açılışta neyin nereye bağlanacağı</td><td class="m">findmnt --verify</td></tr>
+<tr><td class="m">/etc/os-release</td><td>Dağıtım ve sürüm</td><td class="m">cat /etc/os-release</td></tr>
+<tr><td class="m">/etc/hostname · /etc/hosts</td><td>Makine adı, yerel ad çözümleme</td><td class="m">hostnamectl</td></tr>
+<tr><td class="m">/etc/passwd · /etc/shadow</td><td>Kullanıcılar · parola özetleri (yalnız root)</td><td class="m">getent passwd</td></tr>
+<tr><td class="m">/etc/default/grub</td><td>Önyükleyici varsayılanları</td><td class="m">grub2-mkconfig / update-grub</td></tr>
+<tr><td class="m">/boot/vmlinuz-* · initramfs</td><td>Çekirdek ve açılış imajı</td><td class="m">ls -lh /boot</td></tr>
+<tr><td class="m">/etc/systemd/system/</td><td>Yöneticinin unit’leri ve geçersiz kılmaları</td><td class="m">systemctl cat sshd</td></tr>
+<tr><td class="m">/proc/cmdline · /proc/mounts</td><td>Çalışan çekirdek satırı, bağlı dosya sistemleri</td><td class="m">cat /proc/cmdline</td></tr>
+<tr><td class="m">/var/log/ · journal</td><td>Sistem ve servis kayıtları</td><td class="m">journalctl -b</td></tr>
+</table>
+<div class="foot"><p>Modül 2 · Açılış Süreçleri ve FHS</p><p>LPIC-1 · 104.7 · 101.2</p></div>
+<aside>fstab satırı altı alandan oluşur: aygıt (tercihen UUID= veya LABEL=), bağlama noktası, dosya sistemi türü, seçenekler, dump ve fsck sırası. Aygıt adları (/dev/sdb gibi) açılışlar arasında değişebilir; UUID kullanmak bu yüzden önerilir (blkid ile bulunur). findmnt --verify fstab’ı yeniden başlatmadan önce doğrular: açılışı “emergency mode”a düşüren en yaygın hatayı önler.</aside>
+</section>
+
+<section id="why-separate">
+<div class="mark"></div>
+<p class="eyebrow">Bölümleme ve güvenlik</p>
+<h2>/var, /home, /tmp neden ayrı tutulur?</h2>
+<div class="grid3">
+<div class="card red rise d1" style="padding:24px 32px;"><h3>Doluluk izolasyonu</h3><p>Loglar /var’ı doldurursa kök dolmaz; sistem açılmaya ve giriş almaya devam eder.</p></div>
+<div class="card red rise d1" style="padding:24px 32px;"><h3>Bağlama seçenekleri</h3><p>nodev, nosuid, noexec yalnızca ayrı bir bölüme uygulanabilir.</p></div>
+<div class="card red rise d2" style="padding:24px 32px;"><h3>Denetim kaydı</h3><p>/var/log/audit dolarsa auditd kayıt tutamaz; politika gereği sistem durabilir.</p></div>
+<div class="card rise d2" style="padding:24px 32px;"><h3>Yeniden kurulum</h3><p>Kök yeniden kurulurken /home ve /var/lib’teki veri korunur.</p></div>
+<div class="card rise d3" style="padding:24px 32px;"><h3>Yedek ve anlık görüntü</h3><p>Her bölüme ayrı yedek politikası ve LVM snapshot uygulanabilir.</p></div>
+<div class="card rise d3" style="padding:24px 32px;"><h3>Uygun dosya sistemi</h3><p>Veritabanı için XFS, ayrı disk; kök için küçük ve sade bir bölüm.</p></div>
+</div>
+<p class="lead rise d4" style="margin-top:32px;"><b>Bedeli:</b> boyutlar baştan tahmin edilmeli. LVM kullanın; bölümleri sonradan büyütmek kolaydır.</p>
+<div class="foot"><p>Modül 2 · Açılış Süreçleri ve FHS</p><p>LPIC-1 · 102.1 · 104.3</p></div>
+<aside>Gerçek senaryo: bir uygulama debug loglarını açık bırakır, tek bölümlü sistemde / %100 dolar; journald yazamaz, servisler başlamaz, bazen SSH girişi bile başarısız olur. Ayrı /var/log ile yalnızca log yazımı durur, sistem yönetilebilir kalır. auditd.conf içindeki space_left_action ve disk_full_action değerleri (ör. SYSLOG, SINGLE, HALT) denetim alanı dolduğunda sistemin ne yapacağını belirler; yüksek güvenlik profillerinde sistemi durdurmak bile istenebilir. “Disk doldu” senaryosu 2. Gün Modül 13’te uygulamalı.</aside>
+</section>
+
+<section id="cis-mounts">
+<div class="mark"></div>
+<p class="eyebrow">Bölümleme ve güvenlik · Skorlar</p>
+<h2>Güvenlik taramaları bölümlere ne bakar?</h2>
+<table class="tight rise d1">
+<tr><th style="width:320px;">Bağlama noktası</th><th>Ayrı bölüm</th><th>nodev</th><th>nosuid</th><th>noexec</th><th style="width:560px;">Neden?</th></tr>
+<tr><td class="m">/tmp</td><td>Evet</td><td>Evet</td><td>Evet</td><td>Evet</td><td>Herkes yazabilir; saldırganın ilk durağı</td></tr>
+<tr><td class="m">/dev/shm</td><td>Evet</td><td>Evet</td><td>Evet</td><td>Evet</td><td>Paylaşılan bellek; aynı risk</td></tr>
+<tr><td class="m">/var/tmp</td><td>Evet</td><td>Evet</td><td>Evet</td><td>Evet</td><td>Açılışlar arasında kalıcı geçici alan</td></tr>
+<tr><td class="m">/var/log</td><td>Evet</td><td>Evet</td><td>Evet</td><td>Evet</td><td>Log taşması kökü doldurmasın</td></tr>
+<tr><td class="m">/var/log/audit</td><td>Evet</td><td>Evet</td><td>Evet</td><td>Evet</td><td>Denetim kaydı kesintisiz sürsün</td></tr>
+<tr><td class="m">/var</td><td>Evet</td><td>Evet</td><td>Evet</td><td>Hayır</td><td>Servis verisi büyür</td></tr>
+<tr><td class="m">/home</td><td>Evet</td><td>Evet</td><td>Evet</td><td>Hayır</td><td>Kullanıcı verisi sistemden ayrılır</td></tr>
+</table>
+<p class="rise d2" style="margin-top:28px;"><b class="mono">nodev</b>: aygıt dosyası yorumlanmaz · <b class="mono">nosuid</b>: SUID/SGID bitleri etkisiz · <b class="mono">noexec</b>: buradan program doğrudan çalışmaz</p>
+<div class="foot"><p>Kaynak: CIS RHEL 9 Benchmark v2.0.0, bölüm 1.1.2 · DISA STIG RHEL 9</p><p>LPIC-1 · 104.3 · 110.2 · LPIC-2 · 212</p></div>
+<aside>CIS’te ayrı bölüm maddelerinin çoğu Level 2 sunucu profilindedir (/tmp ve /dev/shm Level 1); bağlama seçenekleri ise bölüm varsa Level 1’de denetlenir. DISA STIG de RHEL 9 için /var/log/audit’in ayrı dosya sisteminde olmasını ister (RHEL-09-231030). Pratik sonuç: kurulumda tek bölüm seçilen bir sunucu, sonradan sıkılaştırılsa bile bu maddelerden puan kaybeder; düzeltmek yeniden bölümleme gerektirir. Kontrol: findmnt -no OPTIONS /tmp; tarama: oscap ile CIS profili veya lynis audit system. Uyarı: noexec /tmp bazı kurulum betiklerini bozabilir; uygulamadan önce test edin.</aside>
+</section>
+
+<section id="layout">
+<div class="mark"></div>
+<p class="eyebrow">Bölümleme ve güvenlik · Kurulum planı</p>
+<h2>Örnek sunucu bölümleme planı</h2>
+<table class="tight rise d1">
+<tr><th style="width:360px;">Bağlama noktası</th><th style="width:300px;">Başlangıç boyutu</th><th style="width:300px;">Dosya sistemi</th><th>Seçenekler</th></tr>
+<tr><td class="m">/boot/efi</td><td>600 MiB</td><td>vfat</td><td class="m">umask=0077</td></tr>
+<tr><td class="m">/boot</td><td>1 GiB</td><td>xfs</td><td class="m">defaults</td></tr>
+<tr><td class="m">/</td><td>20 GiB · LVM</td><td>xfs</td><td class="m">defaults</td></tr>
+<tr><td class="m">/var</td><td>20 GiB · LVM</td><td>xfs</td><td class="m">nodev,nosuid</td></tr>
+<tr><td class="m">/var/log</td><td>10 GiB · LVM</td><td>xfs</td><td class="m">nodev,nosuid,noexec</td></tr>
+<tr><td class="m">/var/log/audit</td><td>5 GiB · LVM</td><td>xfs</td><td class="m">nodev,nosuid,noexec</td></tr>
+<tr><td class="m">/var/tmp</td><td>5 GiB · LVM</td><td>xfs</td><td class="m">nodev,nosuid,noexec</td></tr>
+<tr><td class="m">/tmp</td><td>5 GiB · LVM</td><td>xfs veya tmpfs</td><td class="m">nodev,nosuid,noexec</td></tr>
+<tr><td class="m">/home</td><td>10 GiB · LVM</td><td>xfs</td><td class="m">nodev,nosuid</td></tr>
+<tr><td class="m">swap</td><td>İş yüküne göre · LVM</td><td>swap</td><td class="m">—</td></tr>
+</table>
+<div class="foot"><p>Boyutlar örnektir; iş yüküne ve log saklama politikasına göre ayarlayın</p><p>LPIC-1 · 102.1 · 104.3</p></div>
+<aside>Bu plan CIS ve STIG bölümleme maddelerini kurulum anında karşılar. LVM’de grupta boş alan bırakmak, en çok büyüyen bölümleri (genellikle /var ve /var/log) sonradan lvextend -r ile büyütmeyi kolaylaştırır. Kickstart (RHEL) veya autoinstall (Ubuntu) ile bu plan tüm sunuculara aynı şekilde uygulanabilir. Kurulum sonrası skor için: oscap xccdf eval --profile cis_server_l1 (RHEL ailesinde scap-security-guide paketi) veya lynis audit system. LVM oluşturma ve genişletme Modül 8’de uygulamalı.</aside>
+</section>
+
+<section id="embedded-boot" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Gömülü ve sunucu · Açılış</p>
+<h2>İki açılış zinciri yan yana</h2>
+<div class="grid2" style="gap:64px;">
+<div class="col" style="gap:8px;">
+<p class="tag rise d1" style="margin-bottom:8px;">Gömülü kart (ARM SoC)</p>
+<div style="padding:14px 32px;" class="lay hw rise d1"><h3 style="width:280px;">Boot ROM</h3><p>SoC içinde, değiştirilemez</p></div>
+<div style="padding:14px 32px;background:var(--navy2);" class="lay k rise d2"><h3 style="width:280px;">SPL</h3><p>DRAM’i başlatan küçük yükleyici</p></div>
+<div style="padding:14px 32px;background:var(--navy2);" class="lay k rise d2"><h3 style="width:280px;">U-Boot</h3><p>Ortam değişkenleri, FIT imajı</p></div>
+<div style="padding:14px 32px;background:var(--navy2);" class="lay k rise d3"><h3 style="width:280px;">Çekirdek + DTB</h3><p>Donanımı device tree tarif eder</p></div>
+<div style="padding:14px 32px;" class="lay sc rise d4"><h3 style="width:280px;">init</h3><p>BusyBox init veya systemd → uygulama</p></div>
+</div>
+<div class="col" style="gap:8px;">
+<p class="tag rise d1" style="margin-bottom:8px;">Sunucu (x86_64)</p>
+<div style="padding:14px 32px;" class="lay hw rise d1"><h3 style="width:280px;">UEFI</h3><p>POST, NVRAM önyükleme girdileri</p></div>
+<div style="padding:14px 32px;background:var(--navy2);" class="lay k rise d2"><h3 style="width:280px;">shim + GRUB</h3><p>Secure Boot, menü, parametreler</p></div>
+<div style="padding:14px 32px;background:var(--navy2);" class="lay k rise d2"><h3 style="width:280px;">Çekirdek</h3><p>Donanımı ACPI ile keşfeder</p></div>
+<div style="padding:14px 32px;background:var(--navy2);" class="lay k rise d3"><h3 style="width:280px;">initramfs</h3><p>LVM, LUKS, RAID, kök bağlama</p></div>
+<div style="padding:14px 32px;" class="lay sc rise d4"><h3 style="width:280px;">systemd</h3><p>Yüzlerce unit → multi-user.target</p></div>
+</div>
+</div>
+<div class="foot"><p>Modül 2 · Açılış Süreçleri ve FHS</p><p>LPIC-1 · 101.2 · LPIC-2 · 201.1</p></div>
+<aside>Temel fark donanım keşfinde: x86 sunucuda firmware ACPI tablolarıyla donanımı çekirdeğe anlatır; ARM gömülü kartta bunu device tree (DTB) yapar. Gömülüde initramfs çoğu zaman yoktur çünkü kök aygıt ve sürücüsü sabittir; hedef birkaç saniyede açılmaktır. Sunucuda ise donanım çeşitliliği, LVM ve şifreleme initramfs’i neredeyse zorunlu kılar. ARM sunucular (ör. aarch64 bulut sunucuları) ise UEFI ve ACPI ile sunucu zincirini kullanır.</aside>
+</section>
+
+<section id="embedded-fs">
+<div class="mark"></div>
+<p class="eyebrow">Gömülü ve sunucu · Dosya sistemi</p>
+<h2>Aynı FHS, farklı işletme</h2>
+<table class="tight rise d1">
+<tr><th style="width:320px;"></th><th>Gömülü sistem</th><th>Sunucu</th></tr>
+<tr><td class="k">Kök dosya sistemi</td><td>Salt-okunur imaj (squashfs, ro ext4)</td><td>Yazılabilir xfs veya ext4</td></tr>
+<tr><td class="k">Yazılabilir alan</td><td>Ayrı /data bölümü, overlayfs</td><td>/var, /home, /tmp bölümleri</td></tr>
+<tr><td class="k">Güncelleme</td><td>A/B kök bölümleri, imaj bütün halinde, geri dönüş</td><td>Paket bazında: dnf, apt</td></tr>
+<tr><td class="k">Depolama</td><td>eMMC, NAND (UBIFS), SD — yazma ömrü sınırlı</td><td>SSD/NVMe, RAID, SAN</td></tr>
+<tr><td class="k">Loglar</td><td>RAM’de (tmpfs, geçici journal) veya uzağa</td><td>/var/log, kalıcı journal, merkezi log</td></tr>
+<tr><td class="k">Bütünlük</td><td>dm-verity, imzalı imaj</td><td>Secure Boot, AIDE, IMA</td></tr>
+<tr><td class="k">Açılış hedefi</td><td>Saniyeler</td><td>Dakikalar kabul edilebilir</td></tr>
+</table>
+<div class="foot"><p>Modül 2 · Açılış Süreçleri ve FHS</p><p>LPIC-1 · 104.7 · LPIC-2 · 203</p></div>
+<aside>Gömülü sistemde FHS’in “statik/değişken” ayrımı en uç hâline taşınır: statik her şey tek bir salt-okunur imajdır, değişken her şey küçük bir yazılabilir alandadır. Flash bellek yazma ömrü sınırlı olduğu için loglar çoğu zaman RAM’de tutulur ya da ağ üzerinden gönderilir. Sunucuda aynı güvenlik hedefi (değişmeyen sistem dosyaları) bütünlük denetimi araçlarıyla (AIDE, IMA) sağlanır.</aside>
+</section>
+
+<section id="gui-headless">
+<div class="mark"></div>
+<p class="eyebrow">Arayüzlü ve arayüzsüz</p>
+<h2>Grafik arayüz bir sunucuya ne ekler?</h2>
+<table class="tight rise d1">
+<tr><th style="width:320px;"></th><th>Arayüzlü kurulum</th><th>Arayüzsüz kurulum</th></tr>
+<tr><td class="k">Varsayılan hedef</td><td class="m">graphical.target</td><td class="m">multi-user.target</td></tr>
+<tr><td class="k">Ek bileşenler</td><td>Görüntü yöneticisi (gdm, sddm), Wayland/Xorg, masaüstü, ses, Bluetooth</td><td>Yok</td></tr>
+<tr><td class="k">Kurulum profili</td><td>RHEL “Server with GUI”, Ubuntu Desktop</td><td>RHEL “Minimal Install”, Ubuntu Server</td></tr>
+<tr><td class="k">Saldırı yüzeyi</td><td>Yüzlerce ek paket: daha çok CVE, yama ve yeniden başlatma</td><td>Küçük ve denetlenebilir</td></tr>
+<tr><td class="k">Kaynak tüketimi</td><td>Sürekli çalışan grafik süreçleri bellek ve CPU kullanır</td><td>Kaynaklar iş yüküne kalır</td></tr>
+<tr><td class="k">Güvenlik skoru</td><td>CIS sunucu profili GDM ve X sunucusunun kaldırılmasını ister</td><td>Madde baştan karşılanır</td></tr>
+<tr><td class="k">Yönetim</td><td>Yerel konsol</td><td>SSH, Cockpit (web), Ansible</td></tr>
+</table>
+<div class="foot"><p>Modül 2 · Açılış Süreçleri ve FHS</p><p>LPIC-1 · 106.1 · 106.2 · 101.3</p></div>
+<aside>Metin moduna geçmek: systemctl set-default multi-user.target (bir sonraki açılıştan itibaren). Arayüzlü sunucunun meşru kullanımları vardır: simülasyon ve görselleştirme iş istasyonları, operatör konsolları, bazı ticari kurulum sihirbazları. Bu durumda bile grafik arayüzü kurup yalnızca ihtiyaç anında başlatmak (varsayılan hedef multi-user, gerektiğinde systemctl isolate graphical.target) iyi bir uzlaşmadır. Uzaktan web tabanlı yönetim için Cockpit (varsayılan port 9090) grafik masaüstü kurmadan arayüz sağlar; açılacaksa güvenlik duvarında yalnızca yönetim ağına izin verin.</aside>
+</section>
+
+<section id="problems">
+<div class="mark"></div>
+<p class="eyebrow">Açılış sorunları</p>
+<h2>Ekrandaki mesaj, takılan aşamayı söyler</h2>
+<div class="grid3">
+<div class="card rise d1" style="padding:24px 32px;"><p class="tag">Firmware</p><p class="mono" style="color:var(--navy);font-weight:600;">No bootable device</p><p>NVRAM girdisi silinmiş, disk görünmüyor. Firmware menüsü, efibootmgr.</p></div>
+<div class="card rise d1" style="padding:24px 32px;"><p class="tag">Önyükleyici</p><p class="mono" style="color:var(--navy);font-weight:600;">grub rescue&gt;</p><p>ESP veya /boot bozuk, UUID değişmiş. Kurtarma ortamı, chroot, GRUB’ı yeniden kur.</p></div>
+<div class="card rise d2" style="padding:24px 32px;"><p class="tag">Önyükleyici</p><p class="mono" style="color:var(--navy);font-weight:600;">Secure Boot violation</p><p>İmzasız çekirdek veya modül, eski shim. Güncelle veya MOK ile imzala.</p></div>
+<div class="card red rise d2" style="padding:24px 32px;"><p class="tag">Çekirdek</p><p class="mono" style="color:var(--navy);font-weight:600;">Kernel panic … VFS: Unable to mount root fs</p><p>initramfs eksik/eski veya yanlış root=. Menüden eski çekirdekle aç.</p></div>
+<div class="card red rise d3" style="padding:24px 32px;"><p class="tag">initramfs</p><p class="mono" style="color:var(--navy);font-weight:600;">dracut-initqueue timeout</p><p>Kök disk bulunamıyor: UUID, LVM, sürücü. blkid, lvm vgchange -ay.</p></div>
+<div class="card blue rise d3" style="padding:24px 32px;"><p class="tag">systemd</p><p class="mono" style="color:var(--navy);font-weight:600;">You are in emergency mode</p><p>fstab’da hatalı satır veya eksik disk. journalctl -xb, fstab’ı düzelt.</p></div>
+</div>
+<div class="foot"><p>Modül 2 · Açılış Süreçleri ve FHS</p><p>LPIC-1 · 101.2 · LPIC-2 · 202.2</p></div>
+<aside>Bir ek belirti: “A start job is running for dev-disk-by…uuid (1min 30s)”. systemd fstab’daki bir aygıtı bekliyor demektir; disk yoksa 90 saniye sonra emergency moda düşer. Kritik olmayan diskler için fstab’a nofail, ağ diskleri için _netdev, bekleme süresi için x-systemd.device-timeout=10s eklenir. En yaygın gerçek hayat nedeni: disk değiştirildikten sonra fstab’da eski UUID’nin kalması. Bu senaryolar 2. Gün Modül 13’te (“Sistem açılmıyor”) uygulamalı çözülecek.</aside>
+</section>
+
+<section id="rescue" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Açılış sorunları · Kurtarma</p>
+<h2>Kurtarma için dört kapı ve bir chroot</h2>
+<div class="row" style="gap:48px;">
+<div class="col" style="width:820px;gap:24px;">
+<div class="rise d1">
+<table class="tight">
+<tr><th style="width:430px;">Çekirdek satırına ekle</th><th>Sonuç</th></tr>
+<tr><td class="m" style="color:var(--code);">systemd.unit=rescue.target</td><td style="color:var(--body-d);">Rescue modu; root parolası ister</td></tr>
+<tr><td class="m" style="color:var(--code);">systemd.unit=emergency.target</td><td style="color:var(--body-d);">En az ortam; kök salt-okunur</td></tr>
+<tr><td class="m" style="color:var(--code);">rd.break</td><td style="color:var(--body-d);">initramfs içinde, kök bağlanmadan önce kabuk</td></tr>
+<tr><td class="m" style="color:var(--code);">init=/bin/bash</td><td style="color:var(--body-d);">systemd yerine doğrudan kabuk</td></tr>
+</table>
+</div>
+<div class="card rise d3" style="padding:24px 32px;"><h3>Bu yüzden GRUB parolası</h3><p>Konsola erişen herkes bu kapıları kullanabilir; GRUB parolası ve fiziksel güvenlik bu riski kapatır.</p></div>
+</div>
+<div class="term rise d2" style="width:748px;">
+<p><span class="c"># Kurtarma ortamından chroot</span></p>
+<p><span class="pr">#</span> mount /dev/vg/root /mnt</p>
+<p><span class="pr">#</span> mount /dev/sda2 /mnt/boot</p>
+<p><span class="pr">#</span> mount /dev/sda1 /mnt/boot/efi</p>
+<p><span class="pr">#</span> for d in dev proc sys run; do</p>
+<p>    mount --rbind /$d /mnt/$d; done</p>
+<p><span class="pr">#</span> chroot /mnt</p>
+<p><span class="pr">#</span> dracut -f --regenerate-all</p>
+<p><span class="pr">#</span> grub2-mkconfig -o /boot/grub2/grub.cfg</p>
+</div>
+</div>
+<div class="foot"><p>Modül 2 · Açılış Süreçleri ve FHS</p><p>LPIC-1 · 101.2 · 101.3 · LPIC-2 · 202.2</p></div>
+<aside>Root parolasını sıfırlama (RHEL ailesi): menüde e → linux satırına rd.break → Ctrl+X; mount -o remount,rw /sysroot; chroot /sysroot; passwd; touch /.autorelabel (SELinux etiketlerinin yeniden yazılması için); iki kez exit. Debian/Ubuntu’da init=/bin/bash ile benzer adımlar: mount -o remount,rw /; passwd; exec /sbin/init. Chroot sonrası Debian ailesinde update-initramfs -u -k all ve update-grub kullanılır. Gösterim bir test sanal makinesinde yapılmalı.</aside>
+</section>
+
+<section id="post-boot">
+<div class="mark"></div>
+<p class="eyebrow">Açıldıktan sonra</p>
+<h2>Açılış sonrası 8 adımlık kontrol</h2>
+<div class="col" style="gap:0;">
+<div class="q rise d1"><p class="qn">1</p><p class="mono" style="width:760px;color:var(--navy);font-weight:600;">systemctl is-system-running</p><p style="width:792px;">running mi, degraded mı?</p></div>
+<div class="q rise d1"><p class="qn">2</p><p class="mono" style="width:760px;color:var(--navy);font-weight:600;">systemctl --failed</p><p style="width:792px;">Hata veren unit’ler</p></div>
+<div class="q rise d2"><p class="qn">3</p><p class="mono" style="width:760px;color:var(--navy);font-weight:600;">journalctl -b -p err</p><p style="width:792px;">Bu açılıştaki hata kayıtları</p></div>
+<div class="q rise d2"><p class="qn">4</p><p class="mono" style="width:760px;color:var(--navy);font-weight:600;">journalctl -b -1 -e</p><p style="width:792px;">Önceki açılış nasıl bitti? (kalıcı journal gerekir)</p></div>
+<div class="q rise d3"><p class="qn">5</p><p class="mono" style="width:760px;color:var(--navy);font-weight:600;">systemd-analyze critical-chain</p><p style="width:792px;">Açılışı yavaşlatan zincir</p></div>
+<div class="q rise d3"><p class="qn">6</p><p class="mono" style="width:760px;color:var(--navy);font-weight:600;">findmnt --verify · df -hT</p><p style="width:792px;">Bağlamalar doğru mu, doluluk ne durumda?</p></div>
+<div class="q rise d4"><p class="qn">7</p><p class="mono" style="width:760px;color:var(--navy);font-weight:600;">dmesg -T --level=err,warn</p><p style="width:792px;">Çekirdek ve donanım uyarıları</p></div>
+<div class="q rise d4"><p class="qn">8</p><p class="mono" style="width:760px;color:var(--navy);font-weight:600;">last -x reboot | head · who -b</p><p style="width:792px;">Açılış geçmişi ve son açılış zamanı</p></div>
+</div>
+<div class="foot"><p>Modül 2 · Açılış Süreçleri ve FHS</p><p>LPIC-1 · 101.2 · 101.3 · LPIC-2 · 200.1</p></div>
+<aside>Not: journalctl -b -1 için journal’ın kalıcı olması gerekir (/var/log/journal dizini veya journald.conf’ta Storage=persistent). Bazı dağıtımlarda varsayılan geçicidir ve beklenmedik bir yeniden başlatmanın nedeni kaybolur. Bu liste, bakım penceresinden sonra veya yama sonrası yeniden başlatmada uygulanacak standart kontrol listesi olarak kullanılabilir; Modül 11’de bunu bir Bash betiğine dönüştüreceğiz.</aside>
+</section>
+
+<section id="lab" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Uygulama · 25 dakika · test sanal makinesinde</p>
+<h2>Laboratuvar: açılışı okumak</h2>
+<div class="grid2" style="gap:24px;">
+<div class="card rise d1" style="padding:24px 32px;"><p class="tag">Görev 1</p><p>Sistem UEFI ile mi açıldı? Secure Boot açık mı?</p></div>
+<div class="card rise d1" style="padding:24px 32px;"><p class="tag">Görev 2</p><p>Açılış süresini aşamalara ayır; en yavaş 5 servisi ve kritik zinciri bul.</p></div>
+<div class="card rise d2" style="padding:24px 32px;"><p class="tag">Görev 3</p><p>Varsayılan hedefi öğren; multi-user.target’ın bağımlılık ağacına bak.</p></div>
+<div class="card rise d2" style="padding:24px 32px;"><p class="tag">Görev 4</p><p>Hangi dizinler ayrı bölüm? /tmp hangi seçeneklerle bağlı?</p></div>
+<div class="card rise d3" style="padding:24px 32px;"><p class="tag">Görev 5</p><p>Çalışan çekirdek parametrelerini listele; initramfs’te LVM modülü var mı?</p></div>
+<div class="card rise d3" style="padding:24px 32px;"><p class="tag">Görev 6</p><p>fstab’a hatalı bir satır ekle, yeniden başlat, emergency moddan kurtar.</p></div>
+</div>
+<div class="foot"><p>Modül 2 · Açılış Süreçleri ve FHS</p><p>LPIC-1 · 101.2 · 101.3 · 104.7 · LPIC-2 · 202.2</p></div>
+<aside>Örnek çözümler:
+1) [ -d /sys/firmware/efi ] &amp;&amp; echo UEFI || echo BIOS; mokutil --sb-state; efibootmgr -v
+2) systemd-analyze; systemd-analyze blame | head -5; systemd-analyze critical-chain
+3) systemctl get-default; systemctl list-dependencies multi-user.target | less
+4) findmnt -D veya df -hT; findmnt -no OPTIONS /tmp
+5) cat /proc/cmdline; RHEL: lsinitrd | grep -i lvm · Debian: lsinitramfs /boot/initrd.img-$(uname -r) | grep -i lvm
+6) Önce yedek: cp /etc/fstab /etc/fstab.bak. Hatalı satır: UUID=deadbeef-0000 /veri xfs defaults 0 0. Yeniden başlat → ~90 sn bekleme → emergency mode → root parolası → journalctl -xb ile hatayı bul → mount -o remount,rw / → fstab’ı düzelt (veya nofail ekle) → systemctl daemon-reload → findmnt --verify → reboot.
+UYARI: Görev 6 yalnızca test sanal makinesinde yapılmalı; anlık görüntü (snapshot) almayı unutmayın.</aside>
+</section>
+
+<section id="quiz">
+<div class="mark"></div>
+<p class="eyebrow">Seviye kontrolü</p>
+<h2>Kendinizi yoklayın</h2>
+<div class="col" style="gap:0;">
+<div class="q rise d1"><p class="qn">1</p><p style="width:1576px;">Bir sistemin UEFI ile açıldığını nasıl anlarsınız? ESP neden FAT32’dir ve nereye bağlanır?</p></div>
+<div class="q rise d1"><p class="qn">2</p><p style="width:1576px;">initramfs hangi sorunu çözer? Hangi durumda yeniden üretmek gerekir?</p></div>
+<div class="q rise d2"><p class="qn">3</p><p style="width:1576px;"><b class="mono">Requires=</b> ile <b class="mono">After=</b> arasındaki fark nedir?</p></div>
+<div class="q rise d2"><p class="qn">4</p><p style="width:1576px;"><b class="mono">rescue.target</b> ile <b class="mono">emergency.target</b> arasındaki fark nedir?</p></div>
+<div class="q rise d3"><p class="qn">5</p><p style="width:1576px;"><b class="mono">/var/log/audit</b> neden ayrı bölümde ve <b class="mono">noexec</b> ile bağlanır?</p></div>
+<div class="q rise d3"><p class="qn">6</p><p style="width:1576px;">fstab’daki hatalı bir satır açılışı hangi aşamada durdurur? Nasıl önlersiniz?</p></div>
+<div class="q rise d4"><p class="qn">7</p><p style="width:1576px;">Bir sunucuda grafik arayüzün güvenlik skoruna etkisi nedir?</p></div>
+</div>
+<div class="foot"><p>Modül 2 · Açılış Süreçleri ve FHS</p><p>LPIC-1 · 101.2 · 101.3 · 102.1 · 104.7 · 106</p></div>
+<aside>Cevaplar:
+1) /sys/firmware/efi dizini vardır, efibootmgr çalışır. UEFI firmware yalnızca FAT dosya sistemini okuyabildiği için ESP FAT32’dir; /boot/efi’ye bağlanır.
+2) Kök dosya sistemini okumak için gereken sürücü ve araçlar (disk denetleyicisi, LVM, LUKS, RAID) kökün içinde olduğu için çekirdek kökü tek başına bağlayamaz; initramfs bunları belleğe önceden getirir. Disk denetleyicisi/hipervizör değişince, LVM/LUKS/multipath yapısı değişince, kök aygıt değişince yeniden üretilir.
+3) Requires= bağımlılıktır (o da başlatılır, o durursa ben dururum); After= yalnızca sıradır. Requires tek başına iki unit’i paralel başlatır.
+4) rescue yerel dosya sistemlerini bağlar, temel servisleri başlatır; emergency neredeyse hiçbir şey başlatmaz ve kökü salt-okunur bağlar.
+5) Denetim kayıtları dolarsa auditd kayıt tutamaz (politikaya göre sistem durabilir) ve diğer verilerle birlikte kökü doldurmamalıdır; noexec, nodev, nosuid ile bu alandan kod çalıştırılması ve aygıt/SUID kötüye kullanımı engellenir. CIS ve STIG bunu ister.
+6) systemd aşamasında (local-fs.target); sistem emergency moda düşer. Önlem: UUID kullanmak, findmnt --verify ile doğrulamak, kritik olmayan diskler için nofail.
+7) CIS sunucu profili GDM ve X sunucusunun kaldırılmasını ister; arayüz kurulu sunucu bu maddelerden puan kaybeder, ayrıca daha fazla paket daha fazla CVE demektir.</aside>
+</section>
+
+<section id="next" class="dark" style="justify-content:center;">
+<div class="mark" style="top:300px;height:340px;"></div>
+<p class="eyebrow rise">Sıradaki modül · 1. Gün · Modül 3</p>
+<h1 class="rise d1">Komut satırında ustalık</h1>
+<p class="lead rise d2" style="margin-top:32px;width:1300px;">Pipe ve yönlendirme, grep, sed ve awk, find ve xargs, düzenli ifadeler, tmux ile oturum yönetimi.</p>
+<div class="row rise d3" style="margin-top:64px;gap:20px;">
+<div class="chip"><p>LPIC-1 · 103.2 · 103.4 · 103.7</p></div>
+</div>
+<div class="foot"><p>Linux Eğitimi · Gün 1: Sistemi Derinlemesine Tanımak ve Yönetmek</p><p>Modül 2 tamamlandı</p></div>
+<aside>Kapanış: Bu modülde sistemin nasıl ayağa kalktığını ve dosyaların neden bu dizinlerde durduğunu gördük. Bir sonraki modülde bu dosyaların içindeki bilgiyi komut satırında hızla bulmayı ve işlemeyi öğreneceğiz: journalctl çıktısını grep ve awk ile süzmek, fstab’ı sed ile düzenlemek gibi.</aside>
+</section>
+
+</div>
+<div class="notes"></div>
+<div class="ui"></div>
+<script>
+const S=[...document.querySelectorAll('.stage section')];
+const stage=document.querySelector('.stage'), ui=document.querySelector('.ui'), notes=document.querySelector('.notes');
+let i=Math.max(0,Math.min(S.length-1,(parseInt(location.hash.slice(1))||1)-1));
+function fit(){const k=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform=`translate(-50%,-50%) scale(${k})`;}
+function show(n){
+  i=Math.max(0,Math.min(S.length-1,n));
+  S.forEach((s,k)=>s.classList.toggle('active',k===i));
+  history.replaceState(null,'','#'+(i+1));
+  ui.textContent=(i+1)+' / '+S.length+'   ←/→ gezin · N notlar · F tam ekran';
+  const a=S[i].querySelector('aside'); notes.textContent=a?a.textContent.trim():'';
+}
+addEventListener('resize',fit);
+addEventListener('keydown',e=>{
+  if(['ArrowRight','PageDown',' ','Enter'].includes(e.key)){show(i+1);e.preventDefault();}
+  else if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){show(i-1);e.preventDefault();}
+  else if(e.key==='Home')show(0); else if(e.key==='End')show(S.length-1);
+  else if(e.key==='n'||e.key==='N')notes.classList.toggle('on');
+  else if(e.key==='f'||e.key==='F'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();}
+});
+addEventListener('click',e=>{if(!notes.contains(e.target))show(e.clientX>innerWidth/2?i+1:i-1);});
+fit();show(i);
+</script>
+</body>
+</html>

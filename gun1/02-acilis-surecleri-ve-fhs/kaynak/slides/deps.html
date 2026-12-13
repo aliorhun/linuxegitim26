@@ -1,0 +1,32 @@
+<section id="deps">
+<div class="mark"></div>
+<p class="eyebrow">systemd · Bağımlılık ve sıra</p>
+<h2>“İste” ve “sırala” ayrı şeylerdir</h2>
+<div class="row" style="gap:48px;">
+<div style="width:1000px;" class="rise d1">
+<table class="tight">
+<tr><th style="width:280px;">Yönerge</th><th>Anlamı</th></tr>
+<tr><td class="m">Wants=</td><td>Zayıf bağımlılık: onu da başlat; başarısız olsa da devam et</td></tr>
+<tr><td class="m">Requires=</td><td>Güçlü bağımlılık: o durursa ben de dururum</td></tr>
+<tr><td class="m">After= · Before=</td><td>Yalnızca sıra; başlatma isteği değildir</td></tr>
+<tr><td class="m">BindsTo=</td><td>Requires’tan sıkı: aygıt kaybolursa durur</td></tr>
+<tr><td class="m">Conflicts=</td><td>Birlikte çalışamaz; biri başlarsa diğeri durur</td></tr>
+<tr><td class="m">WantedBy=</td><td>[Install]: enable edilince .wants/ bağlantısı kurar</td></tr>
+</table>
+</div>
+<div class="col" style="width:616px;gap:24px;">
+<div class="term rise d2">
+<p><span class="c"># sshd.service (kısaltılmış)</span></p>
+<p>[Unit]</p>
+<p>After=network.target</p>
+<p>    sshd-keygen.target</p>
+<p>Wants=sshd-keygen.target</p>
+<p>[Install]</p>
+<p>WantedBy=multi-user.target</p>
+</div>
+<div class="card red rise d3" style="padding:24px 32px;"><h3>Sık hata</h3><p>After olmadan Requires, iki unit’i aynı anda başlatır.</p></div>
+</div>
+</div>
+<div class="foot"><p>Modül 2 · Açılış Süreçleri ve FHS</p><p>LPIC-1 · 101.3 · LPIC-2 · 202.1</p></div>
+<aside>systemctl enable sshd aslında /etc/systemd/system/multi-user.target.wants/sshd.service adında bir sembolik bağ oluşturur; açılışta multi-user.target bu dizindeki her şeyi “ister”. systemctl disable bağı siler; mask ise unit’i /dev/null’a bağlayarak elle başlatılmasını da engeller. Bunları Modül 6’da unit dosyası yazarken uygulayacağız.</aside>
+</section>

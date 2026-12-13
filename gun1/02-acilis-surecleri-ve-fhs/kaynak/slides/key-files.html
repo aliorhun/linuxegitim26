@@ -1,0 +1,19 @@
+<section id="key-files">
+<div class="mark"></div>
+<p class="eyebrow">Dosya sistemi hiyerarşisi · Önemli dosyalar</p>
+<h2>Bir sistemi tanıtan dosyalar</h2>
+<table class="tight rise d1">
+<tr><th style="width:500px;">Dosya</th><th>Ne anlatır?</th><th style="width:440px;">Nasıl bakılır?</th></tr>
+<tr><td class="m">/etc/fstab</td><td>Açılışta neyin nereye bağlanacağı</td><td class="m">findmnt --verify</td></tr>
+<tr><td class="m">/etc/os-release</td><td>Dağıtım ve sürüm</td><td class="m">cat /etc/os-release</td></tr>
+<tr><td class="m">/etc/hostname · /etc/hosts</td><td>Makine adı, yerel ad çözümleme</td><td class="m">hostnamectl</td></tr>
+<tr><td class="m">/etc/passwd · /etc/shadow</td><td>Kullanıcılar · parola özetleri (yalnız root)</td><td class="m">getent passwd</td></tr>
+<tr><td class="m">/etc/default/grub</td><td>Önyükleyici varsayılanları</td><td class="m">grub2-mkconfig / update-grub</td></tr>
+<tr><td class="m">/boot/vmlinuz-* · initramfs</td><td>Çekirdek ve açılış imajı</td><td class="m">ls -lh /boot</td></tr>
+<tr><td class="m">/etc/systemd/system/</td><td>Yöneticinin unit’leri ve geçersiz kılmaları</td><td class="m">systemctl cat sshd</td></tr>
+<tr><td class="m">/proc/cmdline · /proc/mounts</td><td>Çalışan çekirdek satırı, bağlı dosya sistemleri</td><td class="m">cat /proc/cmdline</td></tr>
+<tr><td class="m">/var/log/ · journal</td><td>Sistem ve servis kayıtları</td><td class="m">journalctl -b</td></tr>
+</table>
+<div class="foot"><p>Modül 2 · Açılış Süreçleri ve FHS</p><p>LPIC-1 · 104.7 · 101.2</p></div>
+<aside>fstab satırı altı alandan oluşur: aygıt (tercihen UUID= veya LABEL=), bağlama noktası, dosya sistemi türü, seçenekler, dump ve fsck sırası. Aygıt adları (/dev/sdb gibi) açılışlar arasında değişebilir; UUID kullanmak bu yüzden önerilir (blkid ile bulunur). findmnt --verify fstab’ı yeniden başlatmadan önce doğrular: açılışı “emergency mode”a düşüren en yaygın hatayı önler.</aside>
+</section>

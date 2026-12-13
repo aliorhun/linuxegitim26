@@ -1,0 +1,23 @@
+<section id="secure-boot" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Açılış zinciri · Güven zinciri</p>
+<h2>Secure Boot: her halka bir sonrakini doğrular</h2>
+<div class="row" style="gap:48px;">
+<div class="col" style="width:880px;gap:8px;">
+<div class="lay hw rise d1" style="border:2px solid var(--navy2);"><h3 style="width:240px;">UEFI db</h3><p>Firmware’e gömülü güvenilir sertifikalar</p></div>
+<div class="lay sc rise d2"><h3 style="width:240px;">shim</h3><p>Microsoft UEFI CA ile imzalı ilk aşama</p></div>
+<div class="lay k rise d3" style="background:var(--navy2);"><h3 style="width:240px;">GRUB 2</h3><p>Dağıtımın anahtarıyla imzalı</p></div>
+<div class="lay k rise d4" style="background:var(--navy2);"><h3 style="width:240px;">Çekirdek</h3><p>Dağıtımın anahtarıyla imzalı</p></div>
+<div class="lay k rise d5" style="background:var(--navy2);"><h3 style="width:240px;">Modüller</h3><p>İmzasız modül yüklenmez; kernel lockdown</p></div>
+</div>
+<div class="col" style="width:736px;gap:24px;">
+<div class="card rise d3" style="padding:24px 32px;"><h3>2026’nın gündemi</h3><p>Shim’i imzalayan Microsoft UEFI CA 2011, 27 Haziran 2026’da sona erdi; yerini 2038’e kadar geçerli UEFI CA 2023 aldı. Kurulu sistemler açılmaya devam eder; yeni shim’ler çift imzalı. Shim’i ve firmware db’yi güncel tutun.</p></div>
+<div class="term rise d4">
+<p><span class="pr">$</span> mokutil --sb-state</p>
+<p><span class="pr">#</span> fwupdmgr get-updates <span class="c"># db/KEK</span></p>
+</div>
+</div>
+</div>
+<div class="foot"><p>Modül 2 · Açılış Süreçleri ve FHS</p><p>LPIC-1 · 101.2 · LPIC-2 · 212</p></div>
+<aside>Kendi derlediğiniz bir çekirdek modülü (ör. üçüncü taraf sürücü) Secure Boot açıkken yüklenmez; MOK (Machine Owner Key) ile kendi anahtarınızı kaydedip modülü imzalamanız gerekir (mokutil --import). Sertifika değişimi: Red Hat, Debian, Ubuntu ve AlmaLinux 2011 ve 2023 sertifikalarıyla çift imzalı shim yayımladı. Firmware db güncellemesi TPM ölçümlerini değiştirir; TPM’e bağlı disk şifrelemesi kurtarma anahtarı isteyebilir — bakım penceresinde planlayın.</aside>
+</section>

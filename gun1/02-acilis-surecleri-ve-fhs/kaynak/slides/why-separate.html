@@ -1,0 +1,16 @@
+<section id="why-separate">
+<div class="mark"></div>
+<p class="eyebrow">Bölümleme ve güvenlik</p>
+<h2>/var, /home, /tmp neden ayrı tutulur?</h2>
+<div class="grid3">
+<div class="card red rise d1" style="padding:24px 32px;"><h3>Doluluk izolasyonu</h3><p>Loglar /var’ı doldurursa kök dolmaz; sistem açılmaya ve giriş almaya devam eder.</p></div>
+<div class="card red rise d1" style="padding:24px 32px;"><h3>Bağlama seçenekleri</h3><p>nodev, nosuid, noexec yalnızca ayrı bir bölüme uygulanabilir.</p></div>
+<div class="card red rise d2" style="padding:24px 32px;"><h3>Denetim kaydı</h3><p>/var/log/audit dolarsa auditd kayıt tutamaz; politika gereği sistem durabilir.</p></div>
+<div class="card rise d2" style="padding:24px 32px;"><h3>Yeniden kurulum</h3><p>Kök yeniden kurulurken /home ve /var/lib’teki veri korunur.</p></div>
+<div class="card rise d3" style="padding:24px 32px;"><h3>Yedek ve anlık görüntü</h3><p>Her bölüme ayrı yedek politikası ve LVM snapshot uygulanabilir.</p></div>
+<div class="card rise d3" style="padding:24px 32px;"><h3>Uygun dosya sistemi</h3><p>Veritabanı için XFS, ayrı disk; kök için küçük ve sade bir bölüm.</p></div>
+</div>
+<p class="lead rise d4" style="margin-top:32px;"><b>Bedeli:</b> boyutlar baştan tahmin edilmeli. LVM kullanın; bölümleri sonradan büyütmek kolaydır.</p>
+<div class="foot"><p>Modül 2 · Açılış Süreçleri ve FHS</p><p>LPIC-1 · 102.1 · 104.3</p></div>
+<aside>Gerçek senaryo: bir uygulama debug loglarını açık bırakır, tek bölümlü sistemde / %100 dolar; journald yazamaz, servisler başlamaz, bazen SSH girişi bile başarısız olur. Ayrı /var/log ile yalnızca log yazımı durur, sistem yönetilebilir kalır. auditd.conf içindeki space_left_action ve disk_full_action değerleri (ör. SYSLOG, SINGLE, HALT) denetim alanı dolduğunda sistemin ne yapacağını belirler; yüksek güvenlik profillerinde sistemi durdurmak bile istenebilir. “Disk doldu” senaryosu 2. Gün Modül 13’te uygulamalı.</aside>
+</section>

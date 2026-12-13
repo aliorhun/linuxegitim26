@@ -1,0 +1,35 @@
+<section id="fhs-tree">
+<div class="mark"></div>
+<p class="eyebrow">Dosya sistemi hiyerarşisi · FHS 3.0</p>
+<h2>Hangi dizin ne için var?</h2>
+<div class="grid2">
+<div class="rise d1">
+<table class="tight">
+<tr><th style="width:200px;">Dizin</th><th>Sistem ve programlar</th></tr>
+<tr><td class="m">/boot</td><td>Çekirdek, initramfs, GRUB</td></tr>
+<tr><td class="m">/etc</td><td>Yapılandırma (düz metin)</td></tr>
+<tr><td class="m">/usr</td><td>Programlar ve kütüphaneler</td></tr>
+<tr><td class="m">/bin /sbin /lib</td><td>Bugün /usr altına bağlantı</td></tr>
+<tr><td class="m">/opt</td><td>Üçüncü taraf paketler</td></tr>
+<tr><td class="m">/home · /root</td><td>Kullanıcı ve root ev dizinleri</td></tr>
+<tr><td class="m">/srv</td><td>Sunulan veri: web, ftp</td></tr>
+<tr><td class="m">/mnt · /media</td><td>Geçici ve çıkarılabilir bağlamalar</td></tr>
+</table>
+</div>
+<div class="rise d2">
+<table class="tight">
+<tr><th style="width:200px;">Dizin</th><th>Değişken ve sanal</th></tr>
+<tr><td class="m">/var</td><td>Değişken veri: log, kuyruk, önbellek</td></tr>
+<tr><td class="m">/var/log</td><td>Sistem ve servis logları</td></tr>
+<tr><td class="m">/var/lib</td><td>Servis durumu: veritabanı, paket DB</td></tr>
+<tr><td class="m">/tmp · /var/tmp</td><td>Geçici dosyalar (her kullanıcı yazar)</td></tr>
+<tr><td class="m">/run</td><td>Çalışma zamanı: PID, soket (tmpfs)</td></tr>
+<tr><td class="m">/dev</td><td>Aygıt dosyaları (devtmpfs)</td></tr>
+<tr><td class="m">/proc</td><td>Süreç ve çekirdek bilgisi (sanal)</td></tr>
+<tr><td class="m">/sys</td><td>Aygıt ve sürücü ağacı (sanal)</td></tr>
+</table>
+</div>
+</div>
+<div class="foot"><p>Modül 2 · Açılış Süreçleri ve FHS</p><p>LPIC-1 · 104.7</p></div>
+<aside>FHS (Filesystem Hierarchy Standard) 3.0, Linux Foundation tarafından yayımlanır; dağıtımlar küçük sapmalarla uyar. Sık sorulan: /tmp ile /var/tmp farkı — /tmp açılışta temizlenebilir (çoğu zaman tmpfs), /var/tmp yeniden başlatmalar arasında korunur. Gösterim: man hier ve man file-hierarchy (systemd’nin yorumu); findmnt ve df -hT ile hangi dizinin ayrı bölüm olduğunu görün.</aside>
+</section>

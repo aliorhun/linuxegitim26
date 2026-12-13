@@ -1,0 +1,17 @@
+<section id="post-boot">
+<div class="mark"></div>
+<p class="eyebrow">Açıldıktan sonra</p>
+<h2>Açılış sonrası 8 adımlık kontrol</h2>
+<div class="col" style="gap:0;">
+<div class="q rise d1"><p class="qn">1</p><p class="mono" style="width:760px;color:var(--navy);font-weight:600;">systemctl is-system-running</p><p style="width:792px;">running mi, degraded mı?</p></div>
+<div class="q rise d1"><p class="qn">2</p><p class="mono" style="width:760px;color:var(--navy);font-weight:600;">systemctl --failed</p><p style="width:792px;">Hata veren unit’ler</p></div>
+<div class="q rise d2"><p class="qn">3</p><p class="mono" style="width:760px;color:var(--navy);font-weight:600;">journalctl -b -p err</p><p style="width:792px;">Bu açılıştaki hata kayıtları</p></div>
+<div class="q rise d2"><p class="qn">4</p><p class="mono" style="width:760px;color:var(--navy);font-weight:600;">journalctl -b -1 -e</p><p style="width:792px;">Önceki açılış nasıl bitti? (kalıcı journal gerekir)</p></div>
+<div class="q rise d3"><p class="qn">5</p><p class="mono" style="width:760px;color:var(--navy);font-weight:600;">systemd-analyze critical-chain</p><p style="width:792px;">Açılışı yavaşlatan zincir</p></div>
+<div class="q rise d3"><p class="qn">6</p><p class="mono" style="width:760px;color:var(--navy);font-weight:600;">findmnt --verify · df -hT</p><p style="width:792px;">Bağlamalar doğru mu, doluluk ne durumda?</p></div>
+<div class="q rise d4"><p class="qn">7</p><p class="mono" style="width:760px;color:var(--navy);font-weight:600;">dmesg -T --level=err,warn</p><p style="width:792px;">Çekirdek ve donanım uyarıları</p></div>
+<div class="q rise d4"><p class="qn">8</p><p class="mono" style="width:760px;color:var(--navy);font-weight:600;">last -x reboot | head · who -b</p><p style="width:792px;">Açılış geçmişi ve son açılış zamanı</p></div>
+</div>
+<div class="foot"><p>Modül 2 · Açılış Süreçleri ve FHS</p><p>LPIC-1 · 101.2 · 101.3 · LPIC-2 · 200.1</p></div>
+<aside>Not: journalctl -b -1 için journal’ın kalıcı olması gerekir (/var/log/journal dizini veya journald.conf’ta Storage=persistent). Bazı dağıtımlarda varsayılan geçicidir ve beklenmedik bir yeniden başlatmanın nedeni kaybolur. Bu liste, bakım penceresinden sonra veya yama sonrası yeniden başlatmada uygulanacak standart kontrol listesi olarak kullanılabilir; Modül 11’de bunu bir Bash betiğine dönüştüreceğiz.</aside>
+</section>

@@ -1,0 +1,23 @@
+<section id="initramfs">
+<div class="mark"></div>
+<p class="eyebrow">Açılış zinciri · 04 initramfs</p>
+<h2>initramfs: kök dosya sistemine giden köprü</h2>
+<div class="row" style="gap:48px;">
+<div class="col" style="width:680px;gap:24px;">
+<div class="card red rise d1" style="padding:24px 32px;"><h3>Neden var?</h3><p>Kökü okumak için gereken sürücü kökün içindedir. initramfs bu döngüyü kırar: disk, LVM, LUKS, RAID ve ağ sürücüleri belleğe önceden yüklenir.</p></div>
+<div class="card rise d2" style="padding:24px 32px;"><h3>Ne zaman yeniden üretilir?</h3><p>Disk denetleyicisi veya hipervizör değiştiğinde (ör. VMware’den KVM’e taşıma), LVM/LUKS/multipath değiştiğinde, kök aygıt değiştiğinde.</p></div>
+</div>
+<div style="width:936px;" class="rise d2">
+<table class="tight">
+<tr><th style="width:300px;"></th><th>dracut</th><th>initramfs-tools</th></tr>
+<tr><td class="k">Kim kullanır?</td><td>RHEL ailesi, SUSE, Ubuntu masaüstü (25.10+)</td><td>Debian, Pardus, eski Ubuntu kurulumları</td></tr>
+<tr><td class="k">Yeniden üret</td><td class="m">dracut -f</td><td class="m">update-initramfs -u</td></tr>
+<tr><td class="k">İçeriği listele</td><td class="m">lsinitrd</td><td class="m">lsinitramfs &lt;dosya&gt;</td></tr>
+<tr><td class="k">Dosya adı</td><td class="m">initramfs-&lt;sürüm&gt;.img</td><td class="m">initrd.img-&lt;sürüm&gt;</td></tr>
+<tr><td class="k">Hata ayıklama kabuğu</td><td class="m">rd.break</td><td class="m">break=premount</td></tr>
+</table>
+</div>
+</div>
+<div class="foot"><p>Modül 2 · Açılış Süreçleri ve FHS</p><p>LPIC-1 · 101.2 · LPIC-2 · 201.2 · 202.2</p></div>
+<aside>Sahada en sık görülen senaryo: bir sanal makine başka bir hipervizöre taşınır, yeni sanal disk denetleyicisinin (ör. virtio) sürücüsü initramfs’te olmadığı için açılış “dracut-initqueue timeout” ve emergency kabuğuyla durur. Çözüm: eski ortamda dracut -f --add-drivers ile sürücüyü ekleyip taşımak veya kurtarma ortamında chroot ile yeniden üretmek. Ubuntu, masaüstünde 25.10 ile dracut’a geçti; sunucu kurulumlarında hangi aracın kullanıldığını dpkg -l dracut initramfs-tools ile kontrol edin.</aside>
+</section>

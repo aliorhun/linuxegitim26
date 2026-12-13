@@ -1,0 +1,22 @@
+<section id="lab" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Uygulama · 25 dakika · test sanal makinesinde</p>
+<h2>Laboratuvar: açılışı okumak</h2>
+<div class="grid2" style="gap:24px;">
+<div class="card rise d1" style="padding:24px 32px;"><p class="tag">Görev 1</p><p>Sistem UEFI ile mi açıldı? Secure Boot açık mı?</p></div>
+<div class="card rise d1" style="padding:24px 32px;"><p class="tag">Görev 2</p><p>Açılış süresini aşamalara ayır; en yavaş 5 servisi ve kritik zinciri bul.</p></div>
+<div class="card rise d2" style="padding:24px 32px;"><p class="tag">Görev 3</p><p>Varsayılan hedefi öğren; multi-user.target’ın bağımlılık ağacına bak.</p></div>
+<div class="card rise d2" style="padding:24px 32px;"><p class="tag">Görev 4</p><p>Hangi dizinler ayrı bölüm? /tmp hangi seçeneklerle bağlı?</p></div>
+<div class="card rise d3" style="padding:24px 32px;"><p class="tag">Görev 5</p><p>Çalışan çekirdek parametrelerini listele; initramfs’te LVM modülü var mı?</p></div>
+<div class="card rise d3" style="padding:24px 32px;"><p class="tag">Görev 6</p><p>fstab’a hatalı bir satır ekle, yeniden başlat, emergency moddan kurtar.</p></div>
+</div>
+<div class="foot"><p>Modül 2 · Açılış Süreçleri ve FHS</p><p>LPIC-1 · 101.2 · 101.3 · 104.7 · LPIC-2 · 202.2</p></div>
+<aside>Örnek çözümler:
+1) [ -d /sys/firmware/efi ] &amp;&amp; echo UEFI || echo BIOS; mokutil --sb-state; efibootmgr -v
+2) systemd-analyze; systemd-analyze blame | head -5; systemd-analyze critical-chain
+3) systemctl get-default; systemctl list-dependencies multi-user.target | less
+4) findmnt -D veya df -hT; findmnt -no OPTIONS /tmp
+5) cat /proc/cmdline; RHEL: lsinitrd | grep -i lvm · Debian: lsinitramfs /boot/initrd.img-$(uname -r) | grep -i lvm
+6) Önce yedek: cp /etc/fstab /etc/fstab.bak. Hatalı satır: UUID=deadbeef-0000 /veri xfs defaults 0 0. Yeniden başlat → ~90 sn bekleme → emergency mode → root parolası → journalctl -xb ile hatayı bul → mount -o remount,rw / → fstab’ı düzelt (veya nofail ekle) → systemctl daemon-reload → findmnt --verify → reboot.
+UYARI: Görev 6 yalnızca test sanal makinesinde yapılmalı; anlık görüntü (snapshot) almayı unutmayın.</aside>
+</section>

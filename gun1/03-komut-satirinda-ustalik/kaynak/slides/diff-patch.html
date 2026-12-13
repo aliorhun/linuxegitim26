@@ -1,0 +1,34 @@
+<section id="diff-patch">
+<div class="mark"></div>
+<p class="eyebrow">LPIC-2 eki · diff, patch ve kaynaktan derleme</p>
+<h2>Değişikliği dosya olarak taşımak</h2>
+<div class="row" style="gap:48px;">
+<div class="col" style="width:820px;gap:20px;">
+<div class="term rise d1">
+<p><span class="pr">$</span> diff -u app.conf.orig app.conf &gt; ayar.patch</p>
+<p><span class="pr">$</span> patch --dry-run -p0 &lt; ayar.patch</p>
+<p><span class="pr">$</span> patch -p0 &lt; ayar.patch</p>
+<p><span class="pr">$</span> patch -R -p0 &lt; ayar.patch <span class="c"># geri al</span></p>
+</div>
+<div class="term rise d2" style="border-left-color:var(--blue);">
+<p><span class="c">--- app.conf.orig</span></p>
+<p><span class="c">+++ app.conf</span></p>
+<p><span class="c">@@ -3,3 +3,3 @@</span></p>
+<p> [server]</p>
+<p><span class="pr">-port = 80</span></p>
+<p><span style="color:#7FD1A8;">+port = 8080</span></p>
+</div>
+</div>
+<div class="col" style="width:796px;gap:8px;">
+<p class="tag rise d2" style="margin-bottom:8px;">Kaynaktan derleme (206.1)</p>
+<div style="padding:14px 32px;" class="lay u rise d2"><h3 class="mono" style="width:auto;font-size:24px;">tar -xf proje-1.2.tar.xz</h3></div>
+<div style="padding:14px 32px;" class="lay u rise d3"><h3 class="mono" style="width:auto;font-size:24px;">patch -p1 &lt; duzeltme.patch</h3></div>
+<div style="padding:14px 32px;" class="lay u rise d3"><h3 class="mono" style="width:auto;font-size:24px;">./configure --prefix=/usr/local</h3></div>
+<div style="padding:14px 32px;" class="lay k rise d4"><h3 class="mono" style="width:auto;font-size:24px;">make -j"$(nproc)"</h3></div>
+<div style="padding:14px 32px;" class="lay sc rise d5"><h3 class="mono" style="width:auto;font-size:24px;">sudo make install</h3></div>
+<p class="rise d5" style="margin-top:12px;">Paket yöneticisi bu dosyaları bilmez; kaldırmak ve güncellemek elle yapılır.</p>
+</div>
+</div>
+<div class="foot"><p>Modül 3 · Komut Satırında Ustalık</p><p>LPIC-1 · 103.2 · LPIC-2 · 206.1</p></div>
+<aside>Birleşik (unified) diff biçimi: --- eski dosya, +++ yeni dosya, @@ satırları değişikliğin konumu, - ile başlayan satırlar silinen, + ile başlayanlar eklenen satırlardır. -p sayısı, patch dosyasındaki yollardan kaç dizin seviyesinin atılacağını belirtir; kaynak ağaçlarında genellikle -p1 kullanılır. Kaynaktan derlenen yazılımın kurumsal ortamda paketlenmesi (rpm/deb) tercih edilir; bunu Modül 7 Paket yönetimi’nde tartışacağız. Derleme için gcc, make gibi geliştirme araçları gerekir; üretim sunucularında bunların kurulu olmaması güvenlik açısından iyi bir uygulamadır.</aside>
+</section>

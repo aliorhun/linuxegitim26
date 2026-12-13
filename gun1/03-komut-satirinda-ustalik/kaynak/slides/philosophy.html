@@ -1,0 +1,21 @@
+<section id="philosophy" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Unix felsefesi</p>
+<h2>Küçük araçlar, tek bir metin akışı</h2>
+<div class="row" style="gap:48px;">
+<div class="col" style="width:1100px;gap:8px;">
+<div style="padding:16px 32px;background:var(--navy2);" class="lay k rise d1"><h3 class="mono" style="width:560px;font-size:24px;">awk '{print $1}' access.log</h3><p>Her satırdan IP adresini çıkar</p></div>
+<div style="padding:16px 32px;background:var(--navy2);" class="lay k rise d2"><h3 class="mono" style="width:560px;font-size:24px;">| sort</h3><p>Aynı IP’leri yan yana getir</p></div>
+<div style="padding:16px 32px;background:var(--navy2);" class="lay k rise d3"><h3 class="mono" style="width:560px;font-size:24px;">| uniq -c</h3><p>Her IP’yi say</p></div>
+<div style="padding:16px 32px;background:var(--navy2);" class="lay k rise d4"><h3 class="mono" style="width:560px;font-size:24px;">| sort -rn</h3><p>Çoktan aza sırala</p></div>
+<div style="padding:16px 32px;" class="lay sc rise d5"><h3 class="mono" style="width:560px;font-size:24px;">| head -5</h3><p>En çok istek yapan 5 IP</p></div>
+</div>
+<div class="col" style="width:516px;gap:24px;">
+<div class="card rise d2" style="padding:24px 32px;"><h3>Tek iş</h3><p>Her araç bir işi iyi yapar.</p></div>
+<div class="card rise d3" style="padding:24px 32px;"><h3>Metin arayüzdür</h3><p>Çıktı, bir sonrakinin girdisidir.</p></div>
+<div class="card rise d4" style="padding:24px 32px;"><h3>Adım adım kur</h3><p>Boru hattını bir aşama ekleyerek büyüt.</p></div>
+</div>
+</div>
+<div class="foot"><p>Modül 3 · Komut Satırında Ustalık</p><p>LPIC-1 · 103.2 · 103.4</p></div>
+<aside>Canlı gösterim: boru hattını tek seferde yazmayın; önce yalnızca awk kısmını çalıştırın, çıktıya bakın, sonra her seferinde bir aşama ekleyin. Katılımcılara asıl öğretilecek alışkanlık budur. Örnek veri: Apache/Nginx combined log formatında bir access.log (eğitim deposuna örnek dosya konabilir). Bu modülün tüm örnekleri log ve yapılandırma metni üzerinde.</aside>
+</section>

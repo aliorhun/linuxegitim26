@@ -1,0 +1,24 @@
+<section id="streams">
+<div class="mark"></div>
+<p class="eyebrow">Pipe ve yönlendirme</p>
+<h2>Her komutun üç kanalı var</h2>
+<div class="row rise d1" style="gap:24px;align-items:center;">
+<div style="background:var(--light2);padding:28px 32px;width:400px;"><p class="tag">0 · stdin</p><p>Girdi: klavye, dosya veya önceki komut</p></div>
+<x-shape kind="arrow-right" style="background:var(--muted);width:72px;height:40px;"></x-shape>
+<div style="background:var(--red);padding:40px 32px;width:360px;"><h3 style="color:var(--light);margin:0;text-align:center;">komut</h3></div>
+<x-shape kind="arrow-right" style="background:var(--muted);width:72px;height:40px;"></x-shape>
+<div class="col" style="gap:16px;width:568px;">
+<div style="background:var(--navy);padding:20px 32px;"><p class="tag" style="color:var(--red-l);">1 · stdout</p><p style="color:var(--body-d);">Normal çıktı: ekran, dosya, sonraki komut</p></div>
+<div style="background:var(--navy2);padding:20px 32px;"><p class="tag" style="color:var(--red-l);">2 · stderr</p><p style="color:var(--body-d);">Hata ve uyarılar: varsayılan olarak ekran</p></div>
+</div>
+</div>
+<div class="grid2" style="margin-top:48px;">
+<div class="card red rise d2" style="padding:24px 32px;"><h3>Neden iki ayrı çıktı?</h3><p>Hatalar veri akışına karışmasın: <b class="mono">komut &gt; veri.txt</b> hataları yine ekranda gösterir.</p></div>
+<div class="term rise d3">
+<p><span class="pr">$</span> ls -l /proc/$$/fd <span class="c"># 0, 1, 2</span></p>
+<p><span class="pr">$</span> ls /var/yok 2&gt;&amp;1 | wc -l</p>
+</div>
+</div>
+<div class="foot"><p>Modül 3 · Komut Satırında Ustalık</p><p>LPIC-1 · 103.4</p></div>
+<aside>Dosya tanımlayıcı (file descriptor) bir sürecin açık dosyalarına verilen numaradır; 0, 1 ve 2 her süreçte hazır gelir. Modül 1’deki “her şey bir dosyadır” fikriyle bağlayın: /proc/$$/fd altında shell’inizin bu kanalları terminal aygıtına (/dev/pts/N) bağlı görünür. Yönlendirme, shell’in komutu çalıştırmadan önce bu bağlantıları değiştirmesidir.</aside>
+</section>

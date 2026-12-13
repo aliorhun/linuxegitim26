@@ -1,0 +1,26 @@
+<section id="pipes-tee">
+<div class="mark"></div>
+<p class="eyebrow">Pipe ve yönlendirme</p>
+<h2>Pipe ve tee: akışı bölmeden kaydetmek</h2>
+<div class="row" style="gap:48px;">
+<div class="col" style="width:760px;gap:24px;">
+<div class="card rise d1" style="padding:24px 32px;"><h3>Pipe yalnızca stdout taşır</h3><p>Hataları da geçirmek için <b class="mono">2&gt;&amp;1 |</b> veya Bash’te <b class="mono">|&amp;</b> kullanılır.</p></div>
+<div class="card blue rise d2" style="padding:24px 32px;"><h3>tee bir T bağlantısıdır</h3><p>Akışı hem ekrana hem dosyaya yollar; <b class="mono">-a</b> ile sonuna ekler.</p></div>
+<div class="card red rise d3" style="padding:24px 32px;"><h3>Yönlendirmeyi shell yapar</h3><p><b class="mono">sudo echo x &gt; /etc/dosya</b> çalışmaz: dosyayı sudo değil, sizin shell’iniz açar.</p></div>
+</div>
+<div class="term rise d2" style="width:856px;">
+<p><span class="c"># hatalar da boru hattına girsin</span></p>
+<p><span class="pr">$</span> make 2&gt;&amp;1 | tee derleme.log</p>
+<p> </p>
+<p><span class="c"># ara sonucu kaydet, akış devam etsin</span></p>
+<p><span class="pr">$</span> grep -i error app.log | tee hatalar.txt \</p>
+<p>    | wc -l</p>
+<p> </p>
+<p><span class="c"># yetkili dosyaya yazmanın doğru yolu</span></p>
+<p><span class="pr">$</span> echo "x=1" | sudo tee -a /etc/app.conf \</p>
+<p>    &gt; /dev/null</p>
+</div>
+</div>
+<div class="foot"><p>Modül 3 · Komut Satırında Ustalık</p><p>LPIC-1 · 103.4</p></div>
+<aside>Pipe’taki her komut ayrı bir süreçte, eşzamanlı çalışır; veri aralarında çekirdek tamponundan akar. Boru hattının çıkış kodu varsayılan olarak yalnızca son komutun çıkış kodudur; aradaki bir hatanın yakalanması için set -o pipefail gerekir — bunu Modül 11’de (Bash ile otomasyon) işleyeceğiz. Her aşamanın kodunu görmek için: echo "${PIPESTATUS[@]}".</aside>
+</section>

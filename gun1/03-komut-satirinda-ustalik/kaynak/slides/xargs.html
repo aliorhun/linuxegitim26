@@ -1,0 +1,26 @@
+<section id="xargs">
+<div class="mark"></div>
+<p class="eyebrow">xargs · Listeyi argümana çevir</p>
+<h2>find ve xargs birlikte</h2>
+<div class="row" style="gap:48px;">
+<div class="term rise d1" style="width:1056px;">
+<p><span class="c"># 7 günden eski logları sıkıştır; boşluklu adlara güvenli</span></p>
+<p><span class="pr">$</span> find /srv/app/log -name '*.log' -mtime +7 -print0 \</p>
+<p>    | xargs -0 -r gzip</p>
+<p><span class="c"># 4 işlemciyle paralel sıkıştırma</span></p>
+<p><span class="pr">$</span> find arsiv/ -name '*.csv' -print0 | xargs -0 -P4 -n1 xz</p>
+<p><span class="c"># Bir değeri geçtiği tüm dosyalarda değiştir</span></p>
+<p><span class="pr">$</span> grep -rlZ 'eski.ornek.local' conf/ \</p>
+<p>    | xargs -0 sed -i 's/eski\.ornek\.local/yeni.ornek.local/g'</p>
+<p><span class="c"># Her öğe için yer tutucu</span></p>
+<p><span class="pr">$</span> cat liste.txt | xargs -I{} cp {} /yedek/{}.bak</p>
+</div>
+<div class="col" style="width:560px;gap:20px;">
+<div class="card rise d2" style="padding:24px 32px;"><p class="tag">-0 · -r · -t</p><p>NUL ayraç · boş girdide çalışma · komutu göster</p></div>
+<div class="card rise d3" style="padding:24px 32px;"><p class="tag">-n N · -I{} · -P N</p><p>Her seferde N öğe · yer tutucu · N paralel</p></div>
+<div class="card red rise d4" style="padding:24px 32px;"><h3>Boşluk tuzağı</h3><p>Dosya adında boşluk olabilir: her zaman -print0 | xargs -0.</p></div>
+</div>
+</div>
+<div class="foot"><p>Modül 3 · Komut Satırında Ustalık</p><p>LPIC-1 · 103.3 · 103.4</p></div>
+<aside>xargs, stdin’den gelen listeyi komut satırı argümanlarına dönüştürür ve “argüman listesi çok uzun” hatasını otomatik bölerek önler. Basit durumlarda find -exec komut {} + yeterlidir; xargs’ın asıl gücü paralel çalıştırma (-P) ve grep -l gibi başka bir komutun çıktısıyla çalışabilmesidir. grep -Z (veya --null) dosya adlarını NUL ile ayırır, böylece xargs -0 ile güvenle eşleşir.</aside>
+</section>

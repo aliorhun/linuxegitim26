@@ -1,0 +1,32 @@
+<section id="find">
+<div class="mark"></div>
+<p class="eyebrow">find · Dosya bul</p>
+<h2>find: nerede, hangi ölçüt, ne yapılacak</h2>
+<p class="mono rise d1" style="font-size:30px;color:var(--navy);font-weight:600;margin-bottom:32px;">find <span style="color:var(--red);">/yol</span> <span style="color:var(--blue);">ölçütler</span> <span style="color:var(--red);">eylem</span></p>
+<div class="row" style="gap:32px;">
+<div style="width:1000px;" class="rise d2">
+<table class="tight">
+<tr><th style="width:420px;">Ölçüt</th><th>Anlamı</th></tr>
+<tr><td class="m">-name · -iname '*.log'</td><td>Ada göre (glob, tırnak içinde)</td></tr>
+<tr><td class="m">-type f · d · l</td><td>Dosya · dizin · sembolik bağ</td></tr>
+<tr><td class="m">-size +100M · -1k</td><td>Boyuttan büyük · küçük</td></tr>
+<tr><td class="m">-mtime +30 · -mmin -60</td><td>30 günden eski · son 60 dakikada</td></tr>
+<tr><td class="m">-newer ref.txt</td><td>Bir dosyadan daha yeni</td></tr>
+<tr><td class="m">-maxdepth 2 · -xdev</td><td>Derinlik · başka dosya sistemine geçme</td></tr>
+<tr><td class="m">-path ./x -prune -o</td><td>Bir dizini tamamen atla</td></tr>
+</table>
+</div>
+<div style="width:632px;" class="rise d3">
+<table class="tight">
+<tr><th style="width:280px;">Eylem</th><th>Etki</th></tr>
+<tr><td class="m">-print0</td><td>NUL ile ayır</td></tr>
+<tr><td class="m">-exec … {} \;</td><td>Her dosyaya bir kez</td></tr>
+<tr><td class="m">-exec … {} +</td><td>Toplu, hızlı</td></tr>
+<tr><td class="m">-ok … {} \;</td><td>Tek tek onay</td></tr>
+<tr><td class="m">-delete</td><td>Sil — en son ekle</td></tr>
+</table>
+</div>
+</div>
+<div class="foot"><p>Modül 3 · Komut Satırında Ustalık</p><p>LPIC-1 · 103.3</p></div>
+<aside>Ölçütler varsayılan olarak VE ile bağlanır; VEYA için -o ve parantez kullanılır: find . \( -name '*.log' -o -name '*.txt' \). -mtime +30 “30 günden daha eski”, -mtime -1 “son 24 saat içinde” demektir. -delete’i her zaman en sona yazın ve önce aynı komutu -print ile çalıştırıp listeyi kontrol edin: -delete’i ölçütlerden önce yazmak, yoldaki her şeyi siler. İzinlere göre arama (-perm) Modül 4’te.</aside>
+</section>

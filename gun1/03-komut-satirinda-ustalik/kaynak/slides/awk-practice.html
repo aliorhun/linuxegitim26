@@ -1,0 +1,21 @@
+<section id="awk-practice">
+<div class="mark"></div>
+<p class="eyebrow">awk · Sahada</p>
+<h2>awk ile tek satırlık raporlar</h2>
+<div class="term rise d1">
+<p><span class="c"># 5xx dönen istek yolları, çoktan aza</span></p>
+<p><span class="pr">$</span> awk '$9 ~ /^5/ {print $7}' access.log | sort | uniq -c | sort -rn | head</p>
+<p><span class="c"># Toplam aktarılan veri (MB)</span></p>
+<p><span class="pr">$</span> awk '{s += $10} END {printf "%.1f MB\n", s/1024/1024}' access.log</p>
+<p><span class="c"># Durum kodlarına göre sayım — ilişkisel dizi</span></p>
+<p><span class="pr">$</span> awk '{c[$9]++} END {for (k in c) print k, c[k]}' access.log</p>
+<p><span class="c"># CSV’den sütun seç, başlık satırını atla</span></p>
+<p><span class="pr">$</span> awk -F, 'NR &gt; 1 {print $2, $5}' envanter.csv</p>
+<p><span class="c"># Hizalı rapor</span></p>
+<p><span class="pr">$</span> awk -F, 'NR &gt; 1 {printf "%-24s %10.2f\n", $1, $3}' maliyet.csv</p>
+<p><span class="c"># Ayraç dönüştür: iki nokta → virgül</span></p>
+<p><span class="pr">$</span> awk 'BEGIN {FS=":"; OFS=","} {$1=$1; print}' veri.txt</p>
+</div>
+<div class="foot"><p>Modül 3 · Komut Satırında Ustalık</p><p>LPIC-1 · 103.2 · 103.7</p></div>
+<aside>İlk örnek, Modül 3’ün açılışındaki boru hattının gelişmiş hâlidir: awk hem süzer ($9 ~ /^5/) hem alan seçer. Üçüncü örnek “sort | uniq -c”nin tek awk ile yapılmış hâlidir; büyük dosyalarda sıralama gerektirmediği için daha hızlıdır. Son örnekteki $1=$1 hilesi, awk’ı satırı yeni OFS ile yeniden kurmaya zorlar.</aside>
+</section>

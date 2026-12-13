@@ -1,0 +1,34 @@
+<section id="grep">
+<div class="mark"></div>
+<p class="eyebrow">grep · Satır bul</p>
+<h2>grep: en sık kullanılan 12 seçenek</h2>
+<div class="grid2">
+<div class="rise d1">
+<table class="tight">
+<tr><th style="width:260px;">Seçenek</th><th>Anlamı</th></tr>
+<tr><td class="m">-i</td><td>Büyük/küçük harf duyarsız</td></tr>
+<tr><td class="m">-v</td><td>Eşleşmeyen satırlar</td></tr>
+<tr><td class="m">-n</td><td>Satır numarasıyla</td></tr>
+<tr><td class="m">-c</td><td>Eşleşen satır sayısı</td></tr>
+<tr><td class="m">-l · -L</td><td>Eşleşen / eşleşmeyen dosya adları</td></tr>
+<tr><td class="m">-r --include</td><td>Dizinde özyinelemeli, süzerek</td></tr>
+</table>
+</div>
+<div class="rise d2">
+<table class="tight">
+<tr><th style="width:260px;">Seçenek</th><th>Anlamı</th></tr>
+<tr><td class="m">-w</td><td>Yalnızca tam sözcük</td></tr>
+<tr><td class="m">-o</td><td>Satırı değil, yalnızca eşleşen parçayı</td></tr>
+<tr><td class="m">-A · -B · -C n</td><td>Sonrası · öncesi · iki yandan n satır</td></tr>
+<tr><td class="m">-E · -F · -P</td><td>ERE · sabit metin · PCRE</td></tr>
+<tr><td class="m">-f dosya</td><td>Desenleri dosyadan oku</td></tr>
+<tr><td class="m">-q</td><td>Sessiz: yalnızca çıkış kodu</td></tr>
+</table>
+</div>
+</div>
+<div class="term rise d3" style="margin-top:32px;">
+<p><span class="pr">$</span> grep -q 'max_conn' app.conf &amp;&amp; echo "ayar var" <span class="c"># çıkış kodu 0 = bulundu, 1 = yok, 2 = hata</span></p>
+</div>
+<div class="foot"><p>Modül 3 · Komut Satırında Ustalık</p><p>LPIC-1 · 103.7</p></div>
+<aside>egrep ve fgrep komutları grep -E ve grep -F’nin eski adlarıdır; güncel GNU grep bunlar için uyarı verir, yeni betiklerde -E ve -F kullanın (LPIC-1 103.7 eski adları da sorar). -F (sabit metin) regex motorunu çalıştırmadığı için büyük dosyalarda çok daha hızlıdır ve nokta, köşeli parantez gibi karakterleri kaçırma derdi yoktur. grep -P her sistemde bulunmayabilir (ör. BusyBox).</aside>
+</section>

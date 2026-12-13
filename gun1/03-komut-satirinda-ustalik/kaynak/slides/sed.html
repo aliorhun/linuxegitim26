@@ -1,0 +1,31 @@
+<section id="sed">
+<div class="mark"></div>
+<p class="eyebrow">sed · Akışı düzenle</p>
+<h2>sed: adres + komut</h2>
+<p class="mono rise d1" style="font-size:30px;color:var(--navy);font-weight:600;margin-bottom:32px;">sed [-n] [-E] [-i.bak] '<span style="color:var(--red);">adres</span><span style="color:var(--blue);">komut</span>' dosya</p>
+<div class="grid2">
+<div class="rise d2">
+<table class="tight">
+<tr><th style="width:300px;">Adres</th><th>Hangi satırlar?</th></tr>
+<tr><td class="m">5</td><td>5. satır</td></tr>
+<tr><td class="m">5,10</td><td>5–10 arası</td></tr>
+<tr><td class="m">$</td><td>Son satır</td></tr>
+<tr><td class="m">/desen/</td><td>Desene uyanlar</td></tr>
+<tr><td class="m">/bas/,/son/</td><td>İki desen arası</td></tr>
+</table>
+</div>
+<div class="rise d3">
+<table class="tight">
+<tr><th style="width:300px;">Komut</th><th>Ne yapar?</th></tr>
+<tr><td class="m">s/eski/yeni/g</td><td>Değiştir (g: satırdaki tümü)</td></tr>
+<tr><td class="m">d</td><td>Satırı sil</td></tr>
+<tr><td class="m">p  (-n ile)</td><td>Yalnızca bunları yazdır</td></tr>
+<tr><td class="m">a  i  c</td><td>Sonrasına ekle · öncesine · değiştir</td></tr>
+<tr><td class="m">q</td><td>Çık (büyük dosyada hız)</td></tr>
+</table>
+</div>
+</div>
+<div class="card red rise d4" style="padding:24px 32px;margin-top:32px;"><h3>-i dosyayı yerinde değiştirir</h3><p>Önce -i olmadan çalıştırıp çıktıyı görün; sonra -i.bak ile yedekli uygulayın.</p></div>
+<div class="foot"><p>Modül 3 · Komut Satırında Ustalık</p><p>LPIC-1 · 103.2 · 103.7</p></div>
+<aside>sed satırları tek tek okur, betiği her satıra uygular ve sonucu stdout’a yazar; dosyanın kendisi -i verilmedikçe değişmez. s komutunda ayraç / olmak zorunda değildir: yol içeren değişikliklerde s|/opt/eski|/opt/yeni|g okunaklıdır. Aynı s///g sözdizimi vi’de :%s olarak karşımıza çıkacak.</aside>
+</section>

@@ -1,0 +1,20 @@
+<section id="text-tools">
+<div class="mark"></div>
+<p class="eyebrow">Metin süzgeçleri · Modül 1’in devamı</p>
+<h2>Az bilinen ama çok işe yarayan süzgeçler</h2>
+<table class="tight rise d1">
+<tr><th style="width:420px;">Komut</th><th>Ne yapar?</th><th style="width:620px;">Örnek</th></tr>
+<tr><td class="m">paste</td><td>Dosyaları satır satır yan yana koyar</td><td class="m">paste -d, ad.txt tel.txt</td></tr>
+<tr><td class="m">join</td><td>Ortak alana göre birleştirir (sıralı girdi)</td><td class="m">join -t, a.csv b.csv</td></tr>
+<tr><td class="m">comm</td><td>İki sıralı listeyi karşılaştırır</td><td class="m">comm -13 eski.txt yeni.txt</td></tr>
+<tr><td class="m">column</td><td>Metni tablo gibi hizalar</td><td class="m">column -t -s, veri.csv</td></tr>
+<tr><td class="m">nl</td><td>Satırları numaralar</td><td class="m">nl -ba betik.sh</td></tr>
+<tr><td class="m">split</td><td>Dosyayı parçalara böler</td><td class="m">split -b 100M buyuk.img parca_</td></tr>
+<tr><td class="m">od</td><td>Gizli ve ikili karakterleri gösterir</td><td class="m">od -c dosya | head</td></tr>
+<tr><td class="m">tac</td><td>Satırları sondan başa yazar</td><td class="m">tac app.log | head</td></tr>
+<tr><td class="m">sha256sum</td><td>Özet üretir ve doğrular</td><td class="m">sha256sum -c SHA256SUMS</td></tr>
+<tr><td class="m">zcat · xzcat · zgrep</td><td>Sıkıştırılmış dosyayı açmadan okur</td><td class="m">zgrep ERROR app.log.2.gz</td></tr>
+</table>
+<div class="foot"><p>Modül 3 · Komut Satırında Ustalık</p><p>LPIC-1 · 103.2</p></div>
+<aside>od -c özellikle Windows’tan gelen dosyalardaki \r (CRLF) karakterlerini görmek için kullanışlıdır; betik “bad interpreter” hatası veriyorsa ilk bakılacak yer burasıdır (dönüştürme: sed -i 's/\r$//' dosya veya dos2unix). comm -13 “yalnızca ikinci dosyada olanlar”, -23 “yalnızca birincide olanlar” demektir. sha256sum -c, indirilen bir ISO veya paketin bütünlüğünü doğrulamak için standarttır; md5sum artık güvenlik amaçlı kullanılmamalı.</aside>
+</section>

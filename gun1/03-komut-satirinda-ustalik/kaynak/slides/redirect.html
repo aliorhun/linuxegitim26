@@ -1,0 +1,18 @@
+<section id="redirect">
+<div class="mark"></div>
+<p class="eyebrow">Pipe ve yönlendirme</p>
+<h2>Yönlendirme operatörleri</h2>
+<table class="tight rise d1">
+<tr><th style="width:300px;">Yazım</th><th>Anlamı</th><th style="width:640px;">Örnek</th></tr>
+<tr><td class="m">&gt;</td><td>stdout’u dosyaya yaz; dosya varsa ezilir</td><td class="m">date &gt; rapor.txt</td></tr>
+<tr><td class="m">&gt;&gt;</td><td>stdout’u dosyanın sonuna ekle</td><td class="m">echo "not" &gt;&gt; notlar.txt</td></tr>
+<tr><td class="m">&lt;</td><td>stdin’i dosyadan oku</td><td class="m">sort &lt; isimler.txt</td></tr>
+<tr><td class="m">2&gt;</td><td>stderr’i dosyaya yaz</td><td class="m">find / -name '*.conf' 2&gt; hata.txt</td></tr>
+<tr><td class="m">2&gt;/dev/null</td><td>Hataları at</td><td class="m">find / -name '*.conf' 2&gt;/dev/null</td></tr>
+<tr><td class="m">&gt; f 2&gt;&amp;1</td><td>stdout ve stderr aynı dosyaya (sıra önemli)</td><td class="m">komut &gt; tum.log 2&gt;&amp;1</td></tr>
+<tr><td class="m">&amp;&gt;  &amp;&gt;&gt;</td><td>Bash kısayolu: ikisi birden, ez / ekle</td><td class="m">komut &amp;&gt;&gt; tum.log</td></tr>
+<tr><td class="m">set -o noclobber</td><td>&gt; ile yanlışlıkla ezmeyi engeller; &gt;| zorlar</td><td class="m">date &gt;| rapor.txt</td></tr>
+</table>
+<div class="foot"><p>Modül 3 · Komut Satırında Ustalık</p><p>LPIC-1 · 103.4</p></div>
+<aside>Modül 1’deki seviye sorusunu hatırlatın: komut &gt; f 2&gt;&amp;1 ile komut 2&gt;&amp;1 &gt; f farklıdır, çünkü yönlendirmeler soldan sağa işlenir. &amp;&gt; Bash’e özgüdür; POSIX sh betiklerinde (Debian’da /bin/sh = dash) çalışmaz, orada &gt; f 2&gt;&amp;1 yazılmalı. /dev/null her şeyi yutan özel bir karakter aygıtıdır.</aside>
+</section>

@@ -1,0 +1,13 @@
+<section id="adv-redir">
+<div class="mark"></div>
+<p class="eyebrow">Pipe ve yönlendirme · İleri</p>
+<h2>Dosyasız girdi: here-doc, here-string, süreç ikamesi</h2>
+<div class="grid2">
+<div class="card rise d1" style="padding:24px 32px;"><p class="tag">here-doc</p><p class="mono" style="color:var(--navy);margin-bottom:8px;">cat &lt;&lt;'EOF' &gt; app.conf<br>port = 8080<br>EOF</p><p>Çok satırlı metni dosyaya yazar. 'EOF' tırnaklıysa $değişken genişlemez.</p></div>
+<div class="card blue rise d2" style="padding:24px 32px;"><p class="tag">here-string</p><p class="mono" style="color:var(--navy);margin-bottom:8px;">grep -c "," &lt;&lt;&lt; "$satir"</p><p>Bir değişkeni komuta stdin olarak verir; echo | komut yerine.</p></div>
+<div class="card red rise d3" style="padding:24px 32px;"><p class="tag">süreç ikamesi</p><p class="mono" style="color:var(--navy);margin-bottom:8px;">diff &lt;(sort a.txt) &lt;(sort b.txt)</p><p>Komut çıktısını dosya gibi verir; dosya bekleyen araçlara geçici dosyasız girdi.</p></div>
+<div class="card rise d4" style="padding:24px 32px;"><p class="tag">gruplama</p><p class="mono" style="color:var(--navy);margin-bottom:8px;">{ date; uname -r; } &gt; ozet.txt</p><p>Birden çok komutun çıktısını tek yönlendirmeyle toplar.</p></div>
+</div>
+<div class="foot"><p>Modül 3 · Komut Satırında Ustalık</p><p>LPIC-1 · 103.4</p></div>
+<aside>Süreç ikamesi Bash’e özgüdür; arka planda /dev/fd/63 gibi bir yol üretir (echo &lt;(true) ile görülebilir). İki sıralanmamış listeyi karşılaştırmanın en temiz yoludur ve comm, join, diff gibi iki dosya bekleyen araçlarla birlikte çok kullanılır. here-doc’ta &lt;&lt;- kullanılırsa satır başındaki sekmeler atılır; betiklerde girintili yazmayı sağlar.</aside>
+</section>

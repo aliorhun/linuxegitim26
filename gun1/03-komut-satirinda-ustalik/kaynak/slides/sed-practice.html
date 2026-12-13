@@ -1,0 +1,21 @@
+<section id="sed-practice">
+<div class="mark"></div>
+<p class="eyebrow">sed · Sahada</p>
+<h2>sed ile günlük işler</h2>
+<div class="term rise d1">
+<p><span class="c"># Dosyanın belli bir aralığını göster</span></p>
+<p><span class="pr">$</span> sed -n '120,140p' app.log</p>
+<p><span class="c"># Bir ayarın değerini değiştir, yedeğini al</span></p>
+<p><span class="pr">$</span> sed -E -i.bak 's/^(port *= *).*/\18080/' app.conf</p>
+<p><span class="c"># Yorum ve boş satırları sil</span></p>
+<p><span class="pr">$</span> sed -E '/^[[:space:]]*(#|$)/d' app.conf</p>
+<p><span class="c"># Bir bölüm başlığının altına satır ekle</span></p>
+<p><span class="pr">$</span> sed '/^\[server\]/a timeout = 30' app.ini</p>
+<p><span class="c"># İki işaret arasını yazdır</span></p>
+<p><span class="pr">$</span> sed -n '/BEGIN CONFIG/,/END CONFIG/p' rapor.txt</p>
+<p><span class="c"># Birden çok ifade; yol içeren değişiklikte farklı ayraç</span></p>
+<p><span class="pr">$</span> sed -e 's|/opt/eski|/opt/yeni|g' -e 's/[[:space:]]*$//' yol.conf</p>
+</div>
+<div class="foot"><p>Modül 3 · Komut Satırında Ustalık</p><p>LPIC-1 · 103.2 · 103.7</p></div>
+<aside>İkinci örnekte \1, parantezle yakalanan “port = ” kısmını geri yazar; böylece boşluk düzeni korunur, yalnızca değer değişir. Bu, yapılandırma yönetim aracı olmayan ortamlarda en çok kullanılan sed kalıbıdır. Uygulamadan önce diff app.conf.bak app.conf ile değişikliği gösterin. Son örnekteki 's/[[:space:]]*$//' satır sonundaki boşlukları temizler.</aside>
+</section>

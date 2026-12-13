@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Linux Eğitimi 1.3 - Komut Satırında Ustalık</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{
+  --navy:#0B1F3A;
+  --navy2:#15305A;
+  --ink:#0B1F3A;
+  --light:#F5F6F8;
+  --light2:#E8EDF4;
+  --card:#FCFCFD;
+  --red:#C8102E;
+  --red-l:#FF5C6A;
+  --blue:#1F5FAD;
+  --body:#3E4C5F;
+  --body-d:#B8C5D6;
+  --muted:#5D6B80;
+  --line:#D5DCE6;
+  --term:#0A1628;
+  --code:#E6EDF5;
+  --cmt:#8FA3BC;
+}
+
+section{padding:128px 128px 160px;background:var(--light);color:var(--ink);font-family:'Inter',Arial,sans-serif;display:flex;flex-direction:column;}
+section.dark{background:var(--navy);color:var(--light);}
+section.accent{background:var(--red);color:var(--light);}
+
+h1{font-family:'Space Grotesk',Arial,sans-serif;font-weight:700;font-size:96px;line-height:1.05;margin:0;color:var(--light);}
+h2{font-family:'Space Grotesk',Arial,sans-serif;font-weight:700;font-size:64px;line-height:1.1;margin:0 0 40px;color:var(--navy);}
+section.dark h2,section.accent h2{color:var(--light);}
+h3{font-family:'Space Grotesk',Arial,sans-serif;font-weight:700;font-size:30px;line-height:1.25;margin:0 0 12px;color:var(--navy);}
+section.dark h3,section.accent h3{color:var(--light);}
+p{margin:0;font-size:24px;line-height:1.45;color:var(--body);}
+section.dark p{color:var(--body-d);}
+section.accent p{color:var(--light);}
+
+.eyebrow{font-size:24px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--red);margin:0 0 16px;}
+section.dark .eyebrow{color:var(--red-l);}
+section.accent .eyebrow{color:var(--light);}
+.lead{font-size:30px;line-height:1.45;color:var(--body);}
+section.dark .lead{color:var(--body-d);}
+section.accent .lead{color:var(--light);}
+
+.mark{position:absolute;left:0;top:128px;width:16px;height:104px;background:var(--red);}
+section.dark .mark{background:var(--red-l);}
+
+.foot{position:absolute;left:128px;bottom:64px;width:1664px;display:flex;justify-content:space-between;align-items:center;}
+.foot p{font-size:24px;color:var(--muted);}
+section.dark .foot p{color:var(--cmt);}
+section.accent .foot p{color:var(--light);}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:32px;}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:32px;}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;}
+.row{display:flex;gap:32px;}
+.col{display:flex;flex-direction:column;gap:20px;}
+.card{background:var(--card);border-top:6px solid var(--navy);padding:32px;}
+.card.red{border-top-color:var(--red);}
+.card.blue{border-top-color:var(--blue);}
+section.dark .card{background:var(--navy2);border-top-color:var(--red-l);}
+.tag{font-family:'JetBrains Mono',monospace;font-size:24px;font-weight:600;color:var(--blue);margin:0 0 8px;}
+section.dark .tag{color:var(--red-l);}
+.chip{display:inline-block;border:2px solid var(--cmt);padding:8px 20px;border-radius:40px;}
+.chip p{font-size:24px;color:var(--code);}
+
+table{border-collapse:collapse;width:100%;}
+th{background:var(--navy);color:var(--light);font-family:'Inter',Arial,sans-serif;font-weight:600;font-size:24px;text-align:left;padding:14px 20px;}
+td{font-size:24px;line-height:1.35;color:var(--body);padding:12px 20px;border-bottom:2px solid var(--line);vertical-align:top;}
+td.m{font-family:'JetBrains Mono',monospace;color:var(--navy);font-weight:600;}
+td.k{font-weight:700;color:var(--navy);}
+
+.term{background:var(--term);padding:28px 36px;border-radius:12px;border-left:6px solid var(--red);}
+.term p{font-family:'JetBrains Mono',monospace;font-size:24px;line-height:1.55;color:var(--code);}
+section.dark .term p,section.accent .term p{color:var(--code);}
+.term .c{color:var(--cmt);}
+.term .pr{color:var(--red-l);}
+.mono{font-family:'JetBrains Mono',monospace;}
+
+.big{font-family:'Space Grotesk',Arial,sans-serif;font-weight:700;font-size:96px;line-height:1;margin:0 0 12px;color:var(--light);}
+.bigd{font-family:'Space Grotesk',Arial,sans-serif;font-weight:700;font-size:96px;line-height:1;margin:0 0 12px;color:var(--red);}
+
+.lay{display:flex;align-items:center;gap:40px;padding:18px 32px;}
+.lay h3{width:400px;margin:0;}
+.lay.u{background:var(--light2);}
+.lay.sc{background:var(--red);padding:12px 32px;}
+.lay.sc h3,.lay.sc p{color:var(--light);}
+.lay.k{background:var(--navy);}
+.lay.k h3{color:var(--light);}
+.lay.k p{color:var(--body-d);}
+.lay.hw{background:var(--term);}
+.lay.hw h3{color:var(--light);}
+.lay.hw p{color:var(--body-d);}
+
+.q{display:flex;gap:24px;align-items:flex-start;padding:16px 0;border-bottom:2px solid var(--line);}
+.qn{font-family:'Space Grotesk',Arial,sans-serif;font-weight:700;font-size:40px;line-height:1;color:var(--red);width:64px;}
+
+@keyframes rise{from{opacity:0;transform:translateY(24px);}to{opacity:1;transform:none;}}
+.rise{animation:rise 0.5s ease-out both;}
+.d1{animation-delay:0.1s;}
+.d2{animation-delay:0.2s;}
+.d3{animation-delay:0.3s;}
+.d4{animation-delay:0.4s;}
+.d5{animation-delay:0.5s;}
+.d6{animation-delay:0.6s;}
+
+table.tight td{padding:9px 20px;}
+table.tight th{padding:12px 20px;}
+
+
+html,body{margin:0;height:100%;background:#05101F;overflow:hidden;}
+.stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center center;}
+.stage section{position:absolute;inset:0;width:1920px;height:1080px;box-sizing:border-box;overflow:hidden;display:none !important;}
+.stage section.active{display:flex !important;}
+.stage section aside{display:none;}
+x-shape{display:block;flex:none;}
+x-shape[kind="arrow-right"]{clip-path:polygon(0 30%,62% 30%,62% 0,100% 50%,62% 100%,62% 70%,0 70%);}
+.ui{position:fixed;right:16px;bottom:12px;font:14px Inter,Arial,sans-serif;color:#8FA3BC;z-index:10;user-select:none;}
+.notes{position:fixed;left:0;right:0;bottom:0;max-height:38%;overflow:auto;background:rgba(10,22,40,.96);color:#E6EDF5;
+  font:18px/1.5 Inter,Arial,sans-serif;padding:20px 28px;white-space:pre-line;display:none;z-index:9;border-top:3px solid #C8102E;}
+.notes.on{display:block;}
+@page{size:1920px 1080px;margin:0;}
+@media print{
+  html,body{overflow:visible;height:auto;background:none;}
+  .stage{position:static;transform:none !important;width:auto;height:auto;}
+  .stage section{position:relative;display:flex !important;page-break-after:always;break-after:page;}
+  .ui,.notes{display:none !important;}
+  *{animation:none !important;}
+}
+
+</style>
+</head>
+<body>
+<div class="stage">
+<section id="cover" class="dark" style="justify-content:center;">
+<div class="mark" style="top:330px;height:300px;"></div>
+<p class="eyebrow rise">Orta–İleri Seviye Linux Eğitimi · 1. Gün · Modül 3</p>
+<h1 class="rise d1">Komut Satırında Ustalık</h1>
+<p class="lead rise d2" style="margin-top:32px;width:1400px;">Pipe ve yönlendirme, düzenli ifadeler, grep, sed ve awk, find ve xargs; LPIC-2 ekleri olarak arşiv, sıkıştırma, diff/patch ve vi; tmux ile kopmayan oturumlar</p>
+<div class="row rise d3" style="margin-top:64px;gap:20px;">
+<div class="chip"><p>LPIC-1 · 103.2 · 103.3 · 103.4 · 103.7 · 103.8</p></div>
+<div class="chip"><p>LPIC-2 · 206.1 · 206.2</p></div>
+</div>
+<div class="foot"><p>Linux Eğitimi · Gün 1: Sistemi Derinlemesine Tanımak ve Yönetmek</p><p>Modül 3 / 7</p></div>
+<aside>Bu modül tamamen “araç kutusu” modülüdür: izinler, süreçler, servisler, paketler, disk, ağ ve güvenlik kendi modüllerinde işlenecek. Burada bu konulara dokunan örnekler kullanmıyoruz; veri kaynağı olarak uygulama logları, yapılandırma dosyaları ve örnek metin dosyaları kullanıyoruz. Regex’i grep’ten önce anlatıyoruz, çünkü grep, sed ve awk aynı desen dilini konuşur.</aside>
+</section>
+
+<section id="lpic">
+<div class="mark"></div>
+<p class="eyebrow">Sertifikasyon eşleşmesi</p>
+<h2>Bu modülün LPIC karşılıkları</h2>
+<table class="tight">
+<tr><th>Bu modülde</th><th>LPIC hedefi</th><th>Derinlik</th></tr>
+<tr><td class="k">Pipe, yönlendirme, tee, xargs</td><td class="m">LPIC-1 103.4</td><td>Derin</td></tr>
+<tr><td class="k">Metin süzgeçleri: sort, cut, paste, nl, split, sha256sum</td><td class="m">LPIC-1 103.2</td><td>Derin</td></tr>
+<tr><td class="k">Düzenli ifadeler, grep, sed</td><td class="m">LPIC-1 103.7 · 103.2</td><td>Derin</td></tr>
+<tr><td class="k">awk</td><td class="m">Hedeflerde adı geçmez</td><td>Sahada vazgeçilmez</td></tr>
+<tr><td class="k">find, tar, gzip, bzip2, xz</td><td class="m">LPIC-1 103.3</td><td>Derin</td></tr>
+<tr><td class="k">Kaynaktan derleme, diff ve patch</td><td class="m">LPIC-2 206.1</td><td>Uygulamalı</td></tr>
+<tr><td class="k">tar ile yedek ve geri yükleme</td><td class="m">LPIC-2 206.2</td><td>Uygulamalı — rsync Modül 9’da</td></tr>
+<tr><td class="k">vi ile dosya düzenleme</td><td class="m">LPIC-1 103.8</td><td>Hayatta kalma seviyesi</td></tr>
+<tr><td class="k">tmux ile oturum yönetimi</td><td class="m">Sınav dışı</td><td>Sahada vazgeçilmez</td></tr>
+</table>
+<div class="foot"><p>Modül 3 · Komut Satırında Ustalık</p><p>LPIC-1: 101 sınavı · LPIC-2: 201 sınavı (v4.5)</p></div>
+<aside>LPIC-1 103 konusu 101 sınavının en ağır konusudur. LPIC-2 v4.5’te 206.1 kaynaktan derleme (tar, gzip, bzip2, xz, configure, make, patch) ve 206.2 yedekleme işlemlerini (tar, dd, rsync) kapsar. dd disk modülünde, rsync ağ modülünde ele alınacağı için burada tar odaklı ilerliyoruz. Örneklerde izin, süreç, servis ve güvenlik konularına girmiyoruz; onların kendi modülleri var.</aside>
+</section>
+
+<section id="philosophy" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Unix felsefesi</p>
+<h2>Küçük araçlar, tek bir metin akışı</h2>
+<div class="row" style="gap:48px;">
+<div class="col" style="width:1100px;gap:8px;">
+<div style="padding:16px 32px;background:var(--navy2);" class="lay k rise d1"><h3 class="mono" style="width:560px;font-size:24px;">awk '{print $1}' access.log</h3><p>Her satırdan IP adresini çıkar</p></div>
+<div style="padding:16px 32px;background:var(--navy2);" class="lay k rise d2"><h3 class="mono" style="width:560px;font-size:24px;">| sort</h3><p>Aynı IP’leri yan yana getir</p></div>
+<div style="padding:16px 32px;background:var(--navy2);" class="lay k rise d3"><h3 class="mono" style="width:560px;font-size:24px;">| uniq -c</h3><p>Her IP’yi say</p></div>
+<div style="padding:16px 32px;background:var(--navy2);" class="lay k rise d4"><h3 class="mono" style="width:560px;font-size:24px;">| sort -rn</h3><p>Çoktan aza sırala</p></div>
+<div style="padding:16px 32px;" class="lay sc rise d5"><h3 class="mono" style="width:560px;font-size:24px;">| head -5</h3><p>En çok istek yapan 5 IP</p></div>
+</div>
+<div class="col" style="width:516px;gap:24px;">
+<div class="card rise d2" style="padding:24px 32px;"><h3>Tek iş</h3><p>Her araç bir işi iyi yapar.</p></div>
+<div class="card rise d3" style="padding:24px 32px;"><h3>Metin arayüzdür</h3><p>Çıktı, bir sonrakinin girdisidir.</p></div>
+<div class="card rise d4" style="padding:24px 32px;"><h3>Adım adım kur</h3><p>Boru hattını bir aşama ekleyerek büyüt.</p></div>
+</div>
+</div>
+<div class="foot"><p>Modül 3 · Komut Satırında Ustalık</p><p>LPIC-1 · 103.2 · 103.4</p></div>
+<aside>Canlı gösterim: boru hattını tek seferde yazmayın; önce yalnızca awk kısmını çalıştırın, çıktıya bakın, sonra her seferinde bir aşama ekleyin. Katılımcılara asıl öğretilecek alışkanlık budur. Örnek veri: Apache/Nginx combined log formatında bir access.log (eğitim deposuna örnek dosya konabilir). Bu modülün tüm örnekleri log ve yapılandırma metni üzerinde.</aside>
+</section>
+
+<section id="streams">
+<div class="mark"></div>
+<p class="eyebrow">Pipe ve yönlendirme</p>
+<h2>Her komutun üç kanalı var</h2>
+<div class="row rise d1" style="gap:24px;align-items:center;">
+<div style="background:var(--light2);padding:28px 32px;width:400px;"><p class="tag">0 · stdin</p><p>Girdi: klavye, dosya veya önceki komut</p></div>
+<x-shape kind="arrow-right" style="background:var(--muted);width:72px;height:40px;"></x-shape>
+<div style="background:var(--red);padding:40px 32px;width:360px;"><h3 style="color:var(--light);margin:0;text-align:center;">komut</h3></div>
+<x-shape kind="arrow-right" style="background:var(--muted);width:72px;height:40px;"></x-shape>
+<div class="col" style="gap:16px;width:568px;">
+<div style="background:var(--navy);padding:20px 32px;"><p class="tag" style="color:var(--red-l);">1 · stdout</p><p style="color:var(--body-d);">Normal çıktı: ekran, dosya, sonraki komut</p></div>
+<div style="background:var(--navy2);padding:20px 32px;"><p class="tag" style="color:var(--red-l);">2 · stderr</p><p style="color:var(--body-d);">Hata ve uyarılar: varsayılan olarak ekran</p></div>
+</div>
+</div>
+<div class="grid2" style="margin-top:48px;">
+<div class="card red rise d2" style="padding:24px 32px;"><h3>Neden iki ayrı çıktı?</h3><p>Hatalar veri akışına karışmasın: <b class="mono">komut &gt; veri.txt</b> hataları yine ekranda gösterir.</p></div>
+<div class="term rise d3">
+<p><span class="pr">$</span> ls -l /proc/$$/fd <span class="c"># 0, 1, 2</span></p>
+<p><span class="pr">$</span> ls /var/yok 2&gt;&amp;1 | wc -l</p>
+</div>
+</div>
+<div class="foot"><p>Modül 3 · Komut Satırında Ustalık</p><p>LPIC-1 · 103.4</p></div>
+<aside>Dosya tanımlayıcı (file descriptor) bir sürecin açık dosyalarına verilen numaradır; 0, 1 ve 2 her süreçte hazır gelir. Modül 1’deki “her şey bir dosyadır” fikriyle bağlayın: /proc/$$/fd altında shell’inizin bu kanalları terminal aygıtına (/dev/pts/N) bağlı görünür. Yönlendirme, shell’in komutu çalıştırmadan önce bu bağlantıları değiştirmesidir.</aside>
+</section>
+
+<section id="redirect">
+<div class="mark"></div>
+<p class="eyebrow">Pipe ve yönlendirme</p>
+<h2>Yönlendirme operatörleri</h2>
+<table class="tight rise d1">
+<tr><th style="width:300px;">Yazım</th><th>Anlamı</th><th style="width:640px;">Örnek</th></tr>
+<tr><td class="m">&gt;</td><td>stdout’u dosyaya yaz; dosya varsa ezilir</td><td class="m">date &gt; rapor.txt</td></tr>
+<tr><td class="m">&gt;&gt;</td><td>stdout’u dosyanın sonuna ekle</td><td class="m">echo "not" &gt;&gt; notlar.txt</td></tr>
+<tr><td class="m">&lt;</td><td>stdin’i dosyadan oku</td><td class="m">sort &lt; isimler.txt</td></tr>
+<tr><td class="m">2&gt;</td><td>stderr’i dosyaya yaz</td><td class="m">find / -name '*.conf' 2&gt; hata.txt</td></tr>
+<tr><td class="m">2&gt;/dev/null</td><td>Hataları at</td><td class="m">find / -name '*.conf' 2&gt;/dev/null</td></tr>
+<tr><td class="m">&gt; f 2&gt;&amp;1</td><td>stdout ve stderr aynı dosyaya (sıra önemli)</td><td class="m">komut &gt; tum.log 2&gt;&amp;1</td></tr>
+<tr><td class="m">&amp;&gt;  &amp;&gt;&gt;</td><td>Bash kısayolu: ikisi birden, ez / ekle</td><td class="m">komut &amp;&gt;&gt; tum.log</td></tr>
+<tr><td class="m">set -o noclobber</td><td>&gt; ile yanlışlıkla ezmeyi engeller; &gt;| zorlar</td><td class="m">date &gt;| rapor.txt</td></tr>
+</table>
+<div class="foot"><p>Modül 3 · Komut Satırında Ustalık</p><p>LPIC-1 · 103.4</p></div>
+<aside>Modül 1’deki seviye sorusunu hatırlatın: komut &gt; f 2&gt;&amp;1 ile komut 2&gt;&amp;1 &gt; f farklıdır, çünkü yönlendirmeler soldan sağa işlenir. &amp;&gt; Bash’e özgüdür; POSIX sh betiklerinde (Debian’da /bin/sh = dash) çalışmaz, orada &gt; f 2&gt;&amp;1 yazılmalı. /dev/null her şeyi yutan özel bir karakter aygıtıdır.</aside>
+</section>
+
+<section id="pipes-tee">
+<div class="mark"></div>
+<p class="eyebrow">Pipe ve yönlendirme</p>
+<h2>Pipe ve tee: akışı bölmeden kaydetmek</h2>
+<div class="row" style="gap:48px;">
+<div class="col" style="width:760px;gap:24px;">
+<div class="card rise d1" style="padding:24px 32px;"><h3>Pipe yalnızca stdout taşır</h3><p>Hataları da geçirmek için <b class="mono">2&gt;&amp;1 |</b> veya Bash’te <b class="mono">|&amp;</b> kullanılır.</p></div>
+<div class="card blue rise d2" style="padding:24px 32px;"><h3>tee bir T bağlantısıdır</h3><p>Akışı hem ekrana hem dosyaya yollar; <b class="mono">-a</b> ile sonuna ekler.</p></div>
+<div class="card red rise d3" style="padding:24px 32px;"><h3>Yönlendirmeyi shell yapar</h3><p><b class="mono">sudo echo x &gt; /etc/dosya</b> çalışmaz: dosyayı sudo değil, sizin shell’iniz açar.</p></div>
+</div>
+<div class="term rise d2" style="width:856px;">
+<p><span class="c"># hatalar da boru hattına girsin</span></p>
+<p><span class="pr">$</span> make 2&gt;&amp;1 | tee derleme.log</p>
+<p> </p>
+<p><span class="c"># ara sonucu kaydet, akış devam etsin</span></p>
+<p><span class="pr">$</span> grep -i error app.log | tee hatalar.txt \</p>
+<p>    | wc -l</p>
+<p> </p>
+<p><span class="c"># yetkili dosyaya yazmanın doğru yolu</span></p>
+<p><span class="pr">$</span> echo "x=1" | sudo tee -a /etc/app.conf \</p>
+<p>    &gt; /dev/null</p>
+</div>
+</div>
+<div class="foot"><p>Modül 3 · Komut Satırında Ustalık</p><p>LPIC-1 · 103.4</p></div>
+<aside>Pipe’taki her komut ayrı bir süreçte, eşzamanlı çalışır; veri aralarında çekirdek tamponundan akar. Boru hattının çıkış kodu varsayılan olarak yalnızca son komutun çıkış kodudur; aradaki bir hatanın yakalanması için set -o pipefail gerekir — bunu Modül 11’de (Bash ile otomasyon) işleyeceğiz. Her aşamanın kodunu görmek için: echo "${PIPESTATUS[@]}".</aside>
+</section>
+
+<section id="adv-redir">
+<div class="mark"></div>
+<p class="eyebrow">Pipe ve yönlendirme · İleri</p>
+<h2>Dosyasız girdi: here-doc, here-string, süreç ikamesi</h2>
+<div class="grid2">
+<div class="card rise d1" style="padding:24px 32px;"><p class="tag">here-doc</p><p class="mono" style="color:var(--navy);margin-bottom:8px;">cat &lt;&lt;'EOF' &gt; app.conf<br>port = 8080<br>EOF</p><p>Çok satırlı metni dosyaya yazar. 'EOF' tırnaklıysa $değişken genişlemez.</p></div>
+<div class="card blue rise d2" style="padding:24px 32px;"><p class="tag">here-string</p><p class="mono" style="color:var(--navy);margin-bottom:8px;">grep -c "," &lt;&lt;&lt; "$satir"</p><p>Bir değişkeni komuta stdin olarak verir; echo | komut yerine.</p></div>
+<div class="card red rise d3" style="padding:24px 32px;"><p class="tag">süreç ikamesi</p><p class="mono" style="color:var(--navy);margin-bottom:8px;">diff &lt;(sort a.txt) &lt;(sort b.txt)</p><p>Komut çıktısını dosya gibi verir; dosya bekleyen araçlara geçici dosyasız girdi.</p></div>
+<div class="card rise d4" style="padding:24px 32px;"><p class="tag">gruplama</p><p class="mono" style="color:var(--navy);margin-bottom:8px;">{ date; uname -r; } &gt; ozet.txt</p><p>Birden çok komutun çıktısını tek yönlendirmeyle toplar.</p></div>
+</div>
+<div class="foot"><p>Modül 3 · Komut Satırında Ustalık</p><p>LPIC-1 · 103.4</p></div>
+<aside>Süreç ikamesi Bash’e özgüdür; arka planda /dev/fd/63 gibi bir yol üretir (echo &lt;(true) ile görülebilir). İki sıralanmamış listeyi karşılaştırmanın en temiz yoludur ve comm, join, diff gibi iki dosya bekleyen araçlarla birlikte çok kullanılır. here-doc’ta &lt;&lt;- kullanılırsa satır başındaki sekmeler atılır; betiklerde girintili yazmayı sağlar.</aside>
+</section>
+
+<section id="text-tools">
+<div class="mark"></div>
+<p class="eyebrow">Metin süzgeçleri · Modül 1’in devamı</p>
+<h2>Az bilinen ama çok işe yarayan süzgeçler</h2>
+<table class="tight rise d1">
+<tr><th style="width:420px;">Komut</th><th>Ne yapar?</th><th style="width:620px;">Örnek</th></tr>
+<tr><td class="m">paste</td><td>Dosyaları satır satır yan yana koyar</td><td class="m">paste -d, ad.txt tel.txt</td></tr>
+<tr><td class="m">join</td><td>Ortak alana göre birleştirir (sıralı girdi)</td><td class="m">join -t, a.csv b.csv</td></tr>
+<tr><td class="m">comm</td><td>İki sıralı listeyi karşılaştırır</td><td class="m">comm -13 eski.txt yeni.txt</td></tr>
+<tr><td class="m">column</td><td>Metni tablo gibi hizalar</td><td class="m">column -t -s, veri.csv</td></tr>
+<tr><td class="m">nl</td><td>Satırları numaralar</td><td class="m">nl -ba betik.sh</td></tr>
+<tr><td class="m">split</td><td>Dosyayı parçalara böler</td><td class="m">split -b 100M buyuk.img parca_</td></tr>
+<tr><td class="m">od</td><td>Gizli ve ikili karakterleri gösterir</td><td class="m">od -c dosya | head</td></tr>
+<tr><td class="m">tac</td><td>Satırları sondan başa yazar</td><td class="m">tac app.log | head</td></tr>
+<tr><td class="m">sha256sum</td><td>Özet üretir ve doğrular</td><td class="m">sha256sum -c SHA256SUMS</td></tr>
+<tr><td class="m">zcat · xzcat · zgrep</td><td>Sıkıştırılmış dosyayı açmadan okur</td><td class="m">zgrep ERROR app.log.2.gz</td></tr>
+</table>
+<div class="foot"><p>Modül 3 · Komut Satırında Ustalık</p><p>LPIC-1 · 103.2</p></div>
+<aside>od -c özellikle Windows’tan gelen dosyalardaki \r (CRLF) karakterlerini görmek için kullanışlıdır; betik “bad interpreter” hatası veriyorsa ilk bakılacak yer burasıdır (dönüştürme: sed -i 's/\r$//' dosya veya dos2unix). comm -13 “yalnızca ikinci dosyada olanlar”, -23 “yalnızca birincide olanlar” demektir. sha256sum -c, indirilen bir ISO veya paketin bütünlüğünü doğrulamak için standarttır; md5sum artık güvenlik amaçlı kullanılmamalı.</aside>
+</section>
+
+<section id="regex-basics" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Düzenli ifadeler · grep, sed ve awk’ın ortak dili</p>
+<h2>Regex’in yapı taşları</h2>
+<table class="tight rise d1">
+<tr><th style="width:360px;background:var(--navy2);">Desen</th><th style="background:var(--navy2);">Anlamı</th><th style="width:600px;background:var(--navy2);">Örnek (ERE)</th></tr>
+<tr><td class="m" style="color:var(--code);">.</td><td style="color:var(--body-d);">Herhangi bir karakter</td><td class="m" style="color:var(--code);">h.t → hat, hit, h9t</td></tr>
+<tr><td class="m" style="color:var(--code);">*  +  ?</td><td style="color:var(--body-d);">0 veya fazla · 1 veya fazla · 0 ya da 1</td><td class="m" style="color:var(--code);">ab+c → abc, abbc</td></tr>
+<tr><td class="m" style="color:var(--code);">{n,m}</td><td style="color:var(--body-d);">En az n, en çok m tekrar</td><td class="m" style="color:var(--code);">[0-9]{2,4}</td></tr>
+<tr><td class="m" style="color:var(--code);">^  $</td><td style="color:var(--body-d);">Satır başı · satır sonu</td><td class="m" style="color:var(--code);">^#  ·  ^$ (boş satır)</td></tr>
+<tr><td class="m" style="color:var(--code);">[abc]  [^abc]  [a-z]</td><td style="color:var(--body-d);">Küme · küme dışı · aralık</td><td class="m" style="color:var(--code);">[^0-9] → rakam olmayan</td></tr>
+<tr><td class="m" style="color:var(--code);">( )  |</td><td style="color:var(--body-d);">Gruplama · veya</td><td class="m" style="color:var(--code);">(warn|error|crit)</td></tr>
+<tr><td class="m" style="color:var(--code);">\</td><td style="color:var(--body-d);">Özel anlamı kaldırır</td><td class="m" style="color:var(--code);">\.conf$ → gerçek nokta</td></tr>
+</table>
+<div class="row rise d2" style="gap:24px;margin-top:32px;">
+<div class="chip"><p><b>BRE</b> · grep, sed: + ? { } ( ) | için önüne \</p></div>
+<div class="chip"><p><b>ERE</b> · grep -E, sed -E, awk</p></div>
+<div class="chip"><p><b>PCRE</b> · grep -P: \d \s \b</p></div>
+</div>
+<div class="foot"><p>Modül 3 · Komut Satırında Ustalık</p><p>LPIC-1 · 103.7</p></div>
+<aside>Regex ile shell glob’unu karıştırmayın: glob’ta * “her şey” demektir (*.log), regex’te * “önceki öğeden sıfır veya daha fazla” demektir; regex’te “her şey” .* ile yazılır. Bu modülde örnekleri ERE ile yazıyoruz, çünkü kaçış karakteri gerektirmediği için okunması kolaydır. LPIC-1 103.7 hem temel (BRE) hem genişletilmiş (ERE) sözdizimini sorar; man 7 regex ana kaynaktır.</aside>
+</section>
+
+<section id="regex-classes">
+<div class="mark"></div>
+<p class="eyebrow">Düzenli ifadeler · Sınıflar ve hazır desenler</p>
+<h2>POSIX sınıfları ve hazır desenler</h2>
+<div class="row" style="gap:48px;">
+<div style="width:700px;" class="rise d1">
+<table class="tight">
+<tr><th style="width:320px;">Sınıf</th><th>Eşleşir</th></tr>
+<tr><td class="m">[[:digit:]]</td><td>Rakam</td></tr>
+<tr><td class="m">[[:alpha:]]</td><td>Harf (yerel ayara göre)</td></tr>
+<tr><td class="m">[[:alnum:]]</td><td>Harf veya rakam</td></tr>
+<tr><td class="m">[[:space:]]</td><td>Boşluk, sekme</td></tr>
+<tr><td class="m">[[:upper:]]</td><td>Büyük harf</td></tr>
+<tr><td class="m">\b  ·  -w</td><td>Sözcük sınırı</td></tr>
+<tr><td class="m">\1</td><td>Gruba geri başvuru</td></tr>
+</table>
+</div>
+<div class="col" style="width:916px;gap:20px;">
+<div class="term rise d2">
+<p><span class="c"># IPv4 adresi (kaba)</span></p>
+<p>([0-9]{1,3}\.){3}[0-9]{1,3}</p>
+<p><span class="c"># ISO tarih</span></p>
+<p>[0-9]{4}-[0-9]{2}-[0-9]{2}</p>
+<p><span class="c"># yorum veya boş satır</span></p>
+<p>^[[:space:]]*(#|$)</p>
+<p><span class="c"># HTTP 5xx yanıtı (access.log)</span></p>
+<p>" 5[0-9]{2} </p>
+</div>
+<div class="card red rise d3" style="padding:24px 32px;"><h3>Açgözlülük</h3><p><b class="mono">.*</b> mümkün olan en uzun eşleşmeyi alır; <b class="mono">[^"]*</b> daha güvenlidir.</p></div>
+</div>
+</div>
+<div class="foot"><p>Modül 3 · Komut Satırında Ustalık</p><p>LPIC-1 · 103.7</p></div>
+<aside>Türkçe yerel ayar uyarısı: tr_TR.UTF-8 altında büyük/küçük harf dönüşümü i/İ ve ı/I için farklı çalışır; grep -i "INFO" bazı satırları kaçırabilir, [a-z] aralığı da yerel ayara göre değişir. Betiklerde ve log taramalarında öngörülebilir sonuç ve hız için LC_ALL=C grep … kullanmak iyi bir alışkanlıktır. IPv4 deseni 999.999.999.999’u da kabul eder; doğrulama değil, ayıklama içindir.</aside>
+</section>
+
+<section id="grep">
+<div class="mark"></div>
+<p class="eyebrow">grep · Satır bul</p>
+<h2>grep: en sık kullanılan 12 seçenek</h2>
+<div class="grid2">
+<div class="rise d1">
+<table class="tight">
+<tr><th style="width:260px;">Seçenek</th><th>Anlamı</th></tr>
+<tr><td class="m">-i</td><td>Büyük/küçük harf duyarsız</td></tr>
+<tr><td class="m">-v</td><td>Eşleşmeyen satırlar</td></tr>
+<tr><td class="m">-n</td><td>Satır numarasıyla</td></tr>
+<tr><td class="m">-c</td><td>Eşleşen satır sayısı</td></tr>
+<tr><td class="m">-l · -L</td><td>Eşleşen / eşleşmeyen dosya adları</td></tr>
+<tr><td class="m">-r --include</td><td>Dizinde özyinelemeli, süzerek</td></tr>
+</table>
+</div>
+<div class="rise d2">
+<table class="tight">
+<tr><th style="width:260px;">Seçenek</th><th>Anlamı</th></tr>
+<tr><td class="m">-w</td><td>Yalnızca tam sözcük</td></tr>
+<tr><td class="m">-o</td><td>Satırı değil, yalnızca eşleşen parçayı</td></tr>
+<tr><td class="m">-A · -B · -C n</td><td>Sonrası · öncesi · iki yandan n satır</td></tr>
+<tr><td class="m">-E · -F · -P</td><td>ERE · sabit metin · PCRE</td></tr>
+<tr><td class="m">-f dosya</td><td>Desenleri dosyadan oku</td></tr>
+<tr><td class="m">-q</td><td>Sessiz: yalnızca çıkış kodu</td></tr>
+</table>
+</div>
+</div>
+<div class="term rise d3" style="margin-top:32px;">
+<p><span class="pr">$</span> grep -q 'max_conn' app.conf &amp;&amp; echo "ayar var" <span class="c"># çıkış kodu 0 = bulundu, 1 = yok, 2 = hata</span></p>
+</div>
+<div class="foot"><p>Modül 3 · Komut Satırında Ustalık</p><p>LPIC-1 · 103.7</p></div>
+<aside>egrep ve fgrep komutları grep -E ve grep -F’nin eski adlarıdır; güncel GNU grep bunlar için uyarı verir, yeni betiklerde -E ve -F kullanın (LPIC-1 103.7 eski adları da sorar). -F (sabit metin) regex motorunu çalıştırmadığı için büyük dosyalarda çok daha hızlıdır ve nokta, köşeli parantez gibi karakterleri kaçırma derdi yoktur. grep -P her sistemde bulunmayabilir (ör. BusyBox).</aside>
+</section>
+
+<section id="grep-practice">
+<div class="mark"></div>
+<p class="eyebrow">grep · Sahada</p>
+<h2>grep ile günlük işler</h2>
+<div class="term rise d1">
+<p><span class="c"># Yorumsuz, boş satırsız yapılandırma — dosyanın gerçekte ne dediği</span></p>
+<p><span class="pr">$</span> grep -Ev '^[[:space:]]*(#|$)' /etc/chrony.conf</p>
+<p><span class="c"># Hata satırları, numarasıyla ve 2 satır bağlamla</span></p>
+<p><span class="pr">$</span> grep -in -C2 'error' app.log</p>
+<p><span class="c"># Bir ayarın hangi dosyalarda geçtiği</span></p>
+<p><span class="pr">$</span> grep -rl --include='*.conf' 'listen' /etc/nginx/</p>
+<p><span class="c"># Logdan IP adreslerini ayıkla ve tekilleştir</span></p>
+<p><span class="pr">$</span> grep -oE '([0-9]{1,3}\.){3}[0-9]{1,3}' access.log | sort -u</p>
+<p><span class="c"># Bir listedeki tüm değerleri ara (sabit metin, hızlı)</span></p>
+<p><span class="pr">$</span> grep -Ff aranacaklar.txt access.log</p>
+<p><span class="c"># Döndürülmüş ve sıkıştırılmış loglar dahil</span></p>
+<p><span class="pr">$</span> zgrep -h 'timeout' app.log*.gz | wc -l</p>
+</div>
+<div class="foot"><p>Modül 3 · Komut Satırında Ustalık</p><p>LPIC-1 · 103.7 · 103.2</p></div>
+<aside>İlk örnek, kurumsal ortamda en çok kullanılan tek satırlardan biridir: yüzlerce satırlık bir yapılandırma dosyasında yalnızca etkin ayarları gösterir. Katılımcılardan aynı komutu kendi sistemlerindeki büyük bir yapılandırma dosyasına uygulamalarını isteyin. -h, birden fazla dosyada arama yaparken satır başındaki dosya adını gizler; tersi -H’dir.</aside>
+</section>
+
+<section id="sed">
+<div class="mark"></div>
+<p class="eyebrow">sed · Akışı düzenle</p>
+<h2>sed: adres + komut</h2>
+<p class="mono rise d1" style="font-size:30px;color:var(--navy);font-weight:600;margin-bottom:32px;">sed [-n] [-E] [-i.bak] '<span style="color:var(--red);">adres</span><span style="color:var(--blue);">komut</span>' dosya</p>
+<div class="grid2">
+<div class="rise d2">
+<table class="tight">
+<tr><th style="width:300px;">Adres</th><th>Hangi satırlar?</th></tr>
+<tr><td class="m">5</td><td>5. satır</td></tr>
+<tr><td class="m">5,10</td><td>5–10 arası</td></tr>
+<tr><td class="m">$</td><td>Son satır</td></tr>
+<tr><td class="m">/desen/</td><td>Desene uyanlar</td></tr>
+<tr><td class="m">/bas/,/son/</td><td>İki desen arası</td></tr>
+</table>
+</div>
+<div class="rise d3">
+<table class="tight">
+<tr><th style="width:300px;">Komut</th><th>Ne yapar?</th></tr>
+<tr><td class="m">s/eski/yeni/g</td><td>Değiştir (g: satırdaki tümü)</td></tr>
+<tr><td class="m">d</td><td>Satırı sil</td></tr>
+<tr><td class="m">p  (-n ile)</td><td>Yalnızca bunları yazdır</td></tr>
+<tr><td class="m">a  i  c</td><td>Sonrasına ekle · öncesine · değiştir</td></tr>
+<tr><td class="m">q</td><td>Çık (büyük dosyada hız)</td></tr>
+</table>
+</div>
+</div>
+<div class="card red rise d4" style="padding:24px 32px;margin-top:32px;"><h3>-i dosyayı yerinde değiştirir</h3><p>Önce -i olmadan çalıştırıp çıktıyı görün; sonra -i.bak ile yedekli uygulayın.</p></div>
+<div class="foot"><p>Modül 3 · Komut Satırında Ustalık</p><p>LPIC-1 · 103.2 · 103.7</p></div>
+<aside>sed satırları tek tek okur, betiği her satıra uygular ve sonucu stdout’a yazar; dosyanın kendisi -i verilmedikçe değişmez. s komutunda ayraç / olmak zorunda değildir: yol içeren değişikliklerde s|/opt/eski|/opt/yeni|g okunaklıdır. Aynı s///g sözdizimi vi’de :%s olarak karşımıza çıkacak.</aside>
+</section>
+
+<section id="sed-practice">
+<div class="mark"></div>
+<p class="eyebrow">sed · Sahada</p>
+<h2>sed ile günlük işler</h2>
+<div class="term rise d1">
+<p><span class="c"># Dosyanın belli bir aralığını göster</span></p>
+<p><span class="pr">$</span> sed -n '120,140p' app.log</p>
+<p><span class="c"># Bir ayarın değerini değiştir, yedeğini al</span></p>
+<p><span class="pr">$</span> sed -E -i.bak 's/^(port *= *).*/\18080/' app.conf</p>
+<p><span class="c"># Yorum ve boş satırları sil</span></p>
+<p><span class="pr">$</span> sed -E '/^[[:space:]]*(#|$)/d' app.conf</p>
+<p><span class="c"># Bir bölüm başlığının altına satır ekle</span></p>
+<p><span class="pr">$</span> sed '/^\[server\]/a timeout = 30' app.ini</p>
+<p><span class="c"># İki işaret arasını yazdır</span></p>
+<p><span class="pr">$</span> sed -n '/BEGIN CONFIG/,/END CONFIG/p' rapor.txt</p>
+<p><span class="c"># Birden çok ifade; yol içeren değişiklikte farklı ayraç</span></p>
+<p><span class="pr">$</span> sed -e 's|/opt/eski|/opt/yeni|g' -e 's/[[:space:]]*$//' yol.conf</p>
+</div>
+<div class="foot"><p>Modül 3 · Komut Satırında Ustalık</p><p>LPIC-1 · 103.2 · 103.7</p></div>
+<aside>İkinci örnekte \1, parantezle yakalanan “port = ” kısmını geri yazar; böylece boşluk düzeni korunur, yalnızca değer değişir. Bu, yapılandırma yönetim aracı olmayan ortamlarda en çok kullanılan sed kalıbıdır. Uygulamadan önce diff app.conf.bak app.conf ile değişikliği gösterin. Son örnekteki 's/[[:space:]]*$//' satır sonundaki boşlukları temizler.</aside>
+</section>
+
+<section id="awk" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">awk · Alanlarla düşün</p>
+<h2>awk: her satır bir kayıt, her sözcük bir alan</h2>
+<p class="mono rise d1" style="font-size:30px;color:var(--code);font-weight:600;margin-bottom:24px;">awk -F'<span style="color:var(--red-l);">ayraç</span>' '<span style="color:var(--red-l);">desen</span> { <span style="color:var(--red-l);">eylem</span> }' dosya</p>
+<div class="row rise d2" style="gap:12px;">
+<div style="background:var(--navy2);padding:16px 20px;width:300px;"><p class="mono" style="color:var(--code);">192.0.2.10</p><p class="tag">$1</p></div>
+<div style="background:var(--navy2);padding:16px 20px;width:400px;"><p class="mono" style="color:var(--code);">[13/Dec/2026:10:15:32</p><p class="tag">$4</p></div>
+<div style="background:var(--navy2);padding:16px 20px;width:300px;"><p class="mono" style="color:var(--code);">/api/login</p><p class="tag">$7</p></div>
+<div style="background:var(--red);padding:16px 20px;width:280px;"><p class="mono" style="color:var(--light);">500</p><p class="tag" style="color:var(--light);">$9 · durum</p></div>
+<div style="background:var(--navy2);padding:16px 20px;width:336px;"><p class="mono" style="color:var(--code);">1532</p><p class="tag">$10 · bayt</p></div>
+</div>
+<div class="grid3 rise d3" style="margin-top:32px;gap:24px;">
+<div class="card" style="padding:24px 32px;"><p class="tag">$0 · NF · $NF</p><p>Tüm satır · alan sayısı · son alan</p></div>
+<div class="card" style="padding:24px 32px;"><p class="tag">NR · FS · OFS</p><p>Satır no · girdi ayracı · çıktı ayracı</p></div>
+<div class="card" style="padding:24px 32px;"><p class="tag">BEGIN · END</p><p>İlk satırdan önce · son satırdan sonra</p></div>
+</div>
+<div class="foot"><p>Modül 3 · Komut Satırında Ustalık</p><p>Combined log formatı örneği · 192.0.2.0/24 belgeleme adresi</p></div>
+<aside>awk bir programlama dilidir: değişkenler, koşullar, döngüler ve ilişkisel diziler içerir; ama gücünün çoğu tek satırlık kullanımda ortaya çıkar. Varsayılan ayraç boşluk ve sekmedir; ardışık boşlukları tek ayraç sayar, bu yüzden cut’tan daha esnektir. RHEL’de awk = gawk, Debian/Ubuntu’da varsayılan mawk olabilir; tek satırlık kullanımda fark genellikle önemsizdir. LPIC-1 hedeflerinde awk adı geçmese de sahada en çok kullanılan metin aracıdır.</aside>
+</section>
+
+<section id="awk-practice">
+<div class="mark"></div>
+<p class="eyebrow">awk · Sahada</p>
+<h2>awk ile tek satırlık raporlar</h2>
+<div class="term rise d1">
+<p><span class="c"># 5xx dönen istek yolları, çoktan aza</span></p>
+<p><span class="pr">$</span> awk '$9 ~ /^5/ {print $7}' access.log | sort | uniq -c | sort -rn | head</p>
+<p><span class="c"># Toplam aktarılan veri (MB)</span></p>
+<p><span class="pr">$</span> awk '{s += $10} END {printf "%.1f MB\n", s/1024/1024}' access.log</p>
+<p><span class="c"># Durum kodlarına göre sayım — ilişkisel dizi</span></p>
+<p><span class="pr">$</span> awk '{c[$9]++} END {for (k in c) print k, c[k]}' access.log</p>
+<p><span class="c"># CSV’den sütun seç, başlık satırını atla</span></p>
+<p><span class="pr">$</span> awk -F, 'NR &gt; 1 {print $2, $5}' envanter.csv</p>
+<p><span class="c"># Hizalı rapor</span></p>
+<p><span class="pr">$</span> awk -F, 'NR &gt; 1 {printf "%-24s %10.2f\n", $1, $3}' maliyet.csv</p>
+<p><span class="c"># Ayraç dönüştür: iki nokta → virgül</span></p>
+<p><span class="pr">$</span> awk 'BEGIN {FS=":"; OFS=","} {$1=$1; print}' veri.txt</p>
+</div>
+<div class="foot"><p>Modül 3 · Komut Satırında Ustalık</p><p>LPIC-1 · 103.2 · 103.7</p></div>
+<aside>İlk örnek, Modül 3’ün açılışındaki boru hattının gelişmiş hâlidir: awk hem süzer ($9 ~ /^5/) hem alan seçer. Üçüncü örnek “sort | uniq -c”nin tek awk ile yapılmış hâlidir; büyük dosyalarda sıralama gerektirmediği için daha hızlıdır. Son örnekteki $1=$1 hilesi, awk’ı satırı yeni OFS ile yeniden kurmaya zorlar.</aside>
+</section>
+
+<section id="choose" class="accent">
+<p class="eyebrow">grep, sed, awk</p>
+<h2>Hangisi ne zaman?</h2>
+<div class="grid3" style="gap:48px;">
+<div class="rise d1">
+<p class="big mono">grep</p>
+<p style="font-size:30px;font-weight:600;margin-bottom:12px;">Satır bul</p>
+<p>Bir şeyin var olup olmadığını, nerede geçtiğini, kaç kez geçtiğini soruyorsanız.</p>
+</div>
+<div class="rise d2">
+<p class="big mono">sed</p>
+<p style="font-size:30px;font-weight:600;margin-bottom:12px;">Satır değiştir</p>
+<p>Metni dönüştürüyor, silip ekliyor veya bir dosyayı yerinde düzenliyorsanız.</p>
+</div>
+<div class="rise d3">
+<p class="big mono">awk</p>
+<p style="font-size:30px;font-weight:600;margin-bottom:12px;">Alanla hesapla</p>
+<p>Sütun seçiyor, toplama ve sayım yapıyor, rapor üretiyorsanız.</p>
+</div>
+</div>
+<p class="lead rise d4" style="margin-top:56px;font-weight:600;">Kural: en basit araçla başlayın. Tek satır okunmaz hâle geldiyse betiğe geçme zamanıdır.</p>
+<div class="foot"><p>Modül 3 · Komut Satırında Ustalık</p><p>LPIC-1 · 103.2 · 103.7</p></div>
+<aside>Aynı işi üçü de yapabilir: grep 'x' dosya, sed -n '/x/p' dosya ve awk '/x/' dosya aynı çıktıyı verir. Seçim okunabilirlik meselesidir. Kural olarak: bulmak için grep, dönüştürmek için sed, alanlarla çalışmak için awk. Uzun ve karmaşık bir awk/sed tek satırı ekip arkadaşlarınız için bakım yüküdür; Modül 11’de bunları okunur Bash betiklerine dönüştüreceğiz.</aside>
+</section>
+
+<section id="find">
+<div class="mark"></div>
+<p class="eyebrow">find · Dosya bul</p>
+<h2>find: nerede, hangi ölçüt, ne yapılacak</h2>
+<p class="mono rise d1" style="font-size:30px;color:var(--navy);font-weight:600;margin-bottom:32px;">find <span style="color:var(--red);">/yol</span> <span style="color:var(--blue);">ölçütler</span> <span style="color:var(--red);">eylem</span></p>
+<div class="row" style="gap:32px;">
+<div style="width:1000px;" class="rise d2">
+<table class="tight">
+<tr><th style="width:420px;">Ölçüt</th><th>Anlamı</th></tr>
+<tr><td class="m">-name · -iname '*.log'</td><td>Ada göre (glob, tırnak içinde)</td></tr>
+<tr><td class="m">-type f · d · l</td><td>Dosya · dizin · sembolik bağ</td></tr>
+<tr><td class="m">-size +100M · -1k</td><td>Boyuttan büyük · küçük</td></tr>
+<tr><td class="m">-mtime +30 · -mmin -60</td><td>30 günden eski · son 60 dakikada</td></tr>
+<tr><td class="m">-newer ref.txt</td><td>Bir dosyadan daha yeni</td></tr>
+<tr><td class="m">-maxdepth 2 · -xdev</td><td>Derinlik · başka dosya sistemine geçme</td></tr>
+<tr><td class="m">-path ./x -prune -o</td><td>Bir dizini tamamen atla</td></tr>
+</table>
+</div>
+<div style="width:632px;" class="rise d3">
+<table class="tight">
+<tr><th style="width:280px;">Eylem</th><th>Etki</th></tr>
+<tr><td class="m">-print0</td><td>NUL ile ayır</td></tr>
+<tr><td class="m">-exec … {} \;</td><td>Her dosyaya bir kez</td></tr>
+<tr><td class="m">-exec … {} +</td><td>Toplu, hızlı</td></tr>
+<tr><td class="m">-ok … {} \;</td><td>Tek tek onay</td></tr>
+<tr><td class="m">-delete</td><td>Sil — en son ekle</td></tr>
+</table>
+</div>
+</div>
+<div class="foot"><p>Modül 3 · Komut Satırında Ustalık</p><p>LPIC-1 · 103.3</p></div>
+<aside>Ölçütler varsayılan olarak VE ile bağlanır; VEYA için -o ve parantez kullanılır: find . \( -name '*.log' -o -name '*.txt' \). -mtime +30 “30 günden daha eski”, -mtime -1 “son 24 saat içinde” demektir. -delete’i her zaman en sona yazın ve önce aynı komutu -print ile çalıştırıp listeyi kontrol edin: -delete’i ölçütlerden önce yazmak, yoldaki her şeyi siler. İzinlere göre arama (-perm) Modül 4’te.</aside>
+</section>
+
+<section id="xargs">
+<div class="mark"></div>
+<p class="eyebrow">xargs · Listeyi argümana çevir</p>
+<h2>find ve xargs birlikte</h2>
+<div class="row" style="gap:48px;">
+<div class="term rise d1" style="width:1056px;">
+<p><span class="c"># 7 günden eski logları sıkıştır; boşluklu adlara güvenli</span></p>
+<p><span class="pr">$</span> find /srv/app/log -name '*.log' -mtime +7 -print0 \</p>
+<p>    | xargs -0 -r gzip</p>
+<p><span class="c"># 4 işlemciyle paralel sıkıştırma</span></p>
+<p><span class="pr">$</span> find arsiv/ -name '*.csv' -print0 | xargs -0 -P4 -n1 xz</p>
+<p><span class="c"># Bir değeri geçtiği tüm dosyalarda değiştir</span></p>
+<p><span class="pr">$</span> grep -rlZ 'eski.ornek.local' conf/ \</p>
+<p>    | xargs -0 sed -i 's/eski\.ornek\.local/yeni.ornek.local/g'</p>
+<p><span class="c"># Her öğe için yer tutucu</span></p>
+<p><span class="pr">$</span> cat liste.txt | xargs -I{} cp {} /yedek/{}.bak</p>
+</div>
+<div class="col" style="width:560px;gap:20px;">
+<div class="card rise d2" style="padding:24px 32px;"><p class="tag">-0 · -r · -t</p><p>NUL ayraç · boş girdide çalışma · komutu göster</p></div>
+<div class="card rise d3" style="padding:24px 32px;"><p class="tag">-n N · -I{} · -P N</p><p>Her seferde N öğe · yer tutucu · N paralel</p></div>
+<div class="card red rise d4" style="padding:24px 32px;"><h3>Boşluk tuzağı</h3><p>Dosya adında boşluk olabilir: her zaman -print0 | xargs -0.</p></div>
+</div>
+</div>
+<div class="foot"><p>Modül 3 · Komut Satırında Ustalık</p><p>LPIC-1 · 103.3 · 103.4</p></div>
+<aside>xargs, stdin’den gelen listeyi komut satırı argümanlarına dönüştürür ve “argüman listesi çok uzun” hatasını otomatik bölerek önler. Basit durumlarda find -exec komut {} + yeterlidir; xargs’ın asıl gücü paralel çalıştırma (-P) ve grep -l gibi başka bir komutun çıktısıyla çalışabilmesidir. grep -Z (veya --null) dosya adlarını NUL ile ayırır, böylece xargs -0 ile güvenle eşleşir.</aside>
+</section>
+
+<section id="archive">
+<div class="mark"></div>
+<p class="eyebrow">LPIC-2 eki · Arşiv ve sıkıştırma</p>
+<h2>tar ve sıkıştırma: arşivle, listele, geri aç</h2>
+<div class="row" style="gap:48px;">
+<div class="col" style="width:680px;gap:24px;">
+<div class="rise d1">
+<table class="tight">
+<tr><th>Biçim</th><th>Araç</th><th>Açmadan oku</th><th>tar</th></tr>
+<tr><td class="m">.gz</td><td class="m">gzip</td><td class="m">zcat</td><td class="m">-z</td></tr>
+<tr><td class="m">.bz2</td><td class="m">bzip2</td><td class="m">bzcat</td><td class="m">-j</td></tr>
+<tr><td class="m">.xz</td><td class="m">xz</td><td class="m">xzcat</td><td class="m">-J</td></tr>
+<tr><td class="m">.zst</td><td class="m">zstd</td><td class="m">zstdcat</td><td class="m">--zstd</td></tr>
+</table>
+</div>
+<div class="card rise d2" style="padding:24px 32px;"><h3>Seçim</h3><p>gzip her yerde var ve hızlı; xz en küçük ama yavaş; zstd hızlı ve iyi oranlı.</p></div>
+</div>
+<div class="term rise d2" style="width:936px;">
+<p><span class="c"># /etc’yi tarihli arşivle</span></p>
+<p><span class="pr">#</span> tar -czf etc-$(date +%F).tar.gz -C / etc</p>
+<p><span class="c"># açmadan içeriğe bak</span></p>
+<p><span class="pr">$</span> tar -tvf etc-2026-12-13.tar.gz | head</p>
+<p><span class="c"># başka dizine aç; tek dosya geri yükle</span></p>
+<p><span class="pr">$</span> tar -xf yedek.tar.xz -C /geri</p>
+<p><span class="pr">$</span> tar -xf etc.tar.gz -C /tmp/x etc/hosts</p>
+<p><span class="c"># hariç tut; çok çekirdekli xz</span></p>
+<p><span class="pr">$</span> tar --exclude='*.log' -cf - proje/ \</p>
+<p>    | xz -T0 &gt; proje.tar.xz</p>
+</div>
+</div>
+<div class="foot"><p>Modül 3 · Komut Satırında Ustalık</p><p>LPIC-1 · 103.3 · LPIC-2 · 206.1 · 206.2</p></div>
+<aside>-C ile göreli yol kullanmak (ör. -C / etc) arşivin içine mutlak yol yazılmasını önler; GNU tar zaten baştaki / işaretini siler ve uyarır. Açarken sıkıştırma türünü belirtmek gerekmez; GNU tar -xf ile türü kendisi algılar. Yedeğin işe yarayıp yaramadığını bilmenin tek yolu geri yüklemeyi denemektir: tar -tvf en azından arşivin okunabildiğini gösterir. LPIC-2 206.2 dd ve rsync’i de sayar; dd disk modülünde (8), rsync ağ modülünde (9) işlenecek.</aside>
+</section>
+
+<section id="diff-patch">
+<div class="mark"></div>
+<p class="eyebrow">LPIC-2 eki · diff, patch ve kaynaktan derleme</p>
+<h2>Değişikliği dosya olarak taşımak</h2>
+<div class="row" style="gap:48px;">
+<div class="col" style="width:820px;gap:20px;">
+<div class="term rise d1">
+<p><span class="pr">$</span> diff -u app.conf.orig app.conf &gt; ayar.patch</p>
+<p><span class="pr">$</span> patch --dry-run -p0 &lt; ayar.patch</p>
+<p><span class="pr">$</span> patch -p0 &lt; ayar.patch</p>
+<p><span class="pr">$</span> patch -R -p0 &lt; ayar.patch <span class="c"># geri al</span></p>
+</div>
+<div class="term rise d2" style="border-left-color:var(--blue);">
+<p><span class="c">--- app.conf.orig</span></p>
+<p><span class="c">+++ app.conf</span></p>
+<p><span class="c">@@ -3,3 +3,3 @@</span></p>
+<p> [server]</p>
+<p><span class="pr">-port = 80</span></p>
+<p><span style="color:#7FD1A8;">+port = 8080</span></p>
+</div>
+</div>
+<div class="col" style="width:796px;gap:8px;">
+<p class="tag rise d2" style="margin-bottom:8px;">Kaynaktan derleme (206.1)</p>
+<div style="padding:14px 32px;" class="lay u rise d2"><h3 class="mono" style="width:auto;font-size:24px;">tar -xf proje-1.2.tar.xz</h3></div>
+<div style="padding:14px 32px;" class="lay u rise d3"><h3 class="mono" style="width:auto;font-size:24px;">patch -p1 &lt; duzeltme.patch</h3></div>
+<div style="padding:14px 32px;" class="lay u rise d3"><h3 class="mono" style="width:auto;font-size:24px;">./configure --prefix=/usr/local</h3></div>
+<div style="padding:14px 32px;" class="lay k rise d4"><h3 class="mono" style="width:auto;font-size:24px;">make -j"$(nproc)"</h3></div>
+<div style="padding:14px 32px;" class="lay sc rise d5"><h3 class="mono" style="width:auto;font-size:24px;">sudo make install</h3></div>
+<p class="rise d5" style="margin-top:12px;">Paket yöneticisi bu dosyaları bilmez; kaldırmak ve güncellemek elle yapılır.</p>
+</div>
+</div>
+<div class="foot"><p>Modül 3 · Komut Satırında Ustalık</p><p>LPIC-1 · 103.2 · LPIC-2 · 206.1</p></div>
+<aside>Birleşik (unified) diff biçimi: --- eski dosya, +++ yeni dosya, @@ satırları değişikliğin konumu, - ile başlayan satırlar silinen, + ile başlayanlar eklenen satırlardır. -p sayısı, patch dosyasındaki yollardan kaç dizin seviyesinin atılacağını belirtir; kaynak ağaçlarında genellikle -p1 kullanılır. Kaynaktan derlenen yazılımın kurumsal ortamda paketlenmesi (rpm/deb) tercih edilir; bunu Modül 7 Paket yönetimi’nde tartışacağız. Derleme için gcc, make gibi geliştirme araçları gerekir; üretim sunucularında bunların kurulu olmaması güvenlik açısından iyi bir uygulamadır.</aside>
+</section>
+
+<section id="vi" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">LPIC-1 103.8 · Her sunucuda olan editör</p>
+<h2>vi’da hayatta kalma kılavuzu</h2>
+<div class="grid3">
+<div class="card rise d1" style="padding:24px 32px;">
+<h3>Normal mod</h3>
+<p class="tag">h j k l · w b · gg G</p><p style="margin-bottom:12px;">Gezinme</p>
+<p class="tag">dd · yy · p · x</p><p style="margin-bottom:12px;">Sil · kopyala · yapıştır · karakter sil</p>
+<p class="tag">u · Ctrl+r · .</p><p>Geri al · yinele · son işlemi tekrarla</p>
+</div>
+<div class="card rise d2" style="padding:24px 32px;">
+<h3>Ekleme modu</h3>
+<p class="tag">i · a · o · O</p><p style="margin-bottom:12px;">İmleçten önce · sonra · alta · üste yeni satır</p>
+<p class="tag">Esc</p><p style="margin-bottom:12px;">Normal moda dön — kaybolunca ilk tuş</p>
+<p class="tag">/desen · n · N</p><p>Ara · sonraki · önceki</p>
+</div>
+<div class="card rise d3" style="padding:24px 32px;">
+<h3>Komut satırı</h3>
+<p class="tag">:w · :q · :wq · ZZ</p><p style="margin-bottom:12px;">Kaydet · çık · kaydet ve çık</p>
+<p class="tag">:q!</p><p style="margin-bottom:12px;">Kaydetmeden çık</p>
+<p class="tag">:%s/eski/yeni/g</p><p>sed ile aynı dil, tüm dosyada</p>
+</div>
+</div>
+<div class="foot"><p>Modül 3 · Komut Satırında Ustalık</p><p>LPIC-1 · 103.8</p></div>
+<aside>vi (çoğu sistemde vim veya vim-minimal) her Linux’ta ve kurtarma ortamlarında bulunur; Modül 2’deki emergency mod senaryosunda fstab’ı düzeltmek için kullanılabilecek tek editör olabilir. nano daha kolaydır ama her zaman kurulu değildir. Varsayılan editörü EDITOR ve VISUAL değişkenleri belirler (crontab -e, visudo, systemctl edit bunlara bakar). Ek kısayollar: :set nu satır numarası, :set paste yapıştırmada girintiyi korur, :e! değişiklikleri at ve dosyayı yeniden aç.</aside>
+</section>
+
+<section id="tmux" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">tmux · Kopmayan oturumlar</p>
+<h2>tmux: bağlantı kopar, oturum yaşar</h2>
+<div class="row" style="gap:48px;">
+<div class="rise d1" style="width:960px;border:3px solid var(--red-l);padding:24px;">
+<p class="tag" style="margin-bottom:16px;">Oturum: bakim</p>
+<div class="row" style="gap:20px;">
+<div style="background:var(--navy2);padding:16px;width:520px;">
+<p class="tag" style="margin-bottom:12px;">Pencere 1: izleme</p>
+<div class="row" style="gap:12px;">
+<div style="background:var(--term);padding:16px;width:232px;"><p class="mono" style="color:var(--code);">tail -f app.log</p></div>
+<div style="background:var(--term);padding:16px;width:232px;"><p class="mono" style="color:var(--code);">less app.log</p></div>
+</div>
+</div>
+<div style="background:var(--navy2);padding:16px;width:340px;">
+<p class="tag" style="margin-bottom:12px;">Pencere 2: düzenleme</p>
+<div style="background:var(--term);padding:16px;"><p class="mono" style="color:var(--code);">vi app.conf</p></div>
+</div>
+</div>
+</div>
+<div class="col" style="width:656px;gap:20px;">
+<div class="card rise d2" style="padding:24px 32px;"><h3>Kopan SSH</h3><p>Ağ gitse de oturum sunucuda sürer; yeniden bağlanıp kaldığınız yerden devam edersiniz.</p></div>
+<div class="card rise d3" style="padding:24px 32px;"><h3>Uzun işler</h3><p>Saatler süren arşivleme veya derleme, dizüstünüz kapansa da devam eder.</p></div>
+<div class="card rise d4" style="padding:24px 32px;"><h3>Tek ekranda düzen</h3><p>Log, editör ve komut aynı anda; bölmeler arasında klavyeyle geçiş.</p></div>
+</div>
+</div>
+<div class="foot"><p>Modül 3 · Komut Satırında Ustalık</p><p>Sınav dışı · sahada vazgeçilmez</p></div>
+<aside>Hiyerarşi: bir tmux sunucusu birden çok oturum (session) tutar; her oturumda pencereler (window), her pencerede bölmeler (pane) bulunur. Terminal emülatörünüz yalnızca bu oturuma “bakan” bir istemcidir; bağlantı koptuğunda oturum sunucuda yaşamaya devam eder. Neden süreçlerin bağlantıyla birlikte öldüğünü (SIGHUP) Modül 5’te süreç yönetimi ve sinyaller konusunda göreceğiz. RHEL 8 ve sonrasında screen ana depolardan kaldırıldı; önerilen araç tmux.</aside>
+</section>
+
+<section id="tmux-keys">
+<div class="mark"></div>
+<p class="eyebrow">tmux · Kısayollar</p>
+<h2>Önce <span class="mono" style="color:var(--red);">Ctrl+b</span>, sonra tuş</h2>
+<div class="grid2">
+<div class="rise d1">
+<table class="tight">
+<tr><th style="width:240px;">Tuş</th><th>Oturum ve pencere</th></tr>
+<tr><td class="m">d</td><td>Oturumdan ayrıl (detach)</td></tr>
+<tr><td class="m">c</td><td>Yeni pencere</td></tr>
+<tr><td class="m">n · p · 0–9</td><td>Sonraki · önceki · numaralı pencere</td></tr>
+<tr><td class="m">,</td><td>Pencereyi adlandır</td></tr>
+<tr><td class="m">s · w</td><td>Oturum · pencere listesi</td></tr>
+<tr><td class="m">:</td><td>tmux komut satırı</td></tr>
+</table>
+</div>
+<div class="rise d2">
+<table class="tight">
+<tr><th style="width:240px;">Tuş</th><th>Bölmeler</th></tr>
+<tr><td class="m">%</td><td>Yan yana böl</td></tr>
+<tr><td class="m">"</td><td>Alt alta böl</td></tr>
+<tr><td class="m">ok tuşları</td><td>Bölmeler arası geçiş</td></tr>
+<tr><td class="m">z</td><td>Bölmeyi büyüt / geri al</td></tr>
+<tr><td class="m">x</td><td>Bölmeyi kapat</td></tr>
+<tr><td class="m">[</td><td>Kaydırma ve kopyalama modu (q: çık)</td></tr>
+</table>
+</div>
+</div>
+<div class="foot"><p>Modül 3 · Komut Satırında Ustalık</p><p>Sınav dışı · sahada vazgeçilmez</p></div>
+<aside>Ön ek (prefix) tuşu Ctrl+b’dir: önce Ctrl+b’ye basılıp bırakılır, sonra komut tuşuna basılır. screen’den gelenler genellikle ön eki Ctrl+a yapar (.tmux.conf’ta set -g prefix C-a). Kaydırma modunda (Ctrl+b [) PageUp/PageDown ve ok tuşlarıyla geçmişte gezilir; / ile aranır. Katılımcılara bu iki tabloyu basılı kopya olarak vermek iyi bir fikirdir.</aside>
+</section>
+
+<section id="tmux-practice">
+<div class="mark"></div>
+<p class="eyebrow">tmux · Sahada</p>
+<h2>Bir bakım oturumunun yaşam döngüsü</h2>
+<div class="row" style="gap:48px;">
+<div class="term rise d1" style="width:920px;">
+<p><span class="pr">$</span> tmux new -s bakim <span class="c"># adlandırılmış oturum</span></p>
+<p><span class="c"># … çalış, Ctrl+b d ile ayrıl, bağlantıyı kapat …</span></p>
+<p><span class="pr">$</span> tmux ls</p>
+<p><span class="pr">$</span> tmux attach -t bakim <span class="c"># kısaca: tmux a</span></p>
+<p> </p>
+<p><span class="c"># ayrık oturumda uzun iş başlat</span></p>
+<p><span class="pr">$</span> tmux new -d -s arsiv \</p>
+<p>    'tar -cJf /yedek/srv.tar.xz /srv'</p>
+<p> </p>
+<p><span class="pr">$</span> tmux kill-session -t bakim</p>
+</div>
+<div class="col" style="width:696px;gap:20px;">
+<div class="card blue rise d2" style="padding:24px 32px;"><h3>Aynı komut, tüm bölmeler</h3><p class="mono" style="color:var(--navy);">Ctrl+b :setw synchronize-panes on</p></div>
+<div class="term rise d3" style="border-left-color:var(--blue);">
+<p><span class="c"># ~/.tmux.conf</span></p>
+<p>set -g mouse on</p>
+<p>set -g history-limit 50000</p>
+<p>set -g base-index 1</p>
+</div>
+</div>
+</div>
+<div class="foot"><p>Modül 3 · Komut Satırında Ustalık</p><p>Sınav dışı · sahada vazgeçilmez</p></div>
+<aside>synchronize-panes, birkaç bölmede açık birkaç sunucuya aynı anda aynı komutu yazmanızı sağlar; güçlü ama tehlikelidir — yanlış bir komut her yerde çalışır. Kullanımdan sonra off yapmayı unutmayın. Kurumsal ortamda bakım işlerine her zaman tmux içinde başlamak, “bağlantı koptu, işlem yarıda kaldı” riskini ortadan kaldıran en ucuz alışkanlıktır. Yapılandırma değişikliğinden sonra: tmux source-file ~/.tmux.conf.</aside>
+</section>
+
+<section id="lab" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Uygulama · 30 dakika · veri: lab/access.log ve lab/app.conf</p>
+<h2>Laboratuvar: log ve yapılandırma üzerinde</h2>
+<div class="grid2" style="gap:24px;">
+<div class="card rise d1" style="padding:24px 32px;"><p class="tag">Görev 1</p><p>En çok istek yapan 10 IP’yi, istek sayılarıyla listele.</p></div>
+<div class="card rise d1" style="padding:24px 32px;"><p class="tag">Görev 2</p><p>5xx dönen istekleri saate göre say: hangi saatte yoğunlaşıyor?</p></div>
+<div class="card rise d2" style="padding:24px 32px;"><p class="tag">Görev 3</p><p>app.conf’u yorumsuz göster; port’u 9090 yap, yedek al, farkı göster.</p></div>
+<div class="card rise d2" style="padding:24px 32px;"><p class="tag">Görev 4</p><p>lab/ altında 7 günden eski .log dosyalarını bul; önce listele, sonra paralel sıkıştır.</p></div>
+<div class="card rise d3" style="padding:24px 32px;"><p class="tag">Görev 5</p><p>lab/ dizininin tarihli .tar.xz arşivini al; içinden yalnızca app.conf’u /tmp/geri’ye aç.</p></div>
+<div class="card rise d3" style="padding:24px 32px;"><p class="tag">Görev 6</p><p>tmux’ta “lab” oturumu aç, ekranı böl, birinde log izle; ayrıl ve geri bağlan.</p></div>
+</div>
+<div class="foot"><p>Modül 3 · Komut Satırında Ustalık</p><p>LPIC-1 · 103.2 · 103.3 · 103.4 · 103.7 · LPIC-2 · 206.2</p></div>
+<aside>Örnek çözümler:
+1) awk '{print $1}' lab/access.log | sort | uniq -c | sort -rn | head
+2) awk '$9 ~ /^5/ {split($4, t, ":"); print t[2]}' lab/access.log | sort | uniq -c
+3) grep -Ev '^[[:space:]]*(#|$)' lab/app.conf ; sed -E -i.bak 's/^(port *= *).*/\19090/' lab/app.conf ; diff -u lab/app.conf.bak lab/app.conf
+4) find lab -name '*.log' -mtime +7 -print ; find lab -name '*.log' -mtime +7 -print0 | xargs -0 -r -P4 -n1 gzip
+5) tar -cJf lab-$(date +%F).tar.xz lab ; mkdir -p /tmp/geri ; tar -xf lab-*.tar.xz -C /tmp/geri lab/app.conf
+6) tmux new -s lab ; Ctrl+b % ; tail -f lab/access.log ; Ctrl+b d ; tmux attach -t lab
+Not: Görev 4 için eski tarihli dosyalar lab/hazirla.sh ile oluşturulur (touch -d ile geçmiş tarih verilir).</aside>
+</section>
+
+<section id="quiz">
+<div class="mark"></div>
+<p class="eyebrow">Seviye kontrolü</p>
+<h2>Kendinizi yoklayın</h2>
+<div class="col" style="gap:0;">
+<div class="q rise d1"><p class="qn">1</p><p style="width:1576px;"><b class="mono">komut | tee a.txt | wc -l</b> ne yapar? a.txt’de ne olur?</p></div>
+<div class="q rise d1"><p class="qn">2</p><p style="width:1576px;"><b class="mono">grep 'ab+'</b> ile <b class="mono">grep -E 'ab+'</b> neden farklı sonuç verir?</p></div>
+<div class="q rise d2"><p class="qn">3</p><p style="width:1576px;"><b class="mono">sed -n '5p'</b> ile <b class="mono">sed '5d'</b> arasındaki fark nedir?</p></div>
+<div class="q rise d2"><p class="qn">4</p><p style="width:1576px;"><b class="mono">awk '{print $NF}'</b> ne yazdırır? <b class="mono">$NF</b> ile <b class="mono">NF</b> farkı?</p></div>
+<div class="q rise d3"><p class="qn">5</p><p style="width:1576px;"><b class="mono">find . -name *.log</b> neden tırnaksız yazılmamalı?</p></div>
+<div class="q rise d3"><p class="qn">6</p><p style="width:1576px;"><b class="mono">-print0 | xargs -0</b> hangi sorunu çözer?</p></div>
+<div class="q rise d4"><p class="qn">7</p><p style="width:1576px;">Bir tar arşivinden tek bir dosyayı başka bir dizine nasıl açarsınız?</p></div>
+<div class="q rise d4"><p class="qn">8</p><p style="width:1576px;">tmux oturumundan nasıl ayrılır, daha sonra nasıl geri bağlanırsınız?</p></div>
+</div>
+<div class="foot"><p>Modül 3 · Komut Satırında Ustalık</p><p>LPIC-1 · 103.2 · 103.3 · 103.4 · 103.7</p></div>
+<aside>Cevaplar:
+1) komutun çıktısı hem a.txt’ye yazılır hem wc -l’ye akar; ekranda satır sayısı görünür, a.txt’de çıktının tamamı bulunur.
+2) Temel regex’te (BRE) + özel karakter değildir, “a, b ve + karakteri” aranır; ERE’de + “bir veya daha fazla” demektir. GNU grep’te BRE ile aynı anlam için 'ab\+' yazılır.
+3) sed -n '5p' yalnızca 5. satırı yazar; sed '5d' 5. satır dışındaki her şeyi yazar.
+4) Son alanı yazdırır. NF alan sayısıdır (ör. 10), $NF ise o numaralı alanın değeridir.
+5) Shell, *.log’u find çalışmadan önce bulunduğunuz dizindeki dosyalarla genişletir: tek eşleşme varsa yalnızca o ad aranır, birden fazlaysa find hata verir. Doğrusu: find . -name '*.log'.
+6) Dosya adlarındaki boşluk, sekme ve yeni satır karakterlerinin adları bölmesini engeller; ayraç olarak NUL karakteri kullanılır.
+7) tar -xf arsiv.tar.gz -C /hedef yol/icindeki/dosya — arşivdeki yolu tar -tvf ile önce görün.
+8) Ctrl+b d ile ayrılır; tmux ls ile oturumlar listelenir, tmux attach -t ad ile geri bağlanılır.</aside>
+</section>
+
+<section id="next" class="dark" style="justify-content:center;">
+<div class="mark" style="top:300px;height:340px;"></div>
+<p class="eyebrow rise">Sıradaki modül · 1. Gün · Modül 4</p>
+<h1 class="rise d1">Kullanıcılar, gruplar ve izinler</h1>
+<p class="lead rise d2" style="margin-top:32px;width:1300px;">Kullanıcı ve grup yönetimi, SUID, SGID ve sticky bit, ACL, umask ve sudoers yapılandırması.</p>
+<div class="row rise d3" style="margin-top:64px;gap:20px;">
+<div class="chip"><p>LPIC-1 · 104.5 · 107.1 · 110.1</p></div>
+</div>
+<div class="foot"><p>Linux Eğitimi · Gün 1: Sistemi Derinlemesine Tanımak ve Yönetmek</p><p>Modül 3 tamamlandı</p></div>
+<aside>Kapanış: Bu modülde araç kutusunu doldurduk. Bir sonraki modülde bu araçları ilk kez bir yönetim konusunda kullanacağız: find ile SUID dosyalarını aramak, awk ile /etc/passwd’u okumak, grep ile sudoers yapılandırmasını incelemek gibi.</aside>
+</section>
+
+</div>
+<div class="notes"></div>
+<div class="ui"></div>
+<script>
+const S=[...document.querySelectorAll('.stage section')];
+const stage=document.querySelector('.stage'), ui=document.querySelector('.ui'), notes=document.querySelector('.notes');
+let i=Math.max(0,Math.min(S.length-1,(parseInt(location.hash.slice(1))||1)-1));
+function fit(){const k=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform=`translate(-50%,-50%) scale(${k})`;}
+function show(n){
+  i=Math.max(0,Math.min(S.length-1,n));
+  S.forEach((s,k)=>s.classList.toggle('active',k===i));
+  history.replaceState(null,'','#'+(i+1));
+  ui.textContent=(i+1)+' / '+S.length+'   ←/→ gezin · N notlar · F tam ekran';
+  const a=S[i].querySelector('aside'); notes.textContent=a?a.textContent.trim():'';
+}
+addEventListener('resize',fit);
+addEventListener('keydown',e=>{
+  if(['ArrowRight','PageDown',' ','Enter'].includes(e.key)){show(i+1);e.preventDefault();}
+  else if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){show(i-1);e.preventDefault();}
+  else if(e.key==='Home')show(0); else if(e.key==='End')show(S.length-1);
+  else if(e.key==='n'||e.key==='N')notes.classList.toggle('on');
+  else if(e.key==='f'||e.key==='F'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();}
+});
+addEventListener('click',e=>{if(!notes.contains(e.target))show(e.clientX>innerWidth/2?i+1:i-1);});
+fit();show(i);
+</script>
+</body>
+</html>

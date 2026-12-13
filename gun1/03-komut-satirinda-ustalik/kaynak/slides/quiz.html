@@ -1,0 +1,25 @@
+<section id="quiz">
+<div class="mark"></div>
+<p class="eyebrow">Seviye kontrolü</p>
+<h2>Kendinizi yoklayın</h2>
+<div class="col" style="gap:0;">
+<div class="q rise d1"><p class="qn">1</p><p style="width:1576px;"><b class="mono">komut | tee a.txt | wc -l</b> ne yapar? a.txt’de ne olur?</p></div>
+<div class="q rise d1"><p class="qn">2</p><p style="width:1576px;"><b class="mono">grep 'ab+'</b> ile <b class="mono">grep -E 'ab+'</b> neden farklı sonuç verir?</p></div>
+<div class="q rise d2"><p class="qn">3</p><p style="width:1576px;"><b class="mono">sed -n '5p'</b> ile <b class="mono">sed '5d'</b> arasındaki fark nedir?</p></div>
+<div class="q rise d2"><p class="qn">4</p><p style="width:1576px;"><b class="mono">awk '{print $NF}'</b> ne yazdırır? <b class="mono">$NF</b> ile <b class="mono">NF</b> farkı?</p></div>
+<div class="q rise d3"><p class="qn">5</p><p style="width:1576px;"><b class="mono">find . -name *.log</b> neden tırnaksız yazılmamalı?</p></div>
+<div class="q rise d3"><p class="qn">6</p><p style="width:1576px;"><b class="mono">-print0 | xargs -0</b> hangi sorunu çözer?</p></div>
+<div class="q rise d4"><p class="qn">7</p><p style="width:1576px;">Bir tar arşivinden tek bir dosyayı başka bir dizine nasıl açarsınız?</p></div>
+<div class="q rise d4"><p class="qn">8</p><p style="width:1576px;">tmux oturumundan nasıl ayrılır, daha sonra nasıl geri bağlanırsınız?</p></div>
+</div>
+<div class="foot"><p>Modül 3 · Komut Satırında Ustalık</p><p>LPIC-1 · 103.2 · 103.3 · 103.4 · 103.7</p></div>
+<aside>Cevaplar:
+1) komutun çıktısı hem a.txt’ye yazılır hem wc -l’ye akar; ekranda satır sayısı görünür, a.txt’de çıktının tamamı bulunur.
+2) Temel regex’te (BRE) + özel karakter değildir, “a, b ve + karakteri” aranır; ERE’de + “bir veya daha fazla” demektir. GNU grep’te BRE ile aynı anlam için 'ab\+' yazılır.
+3) sed -n '5p' yalnızca 5. satırı yazar; sed '5d' 5. satır dışındaki her şeyi yazar.
+4) Son alanı yazdırır. NF alan sayısıdır (ör. 10), $NF ise o numaralı alanın değeridir.
+5) Shell, *.log’u find çalışmadan önce bulunduğunuz dizindeki dosyalarla genişletir: tek eşleşme varsa yalnızca o ad aranır, birden fazlaysa find hata verir. Doğrusu: find . -name '*.log'.
+6) Dosya adlarındaki boşluk, sekme ve yeni satır karakterlerinin adları bölmesini engeller; ayraç olarak NUL karakteri kullanılır.
+7) tar -xf arsiv.tar.gz -C /hedef yol/icindeki/dosya — arşivdeki yolu tar -tvf ile önce görün.
+8) Ctrl+b d ile ayrılır; tmux ls ile oturumlar listelenir, tmux attach -t ad ile geri bağlanılır.</aside>
+</section>

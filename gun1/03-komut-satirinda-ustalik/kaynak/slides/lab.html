@@ -1,0 +1,22 @@
+<section id="lab" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Uygulama · 30 dakika · veri: lab/access.log ve lab/app.conf</p>
+<h2>Laboratuvar: log ve yapılandırma üzerinde</h2>
+<div class="grid2" style="gap:24px;">
+<div class="card rise d1" style="padding:24px 32px;"><p class="tag">Görev 1</p><p>En çok istek yapan 10 IP’yi, istek sayılarıyla listele.</p></div>
+<div class="card rise d1" style="padding:24px 32px;"><p class="tag">Görev 2</p><p>5xx dönen istekleri saate göre say: hangi saatte yoğunlaşıyor?</p></div>
+<div class="card rise d2" style="padding:24px 32px;"><p class="tag">Görev 3</p><p>app.conf’u yorumsuz göster; port’u 9090 yap, yedek al, farkı göster.</p></div>
+<div class="card rise d2" style="padding:24px 32px;"><p class="tag">Görev 4</p><p>lab/ altında 7 günden eski .log dosyalarını bul; önce listele, sonra paralel sıkıştır.</p></div>
+<div class="card rise d3" style="padding:24px 32px;"><p class="tag">Görev 5</p><p>lab/ dizininin tarihli .tar.xz arşivini al; içinden yalnızca app.conf’u /tmp/geri’ye aç.</p></div>
+<div class="card rise d3" style="padding:24px 32px;"><p class="tag">Görev 6</p><p>tmux’ta “lab” oturumu aç, ekranı böl, birinde log izle; ayrıl ve geri bağlan.</p></div>
+</div>
+<div class="foot"><p>Modül 3 · Komut Satırında Ustalık</p><p>LPIC-1 · 103.2 · 103.3 · 103.4 · 103.7 · LPIC-2 · 206.2</p></div>
+<aside>Örnek çözümler:
+1) awk '{print $1}' lab/access.log | sort | uniq -c | sort -rn | head
+2) awk '$9 ~ /^5/ {split($4, t, ":"); print t[2]}' lab/access.log | sort | uniq -c
+3) grep -Ev '^[[:space:]]*(#|$)' lab/app.conf ; sed -E -i.bak 's/^(port *= *).*/\19090/' lab/app.conf ; diff -u lab/app.conf.bak lab/app.conf
+4) find lab -name '*.log' -mtime +7 -print ; find lab -name '*.log' -mtime +7 -print0 | xargs -0 -r -P4 -n1 gzip
+5) tar -cJf lab-$(date +%F).tar.xz lab ; mkdir -p /tmp/geri ; tar -xf lab-*.tar.xz -C /tmp/geri lab/app.conf
+6) tmux new -s lab ; Ctrl+b % ; tail -f lab/access.log ; Ctrl+b d ; tmux attach -t lab
+Not: Görev 4 için eski tarihli dosyalar lab/hazirla.sh ile oluşturulur (touch -d ile geçmiş tarih verilir).</aside>
+</section>

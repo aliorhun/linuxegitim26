@@ -1,0 +1,22 @@
+<section id="regex-basics" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Düzenli ifadeler · grep, sed ve awk’ın ortak dili</p>
+<h2>Regex’in yapı taşları</h2>
+<table class="tight rise d1">
+<tr><th style="width:360px;background:var(--navy2);">Desen</th><th style="background:var(--navy2);">Anlamı</th><th style="width:600px;background:var(--navy2);">Örnek (ERE)</th></tr>
+<tr><td class="m" style="color:var(--code);">.</td><td style="color:var(--body-d);">Herhangi bir karakter</td><td class="m" style="color:var(--code);">h.t → hat, hit, h9t</td></tr>
+<tr><td class="m" style="color:var(--code);">*  +  ?</td><td style="color:var(--body-d);">0 veya fazla · 1 veya fazla · 0 ya da 1</td><td class="m" style="color:var(--code);">ab+c → abc, abbc</td></tr>
+<tr><td class="m" style="color:var(--code);">{n,m}</td><td style="color:var(--body-d);">En az n, en çok m tekrar</td><td class="m" style="color:var(--code);">[0-9]{2,4}</td></tr>
+<tr><td class="m" style="color:var(--code);">^  $</td><td style="color:var(--body-d);">Satır başı · satır sonu</td><td class="m" style="color:var(--code);">^#  ·  ^$ (boş satır)</td></tr>
+<tr><td class="m" style="color:var(--code);">[abc]  [^abc]  [a-z]</td><td style="color:var(--body-d);">Küme · küme dışı · aralık</td><td class="m" style="color:var(--code);">[^0-9] → rakam olmayan</td></tr>
+<tr><td class="m" style="color:var(--code);">( )  |</td><td style="color:var(--body-d);">Gruplama · veya</td><td class="m" style="color:var(--code);">(warn|error|crit)</td></tr>
+<tr><td class="m" style="color:var(--code);">\</td><td style="color:var(--body-d);">Özel anlamı kaldırır</td><td class="m" style="color:var(--code);">\.conf$ → gerçek nokta</td></tr>
+</table>
+<div class="row rise d2" style="gap:24px;margin-top:32px;">
+<div class="chip"><p><b>BRE</b> · grep, sed: + ? { } ( ) | için önüne \</p></div>
+<div class="chip"><p><b>ERE</b> · grep -E, sed -E, awk</p></div>
+<div class="chip"><p><b>PCRE</b> · grep -P: \d \s \b</p></div>
+</div>
+<div class="foot"><p>Modül 3 · Komut Satırında Ustalık</p><p>LPIC-1 · 103.7</p></div>
+<aside>Regex ile shell glob’unu karıştırmayın: glob’ta * “her şey” demektir (*.log), regex’te * “önceki öğeden sıfır veya daha fazla” demektir; regex’te “her şey” .* ile yazılır. Bu modülde örnekleri ERE ile yazıyoruz, çünkü kaçış karakteri gerektirmediği için okunması kolaydır. LPIC-1 103.7 hem temel (BRE) hem genişletilmiş (ERE) sözdizimini sorar; man 7 regex ana kaynaktır.</aside>
+</section>

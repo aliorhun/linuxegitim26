@@ -1,0 +1,21 @@
+<section id="grep-practice">
+<div class="mark"></div>
+<p class="eyebrow">grep · Sahada</p>
+<h2>grep ile günlük işler</h2>
+<div class="term rise d1">
+<p><span class="c"># Yorumsuz, boş satırsız yapılandırma — dosyanın gerçekte ne dediği</span></p>
+<p><span class="pr">$</span> grep -Ev '^[[:space:]]*(#|$)' /etc/chrony.conf</p>
+<p><span class="c"># Hata satırları, numarasıyla ve 2 satır bağlamla</span></p>
+<p><span class="pr">$</span> grep -in -C2 'error' app.log</p>
+<p><span class="c"># Bir ayarın hangi dosyalarda geçtiği</span></p>
+<p><span class="pr">$</span> grep -rl --include='*.conf' 'listen' /etc/nginx/</p>
+<p><span class="c"># Logdan IP adreslerini ayıkla ve tekilleştir</span></p>
+<p><span class="pr">$</span> grep -oE '([0-9]{1,3}\.){3}[0-9]{1,3}' access.log | sort -u</p>
+<p><span class="c"># Bir listedeki tüm değerleri ara (sabit metin, hızlı)</span></p>
+<p><span class="pr">$</span> grep -Ff aranacaklar.txt access.log</p>
+<p><span class="c"># Döndürülmüş ve sıkıştırılmış loglar dahil</span></p>
+<p><span class="pr">$</span> zgrep -h 'timeout' app.log*.gz | wc -l</p>
+</div>
+<div class="foot"><p>Modül 3 · Komut Satırında Ustalık</p><p>LPIC-1 · 103.7 · 103.2</p></div>
+<aside>İlk örnek, kurumsal ortamda en çok kullanılan tek satırlardan biridir: yüzlerce satırlık bir yapılandırma dosyasında yalnızca etkin ayarları gösterir. Katılımcılardan aynı komutu kendi sistemlerindeki büyük bir yapılandırma dosyasına uygulamalarını isteyin. -h, birden fazla dosyada arama yaparken satır başındaki dosya adını gizler; tersi -H’dir.</aside>
+</section>

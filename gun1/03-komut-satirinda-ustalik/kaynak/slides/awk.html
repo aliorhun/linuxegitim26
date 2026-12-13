@@ -1,0 +1,20 @@
+<section id="awk" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">awk · Alanlarla düşün</p>
+<h2>awk: her satır bir kayıt, her sözcük bir alan</h2>
+<p class="mono rise d1" style="font-size:30px;color:var(--code);font-weight:600;margin-bottom:24px;">awk -F'<span style="color:var(--red-l);">ayraç</span>' '<span style="color:var(--red-l);">desen</span> { <span style="color:var(--red-l);">eylem</span> }' dosya</p>
+<div class="row rise d2" style="gap:12px;">
+<div style="background:var(--navy2);padding:16px 20px;width:300px;"><p class="mono" style="color:var(--code);">192.0.2.10</p><p class="tag">$1</p></div>
+<div style="background:var(--navy2);padding:16px 20px;width:400px;"><p class="mono" style="color:var(--code);">[13/Dec/2026:10:15:32</p><p class="tag">$4</p></div>
+<div style="background:var(--navy2);padding:16px 20px;width:300px;"><p class="mono" style="color:var(--code);">/api/login</p><p class="tag">$7</p></div>
+<div style="background:var(--red);padding:16px 20px;width:280px;"><p class="mono" style="color:var(--light);">500</p><p class="tag" style="color:var(--light);">$9 · durum</p></div>
+<div style="background:var(--navy2);padding:16px 20px;width:336px;"><p class="mono" style="color:var(--code);">1532</p><p class="tag">$10 · bayt</p></div>
+</div>
+<div class="grid3 rise d3" style="margin-top:32px;gap:24px;">
+<div class="card" style="padding:24px 32px;"><p class="tag">$0 · NF · $NF</p><p>Tüm satır · alan sayısı · son alan</p></div>
+<div class="card" style="padding:24px 32px;"><p class="tag">NR · FS · OFS</p><p>Satır no · girdi ayracı · çıktı ayracı</p></div>
+<div class="card" style="padding:24px 32px;"><p class="tag">BEGIN · END</p><p>İlk satırdan önce · son satırdan sonra</p></div>
+</div>
+<div class="foot"><p>Modül 3 · Komut Satırında Ustalık</p><p>Combined log formatı örneği · 192.0.2.0/24 belgeleme adresi</p></div>
+<aside>awk bir programlama dilidir: değişkenler, koşullar, döngüler ve ilişkisel diziler içerir; ama gücünün çoğu tek satırlık kullanımda ortaya çıkar. Varsayılan ayraç boşluk ve sekmedir; ardışık boşlukları tek ayraç sayar, bu yüzden cut’tan daha esnektir. RHEL’de awk = gawk, Debian/Ubuntu’da varsayılan mawk olabilir; tek satırlık kullanımda fark genellikle önemsizdir. LPIC-1 hedeflerinde awk adı geçmese de sahada en çok kullanılan metin aracıdır.</aside>
+</section>

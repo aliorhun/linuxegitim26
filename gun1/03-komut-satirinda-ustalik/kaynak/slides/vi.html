@@ -1,0 +1,27 @@
+<section id="vi" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">LPIC-1 103.8 · Her sunucuda olan editör</p>
+<h2>vi’da hayatta kalma kılavuzu</h2>
+<div class="grid3">
+<div class="card rise d1" style="padding:24px 32px;">
+<h3>Normal mod</h3>
+<p class="tag">h j k l · w b · gg G</p><p style="margin-bottom:12px;">Gezinme</p>
+<p class="tag">dd · yy · p · x</p><p style="margin-bottom:12px;">Sil · kopyala · yapıştır · karakter sil</p>
+<p class="tag">u · Ctrl+r · .</p><p>Geri al · yinele · son işlemi tekrarla</p>
+</div>
+<div class="card rise d2" style="padding:24px 32px;">
+<h3>Ekleme modu</h3>
+<p class="tag">i · a · o · O</p><p style="margin-bottom:12px;">İmleçten önce · sonra · alta · üste yeni satır</p>
+<p class="tag">Esc</p><p style="margin-bottom:12px;">Normal moda dön — kaybolunca ilk tuş</p>
+<p class="tag">/desen · n · N</p><p>Ara · sonraki · önceki</p>
+</div>
+<div class="card rise d3" style="padding:24px 32px;">
+<h3>Komut satırı</h3>
+<p class="tag">:w · :q · :wq · ZZ</p><p style="margin-bottom:12px;">Kaydet · çık · kaydet ve çık</p>
+<p class="tag">:q!</p><p style="margin-bottom:12px;">Kaydetmeden çık</p>
+<p class="tag">:%s/eski/yeni/g</p><p>sed ile aynı dil, tüm dosyada</p>
+</div>
+</div>
+<div class="foot"><p>Modül 3 · Komut Satırında Ustalık</p><p>LPIC-1 · 103.8</p></div>
+<aside>vi (çoğu sistemde vim veya vim-minimal) her Linux’ta ve kurtarma ortamlarında bulunur; Modül 2’deki emergency mod senaryosunda fstab’ı düzeltmek için kullanılabilecek tek editör olabilir. nano daha kolaydır ama her zaman kurulu değildir. Varsayılan editörü EDITOR ve VISUAL değişkenleri belirler (crontab -e, visudo, systemctl edit bunlara bakar). Ek kısayollar: :set nu satır numarası, :set paste yapıştırmada girintiyi korur, :e! değişiklikleri at ve dosyayı yeniden aç.</aside>
+</section>

@@ -1,0 +1,30 @@
+<section id="tmux" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">tmux · Kopmayan oturumlar</p>
+<h2>tmux: bağlantı kopar, oturum yaşar</h2>
+<div class="row" style="gap:48px;">
+<div class="rise d1" style="width:960px;border:3px solid var(--red-l);padding:24px;">
+<p class="tag" style="margin-bottom:16px;">Oturum: bakim</p>
+<div class="row" style="gap:20px;">
+<div style="background:var(--navy2);padding:16px;width:520px;">
+<p class="tag" style="margin-bottom:12px;">Pencere 1: izleme</p>
+<div class="row" style="gap:12px;">
+<div style="background:var(--term);padding:16px;width:232px;"><p class="mono" style="color:var(--code);">tail -f app.log</p></div>
+<div style="background:var(--term);padding:16px;width:232px;"><p class="mono" style="color:var(--code);">less app.log</p></div>
+</div>
+</div>
+<div style="background:var(--navy2);padding:16px;width:340px;">
+<p class="tag" style="margin-bottom:12px;">Pencere 2: düzenleme</p>
+<div style="background:var(--term);padding:16px;"><p class="mono" style="color:var(--code);">vi app.conf</p></div>
+</div>
+</div>
+</div>
+<div class="col" style="width:656px;gap:20px;">
+<div class="card rise d2" style="padding:24px 32px;"><h3>Kopan SSH</h3><p>Ağ gitse de oturum sunucuda sürer; yeniden bağlanıp kaldığınız yerden devam edersiniz.</p></div>
+<div class="card rise d3" style="padding:24px 32px;"><h3>Uzun işler</h3><p>Saatler süren arşivleme veya derleme, dizüstünüz kapansa da devam eder.</p></div>
+<div class="card rise d4" style="padding:24px 32px;"><h3>Tek ekranda düzen</h3><p>Log, editör ve komut aynı anda; bölmeler arasında klavyeyle geçiş.</p></div>
+</div>
+</div>
+<div class="foot"><p>Modül 3 · Komut Satırında Ustalık</p><p>Sınav dışı · sahada vazgeçilmez</p></div>
+<aside>Hiyerarşi: bir tmux sunucusu birden çok oturum (session) tutar; her oturumda pencereler (window), her pencerede bölmeler (pane) bulunur. Terminal emülatörünüz yalnızca bu oturuma “bakan” bir istemcidir; bağlantı koptuğunda oturum sunucuda yaşamaya devam eder. Neden süreçlerin bağlantıyla birlikte öldüğünü (SIGHUP) Modül 5’te süreç yönetimi ve sinyaller konusunda göreceğiz. RHEL 8 ve sonrasında screen ana depolardan kaldırıldı; önerilen araç tmux.</aside>
+</section>

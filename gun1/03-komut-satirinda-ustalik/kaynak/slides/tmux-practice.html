@@ -1,0 +1,30 @@
+<section id="tmux-practice">
+<div class="mark"></div>
+<p class="eyebrow">tmux · Sahada</p>
+<h2>Bir bakım oturumunun yaşam döngüsü</h2>
+<div class="row" style="gap:48px;">
+<div class="term rise d1" style="width:920px;">
+<p><span class="pr">$</span> tmux new -s bakim <span class="c"># adlandırılmış oturum</span></p>
+<p><span class="c"># … çalış, Ctrl+b d ile ayrıl, bağlantıyı kapat …</span></p>
+<p><span class="pr">$</span> tmux ls</p>
+<p><span class="pr">$</span> tmux attach -t bakim <span class="c"># kısaca: tmux a</span></p>
+<p> </p>
+<p><span class="c"># ayrık oturumda uzun iş başlat</span></p>
+<p><span class="pr">$</span> tmux new -d -s arsiv \</p>
+<p>    'tar -cJf /yedek/srv.tar.xz /srv'</p>
+<p> </p>
+<p><span class="pr">$</span> tmux kill-session -t bakim</p>
+</div>
+<div class="col" style="width:696px;gap:20px;">
+<div class="card blue rise d2" style="padding:24px 32px;"><h3>Aynı komut, tüm bölmeler</h3><p class="mono" style="color:var(--navy);">Ctrl+b :setw synchronize-panes on</p></div>
+<div class="term rise d3" style="border-left-color:var(--blue);">
+<p><span class="c"># ~/.tmux.conf</span></p>
+<p>set -g mouse on</p>
+<p>set -g history-limit 50000</p>
+<p>set -g base-index 1</p>
+</div>
+</div>
+</div>
+<div class="foot"><p>Modül 3 · Komut Satırında Ustalık</p><p>Sınav dışı · sahada vazgeçilmez</p></div>
+<aside>synchronize-panes, birkaç bölmede açık birkaç sunucuya aynı anda aynı komutu yazmanızı sağlar; güçlü ama tehlikelidir — yanlış bir komut her yerde çalışır. Kullanımdan sonra off yapmayı unutmayın. Kurumsal ortamda bakım işlerine her zaman tmux içinde başlamak, “bağlantı koptu, işlem yarıda kaldı” riskini ortadan kaldıran en ucuz alışkanlıktır. Yapılandırma değişikliğinden sonra: tmux source-file ~/.tmux.conf.</aside>
+</section>

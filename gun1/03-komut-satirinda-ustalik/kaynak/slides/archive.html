@@ -1,0 +1,33 @@
+<section id="archive">
+<div class="mark"></div>
+<p class="eyebrow">LPIC-2 eki · Arşiv ve sıkıştırma</p>
+<h2>tar ve sıkıştırma: arşivle, listele, geri aç</h2>
+<div class="row" style="gap:48px;">
+<div class="col" style="width:680px;gap:24px;">
+<div class="rise d1">
+<table class="tight">
+<tr><th>Biçim</th><th>Araç</th><th>Açmadan oku</th><th>tar</th></tr>
+<tr><td class="m">.gz</td><td class="m">gzip</td><td class="m">zcat</td><td class="m">-z</td></tr>
+<tr><td class="m">.bz2</td><td class="m">bzip2</td><td class="m">bzcat</td><td class="m">-j</td></tr>
+<tr><td class="m">.xz</td><td class="m">xz</td><td class="m">xzcat</td><td class="m">-J</td></tr>
+<tr><td class="m">.zst</td><td class="m">zstd</td><td class="m">zstdcat</td><td class="m">--zstd</td></tr>
+</table>
+</div>
+<div class="card rise d2" style="padding:24px 32px;"><h3>Seçim</h3><p>gzip her yerde var ve hızlı; xz en küçük ama yavaş; zstd hızlı ve iyi oranlı.</p></div>
+</div>
+<div class="term rise d2" style="width:936px;">
+<p><span class="c"># /etc’yi tarihli arşivle</span></p>
+<p><span class="pr">#</span> tar -czf etc-$(date +%F).tar.gz -C / etc</p>
+<p><span class="c"># açmadan içeriğe bak</span></p>
+<p><span class="pr">$</span> tar -tvf etc-2026-12-13.tar.gz | head</p>
+<p><span class="c"># başka dizine aç; tek dosya geri yükle</span></p>
+<p><span class="pr">$</span> tar -xf yedek.tar.xz -C /geri</p>
+<p><span class="pr">$</span> tar -xf etc.tar.gz -C /tmp/x etc/hosts</p>
+<p><span class="c"># hariç tut; çok çekirdekli xz</span></p>
+<p><span class="pr">$</span> tar --exclude='*.log' -cf - proje/ \</p>
+<p>    | xz -T0 &gt; proje.tar.xz</p>
+</div>
+</div>
+<div class="foot"><p>Modül 3 · Komut Satırında Ustalık</p><p>LPIC-1 · 103.3 · LPIC-2 · 206.1 · 206.2</p></div>
+<aside>-C ile göreli yol kullanmak (ör. -C / etc) arşivin içine mutlak yol yazılmasını önler; GNU tar zaten baştaki / işaretini siler ve uyarır. Açarken sıkıştırma türünü belirtmek gerekmez; GNU tar -xf ile türü kendisi algılar. Yedeğin işe yarayıp yaramadığını bilmenin tek yolu geri yüklemeyi denemektir: tar -tvf en azından arşivin okunabildiğini gösterir. LPIC-2 206.2 dd ve rsync’i de sayar; dd disk modülünde (8), rsync ağ modülünde (9) işlenecek.</aside>
+</section>

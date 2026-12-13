@@ -1,0 +1,37 @@
+<section id="netplan" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">netplan ile statik adres</p>
+<h2>YAML yaz, dene, uygula</h2>
+<div class="row" style="gap:32px;">
+<div class="term s rise d1" style="width:880px;">
+<p><span class="c"># /etc/netplan/50-sunucu.yaml   (izin: 600)</span></p>
+<p>network:</p>
+<p>  version: 2</p>
+<p>  renderer: networkd        <span class="c"># masaüstü: NetworkManager</span></p>
+<p>  ethernets:</p>
+<p>    enp1s0:</p>
+<p>      dhcp4: false</p>
+<p>      addresses: [192.168.10.25/24]</p>
+<p>      routes:</p>
+<p>        - to: default</p>
+<p>          via: 192.168.10.1</p>
+<p>      nameservers:</p>
+<p>        addresses: [192.168.10.53, 1.1.1.1]</p>
+<p>        search: [ornek.local]</p>
+</div>
+<div class="term s rise d2" style="flex:1;">
+<p><span class="pr">#</span> netplan try</p>
+<p><span class="c">  # 120 sn içinde Enter’a</span></p>
+<p><span class="c">  # basılmazsa geri alır</span></p>
+<p><span class="pr">#</span> netplan apply</p>
+<p><span class="pr">#</span> netplan get</p>
+<p><span class="pr">$</span> ip -br addr ; ip route</p>
+<p><span class="pr">$</span> resolvectl status enp1s0</p>
+<p> </p>
+<p><span class="c"># DHCP’ye dönmek için:</span></p>
+<p>      dhcp4: true</p>
+</div>
+</div>
+<div class="foot"><p>Modül 9 · Ağ Yönetimi</p><p>LPIC-1 · 109.2 · LPIC-2 · 205.1</p></div>
+<aside>netplan YAML’ında girinti anlamlıdır; sekme karakteri kullanılmaz. Eski örneklerde görülen gateway4: anahtarı kullanımdan kalktı; ağ geçidi routes altında to: default ile yazılır. Dosyalar alfabetik sırayla birleştirilir: 50-sunucu.yaml, cloud-init’in yazdığı 50-cloud-init.yaml ile çakışabilir; cloud-init ağ yönetimini kapatmak veya aynı dosyayı düzenlemek gerekir. Yeni netplan sürümleri izinleri 600 olmayan dosyalar için uyarı verir, çünkü Wi-Fi parolası gibi gizli bilgiler içerebilir. netplan try uzak sunucuda hayat kurtarır: ayarı uygular ve 120 saniye içinde onay bekler; bağlantınız koptuysa onaylayamazsınız ve ayar kendiliğinden geri alınır. netplan apply doğrudan uygular. Uygulandıktan sonra ip addr, ip route ve resolvectl status ile sonucu doğrulayın. Aynı YAML’da renderer: NetworkManager yazılırsa bağlantı nmcli connection show çıktısında netplan-enp1s0 adıyla görünür; bu, nmcli ile netplan arasındaki köprünün diğer yönüdür (sonraki slayt).</aside>
+</section>

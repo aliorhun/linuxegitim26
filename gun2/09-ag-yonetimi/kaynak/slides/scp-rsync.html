@@ -1,0 +1,17 @@
+<section id="scp-rsync">
+<div class="mark"></div>
+<p class="eyebrow">Dosya aktarımı</p>
+<h2>scp, rsync ve sftp</h2>
+<table class="tight">
+<tr><th style="width:420px;">Özellik</th><th style="width:400px;">scp</th><th style="width:460px;">rsync</th><th>sftp</th></tr>
+<tr><td class="k">Ne için?</td><td>Tek seferlik kopya</td><td>Eşitleme, yedek, büyük aktarım</td><td>Etkileşimli gezinme</td></tr>
+<tr><td class="k">Yalnız farkı gönderir</td><td>Hayır</td><td>Evet</td><td>Hayır</td></tr>
+<tr><td class="k">Yarım kalanı sürdürme</td><td>Hayır</td><td class="m">--partial</td><td class="m">reget · reput</td></tr>
+<tr><td class="k">Silinenleri eşitleme</td><td>Hayır</td><td class="m">--delete</td><td>Hayır</td></tr>
+<tr><td class="k">İzin, sahip, zaman</td><td class="m">-p ile kısmen</td><td class="m">-a ile tamamen</td><td>Kısmen</td></tr>
+<tr><td class="k">Önce dene</td><td>Yok</td><td class="m">-n (--dry-run)</td><td>Yok</td></tr>
+<tr><td class="k">Altta ne var?</td><td>SSH (SFTP protokolü)</td><td>SSH; iki uçta rsync</td><td>SSH</td></tr>
+</table>
+<div class="foot"><p>Modül 9 · Ağ Yönetimi</p><p>LPIC-1 · 110.3</p></div>
+<aside>Üçü de SSH üzerinden çalışır; kimlik doğrulama, anahtarlar ve ~/.ssh/config aynen geçerlidir. scp tek seferlik kopyalama için en basitidir; OpenSSH 9.0’dan beri arka planda eski scp protokolü yerine SFTP kullanır (eski protokol için -O). Yarıda kalan aktarımı sürdüremez ve her seferinde tüm dosyayı gönderir. rsync, kaynak ve hedefteki dosyaları karşılaştırıp yalnızca değişen dosyaları, büyük dosyalarda yalnızca değişen blokları gönderir; ikinci ve sonraki çalıştırmalar bu yüzden çok hızlıdır. -a (arşiv) izinleri, sahipliği, zamanları ve sembolik bağlantıları korur; --delete hedefte kaynakta olmayan dosyaları siler, yani gerçek bir eşitleme yapar ve yanlış dizinle çalıştırıldığında yıkıcıdır. rsync’in hedef makinede de kurulu olması gerekir. sftp, FTP benzeri etkileşimli bir istemcidir ve yalnızca SFTP alt sistemine izin verilen kullanıcılar (ChrootDirectory ile kısıtlanmış dosya alışverişi hesapları) için de kullanılır. Eski FTP (21) şifresizdir ve kullanılmamalıdır.</aside>
+</section>

@@ -1,0 +1,23 @@
+<section id="tunnel-cmd" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">SSH tünelleme · pratik</p>
+<h2>Tünel komutları</h2>
+<div class="term s rise d1">
+<p><span class="c"># yerel tünel: db01’de yalnız 127.0.0.1:5432’de dinleyen PostgreSQL</span></p>
+<p><span class="pr">$</span> ssh -N -L 15432:localhost:5432 ali@db01        <span class="c"># -N: komut çalıştırma, yalnız tünel</span></p>
+<p><span class="pr">$</span> psql -h localhost -p 15432 -U uygulama         <span class="c"># ikinci terminalde</span></p>
+<p> </p>
+<p><span class="c"># iç ağdaki başka bir hedefe, bastion üzerinden</span></p>
+<p><span class="pr">$</span> ssh -N -L 8443:grafana.ic:443 bastion           <span class="c"># tarayıcı: https://localhost:8443</span></p>
+<p> </p>
+<p><span class="c"># uzak tünel: buradaki 3000’i sunucuda 8080 olarak aç</span></p>
+<p><span class="pr">$</span> ssh -N -R 8080:localhost:3000 ali@sunucu</p>
+<p> </p>
+<p><span class="c"># dinamik tünel: SOCKS vekil</span></p>
+<p><span class="pr">$</span> ssh -N -D 1080 bastion &amp;&amp; curl --socks5-hostname localhost:1080 http://wiki.ic/</p>
+<p> </p>
+<p><span class="c"># sunucu tarafında denetim: AllowTcpForwarding no · GatewayPorts no · PermitOpen host:port</span></p>
+</div>
+<div class="foot"><p>Modül 9 · Ağ Yönetimi</p><p>LPIC-1 · 110.3 · LPIC-2 · 212.3</p></div>
+<aside>-N yalnızca tünel kurar, uzak kabuk açmaz; -f ile arka plana alınır. Yerel tünelin hedefi SSH sunucusunun bakış açısıyla yazılır: ikinci örnekte grafana.ic adı bastion üzerinde çözülür ve bastion oradan 443’e bağlanır; dizüstünün bu adı bilmesine gerek yoktur. Uzak tünelde sunucu tarafında açılan port varsayılan olarak yalnızca sunucunun 127.0.0.1’inde dinler; diğer makinelerin erişmesi için sunucuda GatewayPorts gerekir ve bu genellikle istenmez. Kalıcı tüneller elle açık bırakılan terminallerle değil, Modül 6’daki gibi bir systemd servisiyle (Restart=on-failure, ExitOnForwardFailure=yes, ServerAliveInterval) veya autossh ile yönetilir. Güvenlik tarafı: tüneller bir kullanıcının güvenlik duvarını aşmasına izin verir. Sunucu tarafında AllowTcpForwarding no tüm yönlendirmeyi kapatır; PermitOpen yalnızca belirli hedeflere izin verir; authorized_keys’teki no-port-forwarding seçeneği tek bir anahtar için kapatır. Bastion sunucularında hangi tünellerin açılabildiği politikayla belirlenmelidir.</aside>
+</section>

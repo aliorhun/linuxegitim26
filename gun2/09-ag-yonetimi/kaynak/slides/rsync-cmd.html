@@ -1,0 +1,21 @@
+<section id="rsync-cmd" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Dosya aktarımı · pratik</p>
+<h2>rsync’i güvenle kullanmak</h2>
+<div class="term s rise d1">
+<p><span class="pr">$</span> rsync -avh --progress /srv/site/ web02:/srv/site/     <span class="c"># sonda / var: içindekiler</span></p>
+<p><span class="pr">$</span> rsync -avh /srv/site web02:/srv/                     <span class="c"># sonda / yok: dizinin kendisi → /srv/site</span></p>
+<p> </p>
+<p><span class="pr">$</span> rsync -avhn --delete /srv/site/ web02:/srv/site/     <span class="c"># -n: önce ne silinecek, gör</span></p>
+<p><span class="pr">$</span> rsync -avh  --delete /srv/site/ web02:/srv/site/     <span class="c"># sonra uygula</span></p>
+<p> </p>
+<p><span class="pr">$</span> rsync -avz -e "ssh -p 2222" --exclude '*.log' ./proje/ ali@sunucu:/opt/proje/</p>
+<p><span class="pr">$</span> rsync -avh --partial --bwlimit=20m buyuk.iso arsiv:/yedek/   <span class="c"># sürdürülebilir, hız sınırlı</span></p>
+<p> </p>
+<p><span class="pr">$</span> scp -r ./rapor ali@10.0.0.20:/tmp/                  <span class="c"># basit kopya</span></p>
+<p><span class="pr">$</span> scp db01:/var/log/app.log .                         <span class="c"># uzaktan buraya</span></p>
+</div>
+<p class="lead rise d2" style="margin-top:28px;font-weight:600;">Kaynaktaki sondaki “/” sonucu değiştirir. --delete’ten önce mutlaka -n.</p>
+<div class="foot"><p>Modül 9 · Ağ Yönetimi</p><p>LPIC-1 · 110.3</p></div>
+<aside>rsync’in en çok hata yapılan noktası kaynak yolun sonundaki eğik çizgidir. /srv/site/ “bu dizinin içindekileri” demektir ve hedefe doğrudan dökülür; /srv/site ise “bu dizinin kendisini” demektir ve hedefte bir alt dizin oluşur. Hedef yoldaki eğik çizginin böyle bir etkisi yoktur. --delete ile birlikte bu fark yıkıcı olabilir: yanlış seviyedeki bir hedef dizinde, kaynakta olmayan her şey silinir. Bu yüzden önce -n (--dry-run) ile listeyi görmek alışkanlık olmalıdır. -a arşiv kipidir (özyineleme, izinler, sahiplik, zamanlar, bağlantılar), -v ayrıntı, -h okunaklı boyut, -z sıkıştırma (yavaş hatlar için; zaten sıkıştırılmış dosyalarda faydasız). -e ile SSH seçenekleri verilir; ~/.ssh/config’teki takma adlar da kullanılabilir. --partial yarıda kalan büyük dosyanın baştan değil kaldığı yerden devam etmesini sağlar; --bwlimit üretim hattını doyurmamak içindir. Yedekleme için rsync’in --link-dest seçeneğiyle her gün tam görünen ama yalnızca değişenleri yer kaplayan anlık yedekler alınabilir; otomasyon Modül 11’de.</aside>
+</section>

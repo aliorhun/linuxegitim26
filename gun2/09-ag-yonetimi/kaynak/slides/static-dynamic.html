@@ -1,0 +1,20 @@
+<section id="static-dynamic">
+<div class="mark"></div>
+<p class="eyebrow">Adres nasıl verilir?</p>
+<h2>Statik ve dinamik (DHCP) adres</h2>
+<table class="tight">
+<tr><th style="width:380px;">Konu</th><th style="width:620px;">Dinamik (DHCP)</th><th>Statik</th></tr>
+<tr><td class="k">Adresi kim verir?</td><td>DHCP sunucusu, kira süresiyle</td><td>Yönetici, yapılandırma dosyasında</td></tr>
+<tr><td class="k">Ağ geçidi, DNS</td><td>DHCP ile gelir</td><td>Elle yazılır</td></tr>
+<tr><td class="k">Değişir mi?</td><td>Kira bitince değişebilir</td><td>Değişmez</td></tr>
+<tr><td class="k">Nerede?</td><td>İstemciler, dizüstüler, bulut örnekleri</td><td>Sunucular, ağ cihazları, DNS ve DHCP sunucusu</td></tr>
+<tr><td class="k">Risk</td><td>DHCP sunucusu yoksa 169.254.x.x</td><td>Çakışan adres, yanlış maske veya ağ geçidi</td></tr>
+<tr><td class="k">Orta yol</td><td colspan="2">DHCP rezervasyonu: sunucu MAC adresine göre hep aynı adresi verir</td></tr>
+</table>
+<div class="term s rise d2" style="margin-top:28px;">
+<p><span class="pr">$</span> ip -4 addr show enp1s0 | grep inet      <span class="c"># “dynamic” ve valid_lft: DHCP’den geldi, kira süresi</span></p>
+<p><span class="pr">$</span> nmcli -f DHCP4 dev show enp1s0 · networkctl status enp1s0     <span class="c"># DHCP’nin verdiği her şey</span></p>
+</div>
+<div class="foot"><p>Modül 9 · Ağ Yönetimi</p><p>LPIC-1 · 109.1 · 109.2</p></div>
+<aside>DHCP dört adımda çalışır: istemci yayın yapar (Discover), sunucu bir adres önerir (Offer), istemci ister (Request), sunucu onaylar (Ack). Adresle birlikte maske, ağ geçidi, DNS sunucuları, alan adı ve kira süresi de gelir; istemci kira süresinin yarısında yenilemeye çalışır. Sunucuların neden statik adres aldığı açıktır: DNS kayıtları, güvenlik duvarı kuralları ve istemcilerin yapılandırması o adrese bağlıdır. Yine de pek çok kurum sunuculara bile DHCP rezervasyonu ile adres verir: adres sabit kalır ama tek bir merkezden yönetilir. Bulutta örnekler DHCP ile adres alır ama sağlayıcı aynı adresi korur. Statik adresin klasik hataları: başka bir cihazla çakışan adres (ARP çakışması, bağlantı aralıklı kopar), yanlış maske (/24 yerine /16 yazmak bazı hedeflere ulaşılamamasına yol açar) veya ağ geçidinin unutulması (yerel ağ çalışır, dışarısı çalışmaz). RHEL 10 dhclient’ı kaldırdı; DHCP istemcisi artık NetworkManager’ın kendi içindedir. ip addr çıktısında “dynamic” bayrağı ve valid_lft süresi adresin DHCP’den geldiğini gösterir.</aside>
+</section>

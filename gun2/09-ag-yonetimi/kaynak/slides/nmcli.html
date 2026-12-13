@@ -1,0 +1,23 @@
+<section id="nmcli">
+<div class="mark"></div>
+<p class="eyebrow">nmcli ile yapılandırma</p>
+<h2>Aynı ayar, nmcli’den bakınca</h2>
+<div class="term s rise d1">
+<p><span class="pr">$</span> nmcli dev status                         <span class="c"># cihazlar ve bağlı profiller</span></p>
+<p><span class="pr">$</span> nmcli con show                           <span class="c"># Ubuntu’da netplan’dan gelen profil: netplan-enp1s0</span></p>
+<p><span class="pr">$</span> nmcli -f ipv4.method,ipv4.addresses,ipv4.gateway,ipv4.dns con show netplan-enp1s0</p>
+<p> </p>
+<p><span class="c"># statik adres (RHEL’de profil adı genellikle arayüz adıdır)</span></p>
+<p><span class="pr">#</span> nmcli con mod enp1s0 ipv4.method manual ipv4.addresses 192.168.10.25/24 \</p>
+<p>      ipv4.gateway 192.168.10.1 ipv4.dns "192.168.10.53 1.1.1.1"</p>
+<p><span class="pr">#</span> nmcli con up enp1s0                       <span class="c"># uygula</span></p>
+<p><span class="pr">#</span> nmcli con mod enp1s0 ipv4.method auto     <span class="c"># DHCP’ye dön</span></p>
+<p><span class="pr">#</span> nmcli dev wifi connect "Ofis" --ask       <span class="c"># Wi-Fi</span></p>
+<p> </p>
+<p><span class="c"># değişiklik nereye yazıldı?</span></p>
+<p><span class="pr">$</span> ls /etc/netplan/              <span class="c"># Ubuntu masaüstü: 90-NM-3be9…yaml · sudo netplan get</span></p>
+<p><span class="pr">$</span> ls /etc/NetworkManager/system-connections/      <span class="c"># RHEL: enp1s0.nmconnection</span></p>
+</div>
+<div class="foot"><p>Modül 9 · Ağ Yönetimi</p><p>LPIC-1 · 109.2 · LPIC-2 · 205.1</p></div>
+<aside>nmcli NetworkManager’ın komut satırı arayüzüdür; nmtui aynı işi metin tabanlı menüyle yapar. NetworkManager “profil” (connection) ile “cihaz” (device) kavramlarını ayırır: bir cihazın birden çok profili olabilir (ev ve ofis Wi-Fi’ı gibi), etkin olan biri bağlıdır. con mod profili değiştirir ama etkinleştirmez; con up ile uygulanır. -f ile yalnızca istenen alanlar gösterilir. Kullanıcının istediği “netplan’da yapılan çalışmanın nmcli ile görülmesi” iki yönlü çalışır: netplan YAML’ında renderer NetworkManager seçildiğinde bağlantı nmcli con show çıktısında netplan-enp1s0 adıyla görünür; tersine Ubuntu 23.10 ve sonrasında nmcli veya grafik arayüzle yapılan bir değişiklik /etc/netplan/90-NM-<UUID>.yaml dosyasına yazılır ve netplan get ile okunur. RHEL’de aynı değişiklik /etc/NetworkManager/system-connections altında keyfile olarak saklanır. Uzak sunucuda nmcli con up ile adres değiştirirken bağlantı kopabilir; konsol erişimi olmadan yapmayın.</aside>
+</section>

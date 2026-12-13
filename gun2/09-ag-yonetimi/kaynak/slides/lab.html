@@ -1,0 +1,15 @@
+<section id="lab" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Uygulama · 60 dakika · önce: sudo bash lab/hazirla.sh</p>
+<h2>Laboratuvar: sunucuyla konuşmak</h2>
+<div class="grid2" style="gap:24px;">
+<div class="card rise d1" style="padding:22px 32px;"><p class="tag">Görev 1 · Kimlik</p><p>Kendi adresin, ağ geçidin, DNS sunucun ve ağı yöneten araç (netplan mı, NetworkManager mı)?</p></div>
+<div class="card rise d1" style="padding:22px 32px;"><p class="tag">Görev 2 · Servisler</p><p>10.99.0.2’de 8080, 9000 ve 2222’yi dene. 9000 neden reddediliyor? Sunucunun içinden ss ile göster.</p></div>
+<div class="card rise d2" style="padding:22px 32px;"><p class="tag">Görev 3 · nc sohbeti</p><p>Ad alanında nc -l 7000 ile dinle, bu makineden bağlan; yazdığın satırı karşıda gör.</p></div>
+<div class="card rise d2" style="padding:22px 32px;"><p class="tag">Görev 4 · SSH</p><p>Anahtar üret, lab9 kullanıcısına yetkilendir, 2222’den gir. Parolayla ve root olarak girişin reddini gör.</p></div>
+<div class="card rise d3" style="padding:22px 32px;"><p class="tag">Görev 5 · Tünel</p><p>Yerel tünelle yalnız 127.0.0.1:9000’de dinleyen gizli servise ulaş.</p></div>
+<div class="card rise d3" style="padding:22px 32px;"><p class="tag">Görev 6 · Aktarım</p><p>~/.ssh/config’e Host lab9 yaz; rsync -n, rsync ve scp ile dosya gönder. Bitince: temizle.sh</p></div>
+</div>
+<div class="foot"><p>Modül 9 · Ağ Yönetimi</p><p>LPIC-1 · 109.1–109.4 · 110.3</p></div>
+<aside>Laboratuvar gerçek ağ ayarlarına dokunmaz: hazirla.sh bir ağ ad alanı (lab9) oluşturur ve onu bir sanal kablo (veth çifti) ile makineye bağlar. Makine 10.99.0.1, ad alanındaki “sunucu” 10.99.0.2 adresini alır. Sunucuda üç servis çalışır: 8080’de web, yalnızca 127.0.0.1’de dinleyen 9000’de “gizli” servis ve 2222’de kendi yapılandırmasıyla bir sshd (/etc/lab9/sshd_config: root girişi ve parola kapalı, yalnızca lab9 kullanıcısı). Sunucunun içine bakmak için sudo ip netns exec lab9 komutu kullanılır. Örnek çözümler lab/cozum/cozum.sh betiğindedir. Önemli anlar: Görev 2’de 9000 “Connection refused” verir çünkü servis yalnız 127.0.0.1’de dinler; Görev 4’te açık anahtar /etc/lab9/authorized_keys/lab9 dosyasına eklenir (sshd_config’teki AuthorizedKeysFile); Görev 5’te ssh -N -L 19000:localhost:9000 -p 2222 lab9@10.99.0.2 ve curl localhost:19000; Görev 6’da rsync -e "ssh -p 2222" veya config’teki Port 2222 ile. hazirla.sh her çalıştığında yeni bir host anahtarı üretir; ikinci denemede “HOST IDENTIFICATION HAS CHANGED” uyarısını görmek de derstir. Betikleri yalnızca test sanal makinesinde çalıştırın.</aside>
+</section>

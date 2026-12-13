@@ -1,0 +1,21 @@
+<section id="dig" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">DNS sorgulama</p>
+<h2>dig ve arkadaşları</h2>
+<div class="term s rise d1">
+<p><span class="pr">$</span> dig +short intranet.ornek.local</p>
+<p>10.20.5.8</p>
+<p><span class="pr">$</span> dig intranet.ornek.local              <span class="c"># ANSWER bölümü, TTL ve yanıt veren sunucu (SERVER:)</span></p>
+<p><span class="pr">$</span> dig @1.1.1.1 ornek.com A              <span class="c"># belirli bir sunucuya sor: iç ve dış DNS farklı mı?</span></p>
+<p><span class="pr">$</span> dig MX ornek.com +short               <span class="c"># posta sunucuları</span></p>
+<p><span class="pr">$</span> dig -x 10.20.5.8 +short               <span class="c"># ters kayıt (PTR)</span></p>
+<p><span class="pr">$</span> dig +trace ornek.com                  <span class="c"># kökten başlayarak adım adım</span></p>
+<p> </p>
+<p><span class="pr">$</span> getent hosts intranet.ornek.local     <span class="c"># uygulamanın gördüğü sonuç (/etc/hosts dahil)</span></p>
+<p><span class="pr">$</span> resolvectl query ornek.com            <span class="c"># systemd-resolved üzerinden</span></p>
+<p><span class="pr">#</span> resolvectl flush-caches</p>
+<p><span class="pr">#</span> hostnamectl set-hostname web01.ornek.local</p>
+</div>
+<div class="foot"><p>Modül 9 · Ağ Yönetimi</p><p>LPIC-1 · 109.2 · 109.4</p></div>
+<aside>dig (Debian’da bind9-dnsutils, RHEL’de bind-utils paketi) DNS’i doğrudan sorgular ve yanıtın tamamını gösterir: ANSWER bölümü kayıtları ve TTL’lerini, alt kısımdaki SERVER satırı sorunun hangi sunucuya gittiğini, “status: NXDOMAIN” ise adın hiç olmadığını söyler. @sunucu ile belirli bir DNS sunucusuna sormak, iç ve dış DNS’in (split-horizon) farklı yanıt verdiği durumları ve bir değişikliğin hangi sunucuya yayıldığını görmeyi sağlar. +trace kökten başlayıp yetkili sunucuya kadar zinciri izler; yanlış yetkilendirme sorunlarını bulmanın yoludur. getent hosts ise nsswitch sırasını izler, yani uygulamanın gerçekte göreceği sonucu verir; dig ile getent farklı sonuç veriyorsa /etc/hosts’a bakın. host ve nslookup daha kısa çıktılı eski araçlardır, LPIC-1 109.4’te geçer. hostnamectl makinenin adını kalıcı olarak ayarlar; tam adın (FQDN) çözülebilir olması Kerberos ve etki alanı üyeliği (Modül 4) için önemlidir.</aside>
+</section>

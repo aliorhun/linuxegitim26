@@ -1,0 +1,15 @@
+<section id="server-net" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Sunucu ağında sık karşılaşılanlar</p>
+<h2>Bağ, VLAN, köprü ve diğerleri</h2>
+<div class="grid3" style="gap:28px;">
+<div class="card rise d1" style="padding:24px 32px;"><p class="tag">Bond · bağ</p><p>İki kart tek arayüz: active-backup kablo kopunca devam eder; 802.3ad (LACP) anahtar desteği ister.</p></div>
+<div class="card rise d1" style="padding:24px 32px;"><p class="tag">VLAN</p><p>Tek kabloda birden çok ağ: 802.1Q etiketi. <span class="mono">eno1.100</span></p></div>
+<div class="card rise d2" style="padding:24px 32px;"><p class="tag">Köprü · bridge</p><p>Sanal makineleri ve container’ları ağa bağlar: <span class="mono">br0 · virbr0 · docker0</span></p></div>
+<div class="card rise d2" style="padding:24px 32px;"><p class="tag">MTU</p><p>Varsayılan 1500; depolama ağında 9000 (jumbo). Uçtan uca aynı olmalı.</p></div>
+<div class="card rise d3" style="padding:24px 32px;"><p class="tag">IPv6</p><p>Çift yığın: her arayüzde fe80::; <span class="mono">ip -6 addr · ip -6 route</span></p></div>
+<div class="card rise d3" style="padding:24px 32px;"><p class="tag">Ayrı yönetim ağı</p><p>Yedek ve yönetim trafiği ayrı kartta; hangi yol seçiliyor? <span class="mono">ip route get</span></p></div>
+</div>
+<div class="foot"><p>Modül 9 · Ağ Yönetimi</p><p>LPIC-2 · 205.1 · 205.2</p></div>
+<aside>Laboratuvar makinesinde tek bir kart olur ama veri merkezindeki sunucular genellikle daha karmaşıktır. Bond (Linux bonding) iki veya daha fazla kartı tek mantıksal arayüzde birleştirir: active-backup kipinde biri aktif, diğeri yedektir ve anahtar tarafında ayar gerekmez; 802.3ad (LACP) kipinde iki kart birlikte taşır ama anahtarda da port kanalı yapılandırılmalıdır. RHEL 10’da eski “team” sürücüsü kaldırıldı; bonding kullanılır. VLAN, tek bir kablo üzerinden birden çok mantıksal ağı etiketle taşır (anahtar portu trunk olmalı). Köprü, sanal makinelerin ve container’ların fiziksel ağda kendi adresleriyle görünmesini sağlar; KVM’de virbr0, Docker’da docker0 hazır gelir. MTU uyumsuzluğu klasik bir “küçük paketler gidiyor, büyükleri gitmiyor” sorunudur: ping -M do -s 8972 hedef ile yol üzerindeki MTU denetlenir. Bunların hepsi nmcli ve netplan ile kalıcı tanımlanır; ayrıntılar LPIC-2 205.2’nin konusudur.</aside>
+</section>

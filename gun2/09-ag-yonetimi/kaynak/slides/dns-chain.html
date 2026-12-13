@@ -1,0 +1,15 @@
+<section id="dns-chain">
+<div class="mark"></div>
+<p class="eyebrow">İsim çözümleme</p>
+<h2>Bir isim adrese nasıl çevrilir?</h2>
+<div class="col" style="gap:10px;">
+<div class="lay sc rise d1"><h3 class="mono" style="width:540px;font-size:26px;">/etc/nsswitch.conf</h3><p>Sıra: <span class="mono">hosts: files dns</span> — önce dosya, sonra DNS</p></div>
+<div class="lay k rise d1"><h3 class="mono" style="width:540px;font-size:26px;">/etc/hosts</h3><p>Yerel, elle yazılmış kayıtlar; DNS’ten önce gelir</p></div>
+<div class="lay u rise d2"><h3 class="mono" style="width:540px;font-size:26px;">/etc/resolv.conf</h3><p><span class="mono">nameserver 127.0.0.53</span>: systemd-resolved’in yerel önbelleği</p></div>
+<div class="lay u rise d2"><h3 class="mono" style="width:540px;font-size:26px;">resolvectl status</h3><p>Gerçek DNS sunucuları: DHCP’den ya da netplan, nmcli ayarından</p></div>
+<div class="lay hw rise d3"><h3 class="mono" style="width:540px;font-size:26px;">DNS sunucusu</h3><p>Kayıt türleri: A · AAAA · CNAME · MX · PTR · TXT · NS · SRV</p></div>
+</div>
+<p class="lead rise d3" style="margin-top:32px;font-weight:600;">dig /etc/hosts’a bakmaz. Uygulamanın gördüğünü getent hosts gösterir.</p>
+<div class="foot"><p>Modül 9 · Ağ Yönetimi</p><p>LPIC-1 · 109.2 · 109.4</p></div>
+<aside>Bir uygulama ad çözdüğünde C kütüphanesinin getaddrinfo işlevini çağırır; o da /etc/nsswitch.conf’taki hosts satırına göre sırayla kaynaklara bakar. Varsayılan sırada /etc/hosts önce gelir: oraya yazılan bir kayıt DNS’i geçersiz kılar. Bu, test ortamlarında kullanışlıdır ama unutulmuş bir /etc/hosts satırı “her yerde çalışıyor, bu sunucuda yanlış adrese gidiyor” sorunlarının klasik nedenidir. Modern dağıtımlarda /etc/resolv.conf çoğunlukla systemd-resolved’in yönettiği bir bağlantıdır ve 127.0.0.53’ü gösterir; asıl DNS sunucuları resolvectl status ile görülür. Bu yüzden resolv.conf’u elle düzenlemek kalıcı olmaz; DNS ayarı netplan veya NetworkManager üzerinden yapılır. Kayıt türleri: A (IPv4), AAAA (IPv6), CNAME (takma ad), MX (posta sunucusu), PTR (adresten ada, ters kayıt), TXT (doğrulama, SPF), NS (yetkili sunucu), SRV (servis konumu, Active Directory’de yaygın; Modül 4’te etki alanına katılırken kullanıldı). TTL bir kaydın ne kadar süre önbellekte tutulacağını belirler; DNS değişikliklerinin “hemen yansımaması” bundandır.</aside>
+</section>

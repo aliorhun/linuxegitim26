@@ -1,0 +1,28 @@
+<section id="addressing">
+<div class="mark"></div>
+<p class="eyebrow">Adresleme</p>
+<h2>192.168.10.25/24 ne söyler?</h2>
+<div class="grid2" style="gap:40px;">
+<table class="tight">
+<tr><th style="width:340px;">Parça</th><th>Değer</th></tr>
+<tr><td class="k">Adres</td><td class="m">192.168.10.25</td></tr>
+<tr><td class="k">/24 maske</td><td class="m">255.255.255.0</td></tr>
+<tr><td class="k">Ağ adresi</td><td class="m">192.168.10.0</td></tr>
+<tr><td class="k">Yayın adresi</td><td class="m">192.168.10.255</td></tr>
+<tr><td class="k">Kullanılabilir</td><td class="m">.1 – .254 (254 adres)</td></tr>
+<tr><td class="k">Ağ geçidi</td><td>Genellikle <span class="mono">.1</span>: ağın dışına kapı</td></tr>
+</table>
+<table class="tight">
+<tr><th style="width:380px;">Aralık</th><th>Anlamı</th></tr>
+<tr><td class="m">10.0.0.0/8</td><td>Özel ağ</td></tr>
+<tr><td class="m">172.16.0.0/12</td><td>Özel ağ</td></tr>
+<tr><td class="m">192.168.0.0/16</td><td>Özel ağ</td></tr>
+<tr><td class="m">127.0.0.0/8 · ::1</td><td>Makinenin kendisi</td></tr>
+<tr><td class="m">169.254.0.0/16</td><td>DHCP yanıt vermedi</td></tr>
+<tr><td class="m">fe80::/10</td><td>IPv6 bağlantı-yerel</td></tr>
+</table>
+</div>
+<p class="lead rise d2" style="margin-top:32px;font-weight:600;">Aynı ağdaki makineyle doğrudan, başka ağdakiyle ağ geçidi üzerinden konuşulur.</p>
+<div class="foot"><p>Modül 9 · Ağ Yönetimi</p><p>LPIC-1 · 109.1</p></div>
+<aside>CIDR gösterimindeki /24, adresin ilk 24 bitinin ağı, kalan 8 bitin makineyi gösterdiği anlamına gelir; 2⁸ = 256 adresin ilki ağın, sonuncusu yayının adresidir, 254 tanesi makinelere verilebilir. /16 65.534, /30 yalnızca 2 kullanılabilir adres demektir. Bir makinenin konuşacağı hedef aynı ağdaysa (aynı maske altında) doğrudan gönderir; değilse paketi ağ geçidine (default gateway) verir. Bu, sonraki iki slaytın temelidir. Özel aralıklar internette yönlendirilmez; dış dünyaya NAT ile çıkılır. 169.254.x.x adresi pratikte bir hata işaretidir: arayüz DHCP sunucusundan yanıt alamamış ve kendine bağlantı-yerel bir adres vermiştir. IPv6’da her arayüzün otomatik bir fe80:: adresi olur; küresel adresler 2000::/3 aralığındandır. LPIC-1 109.1 alt ağ hesabı ve IPv4/IPv6 farkları ister; ipcalc aracı (çoğu dağıtımda paket olarak) bu hesabı gösterir: ipcalc 192.168.10.25/24.</aside>
+</section>

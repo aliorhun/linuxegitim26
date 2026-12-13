@@ -1,0 +1,23 @@
+<section id="ip-cmd" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">ip komutu</p>
+<h2>Adres, ağ geçidi ve komşular</h2>
+<div class="term s rise d1">
+<p><span class="pr">$</span> ip -br addr</p>
+<p>lo       UNKNOWN  127.0.0.1/8 ::1/128</p>
+<p>enp1s0   UP       192.168.10.25/24 fe80::5054:ff:fe3a:917c/64</p>
+<p><span class="pr">$</span> ip route</p>
+<p>default via <span class="pr">192.168.10.1</span> dev enp1s0 proto dhcp src 192.168.10.25 metric 100</p>
+<p>192.168.10.0/24 dev enp1s0 proto kernel scope link src 192.168.10.25</p>
+<p><span class="pr">$</span> ip route get 1.1.1.1                  <span class="c"># bu hedefe hangi yoldan gidilir?</span></p>
+<p>1.1.1.1 via 192.168.10.1 dev enp1s0 src 192.168.10.25</p>
+<p><span class="pr">$</span> ip neigh                              <span class="c"># ARP: komşuların MAC adresleri</span></p>
+<p>192.168.10.1 dev enp1s0 lladdr 00:1a:2b:3c:4d:5e REACHABLE</p>
+<p> </p>
+<p><span class="pr">#</span> ip addr add 192.168.10.50/24 dev enp1s0    <span class="c"># GEÇİCİ: yeniden başlatınca gider</span></p>
+<p><span class="pr">#</span> ip route add 10.20.0.0/16 via 192.168.10.254</p>
+</div>
+<p class="lead rise d2" style="margin-top:28px;">ifconfig, route ve netstat (net-tools) eskidi; yeni sistemlerde kurulu bile gelmeyebilir.</p>
+<div class="foot"><p>Modül 9 · Ağ Yönetimi</p><p>LPIC-1 · 109.2 · 109.3 · LPIC-2 · 205.1</p></div>
+<aside>ip, iproute2 paketinin tek giriş noktasıdır: ip link (arayüzler), ip addr (adresler), ip route (yönlendirme tablosu), ip neigh (ARP/komşu tablosu). -br kısa çıktı, -c renkli çıktı verir. Yönlendirme tablosunu okumak: default satırı, başka hiçbir satırla eşleşmeyen her hedefin gideceği ağ geçididir; “proto dhcp” bu bilginin DHCP’den geldiğini, “proto kernel scope link” satırı ise arayüzün doğrudan bağlı olduğu ağı gösterir. ip route get, çekirdeğin belirli bir hedef için gerçekte hangi yolu seçeceğini söyler; birden fazla arayüz veya VPN olan makinelerde tahmin yürütmek yerine kullanılmalıdır. ip neigh tablosunda ağ geçidinin FAILED veya INCOMPLETE görünmesi, aynı ağdaki ağ geçidine bile ulaşılamadığını gösterir (kablo, VLAN veya anahtar sorunu). ip ile yapılan değişiklikler anlıktır ve kalıcı değildir; kalıcı yapılandırma netplan veya NetworkManager iledir. Uzak sunucuda ip ile adres veya rota değiştirirken bağlantınızı koparabilirsiniz: konsol erişimi olmadan denemeyin.</aside>
+</section>

@@ -1,0 +1,21 @@
+<section id="ssh-keys">
+<div class="mark"></div>
+<p class="eyebrow">SSH · anahtarla giriş</p>
+<h2>Parola yerine anahtar çifti</h2>
+<div class="term s rise d1">
+<p><span class="pr">$</span> ssh-keygen -t ed25519 -C "ali@dizustu-2026"        <span class="c"># bir parola (passphrase) verin</span></p>
+<p><span class="pr">$</span> ls -l ~/.ssh/</p>
+<p>-rw-------  id_ed25519          <span class="c"># gizli anahtar: makineden hiç çıkmaz</span></p>
+<p>-rw-r--r--  id_ed25519.pub      <span class="c"># açık anahtar: sunucuya gider</span></p>
+<p><span class="pr">$</span> ssh-copy-id -i ~/.ssh/id_ed25519.pub ali@10.0.0.20</p>
+<p><span class="c"># sunucuda eklenen satır: ~/.ssh/authorized_keys   (dizin 700, dosya 600)</span></p>
+<p><span class="pr">$</span> eval "$(ssh-agent)" &amp;&amp; ssh-add                   <span class="c"># parolayı oturumda bir kez sor</span></p>
+<p><span class="pr">$</span> ssh-keygen -lf ~/.ssh/id_ed25519.pub             <span class="c"># parmak izi</span></p>
+<p> </p>
+<p><span class="c"># authorized_keys içinde kısıtlama: yalnız bu ağdan, yalnız bu komut</span></p>
+<p>from="10.0.0.0/24",no-port-forwarding,command="/usr/local/bin/yedek-al" ssh-ed25519 AAAA… yedek@arsiv</p>
+</div>
+<p class="lead rise d2" style="margin-top:28px;font-weight:600;">Tercih ed25519. RSA en az 3072 bit. DSA, OpenSSH 10 ile tamamen kaldırıldı.</p>
+<div class="foot"><p>Modül 9 · Ağ Yönetimi</p><p>LPIC-1 · 110.3 · LPIC-2 · 212.3</p></div>
+<aside>Anahtarla girişte gizli anahtar istemcide kalır, sunucuya yalnızca açık anahtar gider. Bağlantıda sunucu bir sınama gönderir, istemci gizli anahtarla imzalar; parola ağdan hiç geçmez ve sunucu ele geçirilse bile anahtar çalınamaz. Gizli anahtar bir parola (passphrase) ile şifrelenmelidir; ssh-agent bu parolayı oturum boyunca hatırlar. Kaybolan veya ayrılan bir çalışanın anahtarı, ilgili authorized_keys satırı silinerek iptal edilir; çok sayıda sunucuda bunu elle yapmak zor olduğu için kurumlar anahtarları merkezi olarak (SSSD ile LDAP/IdM’den, Modül 4) veya SSH sertifikalarıyla yönetir. authorized_keys satırının başına seçenek yazılarak anahtar kısıtlanabilir: from= kaynak ağ, command= zorunlu komut, no-port-forwarding tünel yasağı; otomasyon ve yedek anahtarları için iyi uygulamadır. İzinler önemlidir: ~/.ssh 700, authorized_keys 600 değilse sshd (StrictModes) anahtarı yok sayar ve “Permission denied (publickey)” hatası alınır. FIDO2 güvenlik anahtarlarıyla (ed25519-sk) gizli anahtar donanımda kalır.</aside>
+</section>

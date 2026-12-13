@@ -1,0 +1,21 @@
+<section id="media">
+<div class="mark"></div>
+<p class="eyebrow">Fiziksel bağlantı</p>
+<h2>Bakır, fiber ve Wi-Fi</h2>
+<table class="tight">
+<tr><th style="width:440px;">Bağlantı</th><th style="width:340px;">Konnektör</th><th style="width:460px;">Hız · mesafe</th><th>Nerede</th></tr>
+<tr><td class="k">Bakır Cat5e · Cat6</td><td class="m">RJ45</td><td>1 Gb/s · 100 m</td><td>Masaüstü, ofis</td></tr>
+<tr><td class="k">Bakır Cat6A</td><td class="m">RJ45</td><td>10 Gb/s · 100 m</td><td>Sunucu erişimi</td></tr>
+<tr><td class="k">DAC (doğrudan bakır)</td><td class="m">SFP+ · SFP28</td><td>10–25 Gb/s · birkaç metre</td><td>Raf içi</td></tr>
+<tr><td class="k">Fiber çok modlu (OM3/OM4)</td><td class="m">LC + SFP</td><td>10–100 Gb/s · yüzlerce metre</td><td>Veri merkezi içi</td></tr>
+<tr><td class="k">Fiber tek modlu (OS2)</td><td class="m">LC + SFP</td><td>10 Gb/s+ · kilometrelerce</td><td>Binalar arası</td></tr>
+<tr><td class="k">Wi-Fi 6 · 7</td><td>Radyo</td><td>Paylaşımlı, gecikme değişken</td><td>Dizüstü, IoT</td></tr>
+</table>
+<div class="term s rise d2" style="margin-top:28px;">
+<p><span class="pr">$</span> ethtool enp1s0 | grep -E 'Speed|Duplex|Link detected'   <span class="c"># 1000Mb/s · Full · yes</span></p>
+<p><span class="pr">#</span> ethtool -m enp65s0f0          <span class="c"># SFP modülü: tür, dalga boyu, sıcaklık, alınan ışık gücü</span></p>
+<p><span class="pr">$</span> iw dev wlp2s0 link ; nmcli dev wifi list     <span class="c"># Wi-Fi: sinyal, kanal, hız</span></p>
+</div>
+<div class="foot"><p>Modül 9 · Ağ Yönetimi</p><p>LPIC-1 · 109.1 · LPIC-2 · 205.3</p></div>
+<aside>Ethernet bir protokol ailesidir; bakır ve fiber onun iki fiziksel ortamıdır. Bakır kablo ucuzdur ve RJ45 ile her yerde vardır; 100 metreyle sınırlıdır ve elektromanyetik gürültüden etkilenir. Fiber ışık taşır: gürültüden etkilenmez, çok daha uzun mesafeye ve yüksek hızlara çıkar. Çok modlu fiber veri merkezi içinde, tek modlu fiber binalar ve şehirler arasında kullanılır; iki uçtaki SFP alıcı-vericiler (transceiver) kablo türüyle ve birbiriyle uyumlu olmalıdır. Raf içinde sunucuyu anahtara bağlamanın en ucuz yolu DAC kablolardır. Wi-Fi’nin Ethernet’ten temel farkı ortamın paylaşılmasıdır: aynı kanaldaki tüm cihazlar sırayla konuşur, girişim ve mesafe hızı düşürür, gecikme değişkendir. Bu yüzden sunucular kabloyla bağlanır; Wi-Fi istemciler ve IoT için kullanılır. Linux’ta ethtool bağlantı hızını, çift yönlülüğü (duplex) ve bağlantı durumunu gösterir: 10 Gb/s bir kartın 1000Mb/s veya Half duplex göstermesi kablo, modül veya anahtar portu sorununa işarettir. ethtool -m, SFP modülünün dijital teşhis bilgilerini (alınan ışık gücü dahil) okur.</aside>
+</section>

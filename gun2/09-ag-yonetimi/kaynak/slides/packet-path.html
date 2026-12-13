@@ -1,0 +1,17 @@
+<section id="packet-path">
+<div class="mark"></div>
+<p class="eyebrow">Ağ üzerindeki işlemler · curl https://intranet.ornek.local</p>
+<h2>Bir isteğin yolculuğu</h2>
+<table class="tight">
+<tr><th style="width:320px;">Adım</th><th style="width:780px;">Ne olur?</th><th>Bakılacak komut</th></tr>
+<tr><td class="k">1 · İsim</td><td>intranet.ornek.local → 10.20.5.8</td><td class="m">getent hosts · dig</td></tr>
+<tr><td class="k">2 · Yol</td><td>10.20.5.8 aynı ağda değil → ağ geçidi 192.168.10.1</td><td class="m">ip route get 10.20.5.8</td></tr>
+<tr><td class="k">3 · Komşu</td><td>Ağ geçidinin MAC adresi bulunur (ARP)</td><td class="m">ip neigh</td></tr>
+<tr><td class="k">4 · Bağlantı</td><td>TCP el sıkışma: 10.20.5.8:443</td><td class="m">nc -zv · ss -tn</td></tr>
+<tr><td class="k">5 · Şifreleme</td><td>TLS: sertifika ve ad doğrulanır</td><td class="m">openssl s_client</td></tr>
+<tr><td class="k">6 · Uygulama</td><td>HTTP isteği gider, yanıt gelir</td><td class="m">curl -v</td></tr>
+</table>
+<p class="lead rise d2" style="margin-top:32px;font-weight:600;">Hata mesajı hangi adımda kırıldığını söyler: “Could not resolve host” 1, “No route” 2, “Connection refused” 4, “certificate” 5.</p>
+<div class="foot"><p>Modül 9 · Ağ Yönetimi</p><p>LPIC-1 · 109.1 · 109.3</p></div>
+<aside>Bu slayt önceki üç slaytı tek bir hikâyede birleştirir ve sonraki slaytlara (ss, DNS, TLS) bağlanır. curl -v çıktısı bu adımları sırayla gösterir: “Trying 10.20.5.8:443” (isim çözüldü, bağlanılıyor), “Connected to” (TCP tamam), “SSL connection using TLSv1.3” (şifreleme tamam), ardından HTTP başlıkları. Hata mesajları bu yüzden çok değerlidir: “Could not resolve host” DNS sorunudur, ağ değildir; “Network is unreachable” veya “No route to host” yönlendirme ya da güvenlik duvarı (REJECT) sorunudur; “Connection refused” hedef makineye ulaşıldığını ama o portta dinleyen olmadığını; “Connection timed out” paketlerin bir yerde sessizce düştüğünü (genellikle güvenlik duvarı DROP) gösterir; sertifika hataları ise ağın çalıştığını, sorunun TLS yapılandırmasında olduğunu söyler. Katılımcılara curl -v çıktısını birlikte okutun.</aside>
+</section>

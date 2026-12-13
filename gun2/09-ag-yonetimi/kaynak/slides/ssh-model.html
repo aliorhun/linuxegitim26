@@ -1,0 +1,16 @@
+<section id="ssh-model">
+<div class="mark"></div>
+<p class="eyebrow">SSH</p>
+<h2>Bir SSH bağlantısında sırayla ne olur?</h2>
+<table class="tight">
+<tr><th style="width:380px;">Adım</th><th style="width:760px;">Ne olur?</th><th>Nerede?</th></tr>
+<tr><td class="k">1 · Bağlantı</td><td>İstemci sunucunun 22. portuna TCP ile bağlanır</td><td class="m">ssh → sshd</td></tr>
+<tr><td class="k">2 · Anahtar değişimi</td><td>Şifreleme anlaşması; OpenSSH 10 kuantuma dayanıklı karma algoritma kullanır</td><td class="m">mlkem768x25519</td></tr>
+<tr><td class="k">3 · Sunucunun kimliği</td><td>Sunucu host anahtarını gösterir; istemci tanıyor mu?</td><td class="m">~/.ssh/known_hosts</td></tr>
+<tr><td class="k">4 · Kullanıcının kimliği</td><td>Anahtar, parola veya MFA (Modül 4: PAM)</td><td class="m">sshd_config</td></tr>
+<tr><td class="k">5 · Oturum</td><td>Kabuk, tek komut, tünel veya dosya aktarımı (SFTP)</td><td class="m">ssh · scp · sftp</td></tr>
+</table>
+<p class="lead rise d2" style="margin-top:32px;font-weight:600;">“REMOTE HOST IDENTIFICATION HAS CHANGED” uyarısını körlemesine geçmeyin: sunucu mu yeniden kuruldu, yoksa araya biri mi girdi?</p>
+<div class="foot"><p>Modül 9 · Ağ Yönetimi</p><p>LPIC-1 · 110.3 · LPIC-2 · 212.3</p></div>
+<aside>SSH’ta iki ayrı kimlik doğrulama vardır ve sıklıkla karıştırılır. Önce sunucu kendini kanıtlar: host anahtarının parmak izi ilk bağlantıda gösterilir (“The authenticity of host … can’t be established”) ve kabul edilirse known_hosts dosyasına yazılır. Sonraki bağlantılarda anahtar değişmişse ssh büyük bir uyarıyla durur: bu, sunucu yeniden kurulduğunda normaldir ama ortadaki adam saldırısının da işaretidir; parmak izini başka bir kanaldan doğrulamadan ssh-keygen -R ile silmeyin. Kurumlarda bu sorun host sertifikaları veya DNS SSHFP kayıtlarıyla çözülür. Ardından kullanıcı kendini kanıtlar: anahtar, parola veya PAM üzerinden ek faktör (Modül 4). Anahtar değişiminde OpenSSH 10.0 (Nisan 2025) varsayılan olarak mlkem768x25519-sha256 karma kuantum sonrası algoritmasını kullanır; aynı sürüm DSA desteğini tamamen kaldırdı. Eski bir cihaz (ağ anahtarı, gömülü sistem) bağlanamıyorsa nedeni çoğunlukla bu eski algoritmalardır.</aside>
+</section>

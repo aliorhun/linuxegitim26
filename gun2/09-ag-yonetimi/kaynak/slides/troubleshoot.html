@@ -1,0 +1,18 @@
+<section id="troubleshoot">
+<div class="mark"></div>
+<p class="eyebrow">Sahada sorun giderme</p>
+<h2>Belirti, anlamı, ilk komut</h2>
+<table class="tight">
+<tr><th style="width:520px;">Belirti</th><th style="width:560px;">Anlamı</th><th>İlk komut</th></tr>
+<tr><td class="k">Link yok, NO-CARRIER</td><td>Kablo, SFP veya anahtar portu</td><td class="m">ip link · ethtool</td></tr>
+<tr><td class="k">169.254.x.x adresi</td><td>DHCP yanıt vermedi</td><td class="m">journalctl -u NetworkManager</td></tr>
+<tr><td class="k">Yerel ağ var, dışarı yok</td><td>Ağ geçidi eksik veya yanlış</td><td class="m">ip route · ip neigh</td></tr>
+<tr><td class="m">Could not resolve host</td><td>DNS sorunu, ağ değil</td><td class="m">resolvectl status · dig</td></tr>
+<tr><td class="m">Connection refused</td><td>Ulaşıldı ama o portta dinleyen yok</td><td class="m">ss -tlnp (sunucuda)</td></tr>
+<tr><td class="m">Connection timed out</td><td>Paket yolda düşüyor: güvenlik duvarı</td><td class="m">tracepath · nc -zv</td></tr>
+<tr><td class="m">Permission denied (publickey)</td><td>Anahtar yok, yanlış ya da izinler bozuk</td><td class="m">ssh -v · journalctl -u sshd</td></tr>
+<tr><td class="m">REMOTE HOST IDENTIFICATION HAS CHANGED</td><td>Host anahtarı değişti</td><td>Doğrula, sonra ssh-keygen -R</td></tr>
+</table>
+<div class="foot"><p>Modül 9 · Ağ Yönetimi</p><p>LPIC-1 · 109.3 · 110.3 · LPIC-2 · 205.3</p></div>
+<aside>Tablo, katmanlar slaytındaki aşağıdan yukarı sırayı izler. ping ve tracepath ICMP kullanır; birçok kurumsal ağ ICMP’yi engellediği için ping’in yanıt vermemesi makinenin kapalı olduğu anlamına gelmez; asıl servisin portunu nc -zv ile denemek daha güvenilirdir. mtr, ping ve traceroute’u birleştirip yol üzerindeki kaybı canlı gösterir. “Connection refused” iyi haberdir: hedef makineye ulaşılmıştır, yalnızca o portta dinleyen yoktur ya da servis 127.0.0.1’de dinlemektedir. “Timed out” ise paketin sessizce düştüğünü, genellikle bir güvenlik duvarının DROP kuralını gösterir (Modül 10). SSH’ta ssh -v (ve -vvv) istemcinin hangi anahtarları denediğini ve sunucunun hangi yöntemleri kabul ettiğini adım adım gösterir; sunucu tarafında journalctl -u sshd (Ubuntu’da ssh) reddetme nedenini yazar: “Authentication refused: bad ownership or modes” izin sorununu, “User not allowed because not listed in AllowUsers” erişim politikasını gösterir. Laboratuvarda bu hataların çoğunu bilerek üreteceğiz.</aside>
+</section>

@@ -1,0 +1,19 @@
+<section id="managers">
+<div class="mark"></div>
+<p class="eyebrow">Kalıcı ağ yapılandırması</p>
+<h2>Ayar nerede saklanır, kim uygular?</h2>
+<table class="tight">
+<tr><th style="width:380px;">Sistem</th><th style="width:640px;">Yapılandırma</th><th style="width:320px;">Uygulayan</th><th>Araç</th></tr>
+<tr><td class="k">Ubuntu Server</td><td class="m">/etc/netplan/*.yaml</td><td>systemd-networkd</td><td class="m">netplan</td></tr>
+<tr><td class="k">Ubuntu Desktop</td><td class="m">/etc/netplan/90-NM-*.yaml</td><td>NetworkManager</td><td class="m">nmcli ↔ netplan</td></tr>
+<tr><td class="k">RHEL 9 · 10, Rocky, Alma</td><td class="m">/etc/NetworkManager/system-connections/</td><td>NetworkManager</td><td class="m">nmcli · nmtui</td></tr>
+<tr><td class="k">Debian sunucu</td><td class="m">/etc/network/interfaces</td><td>ifupdown</td><td class="m">ifup · ifdown</td></tr>
+<tr><td class="k">Bulut imajları</td><td>İlk açılışta cloud-init yazar</td><td>netplan veya NM</td><td class="m">cloud-init</td></tr>
+</table>
+<div class="grid2" style="margin-top:36px;gap:28px;">
+<div class="card red rise d2" style="padding:22px 28px;"><p class="tag">RHEL 10</p><p>ifcfg dosyaları (network-scripts) artık desteklenmiyor; yalnızca keyfile biçimi.</p></div>
+<div class="card blue rise d3" style="padding:22px 28px;"><p class="tag">Ubuntu 23.10 ve sonrası</p><p>nmcli ile yapılan değişiklik netplan YAML’ına yazılır; netplan’daki ayar nmcli’de görünür.</p></div>
+</div>
+<div class="foot"><p>Modül 9 · Ağ Yönetimi</p><p>LPIC-1 · 109.2 · LPIC-2 · 205.1</p></div>
+<aside>Kalıcı ağ yapılandırmasında iki soru vardır: ayar hangi dosyada saklanır ve onu hangi servis uygular? Ubuntu’da netplan bir “bildirim dili”dir: YAML’ı okur ve seçilen arka uç (renderer) için yapılandırma üretir; sunucuda bu systemd-networkd, masaüstünde NetworkManager’dır. Ubuntu 23.10’dan beri masaüstünde iki yönlü entegrasyon vardır: arayüzden veya nmcli ile yapılan değişiklik /etc/netplan altında 90-NM-<UUID>.yaml dosyasına yazılır, netplan get ile görülür; böylece netplan tüm Ubuntu türlerinde tek doğru kaynak olur. RHEL ailesinde NetworkManager tek yöneticidir; RHEL 9 yeni profilleri keyfile biçiminde saklamaya başlamıştı, RHEL 10’da eski ifcfg biçimi tamamen kaldırıldı ve bu dosyalar okunmaz, dönüştürülemez de; yükseltmeden önce nmcli connection migrate ile dönüştürülmelidir. Debian sunucularında hâlâ klasik /etc/network/interfaces (ifupdown) yaygındır. Bulut imajlarında ağı ilk açılışta cloud-init yazar; elle yapılan değişiklikler cloud-init tarafından ezilebilir (network: {config: disabled} ile kapatılır). Kural: bir sistemde tek bir yönetici olsun; NetworkManager ile networkd’nin aynı arayüzü yönetmesi tuhaf sorunlar çıkarır.</aside>
+</section>

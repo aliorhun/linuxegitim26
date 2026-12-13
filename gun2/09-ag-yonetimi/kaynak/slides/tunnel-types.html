@@ -1,0 +1,21 @@
+<section id="tunnel-types">
+<div class="mark"></div>
+<p class="eyebrow">SSH tünelleme</p>
+<h2>Şifreli bir boru: dört tür tünel</h2>
+<div class="row rise d1" style="gap:20px;align-items:center;">
+<div class="card blue" style="flex:1;padding:20px 26px;"><p class="tag">Dizüstü</p><p class="mono">localhost:15432</p></div>
+<x-shape kind="arrow-right" style="background:#C8102E;width:150px;height:48px;"></x-shape>
+<div class="card" style="flex:1.2;padding:20px 26px;"><p class="tag">SSH · port 22 · şifreli</p><p>Güvenlik duvarı yalnız SSH’ı görür</p></div>
+<x-shape kind="arrow-right" style="background:#C8102E;width:150px;height:48px;"></x-shape>
+<div class="card red" style="flex:1;padding:20px 26px;"><p class="tag">db01</p><p class="mono">127.0.0.1:5432</p></div>
+</div>
+<table class="tight rise d2" style="margin-top:36px;">
+<tr><th style="width:240px;">Tür</th><th style="width:480px;">Bayrak</th><th style="width:500px;">Ne yapar?</th><th>Ne zaman?</th></tr>
+<tr><td class="k">Yerel</td><td class="m">-L 15432:localhost:5432</td><td>Benim portum → uzaktaki servis</td><td>Yerelde dinleyen veritabanı</td></tr>
+<tr><td class="k">Uzak</td><td class="m">-R 8080:localhost:3000</td><td>Uzaktaki port → benim servisim</td><td>NAT arkasını göstermek</td></tr>
+<tr><td class="k">Dinamik</td><td class="m">-D 1080</td><td>SOCKS vekil: tüm trafik sunucudan</td><td>İç web arayüzleri</td></tr>
+<tr><td class="k">Atlama</td><td class="m">-J bastion</td><td>Aracı sunucu üzerinden bağlan</td><td>İç ağdaki sunucu</td></tr>
+</table>
+<div class="foot"><p>Modül 9 · Ağ Yönetimi</p><p>LPIC-1 · 110.3 · LPIC-2 · 212.3</p></div>
+<aside>SSH tüneli, başka bir protokolün trafiğini SSH bağlantısının içinden taşır: arada yalnızca şifreli SSH trafiği görünür. Üstteki şema en sık kullanılan yerel tüneli gösterir: veritabanı yalnızca 127.0.0.1’de dinlediği için dışarıdan erişilemez (ss slaytındaki durum); dizüstündeki 15432 portuna yapılan bağlantı SSH ile db01’e taşınır ve orada “localhost:5432”ye iletilir. Hedef kısmındaki “localhost” SSH sunucusuna göre yorumlanır, istemciye göre değil; bu nokta en çok karıştırılan yerdir. Uzak tünel tersini yapar: sunucuda bir port açar ve gelen bağlantıları istemcideki servise iletir; NAT veya güvenlik duvarı arkasındaki bir hizmeti geçici olarak dışarıya göstermek için kullanılır. Dinamik tünel bir SOCKS vekili oluşturur; tarayıcı bu vekile yönlendirildiğinde tüm istekler SSH sunucusundan çıkar. Atlama (-J) ise tünel değil, bağlantının kendisini bir aracı sunucu üzerinden kurmaktır. Bu esneklik güvenlik açısından iki yönlüdür: tüneller güvenlik duvarı politikalarını delmek için de kullanılabilir; sonraki slayttaki sunucu ayarları bu yüzden önemlidir.</aside>
+</section>

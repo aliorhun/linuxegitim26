@@ -1,0 +1,27 @@
+<section id="quiz">
+<div class="mark"></div>
+<p class="eyebrow">Seviye kontrolü</p>
+<h2>Kendinizi yoklayın</h2>
+<div class="col" style="gap:0;">
+<div class="q rise d1"><p class="qn">1</p><p style="width:1576px;">Bir sunucu aynı 443 portundan binlerce istemciye nasıl hizmet verir?</p></div>
+<div class="q rise d1"><p class="qn">2</p><p style="width:1576px;">192.168.10.25/24’ün ağ adresi, yayın adresi ve kullanılabilir adres sayısı nedir?</p></div>
+<div class="q rise d2"><p class="qn">3</p><p style="width:1576px;">ss çıktısında 0.0.0.0:22 ile 127.0.0.1:5432 arasındaki fark nedir?</p></div>
+<div class="q rise d2"><p class="qn">4</p><p style="width:1576px;">“Connection refused” ile “Connection timed out” size ne söyler?</p></div>
+<div class="q rise d3"><p class="qn">5</p><p style="width:1576px;">dig doğru adresi veriyor ama uygulama başka adrese gidiyor. Nereye bakarsınız?</p></div>
+<div class="q rise d3"><p class="qn">6</p><p style="width:1576px;">Ubuntu’da nmcli ile yaptığınız değişiklik hangi dosyada görünür? RHEL 10’da nerede?</p></div>
+<div class="q rise d4"><p class="qn">7</p><p style="width:1576px;"><b class="mono">PermitRootLogin prohibit-password</b> ne demektir? Kurumsal tercih neden genellikle <b class="mono">no</b>?</p></div>
+<div class="q rise d4"><p class="qn">8</p><p style="width:1576px;">Yalnız 127.0.0.1’de dinleyen bir veritabanına dizüstünüzden nasıl güvenle bağlanırsınız?</p></div>
+<div class="q rise d5"><p class="qn">9</p><p style="width:1576px;"><b class="mono">rsync -a src/ hedef/</b> ile <b class="mono">rsync -a src hedef/</b> farkı nedir?</p></div>
+</div>
+<div class="foot"><p>Modül 9 · Ağ Yönetimi</p><p>LPIC-1 · 109.1–109.4 · 110.3</p></div>
+<aside>Cevaplar:
+1) Her bağlantı dört değerle ayırt edilir (kaynak IP ve port, hedef IP ve port); istemcilerin kaynak adresi ve geçici portu farklı olduğu için aynı hedef portu binlerce bağlantı taşıyabilir.
+2) Ağ 192.168.10.0, yayın 192.168.10.255, kullanılabilir 254 adres (.1–.254).
+3) 0.0.0.0:22 tüm arayüzlerde dinler, ağdan bağlanılabilir; 127.0.0.1:5432 yalnızca makinenin kendisinden erişilebilir.
+4) refused: hedefe ulaşıldı ama o portta dinleyen yok (veya REJECT). timed out: paketler yolda sessizce düşüyor, çoğunlukla güvenlik duvarı DROP ya da yönlendirme sorunu.
+5) dig /etc/hosts’a bakmaz; getent hosts ad ile uygulamanın gördüğünü kontrol edin, /etc/hosts ve /etc/nsswitch.conf’a bakın.
+6) Ubuntu 23.10 ve sonrasında /etc/netplan/90-NM-<UUID>.yaml (sudo netplan get). RHEL 10’da /etc/NetworkManager/system-connections/*.nmconnection; ifcfg desteklenmez.
+7) Root yalnızca anahtarla girebilir, parolayla giremez. Kurumsal tercih no: yöneticiler kendi hesaplarıyla girip sudo kullanır, kim ne yaptı izlenebilir ve paylaşılan root kimliği ortadan kalkar.
+8) Yerel SSH tüneli: ssh -N -L 15432:localhost:5432 kullanici@db01, ardından istemci localhost:15432’ye bağlanır. Veritabanı ağa açılmaz, trafik SSH ile şifrelenir.
+9) src/ kaynak dizinin içindekileri hedef/ içine koyar; src (eğik çizgisiz) dizinin kendisini kopyalar, hedef/src oluşur. --delete ile birlikte bu fark veri kaybına yol açabilir; önce -n.</aside>
+</section>

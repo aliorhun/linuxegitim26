@@ -1,0 +1,21 @@
+<section id="talk">
+<div class="mark"></div>
+<p class="eyebrow">Servisle iletişim kurmak</p>
+<h2>Port açık mı, ne cevap veriyor?</h2>
+<div class="term s rise d1">
+<p><span class="pr">$</span> nc -zv 10.0.0.20 22</p>
+<p>Connection to 10.0.0.20 22 port [tcp/ssh] succeeded!</p>
+<p><span class="pr">$</span> nc -zv 10.0.0.20 5432</p>
+<p>nc: connect to 10.0.0.20 port 5432 (tcp) failed: Connection refused     <span class="c"># 127.0.0.1’de dinliyor</span></p>
+<p><span class="pr">$</span> timeout 2 bash -c '&lt;/dev/tcp/10.0.0.20/8080' &amp;&amp; echo açık            <span class="c"># nc yoksa</span></p>
+<p><span class="pr">$</span> curl -sI http://10.0.0.20:8080/ | head -1                              <span class="c"># HTTP/1.1 200 OK</span></p>
+<p><span class="pr">$</span> openssl s_client -connect intranet.ornek.local:443 &lt;/dev/null | head -5   <span class="c"># sertifika</span></p>
+<p> </p>
+<p><span class="c"># iki terminalle istemci–sunucu deneyi</span></p>
+<p><span class="pr">sunucu$</span> nc -l 9000</p>
+<p><span class="pr">istemci$</span> nc 10.0.0.20 9000            <span class="c"># yazdığınız her satır karşıda görünür</span></p>
+</div>
+<p class="lead rise d2" style="margin-top:28px;">“refused” makineye ulaşıldı ama o portta kimse yok demektir; “timed out” paketin yolda düştüğünü gösterir.</p>
+<div class="foot"><p>Modül 9 · Ağ Yönetimi</p><p>LPIC-1 · 109.3 · LPIC-2 · 205.3</p></div>
+<aside>ss sunucunun kendi içinden bakar; bu slayttaki araçlar istemci tarafından servise “dokunur”. nc (netcat) ağın İsviçre çakısıdır: -z yalnızca portun açık olup olmadığını dener, -v sonucu yazar, -l dinleme kipinde küçük bir sunucu olur. Son iki satır istemci–sunucu modelinin en yalın gösterimidir: bir terminalde nc -l 9000 bir portu dinler (ss -tlnp ile görünür), diğerinde nc bağlanır ve yazılan metin karşıya geçer; laboratuvarda bunu yapacağız. nc kurulu olmayan sunucularda bash’in /dev/tcp sözde dosyası bir TCP bağlantısı açmayı dener. curl -I yalnızca HTTP başlıklarını getirir, uygulamanın ayakta olup olmadığını hızlıca gösterir. openssl s_client TLS el sıkışmasını ve sertifika zincirini gösterir; sertifikanın süresi ve hangi ada verildiği buradan okunur. Eski kaynaklarda telnet ile port denemesi görürsünüz; telnet paketi çoğu sunucuda artık kurulu gelmez.</aside>
+</section>

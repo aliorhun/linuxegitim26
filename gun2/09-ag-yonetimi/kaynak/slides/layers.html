@@ -1,0 +1,14 @@
+<section id="layers">
+<div class="mark"></div>
+<p class="eyebrow">Katmanlar ve araçlar</p>
+<h2>Aşağıdan yukarı düşünmek</h2>
+<div class="col" style="gap:10px;">
+<div class="lay sc rise d1"><h3 style="width:420px;">4 · Uygulama</h3><p>HTTP, SSH, DNS, SMTP — <span class="mono">curl · ssh · dig</span></p></div>
+<div class="lay k rise d1"><h3 style="width:420px;">3 · Taşıma</h3><p>TCP, UDP, portlar — <span class="mono">ss · nc</span></p></div>
+<div class="lay u rise d2"><h3 style="width:420px;">2 · Ağ</h3><p>IP adresi, yönlendirme, ICMP — <span class="mono">ip addr · ip route · ping · tracepath</span></p></div>
+<div class="lay hw rise d2"><h3 style="width:420px;">1 · Bağlantı ve fiziksel</h3><p>Ethernet, Wi-Fi, MAC adresi, kablo — <span class="mono">ip link · ethtool · ip neigh</span></p></div>
+</div>
+<p class="lead rise d3" style="margin-top:36px;font-weight:600;">“Uygulama çalışmıyor” şikâyeti aşağıdan yukarı sorulur: bağlantı var mı, adres var mı, yol var mı, port açık mı, isim çözülüyor mu?</p>
+<div class="foot"><p>Modül 9 · Ağ Yönetimi</p><p>LPIC-1 · 109.1 · 109.3</p></div>
+<aside>TCP/IP modelinin dört katmanı, sorun gidermenin de haritasıdır. Bir alt katman çalışmıyorsa üsttekiler de çalışmaz; bu yüzden sorulacak sorular aşağıdan yukarı sıralanır. Kablo takılı mı ve bağlantı (link) var mı: ip link, ethtool. Arayüzün adresi var mı: ip addr. Hedefe giden yol ve ağ geçidi var mı: ip route, ping, tracepath. Hedefte port açık ve dinleniyor mu: ss (sunucuda), nc (istemciden). İsim doğru adrese çözülüyor mu: dig. Ancak hepsi tamamsa sorun uygulamanın kendisindedir (yapılandırma, sertifika, yetki). OSI modelinin yedi katmanı da sınavda geçer; pratikte bu dört katman yeterlidir. Modülün geri kalanı bu katmanlara göre sıralanmıştır ve sondaki sorun giderme tablosu da aynı sırayı izler.</aside>
+</section>

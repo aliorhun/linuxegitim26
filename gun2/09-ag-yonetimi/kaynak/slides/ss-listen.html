@@ -1,0 +1,21 @@
+<section id="ss-listen" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">ss · sistemde çalışan servisler</p>
+<h2>Kim, hangi adreste dinliyor?</h2>
+<div class="term s rise d1">
+<p><span class="pr">#</span> ss -tulpn</p>
+<p><span class="c">Netid  State   Local Address:Port    Process</span></p>
+<p>udp    UNCONN  127.0.0.53%lo:53       users:(("systemd-resolve",pid=612))</p>
+<p>tcp    LISTEN  0.0.0.0:22             users:(("sshd",pid=901))</p>
+<p>tcp    LISTEN  127.0.0.1:5432         users:(("postgres",pid=1203))</p>
+<p>tcp    LISTEN  10.0.0.20:8080         users:(("java",pid=2210))</p>
+<p>tcp    LISTEN  *:443                  users:(("nginx",pid=1410))</p>
+</div>
+<div class="grid3" style="margin-top:32px;gap:28px;">
+<div class="card red rise d2" style="padding:22px 28px;"><p class="tag">0.0.0.0 · * · [::]</p><p>Tüm arayüzlerde: ağdaki herkes bağlanmayı deneyebilir.</p></div>
+<div class="card blue rise d3" style="padding:22px 28px;"><p class="tag">127.0.0.1 · [::1]</p><p>Yalnızca bu makine: dışarıdan erişilemez.</p></div>
+<div class="card rise d4" style="padding:22px 28px;"><p class="tag">10.0.0.20</p><p>Yalnızca o adresin arayüzünden.</p></div>
+</div>
+<div class="foot"><p>Modül 9 · Ağ Yönetimi</p><p>LPIC-1 · 109.3 · LPIC-2 · 205.3</p></div>
+<aside>Modül 5’te ss -tlnp ile porttan sürece gitmiştik; burada odak adres sütunu. ss seçenekleri: -t TCP, -u UDP, -l yalnızca dinleyenler, -p süreç (root gerekir), -n ad çözmeden sayısal. Dinleme adresi, servisin kimlere açık olduğunu belirler ve güvenlik denetiminin ilk sorusudur: “Bu servis gerçekten ağa açık olmalı mı?” Örnekte PostgreSQL yalnızca yerelden erişilebilir (uygulama aynı makinedeyse doğru seçim), Java uygulaması yalnızca 10.0.0.20 arayüzünde dinliyor, sshd ve nginx tüm arayüzlerde. systemd-resolved’in 127.0.0.53 üzerindeki DNS dinleyicisi yerel önbellektir (DNS slaytında). Sık rastlanan sorun: uygulama 127.0.0.1’de dinlediği için dışarıdan “Connection refused” alınır; çözüm uygulamanın dinleme adresini değiştirmek (ve gerekiyorsa güvenlik duvarında izin vermek) veya bu modülde göreceğimiz SSH tüneliyle güvenli erişmektir. Laboratuvarda tam olarak bu durum var. ss -s özet istatistik, ss -tn state established kurulu bağlantıları gösterir.</aside>
+</section>

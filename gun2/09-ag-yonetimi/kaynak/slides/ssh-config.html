@@ -1,0 +1,34 @@
+<section id="ssh-config" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">SSH istemcisi</p>
+<h2>~/.ssh/config ve atlama sunucusu</h2>
+<div class="row" style="gap:36px;">
+<div class="term s rise d1" style="width:760px;">
+<p><span class="c"># ~/.ssh/config</span></p>
+<p><span class="pr">Host</span> bastion</p>
+<p>    HostName 203.0.113.10</p>
+<p>    User ali</p>
+<p>    IdentityFile ~/.ssh/id_ed25519</p>
+<p><span class="pr">Host</span> db01</p>
+<p>    HostName 10.20.5.8</p>
+<p>    User ali</p>
+<p>    ProxyJump bastion</p>
+<p><span class="pr">Host</span> *.ornek.local</p>
+<p>    User ali</p>
+<p>    ServerAliveInterval 60</p>
+</div>
+<div class="col" style="flex:1;gap:20px;">
+<div class="term s rise d2">
+<p><span class="pr">$</span> ssh db01</p>
+<p><span class="c"># bastion üzerinden, tek komut</span></p>
+<p><span class="pr">$</span> ssh -J ali@203.0.113.10 ali@10.20.5.8</p>
+<p><span class="c"># aynısı, config olmadan</span></p>
+<p><span class="pr">$</span> scp rapor.pdf db01:/tmp/</p>
+<p><span class="c"># scp ve rsync de config’i kullanır</span></p>
+</div>
+<div class="card rise d3" style="padding:22px 28px;"><p class="tag">Atlama sunucusu</p><p>İç ağa tek kapı: yalnız bastion internete açık, diğer sunucular yalnız bastion’dan SSH kabul eder.</p></div>
+</div>
+</div>
+<div class="foot"><p>Modül 9 · Ağ Yönetimi</p><p>LPIC-1 · 110.3</p></div>
+<aside>~/.ssh/config, uzun komut satırlarını kısa takma adlara çevirir ve ssh, scp, sftp, rsync tarafından ortak kullanılır. Her Host bloğu bir eşleşme desenidir; bir ayar için ilk eşleşen değer kullanılır, bu yüzden özel bloklar genel desenlerden (Host *) önce yazılır. ProxyJump (veya komut satırında -J), bağlantıyı önce atlama sunucusuna (bastion, jump host) kurar ve oradan hedefe tüneller; hedef sunucu internete açık olmak zorunda değildir. Bu modelde gizli anahtar istemcide kalır, bastion’a kopyalanmaz; eski yöntemlerdeki ajan yönlendirme (ForwardAgent) bastion ele geçirilirse anahtarın kullanılmasına izin verdiği için önerilmez. ServerAliveInterval, araya giren güvenlik duvarlarının boşta kalan bağlantıyı kesmesini önler. Yaygın ek seçenekler: Port, LocalForward (bir sonraki slayttaki tüneli kalıcı tanımlamak), ControlMaster/ControlPersist (aynı sunucuya açılan bağlantıları tek TCP bağlantısında birleştirmek).</aside>
+</section>

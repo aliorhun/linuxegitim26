@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Linux Eğitimi 2.2 - Ağ Yönetimi</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{
+  --navy:#0B1F3A;
+  --navy2:#15305A;
+  --ink:#0B1F3A;
+  --light:#F5F6F8;
+  --light2:#E8EDF4;
+  --card:#FCFCFD;
+  --red:#C8102E;
+  --red-l:#FF5C6A;
+  --blue:#1F5FAD;
+  --body:#3E4C5F;
+  --body-d:#B8C5D6;
+  --muted:#5D6B80;
+  --line:#D5DCE6;
+  --term:#0A1628;
+  --code:#E6EDF5;
+  --cmt:#8FA3BC;
+}
+
+section{padding:128px 128px 160px;background:var(--light);color:var(--ink);font-family:'Inter',Arial,sans-serif;display:flex;flex-direction:column;}
+section.dark{background:var(--navy);color:var(--light);}
+section.accent{background:var(--red);color:var(--light);}
+
+h1{font-family:'Space Grotesk',Arial,sans-serif;font-weight:700;font-size:96px;line-height:1.05;margin:0;color:var(--light);}
+h2{font-family:'Space Grotesk',Arial,sans-serif;font-weight:700;font-size:64px;line-height:1.1;margin:0 0 40px;color:var(--navy);}
+section.dark h2,section.accent h2{color:var(--light);}
+h3{font-family:'Space Grotesk',Arial,sans-serif;font-weight:700;font-size:30px;line-height:1.25;margin:0 0 12px;color:var(--navy);}
+section.dark h3,section.accent h3{color:var(--light);}
+p{margin:0;font-size:24px;line-height:1.45;color:var(--body);}
+section.dark p{color:var(--body-d);}
+section.accent p{color:var(--light);}
+
+.eyebrow{font-size:24px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--red);margin:0 0 16px;}
+section.dark .eyebrow{color:var(--red-l);}
+section.accent .eyebrow{color:var(--light);}
+.lead{font-size:30px;line-height:1.45;color:var(--body);}
+section.dark .lead{color:var(--body-d);}
+section.accent .lead{color:var(--light);}
+
+.mark{position:absolute;left:0;top:128px;width:16px;height:104px;background:var(--red);}
+section.dark .mark{background:var(--red-l);}
+
+.foot{position:absolute;left:128px;bottom:64px;width:1664px;display:flex;justify-content:space-between;align-items:center;}
+.foot p{font-size:24px;color:var(--muted);}
+section.dark .foot p{color:var(--cmt);}
+section.accent .foot p{color:var(--light);}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:32px;}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:32px;}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;}
+.row{display:flex;gap:32px;}
+.col{display:flex;flex-direction:column;gap:20px;}
+.card{background:var(--card);border-top:6px solid var(--navy);padding:32px;}
+.card.red{border-top-color:var(--red);}
+.card.blue{border-top-color:var(--blue);}
+section.dark .card{background:var(--navy2);border-top-color:var(--red-l);}
+.tag{font-family:'JetBrains Mono',monospace;font-size:24px;font-weight:600;color:var(--blue);margin:0 0 8px;}
+section.dark .tag{color:var(--red-l);}
+.chip{display:inline-block;border:2px solid var(--cmt);padding:8px 20px;border-radius:40px;}
+.chip p{font-size:24px;color:var(--code);}
+
+table{border-collapse:collapse;width:100%;}
+th{background:var(--navy);color:var(--light);font-family:'Inter',Arial,sans-serif;font-weight:600;font-size:24px;text-align:left;padding:14px 20px;}
+td{font-size:24px;line-height:1.35;color:var(--body);padding:12px 20px;border-bottom:2px solid var(--line);vertical-align:top;}
+td.m{font-family:'JetBrains Mono',monospace;color:var(--navy);font-weight:600;}
+td.k{font-weight:700;color:var(--navy);}
+
+.term{background:var(--term);padding:28px 36px;border-radius:12px;border-left:6px solid var(--red);}
+.term p{font-family:'JetBrains Mono',monospace;font-size:24px;line-height:1.55;color:var(--code);}
+section.dark .term p,section.accent .term p{color:var(--code);}
+.term .c{color:var(--cmt);}
+.term .pr{color:var(--red-l);}
+.mono{font-family:'JetBrains Mono',monospace;}
+
+.big{font-family:'Space Grotesk',Arial,sans-serif;font-weight:700;font-size:96px;line-height:1;margin:0 0 12px;color:var(--light);}
+.bigd{font-family:'Space Grotesk',Arial,sans-serif;font-weight:700;font-size:96px;line-height:1;margin:0 0 12px;color:var(--red);}
+
+.lay{display:flex;align-items:center;gap:40px;padding:18px 32px;}
+.lay h3{width:400px;margin:0;}
+.lay.u{background:var(--light2);}
+.lay.sc{background:var(--red);padding:12px 32px;}
+.lay.sc h3,.lay.sc p{color:var(--light);}
+.lay.k{background:var(--navy);}
+.lay.k h3{color:var(--light);}
+.lay.k p{color:var(--body-d);}
+.lay.hw{background:var(--term);}
+.lay.hw h3{color:var(--light);}
+.lay.hw p{color:var(--body-d);}
+
+.q{display:flex;gap:24px;align-items:flex-start;padding:16px 0;border-bottom:2px solid var(--line);}
+.qn{font-family:'Space Grotesk',Arial,sans-serif;font-weight:700;font-size:40px;line-height:1;color:var(--red);width:64px;}
+
+@keyframes rise{from{opacity:0;transform:translateY(24px);}to{opacity:1;transform:none;}}
+.rise{animation:rise 0.5s ease-out both;}
+.d1{animation-delay:0.1s;}
+.d2{animation-delay:0.2s;}
+.d3{animation-delay:0.3s;}
+.d4{animation-delay:0.4s;}
+.d5{animation-delay:0.5s;}
+.d6{animation-delay:0.6s;}
+
+table.tight td{padding:9px 20px;}
+table.tight th{padding:12px 20px;}
+
+.term.s p{font-size:22px;line-height:1.5;}
+.card.sm{padding:20px 24px;}
+.card.sm p{font-size:24px;}
+.term .k{color:#7FB3F0;}
+.term p{white-space:pre-wrap;}
+section.dark table.tight td{color:var(--body-d);border-color:#2A4470;}
+section.dark table.tight td.k{color:var(--light);}
+section.dark table.tight td.m{color:var(--code);}
+
+
+html,body{margin:0;height:100%;background:#05101F;overflow:hidden;}
+.stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center center;}
+.stage section{position:absolute;inset:0;width:1920px;height:1080px;box-sizing:border-box;overflow:hidden;display:none !important;}
+.stage section.active{display:flex !important;}
+.stage section aside{display:none;}
+x-shape{display:block;flex:none;}
+x-shape[kind="arrow-right"]{clip-path:polygon(0 30%,62% 30%,62% 0,100% 50%,62% 100%,62% 70%,0 70%);}
+.ui{position:fixed;right:16px;bottom:12px;font:14px Inter,Arial,sans-serif;color:#8FA3BC;z-index:10;user-select:none;}
+.notes{position:fixed;left:0;right:0;bottom:0;max-height:38%;overflow:auto;background:rgba(10,22,40,.96);color:#E6EDF5;
+  font:18px/1.5 Inter,Arial,sans-serif;padding:20px 28px;white-space:pre-line;display:none;z-index:9;border-top:3px solid #C8102E;}
+.notes.on{display:block;}
+@page{size:1920px 1080px;margin:0;}
+@media print{
+  html,body{overflow:visible;height:auto;background:none;}
+  .stage{position:static;transform:none !important;width:auto;height:auto;}
+  .stage section{position:relative;display:flex !important;page-break-after:always;break-after:page;}
+  .ui,.notes{display:none !important;}
+  *{animation:none !important;}
+}
+
+</style>
+</head>
+<body>
+<div class="stage">
+<section id="cover" class="dark" style="justify-content:center;">
+<div class="mark" style="top:330px;height:300px;"></div>
+<p class="eyebrow rise">Orta–İleri Seviye Linux Eğitimi · 2. Gün · Modül 9</p>
+<h1 class="rise d1">Ağ Yönetimi</h1>
+<p class="lead rise d2" style="margin-top:32px;width:1440px;">İstemci–sunucu modeli; kablo, fiber ve Wi-Fi; ip ile adres ve ağ geçidi; ss ile servisleri görüp onlarla konuşmak; DNS ve dig; statik ve dinamik adres, netplan ve nmcli; SSH anahtarları ve tünelleme; scp ve rsync</p>
+<div class="row rise d3" style="margin-top:64px;gap:20px;">
+<div class="chip"><p>LPIC-1 · 109.1–109.4 · 110.3</p></div>
+<div class="chip"><p>LPIC-2 · 205 · 212.3</p></div>
+</div>
+<div class="foot"><p>Linux Eğitimi · Gün 2: Depolama, Ağ, Güvenlik ve Otomasyon</p><p>Modül 9 / 13</p></div>
+<aside>Ana soru: “Bu sunucu kiminle, hangi adresten, hangi kapıdan konuşuyor ve ben ona nasıl güvenli biçimde ulaşırım?” İstemci–sunucu modeliyle başlayıp fiziksel bağlantıya (bakır, fiber, Wi-Fi), oradan adres ve yönlendirmeye, sonra servislere (ss) ve isim çözümlemeye (DNS) çıkıyoruz. Ardından adresin nasıl verildiği (statik, DHCP) ve dağıtımların bunu nasıl sakladığı (netplan, NetworkManager). İkinci yarı SSH: sunucu yapılandırması, anahtarlar, tüneller ve dosya aktarımı. Laboratuvar, gerçek ağa dokunmadan ağ ad alanı (network namespace) içinde ikinci bir “sunucu” kurar.</aside>
+</section>
+
+<section id="lpic">
+<div class="mark"></div>
+<p class="eyebrow">Sertifikasyon eşleşmesi</p>
+<h2>Bu modülün LPIC karşılıkları</h2>
+<table class="tight">
+<tr><th>Bu modülde</th><th>LPIC hedefi</th><th>Derinlik</th></tr>
+<tr><td class="k">İstemci–sunucu, TCP/UDP, portlar, adresleme</td><td class="m">LPIC-1 109.1</td><td>Derin</td></tr>
+<tr><td class="k">ip, ss, ping, tracepath, nc</td><td class="m">LPIC-1 109.3 · LPIC-2 205.3</td><td>Derin</td></tr>
+<tr><td class="k">DNS istemcisi: dig, getent, resolvectl</td><td class="m">LPIC-1 109.4</td><td>Derin</td></tr>
+<tr><td class="k">Kalıcı yapılandırma: netplan, nmcli, hostname</td><td class="m">LPIC-1 109.2 · LPIC-2 205.1</td><td>Uygulamalı</td></tr>
+<tr><td class="k">Bond, VLAN, köprü</td><td class="m">LPIC-2 205.2</td><td>Farkındalık</td></tr>
+<tr><td class="k">SSH sunucusu ve istemcisi, anahtarlar</td><td class="m">LPIC-1 110.3 · LPIC-2 212.3</td><td>Derin</td></tr>
+<tr><td class="k">SSH tünelleme</td><td class="m">LPIC-1 110.3 · LPIC-2 212.3</td><td>Uygulamalı</td></tr>
+<tr><td class="k">scp, rsync</td><td class="m">LPIC-1 110.3</td><td>Uygulamalı</td></tr>
+<tr><td class="k">Güvenlik duvarı, fail2ban</td><td class="m">LPIC-1 110.1 · 110.2</td><td>Modül 10’da</td></tr>
+</table>
+<div class="foot"><p>Modül 9 · Ağ Yönetimi</p><p>LPIC-1: 102 sınavı · LPIC-2: 202 sınavı</p></div>
+<aside>LPIC-1 109 ağ temelleri hedefidir: 109.1 internet protokollerinin temelleri (adres sınıfları, CIDR, özel adresler, TCP/UDP/ICMP, yaygın portlar, IPv6 farkları), 109.2 kalıcı ağ yapılandırması (NetworkManager, nmcli, hostnamectl, /etc/hosts, /etc/resolv.conf, /etc/nsswitch.conf), 109.3 temel sorun giderme (ip, ss, ping, traceroute, tracepath, netcat), 109.4 istemci tarafı DNS (dig, host, getent, resolvectl). 110.3 SSH ile şifreleme (anahtarlar, ssh-agent, tüneller). LPIC-2’de 205 ağ yapılandırması ve sorun giderme, 212.3 SSH sunucusudur. Güvenlik duvarı bu modülün konusu değildir; Modül 10’da SSH sıkılaştırmasıyla birlikte ele alınacak.</aside>
+</section>
+
+<section id="client-server">
+<div class="mark"></div>
+<p class="eyebrow">Temel kavram</p>
+<h2>İstemci bağlanır, sunucu dinler</h2>
+<div class="row" style="gap:28px;align-items:center;">
+<div class="card blue rise d1" style="flex:1;padding:26px 32px;"><p class="tag">İstemci · 10.0.0.15</p><p>Bağlantıyı başlatır. Kaynak portu geçicidir: <span class="mono">51734</span></p><p class="mono" style="margin-top:8px;">curl https://10.0.0.20</p></div>
+<div class="col rise d2" style="width:240px;align-items:center;gap:8px;">
+<x-shape kind="arrow-right" style="background:#C8102E;width:200px;height:56px;"></x-shape>
+<p class="mono" style="font-size:24px;">TCP · 443</p>
+</div>
+<div class="card red rise d3" style="flex:1;padding:26px 32px;"><p class="tag">Sunucu · 10.0.0.20</p><p>Bir süreç portu dinler (LISTEN): nginx, sshd, postgres. Servis budur.</p><p class="mono" style="margin-top:8px;">0.0.0.0:443 LISTEN</p></div>
+</div>
+<div class="term rise d4" style="margin-top:36px;">
+<p><span class="pr">sunucu$</span> ss -tn state established '( sport = :443 )'</p>
+<p><span class="c">Recv-Q  Send-Q   Local Address:Port      Peer Address:Port</span></p>
+<p>0       0           10.0.0.20:443         10.0.0.15:51734</p>
+</div>
+<p class="lead rise d4" style="margin-top:28px;font-weight:600;">Bir bağlantının kimliği dört değerdir: kaynak IP ve port, hedef IP ve port.</p>
+<div class="foot"><p>Modül 9 · Ağ Yönetimi</p><p>LPIC-1 · 109.1</p></div>
+<aside>Ağdaki işlemlerin neredeyse tamamı bu modelle anlatılabilir. Sunucu tarafında bir süreç belirli bir portu dinler (Modül 5 ve 6’da servis ile süreç ilişkisini kurmuştuk: servis = portu dinleyen, systemd’nin yönettiği süreç). İstemci, işletim sisteminin verdiği geçici bir kaynak portundan (Linux’ta varsayılan 32768–60999 aralığı) sunucunun bilinen portuna bağlanır. Sunucu aynı 443 portundan binlerce istemciye hizmet verebilir, çünkü her bağlantı dört değerle ayırt edilir. Aynı makine hem sunucu hem istemci olabilir: web sunucusu gelen istekleri dinlerken veritabanına istemci olarak bağlanır. TCP bağlantı kurar ve teslimatı garanti eder (HTTP, SSH, veritabanları); UDP bağlantısızdır ve hızlıdır (DNS sorguları, NTP, video, VPN’lerin bir kısmı). Yaygın portlar LPIC-1 109.1’de sorulur: 22 SSH, 25 SMTP, 53 DNS, 80/443 HTTP/HTTPS, 123 NTP, 389/636 LDAP, 3306 MySQL, 5432 PostgreSQL. Tam liste /etc/services dosyasındadır.</aside>
+</section>
+
+<section id="layers">
+<div class="mark"></div>
+<p class="eyebrow">Katmanlar ve araçlar</p>
+<h2>Aşağıdan yukarı düşünmek</h2>
+<div class="col" style="gap:10px;">
+<div class="lay sc rise d1"><h3 style="width:420px;">4 · Uygulama</h3><p>HTTP, SSH, DNS, SMTP — <span class="mono">curl · ssh · dig</span></p></div>
+<div class="lay k rise d1"><h3 style="width:420px;">3 · Taşıma</h3><p>TCP, UDP, portlar — <span class="mono">ss · nc</span></p></div>
+<div class="lay u rise d2"><h3 style="width:420px;">2 · Ağ</h3><p>IP adresi, yönlendirme, ICMP — <span class="mono">ip addr · ip route · ping · tracepath</span></p></div>
+<div class="lay hw rise d2"><h3 style="width:420px;">1 · Bağlantı ve fiziksel</h3><p>Ethernet, Wi-Fi, MAC adresi, kablo — <span class="mono">ip link · ethtool · ip neigh</span></p></div>
+</div>
+<p class="lead rise d3" style="margin-top:36px;font-weight:600;">“Uygulama çalışmıyor” şikâyeti aşağıdan yukarı sorulur: bağlantı var mı, adres var mı, yol var mı, port açık mı, isim çözülüyor mu?</p>
+<div class="foot"><p>Modül 9 · Ağ Yönetimi</p><p>LPIC-1 · 109.1 · 109.3</p></div>
+<aside>TCP/IP modelinin dört katmanı, sorun gidermenin de haritasıdır. Bir alt katman çalışmıyorsa üsttekiler de çalışmaz; bu yüzden sorulacak sorular aşağıdan yukarı sıralanır. Kablo takılı mı ve bağlantı (link) var mı: ip link, ethtool. Arayüzün adresi var mı: ip addr. Hedefe giden yol ve ağ geçidi var mı: ip route, ping, tracepath. Hedefte port açık ve dinleniyor mu: ss (sunucuda), nc (istemciden). İsim doğru adrese çözülüyor mu: dig. Ancak hepsi tamamsa sorun uygulamanın kendisindedir (yapılandırma, sertifika, yetki). OSI modelinin yedi katmanı da sınavda geçer; pratikte bu dört katman yeterlidir. Modülün geri kalanı bu katmanlara göre sıralanmıştır ve sondaki sorun giderme tablosu da aynı sırayı izler.</aside>
+</section>
+
+<section id="media">
+<div class="mark"></div>
+<p class="eyebrow">Fiziksel bağlantı</p>
+<h2>Bakır, fiber ve Wi-Fi</h2>
+<table class="tight">
+<tr><th style="width:440px;">Bağlantı</th><th style="width:340px;">Konnektör</th><th style="width:460px;">Hız · mesafe</th><th>Nerede</th></tr>
+<tr><td class="k">Bakır Cat5e · Cat6</td><td class="m">RJ45</td><td>1 Gb/s · 100 m</td><td>Masaüstü, ofis</td></tr>
+<tr><td class="k">Bakır Cat6A</td><td class="m">RJ45</td><td>10 Gb/s · 100 m</td><td>Sunucu erişimi</td></tr>
+<tr><td class="k">DAC (doğrudan bakır)</td><td class="m">SFP+ · SFP28</td><td>10–25 Gb/s · birkaç metre</td><td>Raf içi</td></tr>
+<tr><td class="k">Fiber çok modlu (OM3/OM4)</td><td class="m">LC + SFP</td><td>10–100 Gb/s · yüzlerce metre</td><td>Veri merkezi içi</td></tr>
+<tr><td class="k">Fiber tek modlu (OS2)</td><td class="m">LC + SFP</td><td>10 Gb/s+ · kilometrelerce</td><td>Binalar arası</td></tr>
+<tr><td class="k">Wi-Fi 6 · 7</td><td>Radyo</td><td>Paylaşımlı, gecikme değişken</td><td>Dizüstü, IoT</td></tr>
+</table>
+<div class="term s rise d2" style="margin-top:28px;">
+<p><span class="pr">$</span> ethtool enp1s0 | grep -E 'Speed|Duplex|Link detected'   <span class="c"># 1000Mb/s · Full · yes</span></p>
+<p><span class="pr">#</span> ethtool -m enp65s0f0          <span class="c"># SFP modülü: tür, dalga boyu, sıcaklık, alınan ışık gücü</span></p>
+<p><span class="pr">$</span> iw dev wlp2s0 link ; nmcli dev wifi list     <span class="c"># Wi-Fi: sinyal, kanal, hız</span></p>
+</div>
+<div class="foot"><p>Modül 9 · Ağ Yönetimi</p><p>LPIC-1 · 109.1 · LPIC-2 · 205.3</p></div>
+<aside>Ethernet bir protokol ailesidir; bakır ve fiber onun iki fiziksel ortamıdır. Bakır kablo ucuzdur ve RJ45 ile her yerde vardır; 100 metreyle sınırlıdır ve elektromanyetik gürültüden etkilenir. Fiber ışık taşır: gürültüden etkilenmez, çok daha uzun mesafeye ve yüksek hızlara çıkar. Çok modlu fiber veri merkezi içinde, tek modlu fiber binalar ve şehirler arasında kullanılır; iki uçtaki SFP alıcı-vericiler (transceiver) kablo türüyle ve birbiriyle uyumlu olmalıdır. Raf içinde sunucuyu anahtara bağlamanın en ucuz yolu DAC kablolardır. Wi-Fi’nin Ethernet’ten temel farkı ortamın paylaşılmasıdır: aynı kanaldaki tüm cihazlar sırayla konuşur, girişim ve mesafe hızı düşürür, gecikme değişkendir. Bu yüzden sunucular kabloyla bağlanır; Wi-Fi istemciler ve IoT için kullanılır. Linux’ta ethtool bağlantı hızını, çift yönlülüğü (duplex) ve bağlantı durumunu gösterir: 10 Gb/s bir kartın 1000Mb/s veya Half duplex göstermesi kablo, modül veya anahtar portu sorununa işarettir. ethtool -m, SFP modülünün dijital teşhis bilgilerini (alınan ışık gücü dahil) okur.</aside>
+</section>
+
+<section id="ifnames" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Arayüzler</p>
+<h2>Arayüz adını okumak</h2>
+<div class="row" style="gap:40px;">
+<table class="tight" style="width:900px;">
+<tr><th style="width:360px;">Ad</th><th>Anlamı</th></tr>
+<tr><td class="m">lo</td><td>Döngü: 127.0.0.1, makinenin kendisi</td></tr>
+<tr><td class="m">eno1</td><td>Anakarta gömülü 1. kart</td></tr>
+<tr><td class="m">ens192</td><td>PCIe yuva 192 (VMware’de sık)</td></tr>
+<tr><td class="m">enp1s0</td><td>PCI veriyolu 1, yuva 0 (KVM’de sık)</td></tr>
+<tr><td class="m">wlp2s0</td><td>Wi-Fi kartı</td></tr>
+<tr><td class="m">eth0</td><td>Eski şema; bulutta ve container’da</td></tr>
+<tr><td class="m">bond0 · br0 · eno1.100</td><td>Bağ, köprü, VLAN</td></tr>
+<tr><td class="m">docker0 · veth…</td><td>Container ağı</td></tr>
+</table>
+<div class="term s rise d2" style="flex:1;">
+<p><span class="pr">$</span> ip -br link</p>
+<p>lo       UNKNOWN  00:00:00:00:00:00</p>
+<p>enp1s0   UP       52:54:00:3a:91:7c</p>
+<p>enp2s0   DOWN     52:54:00:5e:02:11</p>
+<p>docker0  DOWN     02:42:9b:1f:6e:20</p>
+<p> </p>
+<p><span class="c"># UP: yönetimsel olarak açık</span></p>
+<p><span class="c"># LOWER_UP: kablo/bağlantı var</span></p>
+</div>
+</div>
+<div class="foot"><p>Modül 9 · Ağ Yönetimi</p><p>LPIC-1 · 109.2 · 109.3</p></div>
+<aside>Eski sistemlerde arayüzler eth0, eth1 diye keşif sırasına göre adlandırılırdı ve disklerde gördüğümüz sorun burada da vardı: iki kartın sırası açılıştan açılışa değişebilirdi. systemd’nin “öngörülebilir arayüz adları” donanımın konumundan ad üretir: en (Ethernet) veya wl (WLAN) öneki, ardından o (onboard, anakarta gömülü), s (hotplug yuva numarası) veya p…s… (PCI veriyolu ve yuva). Böylece aynı donanım her açılışta aynı adı alır. Bulut imajları ve container’lar genellikle tek arayüzlü oldukları için eth0 kullanmaya devam eder. Sanal arayüzler de aynı listede görünür: bond0 (birden çok kartın birleşimi), br0 (köprü), eno1.100 (VLAN 100), docker0 ve veth çiftleri (container ağı). ip -br link kısa ve okunaklı bir özet verir; durum UP ama LOWER_UP yoksa arayüz açık ama kablo veya karşı uç yoktur (ip link çıktısındaki bayraklara bakın).</aside>
+</section>
+
+<section id="addressing">
+<div class="mark"></div>
+<p class="eyebrow">Adresleme</p>
+<h2>192.168.10.25/24 ne söyler?</h2>
+<div class="grid2" style="gap:40px;">
+<table class="tight">
+<tr><th style="width:340px;">Parça</th><th>Değer</th></tr>
+<tr><td class="k">Adres</td><td class="m">192.168.10.25</td></tr>
+<tr><td class="k">/24 maske</td><td class="m">255.255.255.0</td></tr>
+<tr><td class="k">Ağ adresi</td><td class="m">192.168.10.0</td></tr>
+<tr><td class="k">Yayın adresi</td><td class="m">192.168.10.255</td></tr>
+<tr><td class="k">Kullanılabilir</td><td class="m">.1 – .254 (254 adres)</td></tr>
+<tr><td class="k">Ağ geçidi</td><td>Genellikle <span class="mono">.1</span>: ağın dışına kapı</td></tr>
+</table>
+<table class="tight">
+<tr><th style="width:380px;">Aralık</th><th>Anlamı</th></tr>
+<tr><td class="m">10.0.0.0/8</td><td>Özel ağ</td></tr>
+<tr><td class="m">172.16.0.0/12</td><td>Özel ağ</td></tr>
+<tr><td class="m">192.168.0.0/16</td><td>Özel ağ</td></tr>
+<tr><td class="m">127.0.0.0/8 · ::1</td><td>Makinenin kendisi</td></tr>
+<tr><td class="m">169.254.0.0/16</td><td>DHCP yanıt vermedi</td></tr>
+<tr><td class="m">fe80::/10</td><td>IPv6 bağlantı-yerel</td></tr>
+</table>
+</div>
+<p class="lead rise d2" style="margin-top:32px;font-weight:600;">Aynı ağdaki makineyle doğrudan, başka ağdakiyle ağ geçidi üzerinden konuşulur.</p>
+<div class="foot"><p>Modül 9 · Ağ Yönetimi</p><p>LPIC-1 · 109.1</p></div>
+<aside>CIDR gösterimindeki /24, adresin ilk 24 bitinin ağı, kalan 8 bitin makineyi gösterdiği anlamına gelir; 2⁸ = 256 adresin ilki ağın, sonuncusu yayının adresidir, 254 tanesi makinelere verilebilir. /16 65.534, /30 yalnızca 2 kullanılabilir adres demektir. Bir makinenin konuşacağı hedef aynı ağdaysa (aynı maske altında) doğrudan gönderir; değilse paketi ağ geçidine (default gateway) verir. Bu, sonraki iki slaytın temelidir. Özel aralıklar internette yönlendirilmez; dış dünyaya NAT ile çıkılır. 169.254.x.x adresi pratikte bir hata işaretidir: arayüz DHCP sunucusundan yanıt alamamış ve kendine bağlantı-yerel bir adres vermiştir. IPv6’da her arayüzün otomatik bir fe80:: adresi olur; küresel adresler 2000::/3 aralığındandır. LPIC-1 109.1 alt ağ hesabı ve IPv4/IPv6 farkları ister; ipcalc aracı (çoğu dağıtımda paket olarak) bu hesabı gösterir: ipcalc 192.168.10.25/24.</aside>
+</section>
+
+<section id="ip-cmd" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">ip komutu</p>
+<h2>Adres, ağ geçidi ve komşular</h2>
+<div class="term s rise d1">
+<p><span class="pr">$</span> ip -br addr</p>
+<p>lo       UNKNOWN  127.0.0.1/8 ::1/128</p>
+<p>enp1s0   UP       192.168.10.25/24 fe80::5054:ff:fe3a:917c/64</p>
+<p><span class="pr">$</span> ip route</p>
+<p>default via <span class="pr">192.168.10.1</span> dev enp1s0 proto dhcp src 192.168.10.25 metric 100</p>
+<p>192.168.10.0/24 dev enp1s0 proto kernel scope link src 192.168.10.25</p>
+<p><span class="pr">$</span> ip route get 1.1.1.1                  <span class="c"># bu hedefe hangi yoldan gidilir?</span></p>
+<p>1.1.1.1 via 192.168.10.1 dev enp1s0 src 192.168.10.25</p>
+<p><span class="pr">$</span> ip neigh                              <span class="c"># ARP: komşuların MAC adresleri</span></p>
+<p>192.168.10.1 dev enp1s0 lladdr 00:1a:2b:3c:4d:5e REACHABLE</p>
+<p> </p>
+<p><span class="pr">#</span> ip addr add 192.168.10.50/24 dev enp1s0    <span class="c"># GEÇİCİ: yeniden başlatınca gider</span></p>
+<p><span class="pr">#</span> ip route add 10.20.0.0/16 via 192.168.10.254</p>
+</div>
+<p class="lead rise d2" style="margin-top:28px;">ifconfig, route ve netstat (net-tools) eskidi; yeni sistemlerde kurulu bile gelmeyebilir.</p>
+<div class="foot"><p>Modül 9 · Ağ Yönetimi</p><p>LPIC-1 · 109.2 · 109.3 · LPIC-2 · 205.1</p></div>
+<aside>ip, iproute2 paketinin tek giriş noktasıdır: ip link (arayüzler), ip addr (adresler), ip route (yönlendirme tablosu), ip neigh (ARP/komşu tablosu). -br kısa çıktı, -c renkli çıktı verir. Yönlendirme tablosunu okumak: default satırı, başka hiçbir satırla eşleşmeyen her hedefin gideceği ağ geçididir; “proto dhcp” bu bilginin DHCP’den geldiğini, “proto kernel scope link” satırı ise arayüzün doğrudan bağlı olduğu ağı gösterir. ip route get, çekirdeğin belirli bir hedef için gerçekte hangi yolu seçeceğini söyler; birden fazla arayüz veya VPN olan makinelerde tahmin yürütmek yerine kullanılmalıdır. ip neigh tablosunda ağ geçidinin FAILED veya INCOMPLETE görünmesi, aynı ağdaki ağ geçidine bile ulaşılamadığını gösterir (kablo, VLAN veya anahtar sorunu). ip ile yapılan değişiklikler anlıktır ve kalıcı değildir; kalıcı yapılandırma netplan veya NetworkManager iledir. Uzak sunucuda ip ile adres veya rota değiştirirken bağlantınızı koparabilirsiniz: konsol erişimi olmadan denemeyin.</aside>
+</section>
+
+<section id="packet-path">
+<div class="mark"></div>
+<p class="eyebrow">Ağ üzerindeki işlemler · curl https://intranet.ornek.local</p>
+<h2>Bir isteğin yolculuğu</h2>
+<table class="tight">
+<tr><th style="width:320px;">Adım</th><th style="width:780px;">Ne olur?</th><th>Bakılacak komut</th></tr>
+<tr><td class="k">1 · İsim</td><td>intranet.ornek.local → 10.20.5.8</td><td class="m">getent hosts · dig</td></tr>
+<tr><td class="k">2 · Yol</td><td>10.20.5.8 aynı ağda değil → ağ geçidi 192.168.10.1</td><td class="m">ip route get 10.20.5.8</td></tr>
+<tr><td class="k">3 · Komşu</td><td>Ağ geçidinin MAC adresi bulunur (ARP)</td><td class="m">ip neigh</td></tr>
+<tr><td class="k">4 · Bağlantı</td><td>TCP el sıkışma: 10.20.5.8:443</td><td class="m">nc -zv · ss -tn</td></tr>
+<tr><td class="k">5 · Şifreleme</td><td>TLS: sertifika ve ad doğrulanır</td><td class="m">openssl s_client</td></tr>
+<tr><td class="k">6 · Uygulama</td><td>HTTP isteği gider, yanıt gelir</td><td class="m">curl -v</td></tr>
+</table>
+<p class="lead rise d2" style="margin-top:32px;font-weight:600;">Hata mesajı hangi adımda kırıldığını söyler: “Could not resolve host” 1, “No route” 2, “Connection refused” 4, “certificate” 5.</p>
+<div class="foot"><p>Modül 9 · Ağ Yönetimi</p><p>LPIC-1 · 109.1 · 109.3</p></div>
+<aside>Bu slayt önceki üç slaytı tek bir hikâyede birleştirir ve sonraki slaytlara (ss, DNS, TLS) bağlanır. curl -v çıktısı bu adımları sırayla gösterir: “Trying 10.20.5.8:443” (isim çözüldü, bağlanılıyor), “Connected to” (TCP tamam), “SSL connection using TLSv1.3” (şifreleme tamam), ardından HTTP başlıkları. Hata mesajları bu yüzden çok değerlidir: “Could not resolve host” DNS sorunudur, ağ değildir; “Network is unreachable” veya “No route to host” yönlendirme ya da güvenlik duvarı (REJECT) sorunudur; “Connection refused” hedef makineye ulaşıldığını ama o portta dinleyen olmadığını; “Connection timed out” paketlerin bir yerde sessizce düştüğünü (genellikle güvenlik duvarı DROP) gösterir; sertifika hataları ise ağın çalıştığını, sorunun TLS yapılandırmasında olduğunu söyler. Katılımcılara curl -v çıktısını birlikte okutun.</aside>
+</section>
+
+<section id="ss-listen" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">ss · sistemde çalışan servisler</p>
+<h2>Kim, hangi adreste dinliyor?</h2>
+<div class="term s rise d1">
+<p><span class="pr">#</span> ss -tulpn</p>
+<p><span class="c">Netid  State   Local Address:Port    Process</span></p>
+<p>udp    UNCONN  127.0.0.53%lo:53       users:(("systemd-resolve",pid=612))</p>
+<p>tcp    LISTEN  0.0.0.0:22             users:(("sshd",pid=901))</p>
+<p>tcp    LISTEN  127.0.0.1:5432         users:(("postgres",pid=1203))</p>
+<p>tcp    LISTEN  10.0.0.20:8080         users:(("java",pid=2210))</p>
+<p>tcp    LISTEN  *:443                  users:(("nginx",pid=1410))</p>
+</div>
+<div class="grid3" style="margin-top:32px;gap:28px;">
+<div class="card red rise d2" style="padding:22px 28px;"><p class="tag">0.0.0.0 · * · [::]</p><p>Tüm arayüzlerde: ağdaki herkes bağlanmayı deneyebilir.</p></div>
+<div class="card blue rise d3" style="padding:22px 28px;"><p class="tag">127.0.0.1 · [::1]</p><p>Yalnızca bu makine: dışarıdan erişilemez.</p></div>
+<div class="card rise d4" style="padding:22px 28px;"><p class="tag">10.0.0.20</p><p>Yalnızca o adresin arayüzünden.</p></div>
+</div>
+<div class="foot"><p>Modül 9 · Ağ Yönetimi</p><p>LPIC-1 · 109.3 · LPIC-2 · 205.3</p></div>
+<aside>Modül 5’te ss -tlnp ile porttan sürece gitmiştik; burada odak adres sütunu. ss seçenekleri: -t TCP, -u UDP, -l yalnızca dinleyenler, -p süreç (root gerekir), -n ad çözmeden sayısal. Dinleme adresi, servisin kimlere açık olduğunu belirler ve güvenlik denetiminin ilk sorusudur: “Bu servis gerçekten ağa açık olmalı mı?” Örnekte PostgreSQL yalnızca yerelden erişilebilir (uygulama aynı makinedeyse doğru seçim), Java uygulaması yalnızca 10.0.0.20 arayüzünde dinliyor, sshd ve nginx tüm arayüzlerde. systemd-resolved’in 127.0.0.53 üzerindeki DNS dinleyicisi yerel önbellektir (DNS slaytında). Sık rastlanan sorun: uygulama 127.0.0.1’de dinlediği için dışarıdan “Connection refused” alınır; çözüm uygulamanın dinleme adresini değiştirmek (ve gerekiyorsa güvenlik duvarında izin vermek) veya bu modülde göreceğimiz SSH tüneliyle güvenli erişmektir. Laboratuvarda tam olarak bu durum var. ss -s özet istatistik, ss -tn state established kurulu bağlantıları gösterir.</aside>
+</section>
+
+<section id="talk">
+<div class="mark"></div>
+<p class="eyebrow">Servisle iletişim kurmak</p>
+<h2>Port açık mı, ne cevap veriyor?</h2>
+<div class="term s rise d1">
+<p><span class="pr">$</span> nc -zv 10.0.0.20 22</p>
+<p>Connection to 10.0.0.20 22 port [tcp/ssh] succeeded!</p>
+<p><span class="pr">$</span> nc -zv 10.0.0.20 5432</p>
+<p>nc: connect to 10.0.0.20 port 5432 (tcp) failed: Connection refused     <span class="c"># 127.0.0.1’de dinliyor</span></p>
+<p><span class="pr">$</span> timeout 2 bash -c '&lt;/dev/tcp/10.0.0.20/8080' &amp;&amp; echo açık            <span class="c"># nc yoksa</span></p>
+<p><span class="pr">$</span> curl -sI http://10.0.0.20:8080/ | head -1                              <span class="c"># HTTP/1.1 200 OK</span></p>
+<p><span class="pr">$</span> openssl s_client -connect intranet.ornek.local:443 &lt;/dev/null | head -5   <span class="c"># sertifika</span></p>
+<p> </p>
+<p><span class="c"># iki terminalle istemci–sunucu deneyi</span></p>
+<p><span class="pr">sunucu$</span> nc -l 9000</p>
+<p><span class="pr">istemci$</span> nc 10.0.0.20 9000            <span class="c"># yazdığınız her satır karşıda görünür</span></p>
+</div>
+<p class="lead rise d2" style="margin-top:28px;">“refused” makineye ulaşıldı ama o portta kimse yok demektir; “timed out” paketin yolda düştüğünü gösterir.</p>
+<div class="foot"><p>Modül 9 · Ağ Yönetimi</p><p>LPIC-1 · 109.3 · LPIC-2 · 205.3</p></div>
+<aside>ss sunucunun kendi içinden bakar; bu slayttaki araçlar istemci tarafından servise “dokunur”. nc (netcat) ağın İsviçre çakısıdır: -z yalnızca portun açık olup olmadığını dener, -v sonucu yazar, -l dinleme kipinde küçük bir sunucu olur. Son iki satır istemci–sunucu modelinin en yalın gösterimidir: bir terminalde nc -l 9000 bir portu dinler (ss -tlnp ile görünür), diğerinde nc bağlanır ve yazılan metin karşıya geçer; laboratuvarda bunu yapacağız. nc kurulu olmayan sunucularda bash’in /dev/tcp sözde dosyası bir TCP bağlantısı açmayı dener. curl -I yalnızca HTTP başlıklarını getirir, uygulamanın ayakta olup olmadığını hızlıca gösterir. openssl s_client TLS el sıkışmasını ve sertifika zincirini gösterir; sertifikanın süresi ve hangi ada verildiği buradan okunur. Eski kaynaklarda telnet ile port denemesi görürsünüz; telnet paketi çoğu sunucuda artık kurulu gelmez.</aside>
+</section>
+
+<section id="dns-chain">
+<div class="mark"></div>
+<p class="eyebrow">İsim çözümleme</p>
+<h2>Bir isim adrese nasıl çevrilir?</h2>
+<div class="col" style="gap:10px;">
+<div class="lay sc rise d1"><h3 class="mono" style="width:540px;font-size:26px;">/etc/nsswitch.conf</h3><p>Sıra: <span class="mono">hosts: files dns</span> — önce dosya, sonra DNS</p></div>
+<div class="lay k rise d1"><h3 class="mono" style="width:540px;font-size:26px;">/etc/hosts</h3><p>Yerel, elle yazılmış kayıtlar; DNS’ten önce gelir</p></div>
+<div class="lay u rise d2"><h3 class="mono" style="width:540px;font-size:26px;">/etc/resolv.conf</h3><p><span class="mono">nameserver 127.0.0.53</span>: systemd-resolved’in yerel önbelleği</p></div>
+<div class="lay u rise d2"><h3 class="mono" style="width:540px;font-size:26px;">resolvectl status</h3><p>Gerçek DNS sunucuları: DHCP’den ya da netplan, nmcli ayarından</p></div>
+<div class="lay hw rise d3"><h3 class="mono" style="width:540px;font-size:26px;">DNS sunucusu</h3><p>Kayıt türleri: A · AAAA · CNAME · MX · PTR · TXT · NS · SRV</p></div>
+</div>
+<p class="lead rise d3" style="margin-top:32px;font-weight:600;">dig /etc/hosts’a bakmaz. Uygulamanın gördüğünü getent hosts gösterir.</p>
+<div class="foot"><p>Modül 9 · Ağ Yönetimi</p><p>LPIC-1 · 109.2 · 109.4</p></div>
+<aside>Bir uygulama ad çözdüğünde C kütüphanesinin getaddrinfo işlevini çağırır; o da /etc/nsswitch.conf’taki hosts satırına göre sırayla kaynaklara bakar. Varsayılan sırada /etc/hosts önce gelir: oraya yazılan bir kayıt DNS’i geçersiz kılar. Bu, test ortamlarında kullanışlıdır ama unutulmuş bir /etc/hosts satırı “her yerde çalışıyor, bu sunucuda yanlış adrese gidiyor” sorunlarının klasik nedenidir. Modern dağıtımlarda /etc/resolv.conf çoğunlukla systemd-resolved’in yönettiği bir bağlantıdır ve 127.0.0.53’ü gösterir; asıl DNS sunucuları resolvectl status ile görülür. Bu yüzden resolv.conf’u elle düzenlemek kalıcı olmaz; DNS ayarı netplan veya NetworkManager üzerinden yapılır. Kayıt türleri: A (IPv4), AAAA (IPv6), CNAME (takma ad), MX (posta sunucusu), PTR (adresten ada, ters kayıt), TXT (doğrulama, SPF), NS (yetkili sunucu), SRV (servis konumu, Active Directory’de yaygın; Modül 4’te etki alanına katılırken kullanıldı). TTL bir kaydın ne kadar süre önbellekte tutulacağını belirler; DNS değişikliklerinin “hemen yansımaması” bundandır.</aside>
+</section>
+
+<section id="dig" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">DNS sorgulama</p>
+<h2>dig ve arkadaşları</h2>
+<div class="term s rise d1">
+<p><span class="pr">$</span> dig +short intranet.ornek.local</p>
+<p>10.20.5.8</p>
+<p><span class="pr">$</span> dig intranet.ornek.local              <span class="c"># ANSWER bölümü, TTL ve yanıt veren sunucu (SERVER:)</span></p>
+<p><span class="pr">$</span> dig @1.1.1.1 ornek.com A              <span class="c"># belirli bir sunucuya sor: iç ve dış DNS farklı mı?</span></p>
+<p><span class="pr">$</span> dig MX ornek.com +short               <span class="c"># posta sunucuları</span></p>
+<p><span class="pr">$</span> dig -x 10.20.5.8 +short               <span class="c"># ters kayıt (PTR)</span></p>
+<p><span class="pr">$</span> dig +trace ornek.com                  <span class="c"># kökten başlayarak adım adım</span></p>
+<p> </p>
+<p><span class="pr">$</span> getent hosts intranet.ornek.local     <span class="c"># uygulamanın gördüğü sonuç (/etc/hosts dahil)</span></p>
+<p><span class="pr">$</span> resolvectl query ornek.com            <span class="c"># systemd-resolved üzerinden</span></p>
+<p><span class="pr">#</span> resolvectl flush-caches</p>
+<p><span class="pr">#</span> hostnamectl set-hostname web01.ornek.local</p>
+</div>
+<div class="foot"><p>Modül 9 · Ağ Yönetimi</p><p>LPIC-1 · 109.2 · 109.4</p></div>
+<aside>dig (Debian’da bind9-dnsutils, RHEL’de bind-utils paketi) DNS’i doğrudan sorgular ve yanıtın tamamını gösterir: ANSWER bölümü kayıtları ve TTL’lerini, alt kısımdaki SERVER satırı sorunun hangi sunucuya gittiğini, “status: NXDOMAIN” ise adın hiç olmadığını söyler. @sunucu ile belirli bir DNS sunucusuna sormak, iç ve dış DNS’in (split-horizon) farklı yanıt verdiği durumları ve bir değişikliğin hangi sunucuya yayıldığını görmeyi sağlar. +trace kökten başlayıp yetkili sunucuya kadar zinciri izler; yanlış yetkilendirme sorunlarını bulmanın yoludur. getent hosts ise nsswitch sırasını izler, yani uygulamanın gerçekte göreceği sonucu verir; dig ile getent farklı sonuç veriyorsa /etc/hosts’a bakın. host ve nslookup daha kısa çıktılı eski araçlardır, LPIC-1 109.4’te geçer. hostnamectl makinenin adını kalıcı olarak ayarlar; tam adın (FQDN) çözülebilir olması Kerberos ve etki alanı üyeliği (Modül 4) için önemlidir.</aside>
+</section>
+
+<section id="static-dynamic">
+<div class="mark"></div>
+<p class="eyebrow">Adres nasıl verilir?</p>
+<h2>Statik ve dinamik (DHCP) adres</h2>
+<table class="tight">
+<tr><th style="width:380px;">Konu</th><th style="width:620px;">Dinamik (DHCP)</th><th>Statik</th></tr>
+<tr><td class="k">Adresi kim verir?</td><td>DHCP sunucusu, kira süresiyle</td><td>Yönetici, yapılandırma dosyasında</td></tr>
+<tr><td class="k">Ağ geçidi, DNS</td><td>DHCP ile gelir</td><td>Elle yazılır</td></tr>
+<tr><td class="k">Değişir mi?</td><td>Kira bitince değişebilir</td><td>Değişmez</td></tr>
+<tr><td class="k">Nerede?</td><td>İstemciler, dizüstüler, bulut örnekleri</td><td>Sunucular, ağ cihazları, DNS ve DHCP sunucusu</td></tr>
+<tr><td class="k">Risk</td><td>DHCP sunucusu yoksa 169.254.x.x</td><td>Çakışan adres, yanlış maske veya ağ geçidi</td></tr>
+<tr><td class="k">Orta yol</td><td colspan="2">DHCP rezervasyonu: sunucu MAC adresine göre hep aynı adresi verir</td></tr>
+</table>
+<div class="term s rise d2" style="margin-top:28px;">
+<p><span class="pr">$</span> ip -4 addr show enp1s0 | grep inet      <span class="c"># “dynamic” ve valid_lft: DHCP’den geldi, kira süresi</span></p>
+<p><span class="pr">$</span> nmcli -f DHCP4 dev show enp1s0 · networkctl status enp1s0     <span class="c"># DHCP’nin verdiği her şey</span></p>
+</div>
+<div class="foot"><p>Modül 9 · Ağ Yönetimi</p><p>LPIC-1 · 109.1 · 109.2</p></div>
+<aside>DHCP dört adımda çalışır: istemci yayın yapar (Discover), sunucu bir adres önerir (Offer), istemci ister (Request), sunucu onaylar (Ack). Adresle birlikte maske, ağ geçidi, DNS sunucuları, alan adı ve kira süresi de gelir; istemci kira süresinin yarısında yenilemeye çalışır. Sunucuların neden statik adres aldığı açıktır: DNS kayıtları, güvenlik duvarı kuralları ve istemcilerin yapılandırması o adrese bağlıdır. Yine de pek çok kurum sunuculara bile DHCP rezervasyonu ile adres verir: adres sabit kalır ama tek bir merkezden yönetilir. Bulutta örnekler DHCP ile adres alır ama sağlayıcı aynı adresi korur. Statik adresin klasik hataları: başka bir cihazla çakışan adres (ARP çakışması, bağlantı aralıklı kopar), yanlış maske (/24 yerine /16 yazmak bazı hedeflere ulaşılamamasına yol açar) veya ağ geçidinin unutulması (yerel ağ çalışır, dışarısı çalışmaz). RHEL 10 dhclient’ı kaldırdı; DHCP istemcisi artık NetworkManager’ın kendi içindedir. ip addr çıktısında “dynamic” bayrağı ve valid_lft süresi adresin DHCP’den geldiğini gösterir.</aside>
+</section>
+
+<section id="managers">
+<div class="mark"></div>
+<p class="eyebrow">Kalıcı ağ yapılandırması</p>
+<h2>Ayar nerede saklanır, kim uygular?</h2>
+<table class="tight">
+<tr><th style="width:380px;">Sistem</th><th style="width:640px;">Yapılandırma</th><th style="width:320px;">Uygulayan</th><th>Araç</th></tr>
+<tr><td class="k">Ubuntu Server</td><td class="m">/etc/netplan/*.yaml</td><td>systemd-networkd</td><td class="m">netplan</td></tr>
+<tr><td class="k">Ubuntu Desktop</td><td class="m">/etc/netplan/90-NM-*.yaml</td><td>NetworkManager</td><td class="m">nmcli ↔ netplan</td></tr>
+<tr><td class="k">RHEL 9 · 10, Rocky, Alma</td><td class="m">/etc/NetworkManager/system-connections/</td><td>NetworkManager</td><td class="m">nmcli · nmtui</td></tr>
+<tr><td class="k">Debian sunucu</td><td class="m">/etc/network/interfaces</td><td>ifupdown</td><td class="m">ifup · ifdown</td></tr>
+<tr><td class="k">Bulut imajları</td><td>İlk açılışta cloud-init yazar</td><td>netplan veya NM</td><td class="m">cloud-init</td></tr>
+</table>
+<div class="grid2" style="margin-top:36px;gap:28px;">
+<div class="card red rise d2" style="padding:22px 28px;"><p class="tag">RHEL 10</p><p>ifcfg dosyaları (network-scripts) artık desteklenmiyor; yalnızca keyfile biçimi.</p></div>
+<div class="card blue rise d3" style="padding:22px 28px;"><p class="tag">Ubuntu 23.10 ve sonrası</p><p>nmcli ile yapılan değişiklik netplan YAML’ına yazılır; netplan’daki ayar nmcli’de görünür.</p></div>
+</div>
+<div class="foot"><p>Modül 9 · Ağ Yönetimi</p><p>LPIC-1 · 109.2 · LPIC-2 · 205.1</p></div>
+<aside>Kalıcı ağ yapılandırmasında iki soru vardır: ayar hangi dosyada saklanır ve onu hangi servis uygular? Ubuntu’da netplan bir “bildirim dili”dir: YAML’ı okur ve seçilen arka uç (renderer) için yapılandırma üretir; sunucuda bu systemd-networkd, masaüstünde NetworkManager’dır. Ubuntu 23.10’dan beri masaüstünde iki yönlü entegrasyon vardır: arayüzden veya nmcli ile yapılan değişiklik /etc/netplan altında 90-NM-<UUID>.yaml dosyasına yazılır, netplan get ile görülür; böylece netplan tüm Ubuntu türlerinde tek doğru kaynak olur. RHEL ailesinde NetworkManager tek yöneticidir; RHEL 9 yeni profilleri keyfile biçiminde saklamaya başlamıştı, RHEL 10’da eski ifcfg biçimi tamamen kaldırıldı ve bu dosyalar okunmaz, dönüştürülemez de; yükseltmeden önce nmcli connection migrate ile dönüştürülmelidir. Debian sunucularında hâlâ klasik /etc/network/interfaces (ifupdown) yaygındır. Bulut imajlarında ağı ilk açılışta cloud-init yazar; elle yapılan değişiklikler cloud-init tarafından ezilebilir (network: {config: disabled} ile kapatılır). Kural: bir sistemde tek bir yönetici olsun; NetworkManager ile networkd’nin aynı arayüzü yönetmesi tuhaf sorunlar çıkarır.</aside>
+</section>
+
+<section id="netplan" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">netplan ile statik adres</p>
+<h2>YAML yaz, dene, uygula</h2>
+<div class="row" style="gap:32px;">
+<div class="term s rise d1" style="width:880px;">
+<p><span class="c"># /etc/netplan/50-sunucu.yaml   (izin: 600)</span></p>
+<p>network:</p>
+<p>  version: 2</p>
+<p>  renderer: networkd        <span class="c"># masaüstü: NetworkManager</span></p>
+<p>  ethernets:</p>
+<p>    enp1s0:</p>
+<p>      dhcp4: false</p>
+<p>      addresses: [192.168.10.25/24]</p>
+<p>      routes:</p>
+<p>        - to: default</p>
+<p>          via: 192.168.10.1</p>
+<p>      nameservers:</p>
+<p>        addresses: [192.168.10.53, 1.1.1.1]</p>
+<p>        search: [ornek.local]</p>
+</div>
+<div class="term s rise d2" style="flex:1;">
+<p><span class="pr">#</span> netplan try</p>
+<p><span class="c">  # 120 sn içinde Enter’a</span></p>
+<p><span class="c">  # basılmazsa geri alır</span></p>
+<p><span class="pr">#</span> netplan apply</p>
+<p><span class="pr">#</span> netplan get</p>
+<p><span class="pr">$</span> ip -br addr ; ip route</p>
+<p><span class="pr">$</span> resolvectl status enp1s0</p>
+<p> </p>
+<p><span class="c"># DHCP’ye dönmek için:</span></p>
+<p>      dhcp4: true</p>
+</div>
+</div>
+<div class="foot"><p>Modül 9 · Ağ Yönetimi</p><p>LPIC-1 · 109.2 · LPIC-2 · 205.1</p></div>
+<aside>netplan YAML’ında girinti anlamlıdır; sekme karakteri kullanılmaz. Eski örneklerde görülen gateway4: anahtarı kullanımdan kalktı; ağ geçidi routes altında to: default ile yazılır. Dosyalar alfabetik sırayla birleştirilir: 50-sunucu.yaml, cloud-init’in yazdığı 50-cloud-init.yaml ile çakışabilir; cloud-init ağ yönetimini kapatmak veya aynı dosyayı düzenlemek gerekir. Yeni netplan sürümleri izinleri 600 olmayan dosyalar için uyarı verir, çünkü Wi-Fi parolası gibi gizli bilgiler içerebilir. netplan try uzak sunucuda hayat kurtarır: ayarı uygular ve 120 saniye içinde onay bekler; bağlantınız koptuysa onaylayamazsınız ve ayar kendiliğinden geri alınır. netplan apply doğrudan uygular. Uygulandıktan sonra ip addr, ip route ve resolvectl status ile sonucu doğrulayın. Aynı YAML’da renderer: NetworkManager yazılırsa bağlantı nmcli connection show çıktısında netplan-enp1s0 adıyla görünür; bu, nmcli ile netplan arasındaki köprünün diğer yönüdür (sonraki slayt).</aside>
+</section>
+
+<section id="nmcli">
+<div class="mark"></div>
+<p class="eyebrow">nmcli ile yapılandırma</p>
+<h2>Aynı ayar, nmcli’den bakınca</h2>
+<div class="term s rise d1">
+<p><span class="pr">$</span> nmcli dev status                         <span class="c"># cihazlar ve bağlı profiller</span></p>
+<p><span class="pr">$</span> nmcli con show                           <span class="c"># Ubuntu’da netplan’dan gelen profil: netplan-enp1s0</span></p>
+<p><span class="pr">$</span> nmcli -f ipv4.method,ipv4.addresses,ipv4.gateway,ipv4.dns con show netplan-enp1s0</p>
+<p> </p>
+<p><span class="c"># statik adres (RHEL’de profil adı genellikle arayüz adıdır)</span></p>
+<p><span class="pr">#</span> nmcli con mod enp1s0 ipv4.method manual ipv4.addresses 192.168.10.25/24 \</p>
+<p>      ipv4.gateway 192.168.10.1 ipv4.dns "192.168.10.53 1.1.1.1"</p>
+<p><span class="pr">#</span> nmcli con up enp1s0                       <span class="c"># uygula</span></p>
+<p><span class="pr">#</span> nmcli con mod enp1s0 ipv4.method auto     <span class="c"># DHCP’ye dön</span></p>
+<p><span class="pr">#</span> nmcli dev wifi connect "Ofis" --ask       <span class="c"># Wi-Fi</span></p>
+<p> </p>
+<p><span class="c"># değişiklik nereye yazıldı?</span></p>
+<p><span class="pr">$</span> ls /etc/netplan/              <span class="c"># Ubuntu masaüstü: 90-NM-3be9…yaml · sudo netplan get</span></p>
+<p><span class="pr">$</span> ls /etc/NetworkManager/system-connections/      <span class="c"># RHEL: enp1s0.nmconnection</span></p>
+</div>
+<div class="foot"><p>Modül 9 · Ağ Yönetimi</p><p>LPIC-1 · 109.2 · LPIC-2 · 205.1</p></div>
+<aside>nmcli NetworkManager’ın komut satırı arayüzüdür; nmtui aynı işi metin tabanlı menüyle yapar. NetworkManager “profil” (connection) ile “cihaz” (device) kavramlarını ayırır: bir cihazın birden çok profili olabilir (ev ve ofis Wi-Fi’ı gibi), etkin olan biri bağlıdır. con mod profili değiştirir ama etkinleştirmez; con up ile uygulanır. -f ile yalnızca istenen alanlar gösterilir. Kullanıcının istediği “netplan’da yapılan çalışmanın nmcli ile görülmesi” iki yönlü çalışır: netplan YAML’ında renderer NetworkManager seçildiğinde bağlantı nmcli con show çıktısında netplan-enp1s0 adıyla görünür; tersine Ubuntu 23.10 ve sonrasında nmcli veya grafik arayüzle yapılan bir değişiklik /etc/netplan/90-NM-<UUID>.yaml dosyasına yazılır ve netplan get ile okunur. RHEL’de aynı değişiklik /etc/NetworkManager/system-connections altında keyfile olarak saklanır. Uzak sunucuda nmcli con up ile adres değiştirirken bağlantı kopabilir; konsol erişimi olmadan yapmayın.</aside>
+</section>
+
+<section id="server-net" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Sunucu ağında sık karşılaşılanlar</p>
+<h2>Bağ, VLAN, köprü ve diğerleri</h2>
+<div class="grid3" style="gap:28px;">
+<div class="card rise d1" style="padding:24px 32px;"><p class="tag">Bond · bağ</p><p>İki kart tek arayüz: active-backup kablo kopunca devam eder; 802.3ad (LACP) anahtar desteği ister.</p></div>
+<div class="card rise d1" style="padding:24px 32px;"><p class="tag">VLAN</p><p>Tek kabloda birden çok ağ: 802.1Q etiketi. <span class="mono">eno1.100</span></p></div>
+<div class="card rise d2" style="padding:24px 32px;"><p class="tag">Köprü · bridge</p><p>Sanal makineleri ve container’ları ağa bağlar: <span class="mono">br0 · virbr0 · docker0</span></p></div>
+<div class="card rise d2" style="padding:24px 32px;"><p class="tag">MTU</p><p>Varsayılan 1500; depolama ağında 9000 (jumbo). Uçtan uca aynı olmalı.</p></div>
+<div class="card rise d3" style="padding:24px 32px;"><p class="tag">IPv6</p><p>Çift yığın: her arayüzde fe80::; <span class="mono">ip -6 addr · ip -6 route</span></p></div>
+<div class="card rise d3" style="padding:24px 32px;"><p class="tag">Ayrı yönetim ağı</p><p>Yedek ve yönetim trafiği ayrı kartta; hangi yol seçiliyor? <span class="mono">ip route get</span></p></div>
+</div>
+<div class="foot"><p>Modül 9 · Ağ Yönetimi</p><p>LPIC-2 · 205.1 · 205.2</p></div>
+<aside>Laboratuvar makinesinde tek bir kart olur ama veri merkezindeki sunucular genellikle daha karmaşıktır. Bond (Linux bonding) iki veya daha fazla kartı tek mantıksal arayüzde birleştirir: active-backup kipinde biri aktif, diğeri yedektir ve anahtar tarafında ayar gerekmez; 802.3ad (LACP) kipinde iki kart birlikte taşır ama anahtarda da port kanalı yapılandırılmalıdır. RHEL 10’da eski “team” sürücüsü kaldırıldı; bonding kullanılır. VLAN, tek bir kablo üzerinden birden çok mantıksal ağı etiketle taşır (anahtar portu trunk olmalı). Köprü, sanal makinelerin ve container’ların fiziksel ağda kendi adresleriyle görünmesini sağlar; KVM’de virbr0, Docker’da docker0 hazır gelir. MTU uyumsuzluğu klasik bir “küçük paketler gidiyor, büyükleri gitmiyor” sorunudur: ping -M do -s 8972 hedef ile yol üzerindeki MTU denetlenir. Bunların hepsi nmcli ve netplan ile kalıcı tanımlanır; ayrıntılar LPIC-2 205.2’nin konusudur.</aside>
+</section>
+
+<section id="ssh-model">
+<div class="mark"></div>
+<p class="eyebrow">SSH</p>
+<h2>Bir SSH bağlantısında sırayla ne olur?</h2>
+<table class="tight">
+<tr><th style="width:380px;">Adım</th><th style="width:760px;">Ne olur?</th><th>Nerede?</th></tr>
+<tr><td class="k">1 · Bağlantı</td><td>İstemci sunucunun 22. portuna TCP ile bağlanır</td><td class="m">ssh → sshd</td></tr>
+<tr><td class="k">2 · Anahtar değişimi</td><td>Şifreleme anlaşması; OpenSSH 10 kuantuma dayanıklı karma algoritma kullanır</td><td class="m">mlkem768x25519</td></tr>
+<tr><td class="k">3 · Sunucunun kimliği</td><td>Sunucu host anahtarını gösterir; istemci tanıyor mu?</td><td class="m">~/.ssh/known_hosts</td></tr>
+<tr><td class="k">4 · Kullanıcının kimliği</td><td>Anahtar, parola veya MFA (Modül 4: PAM)</td><td class="m">sshd_config</td></tr>
+<tr><td class="k">5 · Oturum</td><td>Kabuk, tek komut, tünel veya dosya aktarımı (SFTP)</td><td class="m">ssh · scp · sftp</td></tr>
+</table>
+<p class="lead rise d2" style="margin-top:32px;font-weight:600;">“REMOTE HOST IDENTIFICATION HAS CHANGED” uyarısını körlemesine geçmeyin: sunucu mu yeniden kuruldu, yoksa araya biri mi girdi?</p>
+<div class="foot"><p>Modül 9 · Ağ Yönetimi</p><p>LPIC-1 · 110.3 · LPIC-2 · 212.3</p></div>
+<aside>SSH’ta iki ayrı kimlik doğrulama vardır ve sıklıkla karıştırılır. Önce sunucu kendini kanıtlar: host anahtarının parmak izi ilk bağlantıda gösterilir (“The authenticity of host … can’t be established”) ve kabul edilirse known_hosts dosyasına yazılır. Sonraki bağlantılarda anahtar değişmişse ssh büyük bir uyarıyla durur: bu, sunucu yeniden kurulduğunda normaldir ama ortadaki adam saldırısının da işaretidir; parmak izini başka bir kanaldan doğrulamadan ssh-keygen -R ile silmeyin. Kurumlarda bu sorun host sertifikaları veya DNS SSHFP kayıtlarıyla çözülür. Ardından kullanıcı kendini kanıtlar: anahtar, parola veya PAM üzerinden ek faktör (Modül 4). Anahtar değişiminde OpenSSH 10.0 (Nisan 2025) varsayılan olarak mlkem768x25519-sha256 karma kuantum sonrası algoritmasını kullanır; aynı sürüm DSA desteğini tamamen kaldırdı. Eski bir cihaz (ağ anahtarı, gömülü sistem) bağlanamıyorsa nedeni çoğunlukla bu eski algoritmalardır.</aside>
+</section>
+
+<section id="sshd-config" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">SSH sunucusu · root erişimi ve giriş türleri</p>
+<h2>sshd_config: kim, nasıl girebilir?</h2>
+<div class="row" style="gap:36px;">
+<div class="term s rise d1" style="width:820px;">
+<p><span class="c"># /etc/ssh/sshd_config.d/10-kurum.conf</span></p>
+<p>PermitRootLogin no</p>
+<p>PasswordAuthentication no</p>
+<p>KbdInteractiveAuthentication no</p>
+<p>PubkeyAuthentication yes</p>
+<p>AllowGroups ssh-erisim</p>
+<p>MaxAuthTries 3</p>
+<p>LoginGraceTime 30</p>
+<p>X11Forwarding no</p>
+<p> </p>
+<p><span class="pr">#</span> sshd -t                          <span class="c"># sözdizimi</span></p>
+<p><span class="pr">#</span> sshd -T | grep -i permitroot    <span class="c"># geçerli değer</span></p>
+<p><span class="pr">#</span> systemctl reload sshd           <span class="c"># Ubuntu: ssh</span></p>
+</div>
+<table class="tight" style="flex:1;">
+<tr><th style="width:340px;">PermitRootLogin</th><th>Anlamı</th></tr>
+<tr><td class="m">yes</td><td>Parolayla da root: kapatın</td></tr>
+<tr><td class="m">prohibit-password</td><td>Root yalnız anahtarla (varsayılan)</td></tr>
+<tr><td class="m">forced-commands-only</td><td>Yalnız tanımlı komut: yedek ajanı</td></tr>
+<tr><td class="m">no</td><td>Root giremez: kullanıcı + sudo</td></tr>
+</table>
+</div>
+<p class="lead rise d2" style="margin-top:28px;font-weight:600;">Önce anahtarla girişi doğrulayın, sonra parolayı kapatın; değişiklik sırasında ikinci bir oturum açık kalsın.</p>
+<div class="foot"><p>Modül 9 · Ağ Yönetimi</p><p>LPIC-1 · 110.3 · LPIC-2 · 212.3</p></div>
+<aside>Ayarları ana sshd_config yerine sshd_config.d altına drop-in olarak yazın; paket güncellemesinde korunur. Dikkat: sshd bir ayar için ilk okuduğu değeri kullanır ve Include satırı ana dosyanın başındadır; bu yüzden drop-in’ler ana dosyayı geçersiz kılar, drop-in’ler arasında da alfabetik olarak önce gelen kazanır. Ubuntu bulut imajlarındaki 50-cloud-init.conf, PasswordAuthentication yes içerebilir; kendi dosyanızı 10- gibi daha küçük bir numarayla adlandırın ve sshd -T ile geçerli değeri doğrulayın. Root erişimi: OpenSSH’ın varsayılanı prohibit-password’dür (root yalnızca anahtarla girebilir); kurumsal politikada genellikle no seçilir, yöneticiler kendi hesaplarıyla girip sudo kullanır; böylece kimin ne yaptığı izlenebilir (Modül 4). Parola girişi kapatıldığında kaba kuvvet saldırıları anlamını yitirir. AllowGroups ile SSH erişimi bir grupla sınırlanır. Ubuntu’da servis adı ssh’tır ve yeni sürümlerde soket etkinleştirme (ssh.socket) kullanılır; port değişikliği sonrası systemctl daemon-reload ve ssh.socket’in yeniden başlatılması gerekebilir. Daha fazla sıkılaştırma (fail2ban, güvenlik duvarı) Modül 10’da.</aside>
+</section>
+
+<section id="ssh-keys">
+<div class="mark"></div>
+<p class="eyebrow">SSH · anahtarla giriş</p>
+<h2>Parola yerine anahtar çifti</h2>
+<div class="term s rise d1">
+<p><span class="pr">$</span> ssh-keygen -t ed25519 -C "ali@dizustu-2026"        <span class="c"># bir parola (passphrase) verin</span></p>
+<p><span class="pr">$</span> ls -l ~/.ssh/</p>
+<p>-rw-------  id_ed25519          <span class="c"># gizli anahtar: makineden hiç çıkmaz</span></p>
+<p>-rw-r--r--  id_ed25519.pub      <span class="c"># açık anahtar: sunucuya gider</span></p>
+<p><span class="pr">$</span> ssh-copy-id -i ~/.ssh/id_ed25519.pub ali@10.0.0.20</p>
+<p><span class="c"># sunucuda eklenen satır: ~/.ssh/authorized_keys   (dizin 700, dosya 600)</span></p>
+<p><span class="pr">$</span> eval "$(ssh-agent)" &amp;&amp; ssh-add                   <span class="c"># parolayı oturumda bir kez sor</span></p>
+<p><span class="pr">$</span> ssh-keygen -lf ~/.ssh/id_ed25519.pub             <span class="c"># parmak izi</span></p>
+<p> </p>
+<p><span class="c"># authorized_keys içinde kısıtlama: yalnız bu ağdan, yalnız bu komut</span></p>
+<p>from="10.0.0.0/24",no-port-forwarding,command="/usr/local/bin/yedek-al" ssh-ed25519 AAAA… yedek@arsiv</p>
+</div>
+<p class="lead rise d2" style="margin-top:28px;font-weight:600;">Tercih ed25519. RSA en az 3072 bit. DSA, OpenSSH 10 ile tamamen kaldırıldı.</p>
+<div class="foot"><p>Modül 9 · Ağ Yönetimi</p><p>LPIC-1 · 110.3 · LPIC-2 · 212.3</p></div>
+<aside>Anahtarla girişte gizli anahtar istemcide kalır, sunucuya yalnızca açık anahtar gider. Bağlantıda sunucu bir sınama gönderir, istemci gizli anahtarla imzalar; parola ağdan hiç geçmez ve sunucu ele geçirilse bile anahtar çalınamaz. Gizli anahtar bir parola (passphrase) ile şifrelenmelidir; ssh-agent bu parolayı oturum boyunca hatırlar. Kaybolan veya ayrılan bir çalışanın anahtarı, ilgili authorized_keys satırı silinerek iptal edilir; çok sayıda sunucuda bunu elle yapmak zor olduğu için kurumlar anahtarları merkezi olarak (SSSD ile LDAP/IdM’den, Modül 4) veya SSH sertifikalarıyla yönetir. authorized_keys satırının başına seçenek yazılarak anahtar kısıtlanabilir: from= kaynak ağ, command= zorunlu komut, no-port-forwarding tünel yasağı; otomasyon ve yedek anahtarları için iyi uygulamadır. İzinler önemlidir: ~/.ssh 700, authorized_keys 600 değilse sshd (StrictModes) anahtarı yok sayar ve “Permission denied (publickey)” hatası alınır. FIDO2 güvenlik anahtarlarıyla (ed25519-sk) gizli anahtar donanımda kalır.</aside>
+</section>
+
+<section id="ssh-config" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">SSH istemcisi</p>
+<h2>~/.ssh/config ve atlama sunucusu</h2>
+<div class="row" style="gap:36px;">
+<div class="term s rise d1" style="width:760px;">
+<p><span class="c"># ~/.ssh/config</span></p>
+<p><span class="pr">Host</span> bastion</p>
+<p>    HostName 203.0.113.10</p>
+<p>    User ali</p>
+<p>    IdentityFile ~/.ssh/id_ed25519</p>
+<p><span class="pr">Host</span> db01</p>
+<p>    HostName 10.20.5.8</p>
+<p>    User ali</p>
+<p>    ProxyJump bastion</p>
+<p><span class="pr">Host</span> *.ornek.local</p>
+<p>    User ali</p>
+<p>    ServerAliveInterval 60</p>
+</div>
+<div class="col" style="flex:1;gap:20px;">
+<div class="term s rise d2">
+<p><span class="pr">$</span> ssh db01</p>
+<p><span class="c"># bastion üzerinden, tek komut</span></p>
+<p><span class="pr">$</span> ssh -J ali@203.0.113.10 ali@10.20.5.8</p>
+<p><span class="c"># aynısı, config olmadan</span></p>
+<p><span class="pr">$</span> scp rapor.pdf db01:/tmp/</p>
+<p><span class="c"># scp ve rsync de config’i kullanır</span></p>
+</div>
+<div class="card rise d3" style="padding:22px 28px;"><p class="tag">Atlama sunucusu</p><p>İç ağa tek kapı: yalnız bastion internete açık, diğer sunucular yalnız bastion’dan SSH kabul eder.</p></div>
+</div>
+</div>
+<div class="foot"><p>Modül 9 · Ağ Yönetimi</p><p>LPIC-1 · 110.3</p></div>
+<aside>~/.ssh/config, uzun komut satırlarını kısa takma adlara çevirir ve ssh, scp, sftp, rsync tarafından ortak kullanılır. Her Host bloğu bir eşleşme desenidir; bir ayar için ilk eşleşen değer kullanılır, bu yüzden özel bloklar genel desenlerden (Host *) önce yazılır. ProxyJump (veya komut satırında -J), bağlantıyı önce atlama sunucusuna (bastion, jump host) kurar ve oradan hedefe tüneller; hedef sunucu internete açık olmak zorunda değildir. Bu modelde gizli anahtar istemcide kalır, bastion’a kopyalanmaz; eski yöntemlerdeki ajan yönlendirme (ForwardAgent) bastion ele geçirilirse anahtarın kullanılmasına izin verdiği için önerilmez. ServerAliveInterval, araya giren güvenlik duvarlarının boşta kalan bağlantıyı kesmesini önler. Yaygın ek seçenekler: Port, LocalForward (bir sonraki slayttaki tüneli kalıcı tanımlamak), ControlMaster/ControlPersist (aynı sunucuya açılan bağlantıları tek TCP bağlantısında birleştirmek).</aside>
+</section>
+
+<section id="tunnel-types">
+<div class="mark"></div>
+<p class="eyebrow">SSH tünelleme</p>
+<h2>Şifreli bir boru: dört tür tünel</h2>
+<div class="row rise d1" style="gap:20px;align-items:center;">
+<div class="card blue" style="flex:1;padding:20px 26px;"><p class="tag">Dizüstü</p><p class="mono">localhost:15432</p></div>
+<x-shape kind="arrow-right" style="background:#C8102E;width:150px;height:48px;"></x-shape>
+<div class="card" style="flex:1.2;padding:20px 26px;"><p class="tag">SSH · port 22 · şifreli</p><p>Güvenlik duvarı yalnız SSH’ı görür</p></div>
+<x-shape kind="arrow-right" style="background:#C8102E;width:150px;height:48px;"></x-shape>
+<div class="card red" style="flex:1;padding:20px 26px;"><p class="tag">db01</p><p class="mono">127.0.0.1:5432</p></div>
+</div>
+<table class="tight rise d2" style="margin-top:36px;">
+<tr><th style="width:240px;">Tür</th><th style="width:480px;">Bayrak</th><th style="width:500px;">Ne yapar?</th><th>Ne zaman?</th></tr>
+<tr><td class="k">Yerel</td><td class="m">-L 15432:localhost:5432</td><td>Benim portum → uzaktaki servis</td><td>Yerelde dinleyen veritabanı</td></tr>
+<tr><td class="k">Uzak</td><td class="m">-R 8080:localhost:3000</td><td>Uzaktaki port → benim servisim</td><td>NAT arkasını göstermek</td></tr>
+<tr><td class="k">Dinamik</td><td class="m">-D 1080</td><td>SOCKS vekil: tüm trafik sunucudan</td><td>İç web arayüzleri</td></tr>
+<tr><td class="k">Atlama</td><td class="m">-J bastion</td><td>Aracı sunucu üzerinden bağlan</td><td>İç ağdaki sunucu</td></tr>
+</table>
+<div class="foot"><p>Modül 9 · Ağ Yönetimi</p><p>LPIC-1 · 110.3 · LPIC-2 · 212.3</p></div>
+<aside>SSH tüneli, başka bir protokolün trafiğini SSH bağlantısının içinden taşır: arada yalnızca şifreli SSH trafiği görünür. Üstteki şema en sık kullanılan yerel tüneli gösterir: veritabanı yalnızca 127.0.0.1’de dinlediği için dışarıdan erişilemez (ss slaytındaki durum); dizüstündeki 15432 portuna yapılan bağlantı SSH ile db01’e taşınır ve orada “localhost:5432”ye iletilir. Hedef kısmındaki “localhost” SSH sunucusuna göre yorumlanır, istemciye göre değil; bu nokta en çok karıştırılan yerdir. Uzak tünel tersini yapar: sunucuda bir port açar ve gelen bağlantıları istemcideki servise iletir; NAT veya güvenlik duvarı arkasındaki bir hizmeti geçici olarak dışarıya göstermek için kullanılır. Dinamik tünel bir SOCKS vekili oluşturur; tarayıcı bu vekile yönlendirildiğinde tüm istekler SSH sunucusundan çıkar. Atlama (-J) ise tünel değil, bağlantının kendisini bir aracı sunucu üzerinden kurmaktır. Bu esneklik güvenlik açısından iki yönlüdür: tüneller güvenlik duvarı politikalarını delmek için de kullanılabilir; sonraki slayttaki sunucu ayarları bu yüzden önemlidir.</aside>
+</section>
+
+<section id="tunnel-cmd" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">SSH tünelleme · pratik</p>
+<h2>Tünel komutları</h2>
+<div class="term s rise d1">
+<p><span class="c"># yerel tünel: db01’de yalnız 127.0.0.1:5432’de dinleyen PostgreSQL</span></p>
+<p><span class="pr">$</span> ssh -N -L 15432:localhost:5432 ali@db01        <span class="c"># -N: komut çalıştırma, yalnız tünel</span></p>
+<p><span class="pr">$</span> psql -h localhost -p 15432 -U uygulama         <span class="c"># ikinci terminalde</span></p>
+<p> </p>
+<p><span class="c"># iç ağdaki başka bir hedefe, bastion üzerinden</span></p>
+<p><span class="pr">$</span> ssh -N -L 8443:grafana.ic:443 bastion           <span class="c"># tarayıcı: https://localhost:8443</span></p>
+<p> </p>
+<p><span class="c"># uzak tünel: buradaki 3000’i sunucuda 8080 olarak aç</span></p>
+<p><span class="pr">$</span> ssh -N -R 8080:localhost:3000 ali@sunucu</p>
+<p> </p>
+<p><span class="c"># dinamik tünel: SOCKS vekil</span></p>
+<p><span class="pr">$</span> ssh -N -D 1080 bastion &amp;&amp; curl --socks5-hostname localhost:1080 http://wiki.ic/</p>
+<p> </p>
+<p><span class="c"># sunucu tarafında denetim: AllowTcpForwarding no · GatewayPorts no · PermitOpen host:port</span></p>
+</div>
+<div class="foot"><p>Modül 9 · Ağ Yönetimi</p><p>LPIC-1 · 110.3 · LPIC-2 · 212.3</p></div>
+<aside>-N yalnızca tünel kurar, uzak kabuk açmaz; -f ile arka plana alınır. Yerel tünelin hedefi SSH sunucusunun bakış açısıyla yazılır: ikinci örnekte grafana.ic adı bastion üzerinde çözülür ve bastion oradan 443’e bağlanır; dizüstünün bu adı bilmesine gerek yoktur. Uzak tünelde sunucu tarafında açılan port varsayılan olarak yalnızca sunucunun 127.0.0.1’inde dinler; diğer makinelerin erişmesi için sunucuda GatewayPorts gerekir ve bu genellikle istenmez. Kalıcı tüneller elle açık bırakılan terminallerle değil, Modül 6’daki gibi bir systemd servisiyle (Restart=on-failure, ExitOnForwardFailure=yes, ServerAliveInterval) veya autossh ile yönetilir. Güvenlik tarafı: tüneller bir kullanıcının güvenlik duvarını aşmasına izin verir. Sunucu tarafında AllowTcpForwarding no tüm yönlendirmeyi kapatır; PermitOpen yalnızca belirli hedeflere izin verir; authorized_keys’teki no-port-forwarding seçeneği tek bir anahtar için kapatır. Bastion sunucularında hangi tünellerin açılabildiği politikayla belirlenmelidir.</aside>
+</section>
+
+<section id="scp-rsync">
+<div class="mark"></div>
+<p class="eyebrow">Dosya aktarımı</p>
+<h2>scp, rsync ve sftp</h2>
+<table class="tight">
+<tr><th style="width:420px;">Özellik</th><th style="width:400px;">scp</th><th style="width:460px;">rsync</th><th>sftp</th></tr>
+<tr><td class="k">Ne için?</td><td>Tek seferlik kopya</td><td>Eşitleme, yedek, büyük aktarım</td><td>Etkileşimli gezinme</td></tr>
+<tr><td class="k">Yalnız farkı gönderir</td><td>Hayır</td><td>Evet</td><td>Hayır</td></tr>
+<tr><td class="k">Yarım kalanı sürdürme</td><td>Hayır</td><td class="m">--partial</td><td class="m">reget · reput</td></tr>
+<tr><td class="k">Silinenleri eşitleme</td><td>Hayır</td><td class="m">--delete</td><td>Hayır</td></tr>
+<tr><td class="k">İzin, sahip, zaman</td><td class="m">-p ile kısmen</td><td class="m">-a ile tamamen</td><td>Kısmen</td></tr>
+<tr><td class="k">Önce dene</td><td>Yok</td><td class="m">-n (--dry-run)</td><td>Yok</td></tr>
+<tr><td class="k">Altta ne var?</td><td>SSH (SFTP protokolü)</td><td>SSH; iki uçta rsync</td><td>SSH</td></tr>
+</table>
+<div class="foot"><p>Modül 9 · Ağ Yönetimi</p><p>LPIC-1 · 110.3</p></div>
+<aside>Üçü de SSH üzerinden çalışır; kimlik doğrulama, anahtarlar ve ~/.ssh/config aynen geçerlidir. scp tek seferlik kopyalama için en basitidir; OpenSSH 9.0’dan beri arka planda eski scp protokolü yerine SFTP kullanır (eski protokol için -O). Yarıda kalan aktarımı sürdüremez ve her seferinde tüm dosyayı gönderir. rsync, kaynak ve hedefteki dosyaları karşılaştırıp yalnızca değişen dosyaları, büyük dosyalarda yalnızca değişen blokları gönderir; ikinci ve sonraki çalıştırmalar bu yüzden çok hızlıdır. -a (arşiv) izinleri, sahipliği, zamanları ve sembolik bağlantıları korur; --delete hedefte kaynakta olmayan dosyaları siler, yani gerçek bir eşitleme yapar ve yanlış dizinle çalıştırıldığında yıkıcıdır. rsync’in hedef makinede de kurulu olması gerekir. sftp, FTP benzeri etkileşimli bir istemcidir ve yalnızca SFTP alt sistemine izin verilen kullanıcılar (ChrootDirectory ile kısıtlanmış dosya alışverişi hesapları) için de kullanılır. Eski FTP (21) şifresizdir ve kullanılmamalıdır.</aside>
+</section>
+
+<section id="rsync-cmd" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Dosya aktarımı · pratik</p>
+<h2>rsync’i güvenle kullanmak</h2>
+<div class="term s rise d1">
+<p><span class="pr">$</span> rsync -avh --progress /srv/site/ web02:/srv/site/     <span class="c"># sonda / var: içindekiler</span></p>
+<p><span class="pr">$</span> rsync -avh /srv/site web02:/srv/                     <span class="c"># sonda / yok: dizinin kendisi → /srv/site</span></p>
+<p> </p>
+<p><span class="pr">$</span> rsync -avhn --delete /srv/site/ web02:/srv/site/     <span class="c"># -n: önce ne silinecek, gör</span></p>
+<p><span class="pr">$</span> rsync -avh  --delete /srv/site/ web02:/srv/site/     <span class="c"># sonra uygula</span></p>
+<p> </p>
+<p><span class="pr">$</span> rsync -avz -e "ssh -p 2222" --exclude '*.log' ./proje/ ali@sunucu:/opt/proje/</p>
+<p><span class="pr">$</span> rsync -avh --partial --bwlimit=20m buyuk.iso arsiv:/yedek/   <span class="c"># sürdürülebilir, hız sınırlı</span></p>
+<p> </p>
+<p><span class="pr">$</span> scp -r ./rapor ali@10.0.0.20:/tmp/                  <span class="c"># basit kopya</span></p>
+<p><span class="pr">$</span> scp db01:/var/log/app.log .                         <span class="c"># uzaktan buraya</span></p>
+</div>
+<p class="lead rise d2" style="margin-top:28px;font-weight:600;">Kaynaktaki sondaki “/” sonucu değiştirir. --delete’ten önce mutlaka -n.</p>
+<div class="foot"><p>Modül 9 · Ağ Yönetimi</p><p>LPIC-1 · 110.3</p></div>
+<aside>rsync’in en çok hata yapılan noktası kaynak yolun sonundaki eğik çizgidir. /srv/site/ “bu dizinin içindekileri” demektir ve hedefe doğrudan dökülür; /srv/site ise “bu dizinin kendisini” demektir ve hedefte bir alt dizin oluşur. Hedef yoldaki eğik çizginin böyle bir etkisi yoktur. --delete ile birlikte bu fark yıkıcı olabilir: yanlış seviyedeki bir hedef dizinde, kaynakta olmayan her şey silinir. Bu yüzden önce -n (--dry-run) ile listeyi görmek alışkanlık olmalıdır. -a arşiv kipidir (özyineleme, izinler, sahiplik, zamanlar, bağlantılar), -v ayrıntı, -h okunaklı boyut, -z sıkıştırma (yavaş hatlar için; zaten sıkıştırılmış dosyalarda faydasız). -e ile SSH seçenekleri verilir; ~/.ssh/config’teki takma adlar da kullanılabilir. --partial yarıda kalan büyük dosyanın baştan değil kaldığı yerden devam etmesini sağlar; --bwlimit üretim hattını doyurmamak içindir. Yedekleme için rsync’in --link-dest seçeneğiyle her gün tam görünen ama yalnızca değişenleri yer kaplayan anlık yedekler alınabilir; otomasyon Modül 11’de.</aside>
+</section>
+
+<section id="troubleshoot">
+<div class="mark"></div>
+<p class="eyebrow">Sahada sorun giderme</p>
+<h2>Belirti, anlamı, ilk komut</h2>
+<table class="tight">
+<tr><th style="width:520px;">Belirti</th><th style="width:560px;">Anlamı</th><th>İlk komut</th></tr>
+<tr><td class="k">Link yok, NO-CARRIER</td><td>Kablo, SFP veya anahtar portu</td><td class="m">ip link · ethtool</td></tr>
+<tr><td class="k">169.254.x.x adresi</td><td>DHCP yanıt vermedi</td><td class="m">journalctl -u NetworkManager</td></tr>
+<tr><td class="k">Yerel ağ var, dışarı yok</td><td>Ağ geçidi eksik veya yanlış</td><td class="m">ip route · ip neigh</td></tr>
+<tr><td class="m">Could not resolve host</td><td>DNS sorunu, ağ değil</td><td class="m">resolvectl status · dig</td></tr>
+<tr><td class="m">Connection refused</td><td>Ulaşıldı ama o portta dinleyen yok</td><td class="m">ss -tlnp (sunucuda)</td></tr>
+<tr><td class="m">Connection timed out</td><td>Paket yolda düşüyor: güvenlik duvarı</td><td class="m">tracepath · nc -zv</td></tr>
+<tr><td class="m">Permission denied (publickey)</td><td>Anahtar yok, yanlış ya da izinler bozuk</td><td class="m">ssh -v · journalctl -u sshd</td></tr>
+<tr><td class="m">REMOTE HOST IDENTIFICATION HAS CHANGED</td><td>Host anahtarı değişti</td><td>Doğrula, sonra ssh-keygen -R</td></tr>
+</table>
+<div class="foot"><p>Modül 9 · Ağ Yönetimi</p><p>LPIC-1 · 109.3 · 110.3 · LPIC-2 · 205.3</p></div>
+<aside>Tablo, katmanlar slaytındaki aşağıdan yukarı sırayı izler. ping ve tracepath ICMP kullanır; birçok kurumsal ağ ICMP’yi engellediği için ping’in yanıt vermemesi makinenin kapalı olduğu anlamına gelmez; asıl servisin portunu nc -zv ile denemek daha güvenilirdir. mtr, ping ve traceroute’u birleştirip yol üzerindeki kaybı canlı gösterir. “Connection refused” iyi haberdir: hedef makineye ulaşılmıştır, yalnızca o portta dinleyen yoktur ya da servis 127.0.0.1’de dinlemektedir. “Timed out” ise paketin sessizce düştüğünü, genellikle bir güvenlik duvarının DROP kuralını gösterir (Modül 10). SSH’ta ssh -v (ve -vvv) istemcinin hangi anahtarları denediğini ve sunucunun hangi yöntemleri kabul ettiğini adım adım gösterir; sunucu tarafında journalctl -u sshd (Ubuntu’da ssh) reddetme nedenini yazar: “Authentication refused: bad ownership or modes” izin sorununu, “User not allowed because not listed in AllowUsers” erişim politikasını gösterir. Laboratuvarda bu hataların çoğunu bilerek üreteceğiz.</aside>
+</section>
+
+<section id="lab" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Uygulama · 60 dakika · önce: sudo bash lab/hazirla.sh</p>
+<h2>Laboratuvar: sunucuyla konuşmak</h2>
+<div class="grid2" style="gap:24px;">
+<div class="card rise d1" style="padding:22px 32px;"><p class="tag">Görev 1 · Kimlik</p><p>Kendi adresin, ağ geçidin, DNS sunucun ve ağı yöneten araç (netplan mı, NetworkManager mı)?</p></div>
+<div class="card rise d1" style="padding:22px 32px;"><p class="tag">Görev 2 · Servisler</p><p>10.99.0.2’de 8080, 9000 ve 2222’yi dene. 9000 neden reddediliyor? Sunucunun içinden ss ile göster.</p></div>
+<div class="card rise d2" style="padding:22px 32px;"><p class="tag">Görev 3 · nc sohbeti</p><p>Ad alanında nc -l 7000 ile dinle, bu makineden bağlan; yazdığın satırı karşıda gör.</p></div>
+<div class="card rise d2" style="padding:22px 32px;"><p class="tag">Görev 4 · SSH</p><p>Anahtar üret, lab9 kullanıcısına yetkilendir, 2222’den gir. Parolayla ve root olarak girişin reddini gör.</p></div>
+<div class="card rise d3" style="padding:22px 32px;"><p class="tag">Görev 5 · Tünel</p><p>Yerel tünelle yalnız 127.0.0.1:9000’de dinleyen gizli servise ulaş.</p></div>
+<div class="card rise d3" style="padding:22px 32px;"><p class="tag">Görev 6 · Aktarım</p><p>~/.ssh/config’e Host lab9 yaz; rsync -n, rsync ve scp ile dosya gönder. Bitince: temizle.sh</p></div>
+</div>
+<div class="foot"><p>Modül 9 · Ağ Yönetimi</p><p>LPIC-1 · 109.1–109.4 · 110.3</p></div>
+<aside>Laboratuvar gerçek ağ ayarlarına dokunmaz: hazirla.sh bir ağ ad alanı (lab9) oluşturur ve onu bir sanal kablo (veth çifti) ile makineye bağlar. Makine 10.99.0.1, ad alanındaki “sunucu” 10.99.0.2 adresini alır. Sunucuda üç servis çalışır: 8080’de web, yalnızca 127.0.0.1’de dinleyen 9000’de “gizli” servis ve 2222’de kendi yapılandırmasıyla bir sshd (/etc/lab9/sshd_config: root girişi ve parola kapalı, yalnızca lab9 kullanıcısı). Sunucunun içine bakmak için sudo ip netns exec lab9 komutu kullanılır. Örnek çözümler lab/cozum/cozum.sh betiğindedir. Önemli anlar: Görev 2’de 9000 “Connection refused” verir çünkü servis yalnız 127.0.0.1’de dinler; Görev 4’te açık anahtar /etc/lab9/authorized_keys/lab9 dosyasına eklenir (sshd_config’teki AuthorizedKeysFile); Görev 5’te ssh -N -L 19000:localhost:9000 -p 2222 lab9@10.99.0.2 ve curl localhost:19000; Görev 6’da rsync -e "ssh -p 2222" veya config’teki Port 2222 ile. hazirla.sh her çalıştığında yeni bir host anahtarı üretir; ikinci denemede “HOST IDENTIFICATION HAS CHANGED” uyarısını görmek de derstir. Betikleri yalnızca test sanal makinesinde çalıştırın.</aside>
+</section>
+
+<section id="quiz">
+<div class="mark"></div>
+<p class="eyebrow">Seviye kontrolü</p>
+<h2>Kendinizi yoklayın</h2>
+<div class="col" style="gap:0;">
+<div class="q rise d1"><p class="qn">1</p><p style="width:1576px;">Bir sunucu aynı 443 portundan binlerce istemciye nasıl hizmet verir?</p></div>
+<div class="q rise d1"><p class="qn">2</p><p style="width:1576px;">192.168.10.25/24’ün ağ adresi, yayın adresi ve kullanılabilir adres sayısı nedir?</p></div>
+<div class="q rise d2"><p class="qn">3</p><p style="width:1576px;">ss çıktısında 0.0.0.0:22 ile 127.0.0.1:5432 arasındaki fark nedir?</p></div>
+<div class="q rise d2"><p class="qn">4</p><p style="width:1576px;">“Connection refused” ile “Connection timed out” size ne söyler?</p></div>
+<div class="q rise d3"><p class="qn">5</p><p style="width:1576px;">dig doğru adresi veriyor ama uygulama başka adrese gidiyor. Nereye bakarsınız?</p></div>
+<div class="q rise d3"><p class="qn">6</p><p style="width:1576px;">Ubuntu’da nmcli ile yaptığınız değişiklik hangi dosyada görünür? RHEL 10’da nerede?</p></div>
+<div class="q rise d4"><p class="qn">7</p><p style="width:1576px;"><b class="mono">PermitRootLogin prohibit-password</b> ne demektir? Kurumsal tercih neden genellikle <b class="mono">no</b>?</p></div>
+<div class="q rise d4"><p class="qn">8</p><p style="width:1576px;">Yalnız 127.0.0.1’de dinleyen bir veritabanına dizüstünüzden nasıl güvenle bağlanırsınız?</p></div>
+<div class="q rise d5"><p class="qn">9</p><p style="width:1576px;"><b class="mono">rsync -a src/ hedef/</b> ile <b class="mono">rsync -a src hedef/</b> farkı nedir?</p></div>
+</div>
+<div class="foot"><p>Modül 9 · Ağ Yönetimi</p><p>LPIC-1 · 109.1–109.4 · 110.3</p></div>
+<aside>Cevaplar:
+1) Her bağlantı dört değerle ayırt edilir (kaynak IP ve port, hedef IP ve port); istemcilerin kaynak adresi ve geçici portu farklı olduğu için aynı hedef portu binlerce bağlantı taşıyabilir.
+2) Ağ 192.168.10.0, yayın 192.168.10.255, kullanılabilir 254 adres (.1–.254).
+3) 0.0.0.0:22 tüm arayüzlerde dinler, ağdan bağlanılabilir; 127.0.0.1:5432 yalnızca makinenin kendisinden erişilebilir.
+4) refused: hedefe ulaşıldı ama o portta dinleyen yok (veya REJECT). timed out: paketler yolda sessizce düşüyor, çoğunlukla güvenlik duvarı DROP ya da yönlendirme sorunu.
+5) dig /etc/hosts’a bakmaz; getent hosts ad ile uygulamanın gördüğünü kontrol edin, /etc/hosts ve /etc/nsswitch.conf’a bakın.
+6) Ubuntu 23.10 ve sonrasında /etc/netplan/90-NM-<UUID>.yaml (sudo netplan get). RHEL 10’da /etc/NetworkManager/system-connections/*.nmconnection; ifcfg desteklenmez.
+7) Root yalnızca anahtarla girebilir, parolayla giremez. Kurumsal tercih no: yöneticiler kendi hesaplarıyla girip sudo kullanır, kim ne yaptı izlenebilir ve paylaşılan root kimliği ortadan kalkar.
+8) Yerel SSH tüneli: ssh -N -L 15432:localhost:5432 kullanici@db01, ardından istemci localhost:15432’ye bağlanır. Veritabanı ağa açılmaz, trafik SSH ile şifrelenir.
+9) src/ kaynak dizinin içindekileri hedef/ içine koyar; src (eğik çizgisiz) dizinin kendisini kopyalar, hedef/src oluşur. --delete ile birlikte bu fark veri kaybına yol açabilir; önce -n.</aside>
+</section>
+
+<section id="next" class="dark" style="justify-content:center;">
+<div class="mark" style="top:330px;height:300px;"></div>
+<p class="eyebrow rise">Sıradaki modül · 2. Gün · Modül 10</p>
+<h1 class="rise d1">Güvenlik ve sıkılaştırma</h1>
+<p class="lead rise d2" style="margin-top:32px;width:1300px;">Güvenlik duvarı (ufw, firewalld), SSH sıkılaştırması, fail2ban, SELinux ve AppArmor.</p>
+<div class="row rise d3" style="margin-top:64px;gap:20px;">
+<div class="chip"><p>LPIC-1 · 110.1–110.3</p></div>
+<div class="chip"><p>LPIC-2 · 212</p></div>
+</div>
+<div class="foot"><p>Linux Eğitimi · Gün 2: Depolama, Ağ, Güvenlik ve Otomasyon</p><p>Modül 9 tamamlandı</p></div>
+<aside>Köprü: bu modülde ss ile hangi servislerin ağa açık olduğunu gördük, “timed out” hatasının arkasında çoğunlukla bir güvenlik duvarı olduğunu söyledik ve SSH’ın temel ayarlarını yaptık. Sıradaki modülde bunların güvenlik tarafına geçiyoruz: hangi portların dışarıya açık olacağını güvenlik duvarıyla belirlemek, SSH’a yönelik kaba kuvvet denemelerini fail2ban ile engellemek ve süreçlerin yetkilerini SELinux ve AppArmor ile sınırlamak.</aside>
+</section>
+
+</div>
+<div class="notes"></div>
+<div class="ui"></div>
+<script>
+const S=[...document.querySelectorAll('.stage section')];
+const stage=document.querySelector('.stage'), ui=document.querySelector('.ui'), notes=document.querySelector('.notes');
+let i=Math.max(0,Math.min(S.length-1,(parseInt(location.hash.slice(1))||1)-1));
+function fit(){const k=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform=`translate(-50%,-50%) scale(${k})`;}
+function show(n){
+  i=Math.max(0,Math.min(S.length-1,n));
+  S.forEach((s,k)=>s.classList.toggle('active',k===i));
+  history.replaceState(null,'','#'+(i+1));
+  ui.textContent=(i+1)+' / '+S.length+'   ←/→ gezin · N notlar · F tam ekran';
+  const a=S[i].querySelector('aside'); notes.textContent=a?a.textContent.trim():'';
+}
+addEventListener('resize',fit);
+addEventListener('keydown',e=>{
+  if(['ArrowRight','PageDown',' ','Enter'].includes(e.key)){show(i+1);e.preventDefault();}
+  else if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){show(i-1);e.preventDefault();}
+  else if(e.key==='Home')show(0); else if(e.key==='End')show(S.length-1);
+  else if(e.key==='n'||e.key==='N')notes.classList.toggle('on');
+  else if(e.key==='f'||e.key==='F'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();}
+});
+addEventListener('click',e=>{if(!notes.contains(e.target))show(e.clientX>innerWidth/2?i+1:i-1);});
+fit();show(i);
+</script>
+</body>
+</html>

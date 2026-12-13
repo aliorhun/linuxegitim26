@@ -1,0 +1,32 @@
+<section id="sshd-config" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">SSH sunucusu · root erişimi ve giriş türleri</p>
+<h2>sshd_config: kim, nasıl girebilir?</h2>
+<div class="row" style="gap:36px;">
+<div class="term s rise d1" style="width:820px;">
+<p><span class="c"># /etc/ssh/sshd_config.d/10-kurum.conf</span></p>
+<p>PermitRootLogin no</p>
+<p>PasswordAuthentication no</p>
+<p>KbdInteractiveAuthentication no</p>
+<p>PubkeyAuthentication yes</p>
+<p>AllowGroups ssh-erisim</p>
+<p>MaxAuthTries 3</p>
+<p>LoginGraceTime 30</p>
+<p>X11Forwarding no</p>
+<p> </p>
+<p><span class="pr">#</span> sshd -t                          <span class="c"># sözdizimi</span></p>
+<p><span class="pr">#</span> sshd -T | grep -i permitroot    <span class="c"># geçerli değer</span></p>
+<p><span class="pr">#</span> systemctl reload sshd           <span class="c"># Ubuntu: ssh</span></p>
+</div>
+<table class="tight" style="flex:1;">
+<tr><th style="width:340px;">PermitRootLogin</th><th>Anlamı</th></tr>
+<tr><td class="m">yes</td><td>Parolayla da root: kapatın</td></tr>
+<tr><td class="m">prohibit-password</td><td>Root yalnız anahtarla (varsayılan)</td></tr>
+<tr><td class="m">forced-commands-only</td><td>Yalnız tanımlı komut: yedek ajanı</td></tr>
+<tr><td class="m">no</td><td>Root giremez: kullanıcı + sudo</td></tr>
+</table>
+</div>
+<p class="lead rise d2" style="margin-top:28px;font-weight:600;">Önce anahtarla girişi doğrulayın, sonra parolayı kapatın; değişiklik sırasında ikinci bir oturum açık kalsın.</p>
+<div class="foot"><p>Modül 9 · Ağ Yönetimi</p><p>LPIC-1 · 110.3 · LPIC-2 · 212.3</p></div>
+<aside>Ayarları ana sshd_config yerine sshd_config.d altına drop-in olarak yazın; paket güncellemesinde korunur. Dikkat: sshd bir ayar için ilk okuduğu değeri kullanır ve Include satırı ana dosyanın başındadır; bu yüzden drop-in’ler ana dosyayı geçersiz kılar, drop-in’ler arasında da alfabetik olarak önce gelen kazanır. Ubuntu bulut imajlarındaki 50-cloud-init.conf, PasswordAuthentication yes içerebilir; kendi dosyanızı 10- gibi daha küçük bir numarayla adlandırın ve sshd -T ile geçerli değeri doğrulayın. Root erişimi: OpenSSH’ın varsayılanı prohibit-password’dür (root yalnızca anahtarla girebilir); kurumsal politikada genellikle no seçilir, yöneticiler kendi hesaplarıyla girip sudo kullanır; böylece kimin ne yaptığı izlenebilir (Modül 4). Parola girişi kapatıldığında kaba kuvvet saldırıları anlamını yitirir. AllowGroups ile SSH erişimi bir grupla sınırlanır. Ubuntu’da servis adı ssh’tır ve yeni sürümlerde soket etkinleştirme (ssh.socket) kullanılır; port değişikliği sonrası systemctl daemon-reload ve ssh.socket’in yeniden başlatılması gerekebilir. Daha fazla sıkılaştırma (fail2ban, güvenlik duvarı) Modül 10’da.</aside>
+</section>

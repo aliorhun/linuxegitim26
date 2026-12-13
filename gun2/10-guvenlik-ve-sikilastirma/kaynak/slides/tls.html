@@ -1,0 +1,20 @@
+<section id="tls">
+<div class="mark"></div>
+<p class="eyebrow">TLS · temel kavramlar</p>
+<h2>Şifreleme, kimlik ve güven zinciri</h2>
+<div class="grid4" style="gap:16px;">
+<div class="card sm rise d1"><p class="tag">Özel anahtar</p><p>Sunucuda kalır, kimseyle paylaşılmaz. <span class="mono">chmod 600</span></p></div>
+<div class="card sm rise d1"><p class="tag">Sertifika</p><p>Açık anahtar + alan adları (SAN) + süre, CA tarafından imzalı</p></div>
+<div class="card sm rise d2"><p class="tag">Zincir</p><p>Sunucu → ara CA → kök CA. Sunucu ara sertifikayı da göndermeli.</p></div>
+<div class="card sm rise d2"><p class="tag">Güven deposu</p><p>İstemcideki kök CA listesi: <span class="mono">ca-certificates</span></p></div>
+</div>
+<table class="tight rise d3" style="margin-top:28px;">
+<tr><th style="width:300px;">Sürüm</th><th style="width:260px;">Durum</th><th>Not</th></tr>
+<tr><td class="m">SSL 3 · TLS 1.0 · 1.1</td><td class="k">Kapalı</td><td>Kullanımdan kaldırıldı (RFC 8996)</td></tr>
+<tr><td class="m">TLS 1.2</td><td class="k">Açık</td><td>Yalnızca ECDHE + AEAD (GCM, ChaCha20) takımları</td></tr>
+<tr><td class="m">TLS 1.3</td><td class="k">Tercih</td><td>Daha kısa el sıkışma, ileri gizlilik zorunlu, zayıf takım yok</td></tr>
+</table>
+<p class="lead rise d4" style="margin-top:28px;">TLS iki şey verir: araya girenin okuyamaması (şifreleme) ve doğru sunucuyla konuşulduğunun kanıtı (kimlik).</p>
+<div class="foot"><p>Modül 10 · Güvenlik ve Sıkılaştırma</p><p>LPIC-2 · 208.2</p></div>
+<aside>TLS’in temel kavramları. Özel anahtar sunucunun kimliğidir; ele geçirilirse saldırgan sunucunun yerine geçebilir, bu yüzden yalnızca root ve servis tarafından okunabilir olmalıdır. Sertifika, açık anahtarı bir kimliğe (alan adları) bağlayan ve bir sertifika otoritesi (CA) tarafından imzalanan belgedir; modern istemciler yalnızca Subject Alternative Name (SAN) alanına bakar, CN’ye bakmaz. İstemci sertifikanın imzasını ara CA üzerinden kök CA’ya kadar izler; kök CA istemcinin güven deposundaysa bağlantı güvenilir kabul edilir. Sık hata: sunucuya yalnızca kendi sertifikasını koyup ara sertifikayı (fullchain) eklememek; tarayıcılar bazen tolere eder ama curl, Java ve mobil istemciler hata verir. Sürümler: SSL 3, TLS 1.0 ve 1.1 RFC 8996 ile kullanımdan kaldırıldı ve kapatılmalı. TLS 1.2, yalnızca ECDHE anahtar değişimi ve AEAD şifreleriyle güvenlidir. TLS 1.3 tercih edilen sürümdür: tek turda el sıkışma, ileri gizlilik zorunlu, zayıf takımlar protokolden çıkarılmış. Takım seçimi için Mozilla SSL Configuration Generator’ın “intermediate” profili iyi bir başlangıçtır.</aside>
+</section>

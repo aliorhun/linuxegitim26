@@ -1,0 +1,41 @@
+<section id="nginx-auth" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">nginx örneği · basic auth ve mTLS</p>
+<h2>Aynı sunucuda iki koruma</h2>
+<div class="grid2" style="gap:24px;align-items:start;">
+<div class="term s rise d1">
+<p><span class="c"># parola dosyası (bcrypt)</span></p>
+<p><span class="pr">#</span> htpasswd -c -B /etc/nginx/.htpasswd ayse</p>
+<p><span class="pr">#</span> chown root:www-data /etc/nginx/.htpasswd</p>
+<p><span class="pr">#</span> chmod 640 /etc/nginx/.htpasswd</p>
+<p> </p>
+<p><span class="c"># server { … } içinde</span></p>
+<p>location /yonetim/ {</p>
+<p>  auth_basic "Yonetim";</p>
+<p>  auth_basic_user_file</p>
+<p>    /etc/nginx/.htpasswd;</p>
+<p>}</p>
+<p> </p>
+<p><span class="pr">$</span> curl -u ayse https://web/yonetim/</p>
+<p><span class="c"># parolasız → 401 Unauthorized</span></p>
+</div>
+<div class="term s rise d2">
+<p><span class="c"># istemci sertifikası isteyen sunucu</span></p>
+<p>ssl_client_certificate</p>
+<p>  /etc/ssl/kurum-ca.crt;</p>
+<p>ssl_verify_client optional;</p>
+<p> </p>
+<p>location /mtls/ {</p>
+<p>  if ($ssl_client_verify != SUCCESS) {</p>
+<p>    return 403;</p>
+<p>  }</p>
+<p>}</p>
+<p> </p>
+<p><span class="pr">$</span> curl --cert istemci.crt \</p>
+<p>    --key istemci.key https://web/mtls/</p>
+<p><span class="c"># sertifikasız → 403 Forbidden</span></p>
+</div>
+</div>
+<div class="foot"><p>Modül 10 · Güvenlik ve Sıkılaştırma</p><p>LPIC-2 · 208.2 · 208.4</p></div>
+<aside>İki korumanın nginx üzerindeki uygulaması; laboratuvarda ikisini de kuracağız. Basic auth için parola dosyası htpasswd ile oluşturulur (apache2-utils veya httpd-tools paketi). -B bcrypt kullanır; eski varsayılan MD5 tabanlı apr1’den çok daha dayanıklıdır. -c dosyayı yeniden oluşturur, ikinci kullanıcı eklerken kullanılmaz. Dosya nginx işçi süreçleri tarafından okunabilmeli ama herkese açık olmamalıdır: Ubuntu’da işçiler www-data, RHEL’de nginx kullanıcısıyla çalışır. auth_basic satırı tarayıcının gösterdiği alan (realm) adıdır. mTLS için ssl_client_certificate, istemci sertifikalarını imzalayan CA’yı gösterir. ssl_verify_client on tüm siteye sertifika şartı koyar; optional ise doğrulamayı yapar ama sertifikasız bağlantıyı da kabul eder, böylece sertifika şartını yalnızca belirli bir yola uygulayabiliriz. $ssl_client_verify değişkeni SUCCESS, FAILED:sebep veya NONE değerini alır. $ssl_client_s_dn ile sertifikadaki kimlik arka uca başlık olarak iletilebilir. Basic auth’a yapılan kaba kuvvet denemeleri nginx hata günlüğüne yazılır; fail2ban’in nginx-http-auth jail’i bunları yakalar. Bu iki örnek, yönetim arayüzlerini doğrudan internete açmamak gerektiği gerçeğini değiştirmez: önce ağ katmanında kısıtlama, sonra kimlik doğrulama.</aside>
+</section>

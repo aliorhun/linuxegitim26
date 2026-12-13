@@ -1,0 +1,23 @@
+<section id="selinux" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">SELinux · RHEL ailesi</p>
+<h2>Her şeyin bir etiketi var</h2>
+<div class="term s rise d1">
+<p><span class="pr">#</span> getenforce                       <span class="c"># Enforcing · Permissive · Disabled</span></p>
+<p><span class="pr">#</span> sestatus | head -5</p>
+<p> </p>
+<p><span class="pr">#</span> ls -Z /usr/share/nginx/html/index.html</p>
+<p>system_u:object_r:<span class="k">httpd_sys_content_t</span>:s0  index.html</p>
+<p><span class="pr">#</span> ps -eZ | grep nginx</p>
+<p>system_u:system_r:<span class="k">httpd_t</span>:s0   1234 ?  nginx</p>
+<p><span class="pr">#</span> id -Z                            <span class="c"># unconfined_u:unconfined_r:unconfined_t</span></p>
+<p> </p>
+<p><span class="c">#   kullanıcı : rol : TÜR : seviye   — kararların çoğu TÜR’e göre verilir</span></p>
+<p><span class="c">#   kural:  httpd_t  →  httpd_sys_content_t  dosyalarını okuyabilir</span></p>
+<p><span class="pr">#</span> setenforce 0                     <span class="c"># geçici permissive: yalnızca teşhis için</span></p>
+<p><span class="pr">#</span> grep ^SELINUX= /etc/selinux/config</p>
+</div>
+<p class="lead rise d2" style="margin-top:28px;">Kapatmak yerine permissive: retler kaydedilir ama uygulanmaz. Disabled’dan dönüş tüm diskin yeniden etiketlenmesini ister.</p>
+<div class="foot"><p>Modül 10 · Güvenlik ve Sıkılaştırma</p><p>LPIC-3 · 303</p></div>
+<aside>SELinux’ta her dosyanın ve her sürecin bir güvenlik bağlamı vardır; ls -Z ve ps -eZ ile görülür. Bağlam dört alandan oluşur: SELinux kullanıcısı, rol, tür ve MLS seviyesi. Hedefli (targeted) politikada kararların neredeyse tamamı türe göre verilir: httpd_t türündeki süreç (nginx, Apache) httpd_sys_content_t türündeki dosyaları okuyabilir, user_home_t türündeki ev dizini dosyalarını okuyamaz. Kullanıcı oturumları genellikle unconfined_t olarak çalışır, yani sınırlanmaz; sınırlama ağ servisleri gibi saldırıya açık süreçlere odaklanır. Üç mod vardır: Enforcing politikayı uygular; Permissive yalnızca kaydeder; Disabled tamamen kapatır. setenforce 0 geçici olarak permissive’e alır ve yeniden başlatmada geri döner; bir sorunun SELinux kaynaklı olup olmadığını anlamak için kısa süre kullanılabilir. Kalıcı mod /etc/selinux/config dosyasındadır. Disabled’a almak önerilmez: kapalıyken oluşturulan dosyalar etiketsiz kalır, yeniden açarken tüm dosya sisteminin yeniden etiketlenmesi (touch /.autorelabel) gerekir ve uzun sürebilir.</aside>
+</section>

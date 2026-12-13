@@ -1,0 +1,23 @@
+<section id="openssl">
+<div class="mark"></div>
+<p class="eyebrow">openssl · certbot</p>
+<h2>Sertifika üret, incele, test et</h2>
+<div class="term s rise d1">
+<p><span class="c"># anahtar + CSR (SAN ile) — CA’ya gönderilecek istek</span></p>
+<p><span class="pr">$</span> openssl req -new -newkey rsa:3072 -nodes -keyout web.key -out web.csr \</p>
+<p>    -subj "/CN=web.kurum.local" -addext "subjectAltName=DNS:web.kurum.local,DNS:web"</p>
+<p><span class="c"># test için self-signed (1 yıl)</span></p>
+<p><span class="pr">$</span> openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -days 365 \</p>
+<p>    -keyout test.key -out test.crt -subj "/CN=test.local" -addext "subjectAltName=DNS:test.local"</p>
+<p><span class="c"># incele</span></p>
+<p><span class="pr">$</span> openssl x509 -in web.crt -noout -subject -issuer -dates -ext subjectAltName</p>
+<p><span class="pr">$</span> openssl x509 -in web.crt -noout -checkend 2592000 || echo "30 günden az kaldı!"</p>
+<p><span class="c"># uzaktaki sunucuyu test et</span></p>
+<p><span class="pr">$</span> openssl s_client -connect web.kurum.local:443 -servername web.kurum.local -brief &lt;/dev/null</p>
+<p><span class="pr">$</span> openssl s_client -connect web.kurum.local:443 -tls1_1 &lt;/dev/null   <span class="c"># reddedilmeli</span></p>
+<p><span class="c"># genel CA: Let’s Encrypt</span></p>
+<p><span class="pr">#</span> certbot --nginx -d ornek.com.tr ; certbot renew --dry-run ; systemctl list-timers | grep certbot</p>
+</div>
+<div class="foot"><p>Modül 10 · Güvenlik ve Sıkılaştırma</p><p>LPIC-2 · 208.2 · LPIC-1 · 110.3</p></div>
+<aside>openssl ile en sık yapılan işler. CSR (sertifika imzalama isteği) özel anahtarla birlikte üretilir ve CA’ya gönderilir; -addext ile SAN eklemek şarttır, çünkü modern istemciler yalnızca SAN’a bakar. -nodes anahtarı parolasız yazar; sunucunun açılışta parola sormadan başlaması için genellikle böyledir, karşılığında dosya izinleri sıkı tutulur. Anahtar türü olarak RSA 3072 veya ECDSA P-256 uygundur; ECDSA daha küçük ve hızlıdır. x509 -noout ile sertifikanın kime ait olduğu, kimin imzaladığı, geçerlilik tarihleri ve SAN listesi görülür. -checkend saniye cinsinden verilen süre içinde sertifikanın sona erip ermeyeceğini çıkış koduyla bildirir; izleme betiklerinde ve Modül 11’de yazacağımız otomasyonda kullanılır (2592000 saniye 30 gündür). s_client uzaktaki sunucunun TLS yapılandırmasını test eder: -servername SNI gönderir (aynı IP’de çok site varsa şart), -brief protokol ve takımı özetler; -tls1_1 ile eski protokolün gerçekten kapalı olduğu doğrulanır. Daha kapsamlı tarama için testssl.sh veya sslscan kullanılabilir. certbot --nginx sertifikayı alır ve nginx yapılandırmasını düzenler; renew --dry-run yenilemenin çalışacağını test eder.</aside>
+</section>

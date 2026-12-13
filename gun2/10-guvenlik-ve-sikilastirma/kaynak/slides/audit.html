@@ -1,0 +1,41 @@
+<section id="audit">
+<div class="mark"></div>
+<p class="eyebrow">Fark etmek ve kanıtlamak</p>
+<h2>auditd ve AIDE</h2>
+<div class="grid2" style="gap:24px;align-items:start;">
+<div class="term s rise d1">
+<p><span class="c"># auditd: çekirdek düzeyinde olay kaydı</span></p>
+<p><span class="c"># /etc/audit/rules.d/50-kurum.rules</span></p>
+<p>-w /etc/passwd -p wa -k kimlik</p>
+<p>-w /etc/shadow -p wa -k kimlik</p>
+<p>-w /etc/sudoers -p wa -k yetki</p>
+<p>-w /etc/sudoers.d/ -p wa -k yetki</p>
+<p>-w /etc/ssh/sshd_config -p wa -k ssh</p>
+<p>-a always,exit -F arch=b64 \</p>
+<p>  -S execve -F euid=0 -F auid&gt;=1000 \</p>
+<p>  -F auid!=unset -k root_komut</p>
+<p> </p>
+<p><span class="pr">#</span> augenrules --load</p>
+<p><span class="pr">#</span> ausearch -k kimlik -i</p>
+<p><span class="pr">#</span> aureport --summary</p>
+</div>
+<div class="term s rise d2">
+<p><span class="c"># AIDE: dosya bütünlüğü</span></p>
+<p><span class="c"># önce temiz sistemde temel çizgi</span></p>
+<p><span class="pr">#</span> aide --init         <span class="c"># Debian: aideinit</span></p>
+<p><span class="pr">#</span> mv /var/lib/aide/aide.db.new.gz \</p>
+<p>     /var/lib/aide/aide.db.gz</p>
+<p> </p>
+<p><span class="c"># sonra düzenli karşılaştır</span></p>
+<p><span class="pr">#</span> aide --check</p>
+<p>changed: /usr/bin/sudo</p>
+<p>added:   /usr/local/bin/.x</p>
+<p> </p>
+<p><span class="c"># güncellemeden sonra çizgiyi yenile</span></p>
+<p><span class="pr">#</span> aide --update</p>
+<p><span class="c"># veritabanını salt okunur yere kopyala</span></p>
+</div>
+</div>
+<div class="foot"><p>Modül 10 · Güvenlik ve Sıkılaştırma</p><p>LPIC-2 · 212.4 · LPIC-3 · 303</p></div>
+<aside>Sıkılaştırma saldırıyı zorlaştırır; denetim ise bir şey olduğunda bunu fark etmeyi ve kanıtlamayı sağlar. auditd çekirdeğin denetim alt sistemini kullanır; olaylar uygulama günlüğünden bağımsız olarak çekirdekte yakalanır. -w ile izlenen dosyaya yazma (w) veya öznitelik değişikliği (a) kaydedilir; -k bir anahtar ekler ve ausearch -k ile arama kolaylaşır. execve kuralı, oturum açmış gerçek bir kullanıcının (auid, sudo’dan sonra da değişmeyen oturum kimliği) root yetkisiyle çalıştırdığı her komutu kaydeder; “sudo su ile root olup ne yaptı” sorusunun cevabıdır. Kurallar rules.d altına yazılır ve augenrules ile yüklenir; aureport özet raporlar üretir. Çok geniş kurallar disk ve performans sorunu yaratır, bu yüzden CIS veya STIG’in hazır kural setleriyle başlamak iyidir. AIDE (Advanced Intrusion Detection Environment) dosyaların özetini, izinlerini ve sahipliğini bir veritabanına kaydeder ve sonraki çalıştırmalarda farkları bildirir. Temel çizgi temiz bir sistemde alınmalı ve veritabanı saldırganın değiştiremeyeceği bir yerde (salt okunur ortam, başka bir sunucu) saklanmalıdır; aksi halde saldırgan veritabanını da günceller. Paket güncellemelerinden sonra beklenen değişiklikler için çizgi yenilenir. Debian’da kurulum aideinit ile, kontrol günlük cron işiyle yapılır; RHEL’de aide --init kullanılır.</aside>
+</section>

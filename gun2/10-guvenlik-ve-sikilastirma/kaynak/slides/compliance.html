@@ -1,0 +1,20 @@
+<section id="compliance" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Uyumluluk taraması</p>
+<h2>Ölç, düzelt, yeniden ölç</h2>
+<table class="tight">
+<tr><th style="width:420px;">Araç / kılavuz</th><th style="width:640px;">Ne yapar?</th><th>Nerede?</th></tr>
+<tr><td class="k">CIS Benchmark</td><td>Dağıtım başına yüzlerce maddelik kılavuz, Seviye 1 ve 2</td><td>Tüm dağıtımlar</td></tr>
+<tr><td class="k">DISA STIG</td><td>ABD savunma standardı, daha katı</td><td>RHEL, Ubuntu</td></tr>
+<tr><td class="k">OpenSCAP</td><td>SCAP içeriğiyle tarama, HTML rapor, düzeltme betiği</td><td>RHEL ailesi başta</td></tr>
+<tr><td class="k">Ubuntu Security Guide</td><td>CIS ve STIG profili uygular ve denetler</td><td>Ubuntu Pro ile</td></tr>
+<tr><td class="k">Lynis</td><td>Ajansız hızlı denetim, puan ve öneri listesi</td><td>Tüm dağıtımlar</td></tr>
+</table>
+<div class="term s rise d2" style="margin-top:28px;">
+<p><span class="pr">#</span> oscap xccdf eval --profile cis_server_l1 --report rapor.html /usr/share/xml/scap/ssg/content/ssg-rhel9-ds.xml</p>
+<p><span class="pr">#</span> usg audit cis_level1_server          <span class="c"># Ubuntu Pro</span></p>
+<p><span class="pr">#</span> lynis audit system --quick ; grep suggestion /var/log/lynis-report.dat | head</p>
+</div>
+<div class="foot"><p>Modül 10 · Güvenlik ve Sıkılaştırma</p><p>LPIC dışı · saha pratiği</p></div>
+<aside>“Sunucuyu sıkılaştırdım” cümlesi bir raporla desteklenmelidir. CIS Benchmark’lar her dağıtım için ayrıntılı ve ücretsiz okunabilen kılavuzlardır; Seviye 1 işlevselliği bozmadan uygulanabilecek maddeleri, Seviye 2 daha katı ve bazen yan etkili maddeleri içerir. DISA STIG ABD savunma bakanlığının standardıdır ve kamu ile savunma sanayiinde sık istenir. OpenSCAP, scap-security-guide paketindeki içerikle sistemi seçilen profile göre tarar, okunabilir bir HTML rapor üretir ve düzeltme için Bash veya Ansible çıktısı verebilir; RHEL kurulum sırasında da bir profil uygulanabilir. Ubuntu tarafında aynı iş Ubuntu Security Guide (usg) ile yapılır ve Ubuntu Pro aboneliği gerektirir (Modül 7’de Pro’yu görmüştük). Lynis açık kaynaklı, ajansız bir denetim aracıdır; her dağıtımda çalışır, bir sıkılaştırma puanı ve öneri listesi üretir; başlangıç için idealdir. Önemli uyarı: bu araçların düzeltme betiklerini üretim sistemine doğrudan uygulamayın. Bazı maddeler (ör. belirli servisleri kapatmak, IPv6’yı devre dışı bırakmak, mount seçenekleri) uygulamaları bozabilir. Doğru akış: test sisteminde tara, düzelt, uygulamayı test et, istisnaları belgeleyip gerekçelendir, sonra üretime al ve düzenli yeniden tara. Profil adları dağıtıma ve içerik sürümüne göre değişir; oscap info ile dosyadaki profiller listelenir.</aside>
+</section>

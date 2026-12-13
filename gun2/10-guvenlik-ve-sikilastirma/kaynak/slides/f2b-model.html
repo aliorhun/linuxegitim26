@@ -1,0 +1,21 @@
+<section id="f2b-model">
+<div class="mark"></div>
+<p class="eyebrow">fail2ban</p>
+<h2>Günlüğü oku, deseni say, adresi engelle</h2>
+<div class="row" style="gap:16px;align-items:stretch;margin-top:8px;">
+<div class="card rise d1" style="flex:1;padding:22px 26px;"><p class="tag">Kaynak</p><p>journald ya da log dosyası</p><p class="mono" style="font-size:24px;">backend = systemd</p></div>
+<div class="card rise d2" style="flex:1;padding:22px 26px;"><p class="tag">filter</p><p>Hatalı girişi tanıyan regex</p><p class="mono" style="font-size:24px;">filter.d/sshd.conf</p></div>
+<div class="card rise d3" style="flex:1;padding:22px 26px;"><p class="tag">jail</p><p>Kaç kez, ne kadar sürede, ne kadar ceza?</p><p class="mono" style="font-size:24px;">jail.local</p></div>
+<div class="card red rise d4" style="flex:1;padding:22px 26px;"><p class="tag">action</p><p>Güvenlik duvarına kural ekle</p><p class="mono" style="font-size:24px;">nftables · ufw · firewalld</p></div>
+</div>
+<table class="tight rise d5" style="margin-top:32px;">
+<tr><th style="width:340px;">Ayar</th><th style="width:260px;">Örnek</th><th>Anlamı</th></tr>
+<tr><td class="m">maxretry</td><td class="m">5</td><td>Bu kadar hatalı denemede engelle</td></tr>
+<tr><td class="m">findtime</td><td class="m">10m</td><td>…bu süre penceresi içinde</td></tr>
+<tr><td class="m">bantime</td><td class="m">1h</td><td>Engelin süresi (-1: kalıcı)</td></tr>
+<tr><td class="m">bantime.increment</td><td class="m">true</td><td>Tekrar edene her seferinde daha uzun ceza</td></tr>
+<tr><td class="m">ignoreip</td><td class="m">10.0.0.0/8</td><td>Asla engellenmeyecek adresler: yönetim ağı</td></tr>
+</table>
+<div class="foot"><p>Modül 10 · Güvenlik ve Sıkılaştırma</p><p>LPIC-2 · 212.4</p></div>
+<aside>fail2ban üç parçalı bir yapıdır. Filter, bir günlük satırını “başarısız giriş” olarak tanıyan düzenli ifadelerdir; dağıtımla sshd, nginx, postfix, dovecot gibi onlarca hazır filtre gelir. Jail, bir filtreyi bir kaynağa ve bir eyleme bağlar ve eşiği belirler: findtime penceresinde maxretry kadar eşleşme olursa adres bantime boyunca engellenir. Action, engelin nasıl uygulanacağıdır; modern sistemlerde nftables veya firewalld eylemi önerilir, ufw kullanan Ubuntu’da ufw eylemi de vardır. bantime.increment, tekrar eden saldırganların cezasını katlayarak uzatır. ignoreip çok önemlidir: kendi yönetim ağınızı eklemezseniz yanlış parolayı birkaç kez giren bir yönetici kendini dışarıda bırakabilir. Kaynak tarafında dikkat: Debian 12 ve sonrası varsayılan olarak rsyslog kurmaz ve /var/log/auth.log yoktur; fail2ban’in sshd jail’i bu dosyayı bulamazsa başlamaz. Çözüm backend = systemd ayarıyla günlüğü doğrudan journald’dan okumaktır. fail2ban parola tabanlı girişi açık tutmanın bahanesi değildir; anahtar kimlik doğrulamasının üstüne eklenen bir gürültü ve kaynak tüketimi azaltıcıdır.</aside>
+</section>

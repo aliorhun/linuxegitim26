@@ -1,0 +1,31 @@
+<section id="ssh-harden" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Modül 9’un devamı</p>
+<h2>SSH sıkılaştırma: bir adım öteye</h2>
+<div class="grid2" style="gap:24px;align-items:start;">
+<div class="term s rise d1">
+<p><span class="c"># /etc/ssh/sshd_config.d/10-sikilastirma.conf</span></p>
+<p>PermitRootLogin no</p>
+<p>PasswordAuthentication no</p>
+<p>KbdInteractiveAuthentication no</p>
+<p>AllowGroups sshkullanicilari</p>
+<p>MaxAuthTries 3</p>
+<p>LoginGraceTime 30</p>
+<p>MaxStartups 10:30:60</p>
+<p>ClientAliveInterval 300</p>
+<p>ClientAliveCountMax 2</p>
+<p>X11Forwarding no</p>
+<p>AllowAgentForwarding no</p>
+<p>AllowTcpForwarding no</p>
+<p>LogLevel VERBOSE  <span class="c"># anahtar parmak izi</span></p>
+</div>
+<div class="col" style="gap:16px;">
+<div class="card sm rise d2"><p class="tag">Doğrula</p><p><span class="mono">sshd -t</span> sözdizimi · <span class="mono">sshd -T | grep -i passw</span> geçerli değer</p></div>
+<div class="card sm rise d2"><p class="tag">Şifre takımları</p><p>RHEL: <span class="mono">update-crypto-policies --set FUTURE</span> · Denetim: <span class="mono">ssh-audit</span></p></div>
+<div class="card sm rise d3"><p class="tag">MFA</p><p>PAM + TOTP: <span class="mono">AuthenticationMethods publickey,keyboard-interactive</span></p></div>
+<div class="card sm red rise d4"><p class="tag">Kural</p><p>Yeni ayarı açık bir oturum dururken ikinci oturumla test et.</p></div>
+</div>
+</div>
+<div class="foot"><p>Modül 10 · Güvenlik ve Sıkılaştırma</p><p>LPIC-1 · 110.3 · LPIC-2 · 212.3</p></div>
+<aside>Modül 9’da root girişi ve anahtar kavramlarını gördük; burada üretim sunucusu için tam bir sıkılaştırma dosyası var. Ayarları ana dosyayı düzenlemek yerine sshd_config.d altına ayrı bir dosya olarak koymak paket güncellemelerinde çakışmayı önler; ancak dikkat: sshd ilk bulduğu değeri kullanır, bu yüzden 10- gibi küçük numaralı bir dosya önce okunur ve geçerli olur. sshd -T, tüm dosyalar birleştikten sonra geçerli olan değerleri gösterir; doğrulamanın en güvenilir yolu budur. MaxStartups, kimlik doğrulaması bitmemiş eşzamanlı bağlantıları sınırlar (10’dan sonra %30 olasılıkla düşür, 60’ta hepsini düşür) ve kaba kuvvet ile kaynak tüketme saldırılarını yavaşlatır. Yönlendirme seçeneklerinin kapatılması, ele geçirilen bir hesabın tünel açarak iç ağa sızmasını zorlaştırır; tünel gereken hesaplar için Match bloklarıyla istisna yapılabilir. LogLevel VERBOSE hangi anahtarla girildiğini kaydeder; denetimde değerlidir. RHEL’de şifre takımları sistem geneli crypto-policies ile yönetilir. OpenSSH 10.0 DSA desteğini tamamen kaldırdı ve varsayılan anahtar değişimini kuantum sonrası hibrit mlkem768x25519-sha256 yaptı. MFA için PAM’e google-authenticator gibi bir TOTP modülü eklenir (Modül 4’te PAM yapısını görmüştük). Altın kural: sshd’yi yeniden yüklerken mevcut oturumu kapatmayın; ikinci bir terminalden bağlanabildiğinizi doğrulayın.</aside>
+</section>

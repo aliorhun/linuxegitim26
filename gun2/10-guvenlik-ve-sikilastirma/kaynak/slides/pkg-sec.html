@@ -1,0 +1,31 @@
+<section id="pkg-sec">
+<div class="mark"></div>
+<p class="eyebrow">Paket güvenliği · Modül 7’nin güvenlik yüzü</p>
+<h2>Yazılım zinciri de saldırı yüzeyi</h2>
+<div class="grid2" style="gap:24px;align-items:start;">
+<div class="col" style="gap:14px;">
+<div class="card sm rise d1"><p class="tag">İmza</p><p>Depo anahtarı <span class="mono">signed-by</span> ile depoya bağlı; <span class="mono">gpgcheck=1</span> kapatılmaz</p></div>
+<div class="card sm rise d1"><p class="tag">Kaynak</p><p>Yalnızca bilinen depolar; <span class="mono">curl | bash</span> kurulumu yok</p></div>
+<div class="card sm rise d2"><p class="tag">Doğrulama</p><p>Dosyalar paketle aynı mı? <span class="mono">rpm -Va</span> · <span class="mono">debsums -c</span></p></div>
+<div class="card sm red rise d3"><p class="tag">Sabitleme</p><p>Sabitlenen sürüm güvenlik yamasını da durdurur: süre ve sahip belirle</p></div>
+</div>
+<div class="term s rise d2">
+<p><span class="c"># bekleyen güvenlik güncellemeleri</span></p>
+<p><span class="pr">#</span> dnf updateinfo list --security</p>
+<p><span class="pr">#</span> dnf upgrade --security</p>
+<p><span class="pr">#</span> apt list --upgradable</p>
+<p><span class="pr">#</span> pro security-status</p>
+<p> </p>
+<p><span class="c"># otomatik güvenlik yaması</span></p>
+<p><span class="pr">#</span> dpkg-reconfigure unattended-upgrades</p>
+<p><span class="pr">#</span> systemctl enable --now \</p>
+<p>    dnf-automatic.timer</p>
+<p> </p>
+<p><span class="c"># yamadan sonra kim yeniden başlamalı?</span></p>
+<p><span class="pr">#</span> needrestart -r l</p>
+<p><span class="pr">#</span> dnf needs-restarting -r</p>
+</div>
+</div>
+<div class="foot"><p>Modül 10 · Güvenlik ve Sıkılaştırma</p><p>LPIC-1 · 110.1 · 102.4 · 102.5</p></div>
+<aside>Kullanıcının istediği paket güvenliği boyutu; Modül 7’deki depo ve sürüm sabitleme konularının güvenlik yüzüdür. İmza: her depo kendi anahtarıyla imzalanır; Debian ailesinde deb822 kaynak dosyasında Signed-By ile anahtar yalnızca o depoya bağlanır, RHEL’de gpgcheck=1 her zaman açık kalmalıdır. Modül 7 laboratuvarında “Trusted: yes” ve “gpgcheck=0” içeren riskli depo dosyasını incelemiştik. Kaynak: internetten indirilen bir betiği doğrudan kabuğa vermek, o sunucuyu ele geçiren herkese sisteminizde root yetkisi verir. Az paket: minimal kurulum ve gereksiz paketlerin kaldırılması saldırı yüzeyini küçültür. Doğrulama: rpm -Va ve debsums, kurulu dosyaların paketteki özetlerle aynı olup olmadığını gösterir; değiştirilmiş bir ikili dosya şüphelidir (yapılandırma dosyalarının değişmesi normaldir). Sabitleme: Modül 7’de belirttiğimiz gibi sürüm sabitlemek güvenlik yamalarını da durdurur; her sabitlemenin bir gerekçesi, sahibi ve bitiş tarihi olmalıdır. Güncelleme komutları: RHEL’de güvenlik bildirimleri updateinfo ile listelenir ve yalnızca güvenlik güncellemeleri uygulanabilir; Ubuntu’da pro security-status hangi paketlerin hangi depodan güvenlik desteği aldığını gösterir. Otomatik güvenlik yaması için Ubuntu’da unattended-upgrades, RHEL’de dnf-automatic kullanılır. Kütüphane güncellemesinden sonra eski kütüphaneyi kullanan servisler yeniden başlatılmadıkça açık devam eder; needrestart ve needs-restarting bunu gösterir.</aside>
+</section>

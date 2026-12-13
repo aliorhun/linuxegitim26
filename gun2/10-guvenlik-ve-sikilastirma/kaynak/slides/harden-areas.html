@@ -1,0 +1,18 @@
+<section id="harden-areas">
+<div class="mark"></div>
+<p class="eyebrow">Sıkılaştırma · tam resim</p>
+<h2>Duvar ve SSH’tan fazlası</h2>
+<div class="grid3" style="gap:18px;">
+<div class="card sm rise d1"><p class="tag">Hesaplar</p><p>Kişisel hesap, kayıtlı <span class="mono">sudo</span>, <span class="mono">pwquality</span> ve <span class="mono">faillock</span></p></div>
+<div class="card sm rise d1"><p class="tag">Dosya sistemi</p><p><span class="mono">/tmp</span> için <span class="mono">nodev,nosuid,noexec</span> · SUID envanteri</p></div>
+<div class="card sm rise d2"><p class="tag">Çekirdek</p><p><span class="mono">sysctl</span> ayarları, modül kara listesi</p></div>
+<div class="card sm rise d2"><p class="tag">Açılış</p><p>GRUB parolası, Secure Boot</p></div>
+<div class="card sm rise d3"><p class="tag">Kayıt ve denetim</p><p>Merkezi log, <span class="mono">auditd</span>, <span class="mono">AIDE</span></p></div>
+<div class="card sm rise d3"><p class="tag">Zaman</p><p><span class="mono">chrony</span>: TLS, Kerberos ve loglar doğru saate muhtaç</p></div>
+<div class="card sm rise d4"><p class="tag">Güncelleme</p><p>Otomatik güvenlik yaması, yeniden başlatma takibi</p></div>
+<div class="card sm rise d4"><p class="tag">Yedek</p><p>Çevrimdışı, değiştirilemez kopya</p></div>
+<div class="card sm red rise d5"><p class="tag">Ölçüm</p><p>CIS, STIG, OpenSCAP, Lynis raporu</p></div>
+</div>
+<div class="foot"><p>Modül 10 · Güvenlik ve Sıkılaştırma</p><p>LPIC-1 · 110.1 · 110.2</p></div>
+<aside>Kullanıcının istediği “hardening alanında daha detaylı anlatım” bu bölümde. Sıkılaştırma tek bir ayar değil, dokuz alanda yapılan bir kontrol listesidir. Hesaplar: herkes kendi hesabıyla girer, yetki sudo ile alınır ve kaydedilir (Modül 4); pam_pwquality parola karmaşıklığını, pam_faillock hatalı denemeden sonra hesabı kilitlemeyi sağlar. Dosya sistemi: geçici dizinler Modül 8’de gördüğümüz bağlama seçenekleriyle bağlanır; noexec, saldırganın /tmp’ye indirdiği bir dosyayı doğrudan çalıştırmasını zorlaştırır (tam koruma değildir). SUID dosyalar düzenli olarak listelenir ve beklenmeyen bir SUID dosya alarm sebebidir. Çekirdek ve açılış sonraki slayttadır. Kayıt: journal kalıcı olmalı (Storage=persistent) ve günlükler merkezi bir sunucuya gönderilmeli, çünkü saldırganın ilk işi yerel günlükleri silmektir. Zaman: saat kayması TLS doğrulamasını, Kerberos’u ve olay incelemesini bozar. Güncelleme: Ubuntu’da unattended-upgrades, RHEL’de dnf-automatic güvenlik yamalarını otomatik uygular; needrestart veya needs-restarting, yamadan sonra hangi servislerin yeniden başlatılması gerektiğini söyler. Yedek, güvenliğin parçasıdır: ağdan erişilemeyen veya değiştirilemez bir kopya fidye yazılımına karşı son savunmadır. Son olarak ölçüm: sıkılaştırma bir rapora dayanmalıdır.</aside>
+</section>

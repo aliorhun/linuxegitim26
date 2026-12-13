@@ -1,0 +1,38 @@
+<section id="fw-behind" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Arka planda ne oldu?</p>
+<h2>ufw allow 443/tcp → nftables</h2>
+<div class="grid2" style="gap:24px;align-items:start;">
+<div class="term s rise d1">
+<p><span class="pr">#</span> nft list ruleset | grep -n 443</p>
+<p>chain ufw-user-input {</p>
+<p>  meta l4proto tcp tcp dport 443 counter accept</p>
+<p>}</p>
+<p> </p>
+<p><span class="pr">#</span> nft list chain ip filter INPUT</p>
+<p>  policy drop;</p>
+<p>  jump ufw-before-input</p>
+<p>  jump ufw-user-input  <span class="c"># sizin kurallar</span></p>
+<p>  jump ufw-after-input</p>
+<p> </p>
+<p><span class="c"># firewalld: table inet firewalld</span></p>
+<p><span class="pr">#</span> nft list table inet firewalld</p>
+</div>
+<div class="term s rise d2">
+<p><span class="c"># sayaç: kural gerçekten eşleşiyor mu?</span></p>
+<p><span class="pr">#</span> nft list ruleset -a | grep 'dport 443'</p>
+<p>  ... counter packets 42 bytes 2520 accept</p>
+<p> </p>
+<p><span class="c"># DIŞARIDAN test et (başka makine)</span></p>
+<p><span class="pr">$</span> nc -zv sunucu 443</p>
+<p><span class="pr">$</span> nmap -Pn -p 22,80,443,5432 sunucu</p>
+<p>443/tcp  open</p>
+<p>5432/tcp filtered  <span class="c"># düşürüldü</span></p>
+<p> </p>
+<p><span class="c"># engellenenler: journalctl -k</span></p>
+<p><span class="pr">#</span> journalctl -k -g 'UFW BLOCK'</p>
+</div>
+</div>
+<div class="foot"><p>Modül 10 · Güvenlik ve Sıkılaştırma</p><p>LPIC-2 · 212.1</p></div>
+<aside>Bu slayt araçların arkasında gerçekte ne olduğunu gösterir. ufw allow komutu ufw-user-input zincirine bir kural ekler; INPUT zinciri sırayla ufw-before-input (loopback, ICMP, conntrack), ufw-user-input (sizin kurallarınız) ve ufw-after-input zincirlerine atlar, hiçbiri kabul etmezse politika drop devreye girer. firewalld ise kendi inet firewalld tablosunu kullanır ve bölgeleri ayrı zincirlere çevirir. Kural sayaçları sorun gidermede çok değerlidir: counter packets değeri artmıyorsa trafik o kurala hiç ulaşmıyordur (yanlış arayüz, yanlış bölge, öncesinde başka bir kural). Kuralları her zaman dışarıdan test edin: sunucunun kendisinden yapılan test loopback’ten geçer ve güvenlik duvarını hiç görmez. nmap çıktısında open, portun açık ve dinlendiğini; closed, paketin ulaştığını ama dinleyen olmadığını; filtered, paketin yanıtsız düşürüldüğünü gösterir. nmap ile yalnızca kendi sistemlerinizi ve izinli ağları tarayın.</aside>
+</section>

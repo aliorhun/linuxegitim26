@@ -1,0 +1,23 @@
+<section id="lab" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Uygulama · 75 dakika · önce: sudo bash lab/hazirla.sh</p>
+<h2>Laboratuvar: bir siteyi sıkılaştırmak</h2>
+<div class="grid2" style="gap:24px;">
+<div class="card rise d1" style="padding:22px 32px;"><p class="tag">Görev 1 · Güvenlik duvarı</p><p>Önce SSH’a, sonra 8443’e izin ver ve etkinleştir. Kuralı nft list ruleset içinde bul; dışarıdan nmap ile dene.</p></div>
+<div class="card rise d1" style="padding:22px 32px;"><p class="tag">Görev 2 · SELinux / AppArmor</p><p>https://lab10.local:8443/ açılıyor mu? RHEL’de 403’ün nedenini bul, semanage + restorecon ile düzelt.</p></div>
+<div class="card rise d2" style="padding:22px 32px;"><p class="tag">Görev 3 · TLS ve HTTP</p><p>8008’i 301 ile HTTPS’e yönlendir; sürüm başlığını gizle, HSTS ekle, yalnız TLS 1.2–1.3. curl -I ve s_client ile kanıtla.</p></div>
+<div class="card rise d2" style="padding:22px 32px;"><p class="tag">Görev 4 · Basic auth</p><p>/yonetim/ neden hata veriyor? error.log’a bak; htpasswd -B ile kullanıcı oluştur, izinleri ayarla; 401 ve 200’ü gör.</p></div>
+<div class="card rise d3" style="padding:22px 32px;"><p class="tag">Görev 5 · mTLS</p><p>/mtls/ sertifikasız 403 verir. ~/lab10’daki istemci sertifikasını incele ve curl --cert ile gir.</p></div>
+<div class="card rise d3" style="padding:22px 32px;"><p class="tag">Görev 6 · Denetim</p><p>Dinleyen portlar, SUID envanteri, sshd -T değerleri, sertifika bitişi. Varsa lynis. Bitince: temizle.sh</p></div>
+</div>
+<div class="foot"><p>Modül 10 · Güvenlik ve Sıkılaştırma</p><p>LPIC-1 · 110.1–110.3 · LPIC-2 · 212 · 208</p></div>
+<aside>Laboratuvar betikleri depoda gun2/10-guvenlik-ve-sikilastirma/lab altındadır; YALNIZCA test sanal makinesinde çalıştırın. hazirla.sh eksik paketleri (nginx, openssl, curl, htpasswd aracı; RHEL’de semanage için policycoreutils-python-utils) kurar, bir laboratuvar CA’sı ile sunucu ve istemci sertifikası üretir, nginx’e 8008 ve 8443 portlarında bilerek eksik sıkılaştırılmış bir site ekler (/etc/nginx/conf.d/lab10.conf) ve /etc/hosts’a lab10.local girdisini yazar. İstemci dosyaları sudo’yu çalıştıran kullanıcının ~/lab10 dizinine konur; curl komutlarında --cacert ~/lab10/ca.crt kullanın.
+
+Görev 1: Ubuntu’da ufw allow OpenSSH, ufw allow 8443/tcp, ufw enable; RHEL’de firewall-cmd --add-port=8443/tcp, deneme sonrası --runtime-to-permanent. Kuralı nft çıktısında bulun; mümkünse ana makineden nmap -p 8008,8443 ile 8008’in filtered olduğunu görün.
+Görev 2: İçerik /srv altında olduğu için RHEL’de etiket var_t olur ve nginx 403 döner. ausearch -m AVC -ts recent ile reti görün; semanage fcontext -a -t httpd_sys_content_t '/srv/lab10(/.*)?' ve restorecon -Rv /srv/lab10 ile düzeltin. Ubuntu’da aa-status ile profilleri inceleyin; nginx için varsayılan profil olmadığını /proc/PID/attr/current ile görün.
+Görev 3: Birinci server bloğunu return 301 https://$host:8443$request_uri; yapın; server_tokens off, ssl_protocols TLSv1.2 TLSv1.3 ve Strict-Transport-Security (laboratuvarda max-age=300) ekleyin; nginx -t ve reload. s_client -tls1_1 -cipher 'DEFAULT@SECLEVEL=0' ile TLS 1.1’in sunucu tarafından reddedildiğini görün (istemci de kendi başına reddeder, bu yüzden seviye düşürülür).
+Görev 4: Parola dosyası yokken parolalı istek 403 döner ve error.log’da open() failed yazar. htpasswd -c -B /etc/nginx/lab10.htpasswd ayse; chown root:www-data (RHEL: nginx); chmod 640.
+Görev 5: openssl x509 -in ~/lab10/istemci.crt -noout -subject -ext extendedKeyUsage; curl --cacert ~/lab10/ca.crt --cert ~/lab10/istemci.crt --key ~/lab10/istemci.key https://lab10.local:8443/mtls/
+Görev 6: ss -tlnp, find / -xdev -perm /6000 -type f, sshd -T | grep -E 'permitrootlogin|passwordauthentication', openssl x509 -checkend.
+Örnek çözüm: lab/cozum/cozum.sh (güvenlik duvarı adımı yalnızca LAB10_FW=1 ile uygulanır) ve cozum/lab10-sikilastirilmis.conf. temizle.sh paketleri ve güvenlik duvarı kurallarını kaldırmaz, ne yapılacağını yazar.</aside>
+</section>

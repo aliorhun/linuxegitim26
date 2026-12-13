@@ -1,0 +1,43 @@
+<section id="sysctl" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Çekirdek ve dosya sistemi</p>
+<h2>sysctl, modüller ve SUID envanteri</h2>
+<div class="grid2" style="gap:24px;align-items:start;">
+<div class="term s rise d1">
+<p><span class="c"># /etc/sysctl.d/90-sikilastirma.conf</span></p>
+<p>net.ipv4.tcp_syncookies = 1</p>
+<p>net.ipv4.conf.all.rp_filter = 1</p>
+<p>net.ipv4.conf.all.accept_redirects = 0</p>
+<p>net.ipv4.conf.all.send_redirects = 0</p>
+<p>net.ipv4.conf.all.accept_source_route = 0</p>
+<p>net.ipv4.conf.all.log_martians = 1</p>
+<p>net.ipv4.ip_forward = 0  <span class="c"># router değilse</span></p>
+<p>kernel.kptr_restrict = 2</p>
+<p>kernel.dmesg_restrict = 1</p>
+<p>kernel.yama.ptrace_scope = 1</p>
+<p>fs.protected_symlinks = 1</p>
+<p>fs.suid_dumpable = 0</p>
+<p> </p>
+<p><span class="pr">#</span> sysctl --system</p>
+</div>
+<div class="term s rise d2">
+<p><span class="c"># kullanılmayan modülleri yükletme</span></p>
+<p><span class="c"># /etc/modprobe.d/kapali.conf</span></p>
+<p>install usb-storage /bin/false</p>
+<p>install cramfs /bin/false</p>
+<p>blacklist firewire-core</p>
+<p> </p>
+<p><span class="c"># SUID / SGID envanteri</span></p>
+<p><span class="pr">#</span> find / -xdev -perm /6000 -type f \</p>
+<p>    2&gt;/dev/null | sort &gt; suid.txt</p>
+<p><span class="pr">#</span> diff suid-dun.txt suid.txt</p>
+<p> </p>
+<p><span class="c"># herkesin yazabildiği dosyalar</span></p>
+<p><span class="pr">#</span> find / -xdev -perm -0002 -type f \</p>
+<p>    2&gt;/dev/null</p>
+<p><span class="pr">#</span> findmnt -o TARGET,OPTIONS /tmp</p>
+</div>
+</div>
+<div class="foot"><p>Modül 10 · Güvenlik ve Sıkılaştırma</p><p>LPIC-1 · 110.1 · 110.2</p></div>
+<aside>Çekirdek parametreleri sysctl ile ayarlanır ve /etc/sysctl.d altına dosya olarak yazılarak kalıcı yapılır. Ağ tarafında: SYN cookie’ler SYN seli saldırısında bağlantı tablosunun dolmasını engeller; rp_filter, gelen arayüzle uyuşmayan sahte kaynak adresli paketleri düşürür; ICMP yönlendirmelerini ve kaynak yönlendirmeyi kabul etmemek trafiğin saldırgan üzerinden geçirilmesini önler; log_martians imkânsız adresli paketleri günlüğe yazar; ip_forward yalnızca yönlendirici, VPN sunucusu veya container ana makinesinde açık olmalıdır (Docker bunu kendisi açar). Çekirdek tarafında: kptr_restrict ve dmesg_restrict çekirdek adreslerinin ve iletilerinin sıradan kullanıcılara gösterilmesini engeller; ptrace_scope bir sürecin başka bir sürecin belleğini okumasını yalnızca ebeveynine izin verecek şekilde sınırlar; protected_symlinks /tmp’deki sembolik bağlantı saldırılarını engeller; suid_dumpable 0, SUID programların çekirdek dökümüne gizli veri yazmasını önler. Bu değerlerin bir kısmı modern dağıtımlarda zaten varsayılandır; amaç bilmek ve doğrulamaktır. Modül kara listesi: install satırı modülün yüklenmesini tamamen engeller, blacklist yalnızca otomatik yüklemeyi engeller. USB depolamayı kapatmak veri sızıntısını önleyen yaygın bir kurumsal kuraldır. SUID envanteri bir temel çizgi olarak saklanır ve düzenli karşılaştırılır; yeni bir SUID dosya ciddi bir alarmdır.</aside>
+</section>

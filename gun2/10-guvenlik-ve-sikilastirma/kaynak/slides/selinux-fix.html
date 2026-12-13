@@ -1,0 +1,24 @@
+<section id="selinux-fix">
+<div class="mark"></div>
+<p class="eyebrow">SELinux · sorun giderme</p>
+<h2>403 Forbidden ama izinler doğru</h2>
+<div class="term s rise d1">
+<p><span class="c"># web içeriği /srv/site altına taşındı → nginx 403 veriyor</span></p>
+<p><span class="pr">#</span> ausearch -m AVC -ts recent</p>
+<p>avc: denied { read } comm="nginx" scontext=...httpd_t tcontext=...<span class="k">var_t</span></p>
+<p><span class="pr">#</span> sealert -a /var/log/audit/audit.log         <span class="c"># setroubleshoot: önerili açıklama</span></p>
+<p> </p>
+<p><span class="c"># 1) dosya etiketi yanlış → kalıcı kural yaz, sonra uygula</span></p>
+<p><span class="pr">#</span> semanage fcontext -a -t httpd_sys_content_t '/srv/site(/.*)?'</p>
+<p><span class="pr">#</span> restorecon -Rv /srv/site</p>
+<p><span class="c"># 2) standart dışı port → port etiketi</span></p>
+<p><span class="pr">#</span> semanage port -a -t http_port_t -p tcp 8090</p>
+<p><span class="c"># 3) davranış kapalı → boolean</span></p>
+<p><span class="pr">#</span> getsebool -a | grep httpd_can_network ; setsebool -P httpd_can_network_connect on</p>
+<p><span class="c"># 4) hiçbiri değilse: yerel modül (son çare, çıktısını oku!)</span></p>
+<p><span class="pr">#</span> ausearch -m AVC -c nginx | audit2allow -M nginx_yerel ; semodule -i nginx_yerel.pp</p>
+</div>
+<p class="lead rise d2" style="margin-top:24px;font-weight:600;">chcon geçicidir: bir sonraki restorecon onu geri alır. Kalıcı çözüm semanage fcontext.</p>
+<div class="foot"><p>Modül 10 · Güvenlik ve Sıkılaştırma</p><p>LPIC-3 · 303</p></div>
+<aside>Sahadaki en tipik SELinux sorunu budur: dosya izinleri doğru, servis çalışıyor ama 403 veya “Permission denied” alınıyor. İlk adım ret kaydını bulmaktır: ausearch -m AVC son AVC retlerini gösterir; scontext süreç bağlamı, tcontext hedef dosyanın bağlamıdır. Burada nginx (httpd_t) var_t etiketli bir dosyayı okumaya çalışmış; /srv altında oluşturulan dosyalar varsayılan olarak var_t alır. setroubleshoot-server paketi kuruluysa sealert her ret için insanca bir açıklama ve önerilen komutu verir. Çözümler sırayla denenir. Birincisi doğru etiket: semanage fcontext politikaya kalıcı bir yol kuralı ekler, restorecon bu kurala göre etiketleri uygular. chcon de etiketi değiştirir ama kalıcı değildir, bir sonraki yeniden etiketlemede kaybolur. mv ile taşınan dosyalar eski etiketini korur, cp ile kopyalananlar hedefin etiketini alır; bu fark da sık hata kaynağıdır. İkincisi port: nginx’i 8090’da dinletmek için portun http_port_t olarak tanımlanması gerekir. Üçüncüsü boolean: politikadaki isteğe bağlı davranışlar açılır kapanır; örneğin nginx’in arka uca proxy yapabilmesi için httpd_can_network_connect gerekir, -P kalıcı yapar. Dördüncüsü audit2allow ile yerel modül üretmektir; bu son çaredir, çünkü ne izin verdiğini okumadan uygulanırsa politikada gereğinden geniş delik açabilir.</aside>
+</section>

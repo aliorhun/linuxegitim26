@@ -1,0 +1,19 @@
+<section id="certs" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Sertifika nereden gelir?</p>
+<h2>Üç kaynak, üç kullanım</h2>
+<div class="grid3" style="gap:20px;">
+<div class="card rise d1" style="padding:24px 30px;"><p class="tag">Genel CA · ACME</p><p>Let’s Encrypt ve benzerleri. İnternete açık alan adları için. <span class="mono">certbot</span> ile otomatik yenileme.</p></div>
+<div class="card rise d2" style="padding:24px 30px;"><p class="tag">Kurum içi CA</p><p>İç servisler, kapalı ağlar. Kök sertifika tüm istemcilere dağıtılır. AD CS, FreeIPA, step-ca.</p></div>
+<div class="card red rise d3" style="padding:24px 30px;"><p class="tag">Self-signed</p><p>Yalnızca test ve laboratuvar. Kullanıcıyı uyarıyı geçmeye alıştırır.</p></div>
+</div>
+<table class="tight rise d4" style="margin-top:28px;">
+<tr><th style="width:420px;">Tarih</th><th>Let’s Encrypt sertifika ömrü</th></tr>
+<tr><td class="k">Bugün</td><td>90 gün · isteğe bağlı 6 günlük profil</td></tr>
+<tr><td class="k">10 Şubat 2027</td><td>64 gün</td></tr>
+<tr><td class="k">16 Şubat 2028</td><td>45 gün (CA/B Forum: 15 Mart 2029’dan itibaren üst sınır 47 gün)</td></tr>
+</table>
+<p class="lead rise d5" style="margin-top:28px;font-weight:600;">Sonuç: elle yenileme artık seçenek değil. Otomasyon ve süre izleme şart.</p>
+<div class="foot"><p>Modül 10 · Güvenlik ve Sıkılaştırma</p><p>LPIC-2 · 208.2</p></div>
+<aside>Sertifikanın kaynağı kullanım yerine göre seçilir. İnternete açık servislerde genel bir CA kullanılır; Let’s Encrypt ACME protokolüyle ücretsiz ve otomatik sertifika verir, certbot veya acme.sh gibi istemciler doğrulamayı ve yenilemeyi yapar (certbot bir systemd timer kurar). İç ağdaki servisler için kurum içi CA en doğrusudur: Active Directory Certificate Services, FreeIPA veya step-ca gibi bir CA kurulur, kök sertifikası tüm sunucu ve istemcilerin güven deposuna eklenir (Debian’da /usr/local/share/ca-certificates + update-ca-certificates, RHEL’de /etc/pki/ca-trust/source/anchors + update-ca-trust). Self-signed sertifika yalnızca test içindir; kullanıcıları tarayıcı uyarısını geçmeye alıştırmak, gerçek bir saldırıda da uyarıyı geçmelerine yol açar. Sertifika ömürleri kısalıyor: Let’s Encrypt bugün 90 gün veriyor, 10 Şubat 2027’de 64 güne, 16 Şubat 2028’de 45 güne inecek; CA/Browser Forum kararıyla 15 Mart 2029’dan itibaren tüm genel sertifikalar için üst sınır 47 gün. Ayrıca Let’s Encrypt OCSP adreslerini 2025’te kaldırdı ve istemci kimlik doğrulama (client auth) kullanımını genel sertifikalarından çıkardı; bu yüzden mTLS için kurum içi CA kullanılmalı. Pratik sonuç: yenileme tamamen otomatik olmalı ve sertifika bitiş tarihleri izlenmeli (sonraki slayttaki checkend).</aside>
+</section>

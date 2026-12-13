@@ -1,0 +1,15 @@
+<section id="svc-harden">
+<div class="mark"></div>
+<p class="eyebrow">Servis sıkılaştırma</p>
+<h2>Her servis için beş soru</h2>
+<div class="grid2" style="gap:20px;">
+<div class="card rise d1" style="padding:24px 30px;"><p class="tag">1 · Gerekli mi?</p><p><span class="mono">systemctl list-unit-files --state=enabled</span> → gerekmeyeni <span class="mono">disable --now</span>, kaldır ya da <span class="mono">mask</span></p></div>
+<div class="card rise d1" style="padding:24px 30px;"><p class="tag">2 · Nerede dinliyor?</p><p><span class="mono">ss -tulpn</span>: <span class="mono">0.0.0.0</span> yerine <span class="mono">127.0.0.1</span> ya da iç ağ adresi</p></div>
+<div class="card rise d2" style="padding:24px 30px;"><p class="tag">3 · Kim olarak çalışıyor?</p><p>root değil: <span class="mono">User=</span>, <span class="mono">DynamicUser=yes</span></p></div>
+<div class="card rise d2" style="padding:24px 30px;"><p class="tag">4 · Neye dokunabiliyor?</p><p><span class="mono">ProtectSystem=strict</span>, <span class="mono">PrivateTmp</span>, <span class="mono">NoNewPrivileges</span>, <span class="mono">CapabilityBoundingSet=</span></p></div>
+<div class="card rise d3" style="padding:24px 30px;"><p class="tag">5 · Ne söylüyor?</p><p>Sürüm başlığı kapalı: <span class="mono">server_tokens off</span>, <span class="mono">ServerTokens Prod</span></p></div>
+<div class="card blue rise d3" style="padding:24px 30px;"><p class="tag">Puanla</p><p><span class="mono">systemd-analyze security nginx</span> → 0 (iyi) ile 10 (açık) arası</p></div>
+</div>
+<div class="foot"><p>Modül 10 · Güvenlik ve Sıkılaştırma</p><p>LPIC-1 · 110.2</p></div>
+<aside>Servis sıkılaştırmanın özü bu beş sorudur. Birincisi saldırı yüzeyini küçültür: kurulumla gelen ama kullanılmayan servisler (cups, avahi, rpcbind, bluetooth gibi) kapatılır; mask, servisin başka bir servis tarafından bile başlatılmasını engeller. İkincisi ağ yüzeyini küçültür: veritabanı, önbellek, yönetim paneli gibi servisler yalnızca loopback’te ya da iç ağda dinlemeli; güvenlik duvarı ikinci savunma hattıdır, birinci değil. Üçüncüsü ve dördüncüsü Modül 6’da gördüğümüz systemd yalıtım seçenekleridir: servis ele geçirilse bile ne kadar ileri gidebileceğini sınırlar. ProtectSystem=strict tüm dosya sistemini salt okunur yapar, ReadWritePaths ile yalnızca gereken dizinler açılır; NoNewPrivileges SUID ile yetki yükseltmeyi engeller; CapabilityBoundingSet servise yalnızca gereken yetenekleri (ör. 1024 altı port için CAP_NET_BIND_SERVICE) bırakır. Beşincisi bilgi sızıntısıdır: sürüm başlığı saldırgana hangi açıkları deneyeceğini söyler. systemd-analyze security her servisi bu seçeneklere göre puanlar; mevcut servislere drop-in ile (systemctl edit) seçenek eklenerek puan iyileştirilebilir.</aside>
+</section>

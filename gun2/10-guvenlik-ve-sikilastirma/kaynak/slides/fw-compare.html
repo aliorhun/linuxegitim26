@@ -1,0 +1,18 @@
+<section id="fw-compare">
+<div class="mark"></div>
+<p class="eyebrow">Güvenlik duvarı</p>
+<h2>ufw ile firewalld karşılaştırması</h2>
+<table class="tight">
+<tr><th style="width:400px;">Konu</th><th style="width:600px;">ufw</th><th>firewalld</th></tr>
+<tr><td class="k">Nerede?</td><td>Ubuntu, Debian</td><td>RHEL ailesi, Fedora, SUSE</td></tr>
+<tr><td class="k">Model</td><td>Sıralı kural listesi</td><td>Bölge: arayüz veya kaynak → izinler</td></tr>
+<tr><td class="k">Kalıcılık</td><td>Komut anında kalıcı</td><td>runtime ve --permanent ayrı</td></tr>
+<tr><td class="k">Hazır tanımlar</td><td>Uygulama profilleri</td><td>Servisler (XML)</td></tr>
+<tr><td class="k">Arka uç</td><td class="m">iptables-nft → nftables</td><td class="m">nftables (table inet firewalld)</td></tr>
+<tr><td class="k">Kilitlenme önlemi</td><td>enable’dan önce SSH izni</td><td>Önce runtime’da dene, --timeout</td></tr>
+<tr><td class="k">Docker’ın yayınladığı portlar</td><td colspan="2">İkisinde de çoğunlukla bu kuralları atlar: süzme DOCKER-USER zincirinde yapılır</td></tr>
+</table>
+<p class="lead rise d2" style="margin-top:32px;font-weight:600;">Bir makinede tek bir güvenlik duvarı yöneticisi olsun; ufw ile firewalld birlikte çalıştırılmaz.</p>
+<div class="foot"><p>Modül 10 · Güvenlik ve Sıkılaştırma</p><p>LPIC-2 · 212.1</p></div>
+<aside>İki araç aynı işi farklı modellerle yapar: ufw basit sunucular için hızlı ve okunaklıdır; firewalld çok arayüzlü ve dinamik ortamlarda (sanallaştırma, container, VPN) daha esnektir. Dağıtımın varsayılanıyla gitmek en doğrusudur; Ubuntu’ya firewalld kurmak mümkündür ama iki aracı birlikte çalıştırmak kural karmaşasına yol açar. Docker notu sahada çok önemlidir: docker run -p 8080:80 ile yayınlanan bir port, Docker kendi NAT ve forward kurallarını eklediği için ufw “deny” dese bile dışarıya açık olabilir. Bu, “güvenlik duvarı açık ama port dışarıdan erişilebilir” şaşkınlığının klasik nedenidir. Çözümler: portu yalnızca 127.0.0.1’e yayınlamak (-p 127.0.0.1:8080:80) ve önüne nginx koymak, Docker’ın bu iş için ayırdığı DOCKER-USER zincirine kural yazmak ya da Docker’ın güvenlik duvarı entegrasyonunu kullanmak. Kural ekledikten sonra her zaman dışarıdan bir makineden test edin (sonraki slayt).</aside>
+</section>

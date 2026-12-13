@@ -1,0 +1,22 @@
+<section id="ufw">
+<div class="mark"></div>
+<p class="eyebrow">Ubuntu · Debian</p>
+<h2>ufw: Uncomplicated Firewall</h2>
+<div class="term s rise d1">
+<p><span class="pr">#</span> ufw status verbose                          <span class="c"># Ubuntu’da kurulu ama kapalı gelir</span></p>
+<p><span class="pr">#</span> ufw default deny incoming &amp;&amp; ufw default allow outgoing</p>
+<p><span class="pr">#</span> ufw allow OpenSSH                           <span class="c"># ÖNCE SSH: yoksa enable sizi dışarıda bırakır</span></p>
+<p><span class="pr">#</span> ufw allow 443/tcp</p>
+<p><span class="pr">#</span> ufw allow from 10.0.0.0/24 to any port 5432 proto tcp</p>
+<p><span class="pr">#</span> ufw limit ssh                               <span class="c"># 30 sn’de 6 deneme: sonrakini reddet</span></p>
+<p><span class="pr">#</span> ufw enable</p>
+<p><span class="pr">#</span> ufw status numbered &amp;&amp; ufw delete 4</p>
+<p><span class="pr">#</span> ufw app list ; ufw app info "Nginx Full"</p>
+<p><span class="pr">#</span> ufw logging on                              <span class="c"># journalctl -k | grep 'UFW BLOCK'</span></p>
+<p> </p>
+<p><span class="c"># kalıcı kurallar: /etc/ufw/user.rules · ICMP ve conntrack: /etc/ufw/before.rules</span></p>
+</div>
+<p class="lead rise d2" style="margin-top:28px;font-weight:600;">Sıra önemli: önce varsayılanlar, sonra SSH izni, en son enable.</p>
+<div class="foot"><p>Modül 10 · Güvenlik ve Sıkılaştırma</p><p>LPIC-1 · 110.2 · LPIC-2 · 212.1</p></div>
+<aside>ufw kural yazmayı tek satıra indirger. Varsayılan politika “içeri gelen her şeyi reddet, dışarı çıkana izin ver” olmalıdır; sonra yalnızca gereken servisler açılır. En sık hata, uzak sunucuda SSH’a izin vermeden ufw enable çalıştırmaktır: açık SSH oturumu conntrack sayesinde bir süre yaşar ama yeni bağlantı kurulamaz. Kurallar ilk eşleşen kazanır mantığıyla sıralıdır; status numbered sırayı gösterir, insert ile belirli bir sıraya kural eklenir. Kaynağa göre izin (from 10.0.0.0/24) veritabanı gibi yalnızca iç ağdan erişilmesi gereken servisler içindir. limit, kısa sürede çok bağlantı açan adresleri reddeder; fail2ban’in basit bir karşılığıdır. Uygulama profilleri paketlerle gelir (/etc/ufw/applications.d) ve “Nginx Full” gibi adlarla birden çok portu birlikte açar. ufw logging on, engellenen paketleri çekirdek günlüğüne “UFW BLOCK” önekiyle yazar. Kalıcı kurallar /etc/ufw altındadır; ICMP ve bağlantı izleme gibi temel kurallar before.rules dosyasındadır.</aside>
+</section>

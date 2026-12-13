@@ -1,0 +1,18 @@
+<section id="auth-types">
+<div class="mark"></div>
+<p class="eyebrow">Kimlik doğrulama yapıları</p>
+<h2>Kim olduğunu nasıl kanıtlıyor?</h2>
+<table class="tight">
+<tr><th style="width:380px;">Yöntem</th><th style="width:640px;">Nasıl çalışır?</th><th>Nerede uygun?</th></tr>
+<tr><td class="k">Basic auth</td><td>Her istekte kullanıcı:parola (Base64, şifresiz)</td><td>Yalnızca TLS ile; küçük iç araçlar</td></tr>
+<tr><td class="k">Digest auth</td><td>Parola özeti; eski ve zayıf algoritma</td><td>Yeni kurulumda kullanmayın</td></tr>
+<tr><td class="k">mTLS</td><td>İstemci de sertifika sunar</td><td>Servisten servise, yönetim panelleri</td></tr>
+<tr><td class="k">LDAP / AD</td><td>Parola dizin sunucusunda doğrulanır</td><td>Kurumsal kullanıcılar (Modül 4)</td></tr>
+<tr><td class="k">Kerberos · SPNEGO</td><td>Bilet ile tek oturum açma (SSO)</td><td>AD ortamında iç web uygulamaları</td></tr>
+<tr><td class="k">OAuth2 · OIDC</td><td>Kimlik sağlayıcı token verir: Keycloak, Entra ID</td><td>Modern web SSO, <span class="mono">oauth2-proxy</span></td></tr>
+<tr><td class="k">API anahtarı · JWT</td><td>İstek başlığında taşınan imzalı jeton</td><td>Makineden makineye API</td></tr>
+<tr><td class="k">MFA</td><td>İkinci etken: TOTP, FIDO2, push</td><td>Her yönetici erişimine eklenmeli</td></tr>
+</table>
+<div class="foot"><p>Modül 10 · Güvenlik ve Sıkılaştırma</p><p>LPIC-2 · 208.2 · 210.4</p></div>
+<aside>Kullanıcının istediği farklı kimlik doğrulama yapılarının özeti. Basic auth en basitidir: tarayıcı her istekte Authorization başlığında kullanıcı adı ve parolayı Base64 ile kodlanmış olarak gönderir. Base64 şifreleme değildir, bu yüzden basic auth yalnızca TLS üzerinde kullanılmalıdır; küçük iç araçlar, test ortamları ve geçici koruma için uygundur. Digest auth parolayı özetle gönderir ama MD5’e dayanır ve modern kullanımda önerilmez. mTLS (karşılıklı TLS) istemcinin de bir sertifika sunmasını ister; parolasızdır, sertifika ele geçirilmedikçe çok güçlüdür ve servisler arası iletişimde, yönetim panellerinde kullanılır. LDAP ve AD ile doğrulama Modül 4’te gördüğümüz merkezi kullanıcı yönetimidir; nginx için auth_request ile harici bir doğrulama servisine, Apache için mod_authnz_ldap ile yapılır. Kerberos ve SPNEGO, AD’ye girmiş Windows istemcilerin iç web uygulamalarına parola sormadan girmesini sağlar. OAuth2 ve OpenID Connect modern web SSO standardıdır: kimlik doğrulamayı Keycloak, Entra ID gibi bir kimlik sağlayıcı yapar; kendi kimlik doğrulaması olmayan bir uygulamanın önüne oauth2-proxy koyarak SSO eklenebilir. API anahtarları ve JWT makineler arası erişim içindir; anahtarların sızmaması ve döndürülmesi ayrı bir konudur. Hangisi seçilirse seçilsin yönetici erişimlerine MFA eklenmelidir.</aside>
+</section>

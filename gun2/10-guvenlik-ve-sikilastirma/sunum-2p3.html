@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Linux Eğitimi 2.3 - Güvenlik ve Sıkılaştırma</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{
+  --navy:#0B1F3A;
+  --navy2:#15305A;
+  --ink:#0B1F3A;
+  --light:#F5F6F8;
+  --light2:#E8EDF4;
+  --card:#FCFCFD;
+  --red:#C8102E;
+  --red-l:#FF5C6A;
+  --blue:#1F5FAD;
+  --body:#3E4C5F;
+  --body-d:#B8C5D6;
+  --muted:#5D6B80;
+  --line:#D5DCE6;
+  --term:#0A1628;
+  --code:#E6EDF5;
+  --cmt:#8FA3BC;
+}
+
+section{padding:128px 128px 160px;background:var(--light);color:var(--ink);font-family:'Inter',Arial,sans-serif;display:flex;flex-direction:column;}
+section.dark{background:var(--navy);color:var(--light);}
+section.accent{background:var(--red);color:var(--light);}
+
+h1{font-family:'Space Grotesk',Arial,sans-serif;font-weight:700;font-size:96px;line-height:1.05;margin:0;color:var(--light);}
+h2{font-family:'Space Grotesk',Arial,sans-serif;font-weight:700;font-size:64px;line-height:1.1;margin:0 0 40px;color:var(--navy);}
+section.dark h2,section.accent h2{color:var(--light);}
+h3{font-family:'Space Grotesk',Arial,sans-serif;font-weight:700;font-size:30px;line-height:1.25;margin:0 0 12px;color:var(--navy);}
+section.dark h3,section.accent h3{color:var(--light);}
+p{margin:0;font-size:24px;line-height:1.45;color:var(--body);}
+section.dark p{color:var(--body-d);}
+section.accent p{color:var(--light);}
+
+.eyebrow{font-size:24px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--red);margin:0 0 16px;}
+section.dark .eyebrow{color:var(--red-l);}
+section.accent .eyebrow{color:var(--light);}
+.lead{font-size:30px;line-height:1.45;color:var(--body);}
+section.dark .lead{color:var(--body-d);}
+section.accent .lead{color:var(--light);}
+
+.mark{position:absolute;left:0;top:128px;width:16px;height:104px;background:var(--red);}
+section.dark .mark{background:var(--red-l);}
+
+.foot{position:absolute;left:128px;bottom:64px;width:1664px;display:flex;justify-content:space-between;align-items:center;}
+.foot p{font-size:24px;color:var(--muted);}
+section.dark .foot p{color:var(--cmt);}
+section.accent .foot p{color:var(--light);}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:32px;}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:32px;}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;}
+.row{display:flex;gap:32px;}
+.col{display:flex;flex-direction:column;gap:20px;}
+.card{background:var(--card);border-top:6px solid var(--navy);padding:32px;}
+.card.red{border-top-color:var(--red);}
+.card.blue{border-top-color:var(--blue);}
+section.dark .card{background:var(--navy2);border-top-color:var(--red-l);}
+.tag{font-family:'JetBrains Mono',monospace;font-size:24px;font-weight:600;color:var(--blue);margin:0 0 8px;}
+section.dark .tag{color:var(--red-l);}
+.chip{display:inline-block;border:2px solid var(--cmt);padding:8px 20px;border-radius:40px;}
+.chip p{font-size:24px;color:var(--code);}
+
+table{border-collapse:collapse;width:100%;}
+th{background:var(--navy);color:var(--light);font-family:'Inter',Arial,sans-serif;font-weight:600;font-size:24px;text-align:left;padding:14px 20px;}
+td{font-size:24px;line-height:1.35;color:var(--body);padding:12px 20px;border-bottom:2px solid var(--line);vertical-align:top;}
+td.m{font-family:'JetBrains Mono',monospace;color:var(--navy);font-weight:600;}
+td.k{font-weight:700;color:var(--navy);}
+
+.term{background:var(--term);padding:28px 36px;border-radius:12px;border-left:6px solid var(--red);}
+.term p{font-family:'JetBrains Mono',monospace;font-size:24px;line-height:1.55;color:var(--code);}
+section.dark .term p,section.accent .term p{color:var(--code);}
+.term .c{color:var(--cmt);}
+.term .pr{color:var(--red-l);}
+.mono{font-family:'JetBrains Mono',monospace;}
+
+.big{font-family:'Space Grotesk',Arial,sans-serif;font-weight:700;font-size:96px;line-height:1;margin:0 0 12px;color:var(--light);}
+.bigd{font-family:'Space Grotesk',Arial,sans-serif;font-weight:700;font-size:96px;line-height:1;margin:0 0 12px;color:var(--red);}
+
+.lay{display:flex;align-items:center;gap:40px;padding:18px 32px;}
+.lay h3{width:400px;margin:0;}
+.lay.u{background:var(--light2);}
+.lay.sc{background:var(--red);padding:12px 32px;}
+.lay.sc h3,.lay.sc p{color:var(--light);}
+.lay.k{background:var(--navy);}
+.lay.k h3{color:var(--light);}
+.lay.k p{color:var(--body-d);}
+.lay.hw{background:var(--term);}
+.lay.hw h3{color:var(--light);}
+.lay.hw p{color:var(--body-d);}
+
+.q{display:flex;gap:24px;align-items:flex-start;padding:16px 0;border-bottom:2px solid var(--line);}
+.qn{font-family:'Space Grotesk',Arial,sans-serif;font-weight:700;font-size:40px;line-height:1;color:var(--red);width:64px;}
+
+@keyframes rise{from{opacity:0;transform:translateY(24px);}to{opacity:1;transform:none;}}
+.rise{animation:rise 0.5s ease-out both;}
+.d1{animation-delay:0.1s;}
+.d2{animation-delay:0.2s;}
+.d3{animation-delay:0.3s;}
+.d4{animation-delay:0.4s;}
+.d5{animation-delay:0.5s;}
+.d6{animation-delay:0.6s;}
+
+table.tight td{padding:9px 20px;}
+table.tight th{padding:12px 20px;}
+
+.term.s p{font-size:22px;line-height:1.5;}
+.card.sm{padding:20px 24px;}
+.card.sm p{font-size:24px;}
+.term .k{color:#7FB3F0;}
+.term p{white-space:pre-wrap;}
+section.dark table.tight td{color:var(--body-d);border-color:#2A4470;}
+section.dark table.tight td.k{color:var(--light);}
+section.dark table.tight td.m{color:var(--code);}
+
+
+html,body{margin:0;height:100%;background:#05101F;overflow:hidden;}
+.stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center center;}
+.stage section{position:absolute;inset:0;width:1920px;height:1080px;box-sizing:border-box;overflow:hidden;display:none !important;}
+.stage section.active{display:flex !important;}
+.stage section aside{display:none;}
+x-shape{display:block;flex:none;}
+x-shape[kind="arrow-right"]{clip-path:polygon(0 30%,62% 30%,62% 0,100% 50%,62% 100%,62% 70%,0 70%);}
+.ui{position:fixed;right:16px;bottom:12px;font:14px Inter,Arial,sans-serif;color:#8FA3BC;z-index:10;user-select:none;}
+.notes{position:fixed;left:0;right:0;bottom:0;max-height:38%;overflow:auto;background:rgba(10,22,40,.96);color:#E6EDF5;
+  font:18px/1.5 Inter,Arial,sans-serif;padding:20px 28px;white-space:pre-line;display:none;z-index:9;border-top:3px solid #C8102E;}
+.notes.on{display:block;}
+@page{size:1920px 1080px;margin:0;}
+@media print{
+  html,body{overflow:visible;height:auto;background:none;}
+  .stage{position:static;transform:none !important;width:auto;height:auto;}
+  .stage section{position:relative;display:flex !important;page-break-after:always;break-after:page;}
+  .ui,.notes{display:none !important;}
+  *{animation:none !important;}
+}
+
+</style>
+</head>
+<body>
+<div class="stage">
+<section id="cover" class="dark" style="justify-content:center;">
+<div class="mark" style="top:330px;height:300px;"></div>
+<p class="eyebrow rise">Orta–İleri Seviye Linux Eğitimi · 2. Gün · Modül 10</p>
+<h1 class="rise d1">Güvenlik ve Sıkılaştırma</h1>
+<p class="lead rise d2" style="margin-top:32px;width:1440px;">ufw ve firewalld ile arka plandaki nftables; servis ve SSH sıkılaştırma; fail2ban; SELinux ve AppArmor; TLS ve sertifikalar, nginx örneği; basic auth, mTLS ve diğer kimlik doğrulama yapıları; çekirdek, denetim, uyumluluk, paket ve ağ güvenliği</p>
+<div class="row rise d3" style="margin-top:64px;gap:20px;">
+<div class="chip"><p>LPIC-1 · 110.1–110.3</p></div>
+<div class="chip"><p>LPIC-2 · 212 · 208</p></div>
+</div>
+<div class="foot"><p>Linux Eğitimi · Gün 2: Depolama, Ağ, Güvenlik ve Otomasyon</p><p>Modül 10 / 13</p></div>
+<aside>Ana soru: “Bu sunucu ele geçirilmek istense saldırgan nereden girer, girerse ne kadar ilerleyebilir, biz bunu ne zaman fark ederiz?” Modül katmanlı savunma fikriyle açılıyor ve her katmanı sırayla ele alıyor: ağ (güvenlik duvarı), servisler (dinleme adresi, systemd yalıtımı, SSH), kaba kuvvet savunması (fail2ban), zorunlu erişim denetimi (SELinux, AppArmor), şifreleme ve kimlik doğrulama (TLS, sertifika, nginx örneği, basic auth ve mTLS), ardından sıkılaştırmanın geri kalanı: çekirdek parametreleri, denetim kaydı, bütünlük, uyumluluk taraması, paket ve ağ güvenliği. Önceki modüllerdeki parçalar (Modül 4 sudo ve PAM, Modül 6 systemd yalıtımı, Modül 7 güncellemeler, Modül 8 bağlama seçenekleri, Modül 9 SSH) burada tek bir sıkılaştırma resminde birleşiyor.</aside>
+</section>
+
+<section id="lpic">
+<div class="mark"></div>
+<p class="eyebrow">Sertifikasyon eşleşmesi</p>
+<h2>Bu modülün LPIC karşılıkları</h2>
+<table class="tight">
+<tr><th>Bu modülde</th><th>LPIC hedefi</th><th>Derinlik</th></tr>
+<tr><td class="k">Güvenlik denetimi: SUID, açık portlar, oturumlar</td><td class="m">LPIC-1 110.1</td><td>Uygulamalı</td></tr>
+<tr><td class="k">Servisleri kapatma, sunucu sıkılaştırma</td><td class="m">LPIC-1 110.2</td><td>Derin</td></tr>
+<tr><td class="k">SSH sıkılaştırma, anahtarlar, GPG</td><td class="m">LPIC-1 110.3 · LPIC-2 212.3</td><td>Derin</td></tr>
+<tr><td class="k">Güvenlik duvarı: nftables, ufw, firewalld</td><td class="m">LPIC-2 212.1</td><td>Derin</td></tr>
+<tr><td class="k">fail2ban, denetim ve tarama araçları</td><td class="m">LPIC-2 212.4</td><td>Uygulamalı</td></tr>
+<tr><td class="k">TLS, sertifika, nginx ve kimlik doğrulama</td><td class="m">LPIC-2 208.2 · 208.4</td><td>Uygulamalı</td></tr>
+<tr><td class="k">SELinux ve AppArmor</td><td class="m">LPIC-3 303</td><td>Giriş</td></tr>
+<tr><td class="k">Uyumluluk: CIS, STIG, OpenSCAP</td><td class="m">LPIC dışı · saha pratiği</td><td>Farkındalık</td></tr>
+</table>
+<div class="foot"><p>Modül 10 · Güvenlik ve Sıkılaştırma</p><p>LPIC-1: 102 sınavı · LPIC-2: 202 sınavı</p></div>
+<aside>LPIC-1 110 güvenlik hedefidir: 110.1 güvenlik yönetimi görevleri (SUID/SGID dosyalarını bulmak, parola yaşlandırma, açık portlar, ulimit, who/last, sudo), 110.2 sunucu güvenliği (gereksiz servisleri kapatmak, shadow parolalar, nologin), 110.3 şifreleme (OpenSSH, ssh-agent, GPG). LPIC-2’de 212 sistem güvenliğidir: 212.1 güvenlik duvarı (iptables ve nftables), 212.3 SSH, 212.4 güvenlik görevleri (fail2ban, nmap, AIDE gibi araçlar). Web tarafı 208’dedir: 208.2 HTTPS yapılandırması, 208.4 nginx. SELinux ve AppArmor’ın ayrıntısı LPIC-3 303 (Security) sınavına aittir; burada giriş düzeyinde ve sorun giderme odaklı işliyoruz.</aside>
+</section>
+
+<section id="layers">
+<div class="mark"></div>
+<p class="eyebrow">Katmanlı savunma</p>
+<h2>Tek bir duvar yok, katmanlar var</h2>
+<div class="col" style="gap:10px;">
+<div class="lay sc rise d1"><h3 style="width:400px;">Ağ</h3><p>Güvenlik duvarı, yönetim ağı, bastion — <span class="mono">ufw · firewalld</span></p></div>
+<div class="lay sc rise d1"><h3 style="width:400px;">Servis</h3><p>Az servis, dar dinleme adresi, systemd yalıtımı — <span class="mono">ss · systemd-analyze security</span></p></div>
+<div class="lay k rise d2"><h3 style="width:400px;">Kimlik</h3><p>Anahtar, MFA, sudo, fail2ban — <span class="mono">sshd · pam · fail2ban</span></p></div>
+<div class="lay k rise d2"><h3 style="width:400px;">Süreç</h3><p>Ele geçirilen süreç ne kadar ileri gidebilir? — <span class="mono">SELinux · AppArmor</span></p></div>
+<div class="lay u rise d3"><h3 style="width:400px;">Veri ve iletişim</h3><p>TLS, sertifika, izinler, bağlama seçenekleri — <span class="mono">nginx · openssl</span></p></div>
+<div class="lay u rise d3"><h3 style="width:400px;">Paket</h3><p>Güncel ve imzalı yazılım, az paket — <span class="mono">apt · dnf</span></p></div>
+<div class="lay hw rise d4"><h3 style="width:400px;">Kayıt ve denetim</h3><p>Fark etmek ve kanıtlamak — <span class="mono">journald · auditd · AIDE</span></p></div>
+</div>
+<div class="foot"><p>Modül 10 · Güvenlik ve Sıkılaştırma</p><p>LPIC-1 · 110.1 · 110.2</p></div>
+<aside>Sıkılaştırmanın temel ilkesi katmanlı savunmadır: hiçbir önlem tek başına yeterli değildir, her katman bir öncekinin gözden kaçırdığını yakalamaya çalışır. Saldırgan güvenlik duvarındaki açık bir porttan girerse servis kendi kullanıcısıyla ve yalıtılmış çalıştığı için sınırlı yetkiye sahip olur; SELinux veya AppArmor o süreç için izin verilmeyen dosyalara erişimi engeller; denetim kayıtları da ne olduğunu sonradan gösterir. İkinci ilke saldırı yüzeyini küçültmektir: çalışmayan servis, kurulu olmayan paket, açık olmayan port saldırıya uğramaz. Üçüncü ilke en az yetkidir: her süreç ve kullanıcı yalnızca işi için gerekeni yapabilmeli. Bu modülün slaytları bu katmanları sırayla izler; önceki modüllerde kurduğumuz parçalar (sudo, systemd yalıtımı, güncellemeler, bağlama seçenekleri, SSH anahtarları) aynı resmin parçalarıdır.</aside>
+</section>
+
+<section id="netfilter" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Güvenlik duvarı · arka plan</p>
+<h2>Hepsi aynı motoru sürüyor: netfilter</h2>
+<div class="row" style="gap:20px;align-items:stretch;">
+<div class="card rise d1" style="flex:1;padding:22px 28px;"><p class="tag">Ubuntu, Debian</p><p class="mono">ufw</p><p>→ iptables-nft</p></div>
+<div class="card rise d1" style="flex:1;padding:22px 28px;"><p class="tag">RHEL ailesi, SUSE</p><p class="mono">firewalld</p><p>→ doğrudan nftables</p></div>
+<div class="card rise d2" style="flex:1;padding:22px 28px;"><p class="tag">Diğer yazanlar</p><p class="mono">Docker · libvirt · fail2ban</p><p>→ kendi kuralları</p></div>
+</div>
+<div class="lay sc rise d3" style="margin-top:24px;"><h3 class="mono" style="width:420px;font-size:26px;">nftables kural kümesi</h3><p><span class="mono">nft list ruleset</span> — gerçekte yüklü olan her şey burada</p></div>
+<div class="lay hw rise d3" style="margin-top:10px;"><h3 style="width:420px;">Çekirdek: netfilter</h3><p>Paketin yolundaki kancalar: prerouting → input / forward → output → postrouting</p></div>
+<p class="lead rise d4" style="margin-top:32px;">Durum bilgili (stateful): kurulmuş bir bağlantının dönüş paketleri ayrı kural gerektirmez.</p>
+<div class="foot"><p>Modül 10 · Güvenlik ve Sıkılaştırma</p><p>LPIC-2 · 212.1</p></div>
+<aside>Kullanıcının sorduğu “arka planda ne oluyor?” sorusunun cevabı bu slayttadır. Linux’ta paket süzme çekirdekteki netfilter altyapısında olur; paket ağ yığınında ilerlerken belirli noktalarda (kancalarda) kurallara sorulur: makineye gelen paket input’tan, makineden geçen paket forward’dan, makineden çıkan paket output’tan geçer. Bu kancalara kural yükleyen modern arayüz nftables’tır; eski iptables komutu yeni sistemlerde arka planda nftables’a yazan bir uyumluluk katmanıdır (iptables-nft). Ubuntu 20.10’dan beri varsayılan arka uç nftables’tır; ufw ise hâlâ iptables komutuyla konuşur, iptables-nft de bu kuralları nftables’a çevirir. firewalld nftables’ı doğrudan kullanır. Önemli sonuç: aynı makinede kural yazan birden fazla yazılım olabilir (ufw, Docker, libvirt, fail2ban) ve hepsinin sonucu tek bir kural kümesinde birleşir. Gerçekte ne olduğunu görmenin tek güvenilir yolu nft list ruleset çıktısıdır. Durum bilgili süzme sayesinde “içeriden başlatılan bağlantıların yanıtı” için ayrı kural yazılmaz: conntrack, ESTABLISHED ve RELATED bağlantıları tanır.</aside>
+</section>
+
+<section id="ufw">
+<div class="mark"></div>
+<p class="eyebrow">Ubuntu · Debian</p>
+<h2>ufw: Uncomplicated Firewall</h2>
+<div class="term s rise d1">
+<p><span class="pr">#</span> ufw status verbose                          <span class="c"># Ubuntu’da kurulu ama kapalı gelir</span></p>
+<p><span class="pr">#</span> ufw default deny incoming &amp;&amp; ufw default allow outgoing</p>
+<p><span class="pr">#</span> ufw allow OpenSSH                           <span class="c"># ÖNCE SSH: yoksa enable sizi dışarıda bırakır</span></p>
+<p><span class="pr">#</span> ufw allow 443/tcp</p>
+<p><span class="pr">#</span> ufw allow from 10.0.0.0/24 to any port 5432 proto tcp</p>
+<p><span class="pr">#</span> ufw limit ssh                               <span class="c"># 30 sn’de 6 deneme: sonrakini reddet</span></p>
+<p><span class="pr">#</span> ufw enable</p>
+<p><span class="pr">#</span> ufw status numbered &amp;&amp; ufw delete 4</p>
+<p><span class="pr">#</span> ufw app list ; ufw app info "Nginx Full"</p>
+<p><span class="pr">#</span> ufw logging on                              <span class="c"># journalctl -k | grep 'UFW BLOCK'</span></p>
+<p> </p>
+<p><span class="c"># kalıcı kurallar: /etc/ufw/user.rules · ICMP ve conntrack: /etc/ufw/before.rules</span></p>
+</div>
+<p class="lead rise d2" style="margin-top:28px;font-weight:600;">Sıra önemli: önce varsayılanlar, sonra SSH izni, en son enable.</p>
+<div class="foot"><p>Modül 10 · Güvenlik ve Sıkılaştırma</p><p>LPIC-1 · 110.2 · LPIC-2 · 212.1</p></div>
+<aside>ufw kural yazmayı tek satıra indirger. Varsayılan politika “içeri gelen her şeyi reddet, dışarı çıkana izin ver” olmalıdır; sonra yalnızca gereken servisler açılır. En sık hata, uzak sunucuda SSH’a izin vermeden ufw enable çalıştırmaktır: açık SSH oturumu conntrack sayesinde bir süre yaşar ama yeni bağlantı kurulamaz. Kurallar ilk eşleşen kazanır mantığıyla sıralıdır; status numbered sırayı gösterir, insert ile belirli bir sıraya kural eklenir. Kaynağa göre izin (from 10.0.0.0/24) veritabanı gibi yalnızca iç ağdan erişilmesi gereken servisler içindir. limit, kısa sürede çok bağlantı açan adresleri reddeder; fail2ban’in basit bir karşılığıdır. Uygulama profilleri paketlerle gelir (/etc/ufw/applications.d) ve “Nginx Full” gibi adlarla birden çok portu birlikte açar. ufw logging on, engellenen paketleri çekirdek günlüğüne “UFW BLOCK” önekiyle yazar. Kalıcı kurallar /etc/ufw altındadır; ICMP ve bağlantı izleme gibi temel kurallar before.rules dosyasındadır.</aside>
+</section>
+
+<section id="firewalld" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">RHEL · Rocky · Alma · Fedora · SUSE</p>
+<h2>firewalld: bölgeler ve servisler</h2>
+<div class="term s rise d1">
+<p><span class="pr">#</span> firewall-cmd --get-active-zones</p>
+<p>public   interfaces: enp1s0</p>
+<p><span class="pr">#</span> firewall-cmd --list-all                          <span class="c"># bölgedeki servisler, portlar, kurallar</span></p>
+<p><span class="pr">#</span> firewall-cmd --permanent --add-service=https</p>
+<p><span class="pr">#</span> firewall-cmd --permanent --add-port=8443/tcp</p>
+<p><span class="pr">#</span> firewall-cmd --permanent --add-rich-rule='rule family=ipv4 source address=10.0.0.0/24 port port=5432 protocol=tcp accept'</p>
+<p><span class="pr">#</span> firewall-cmd --reload                            <span class="c"># kalıcı kuralları çalışana yükle</span></p>
+<p> </p>
+<p><span class="pr">#</span> firewall-cmd --permanent --zone=trusted --add-source=10.10.0.5</p>
+<p><span class="pr">#</span> firewall-cmd --add-service=http --timeout=10m    <span class="c"># geçici: süre dolunca kalkar</span></p>
+<p><span class="pr">#</span> firewall-cmd --runtime-to-permanent              <span class="c"># denediğini kalıcı yap</span></p>
+<p><span class="pr">$</span> ls /usr/lib/firewalld/services/                   <span class="c"># hazır servis tanımları (XML)</span></p>
+</div>
+<p class="lead rise d2" style="margin-top:28px;">Çalışan (runtime) ve kalıcı (permanent) ayrıdır: --permanent unutulursa kural yeniden başlatmada kaybolur.</p>
+<div class="foot"><p>Modül 10 · Güvenlik ve Sıkılaştırma</p><p>LPIC-1 · 110.2 · LPIC-2 · 212.1</p></div>
+<aside>firewalld bir servis olarak çalışır ve kuralları bölgeler (zone) halinde düzenler. Her arayüz veya kaynak adres bir bölgeye bağlıdır; bölge, o yönden gelen trafiğe hangi servislerin açık olduğunu belirler. Varsayılan bölge public’tir; trusted her şeye izin verir, drop her şeyi sessizce düşürür. Bu model, birden çok ağa bağlı sunucularda (ör. biri internet, biri yönetim ağı) güçlüdür: yönetim arayüzünü internal bölgesine, dış arayüzü public’e koyup SSH’ı yalnızca internal’da açmak gibi. firewalld iki yapılandırma tutar: çalışan (runtime) ve kalıcı (permanent). --permanent olmadan yapılan değişiklik hemen geçerli olur ama yeniden başlatmada kaybolur; --permanent ile yapılan değişiklik --reload yapılana kadar uygulanmaz. Bu ayrım uzak sunucuda bir güvenlik ağıdır: önce runtime’da deneyin, çalışıyorsa --runtime-to-permanent ile kalıcı yapın. --timeout ile süreli kural da eklenebilir. Rich rule’lar kaynak adres, port ve eylemi birlikte tanımlar. Servis tanımları XML dosyalarıdır; kendi servisinizi /etc/firewalld/services altına ekleyebilirsiniz.</aside>
+</section>
+
+<section id="fw-compare">
+<div class="mark"></div>
+<p class="eyebrow">Güvenlik duvarı</p>
+<h2>ufw ile firewalld karşılaştırması</h2>
+<table class="tight">
+<tr><th style="width:400px;">Konu</th><th style="width:600px;">ufw</th><th>firewalld</th></tr>
+<tr><td class="k">Nerede?</td><td>Ubuntu, Debian</td><td>RHEL ailesi, Fedora, SUSE</td></tr>
+<tr><td class="k">Model</td><td>Sıralı kural listesi</td><td>Bölge: arayüz veya kaynak → izinler</td></tr>
+<tr><td class="k">Kalıcılık</td><td>Komut anında kalıcı</td><td>runtime ve --permanent ayrı</td></tr>
+<tr><td class="k">Hazır tanımlar</td><td>Uygulama profilleri</td><td>Servisler (XML)</td></tr>
+<tr><td class="k">Arka uç</td><td class="m">iptables-nft → nftables</td><td class="m">nftables (table inet firewalld)</td></tr>
+<tr><td class="k">Kilitlenme önlemi</td><td>enable’dan önce SSH izni</td><td>Önce runtime’da dene, --timeout</td></tr>
+<tr><td class="k">Docker’ın yayınladığı portlar</td><td colspan="2">İkisinde de çoğunlukla bu kuralları atlar: süzme DOCKER-USER zincirinde yapılır</td></tr>
+</table>
+<p class="lead rise d2" style="margin-top:32px;font-weight:600;">Bir makinede tek bir güvenlik duvarı yöneticisi olsun; ufw ile firewalld birlikte çalıştırılmaz.</p>
+<div class="foot"><p>Modül 10 · Güvenlik ve Sıkılaştırma</p><p>LPIC-2 · 212.1</p></div>
+<aside>İki araç aynı işi farklı modellerle yapar: ufw basit sunucular için hızlı ve okunaklıdır; firewalld çok arayüzlü ve dinamik ortamlarda (sanallaştırma, container, VPN) daha esnektir. Dağıtımın varsayılanıyla gitmek en doğrusudur; Ubuntu’ya firewalld kurmak mümkündür ama iki aracı birlikte çalıştırmak kural karmaşasına yol açar. Docker notu sahada çok önemlidir: docker run -p 8080:80 ile yayınlanan bir port, Docker kendi NAT ve forward kurallarını eklediği için ufw “deny” dese bile dışarıya açık olabilir. Bu, “güvenlik duvarı açık ama port dışarıdan erişilebilir” şaşkınlığının klasik nedenidir. Çözümler: portu yalnızca 127.0.0.1’e yayınlamak (-p 127.0.0.1:8080:80) ve önüne nginx koymak, Docker’ın bu iş için ayırdığı DOCKER-USER zincirine kural yazmak ya da Docker’ın güvenlik duvarı entegrasyonunu kullanmak. Kural ekledikten sonra her zaman dışarıdan bir makineden test edin (sonraki slayt).</aside>
+</section>
+
+<section id="fw-behind" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Arka planda ne oldu?</p>
+<h2>ufw allow 443/tcp → nftables</h2>
+<div class="grid2" style="gap:24px;align-items:start;">
+<div class="term s rise d1">
+<p><span class="pr">#</span> nft list ruleset | grep -n 443</p>
+<p>chain ufw-user-input {</p>
+<p>  meta l4proto tcp tcp dport 443 counter accept</p>
+<p>}</p>
+<p> </p>
+<p><span class="pr">#</span> nft list chain ip filter INPUT</p>
+<p>  policy drop;</p>
+<p>  jump ufw-before-input</p>
+<p>  jump ufw-user-input  <span class="c"># sizin kurallar</span></p>
+<p>  jump ufw-after-input</p>
+<p> </p>
+<p><span class="c"># firewalld: table inet firewalld</span></p>
+<p><span class="pr">#</span> nft list table inet firewalld</p>
+</div>
+<div class="term s rise d2">
+<p><span class="c"># sayaç: kural gerçekten eşleşiyor mu?</span></p>
+<p><span class="pr">#</span> nft list ruleset -a | grep 'dport 443'</p>
+<p>  ... counter packets 42 bytes 2520 accept</p>
+<p> </p>
+<p><span class="c"># DIŞARIDAN test et (başka makine)</span></p>
+<p><span class="pr">$</span> nc -zv sunucu 443</p>
+<p><span class="pr">$</span> nmap -Pn -p 22,80,443,5432 sunucu</p>
+<p>443/tcp  open</p>
+<p>5432/tcp filtered  <span class="c"># düşürüldü</span></p>
+<p> </p>
+<p><span class="c"># engellenenler: journalctl -k</span></p>
+<p><span class="pr">#</span> journalctl -k -g 'UFW BLOCK'</p>
+</div>
+</div>
+<div class="foot"><p>Modül 10 · Güvenlik ve Sıkılaştırma</p><p>LPIC-2 · 212.1</p></div>
+<aside>Bu slayt araçların arkasında gerçekte ne olduğunu gösterir. ufw allow komutu ufw-user-input zincirine bir kural ekler; INPUT zinciri sırayla ufw-before-input (loopback, ICMP, conntrack), ufw-user-input (sizin kurallarınız) ve ufw-after-input zincirlerine atlar, hiçbiri kabul etmezse politika drop devreye girer. firewalld ise kendi inet firewalld tablosunu kullanır ve bölgeleri ayrı zincirlere çevirir. Kural sayaçları sorun gidermede çok değerlidir: counter packets değeri artmıyorsa trafik o kurala hiç ulaşmıyordur (yanlış arayüz, yanlış bölge, öncesinde başka bir kural). Kuralları her zaman dışarıdan test edin: sunucunun kendisinden yapılan test loopback’ten geçer ve güvenlik duvarını hiç görmez. nmap çıktısında open, portun açık ve dinlendiğini; closed, paketin ulaştığını ama dinleyen olmadığını; filtered, paketin yanıtsız düşürüldüğünü gösterir. nmap ile yalnızca kendi sistemlerinizi ve izinli ağları tarayın.</aside>
+</section>
+
+<section id="svc-harden">
+<div class="mark"></div>
+<p class="eyebrow">Servis sıkılaştırma</p>
+<h2>Her servis için beş soru</h2>
+<div class="grid2" style="gap:20px;">
+<div class="card rise d1" style="padding:24px 30px;"><p class="tag">1 · Gerekli mi?</p><p><span class="mono">systemctl list-unit-files --state=enabled</span> → gerekmeyeni <span class="mono">disable --now</span>, kaldır ya da <span class="mono">mask</span></p></div>
+<div class="card rise d1" style="padding:24px 30px;"><p class="tag">2 · Nerede dinliyor?</p><p><span class="mono">ss -tulpn</span>: <span class="mono">0.0.0.0</span> yerine <span class="mono">127.0.0.1</span> ya da iç ağ adresi</p></div>
+<div class="card rise d2" style="padding:24px 30px;"><p class="tag">3 · Kim olarak çalışıyor?</p><p>root değil: <span class="mono">User=</span>, <span class="mono">DynamicUser=yes</span></p></div>
+<div class="card rise d2" style="padding:24px 30px;"><p class="tag">4 · Neye dokunabiliyor?</p><p><span class="mono">ProtectSystem=strict</span>, <span class="mono">PrivateTmp</span>, <span class="mono">NoNewPrivileges</span>, <span class="mono">CapabilityBoundingSet=</span></p></div>
+<div class="card rise d3" style="padding:24px 30px;"><p class="tag">5 · Ne söylüyor?</p><p>Sürüm başlığı kapalı: <span class="mono">server_tokens off</span>, <span class="mono">ServerTokens Prod</span></p></div>
+<div class="card blue rise d3" style="padding:24px 30px;"><p class="tag">Puanla</p><p><span class="mono">systemd-analyze security nginx</span> → 0 (iyi) ile 10 (açık) arası</p></div>
+</div>
+<div class="foot"><p>Modül 10 · Güvenlik ve Sıkılaştırma</p><p>LPIC-1 · 110.2</p></div>
+<aside>Servis sıkılaştırmanın özü bu beş sorudur. Birincisi saldırı yüzeyini küçültür: kurulumla gelen ama kullanılmayan servisler (cups, avahi, rpcbind, bluetooth gibi) kapatılır; mask, servisin başka bir servis tarafından bile başlatılmasını engeller. İkincisi ağ yüzeyini küçültür: veritabanı, önbellek, yönetim paneli gibi servisler yalnızca loopback’te ya da iç ağda dinlemeli; güvenlik duvarı ikinci savunma hattıdır, birinci değil. Üçüncüsü ve dördüncüsü Modül 6’da gördüğümüz systemd yalıtım seçenekleridir: servis ele geçirilse bile ne kadar ileri gidebileceğini sınırlar. ProtectSystem=strict tüm dosya sistemini salt okunur yapar, ReadWritePaths ile yalnızca gereken dizinler açılır; NoNewPrivileges SUID ile yetki yükseltmeyi engeller; CapabilityBoundingSet servise yalnızca gereken yetenekleri (ör. 1024 altı port için CAP_NET_BIND_SERVICE) bırakır. Beşincisi bilgi sızıntısıdır: sürüm başlığı saldırgana hangi açıkları deneyeceğini söyler. systemd-analyze security her servisi bu seçeneklere göre puanlar; mevcut servislere drop-in ile (systemctl edit) seçenek eklenerek puan iyileştirilebilir.</aside>
+</section>
+
+<section id="ssh-harden" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Modül 9’un devamı</p>
+<h2>SSH sıkılaştırma: bir adım öteye</h2>
+<div class="grid2" style="gap:24px;align-items:start;">
+<div class="term s rise d1">
+<p><span class="c"># /etc/ssh/sshd_config.d/10-sikilastirma.conf</span></p>
+<p>PermitRootLogin no</p>
+<p>PasswordAuthentication no</p>
+<p>KbdInteractiveAuthentication no</p>
+<p>AllowGroups sshkullanicilari</p>
+<p>MaxAuthTries 3</p>
+<p>LoginGraceTime 30</p>
+<p>MaxStartups 10:30:60</p>
+<p>ClientAliveInterval 300</p>
+<p>ClientAliveCountMax 2</p>
+<p>X11Forwarding no</p>
+<p>AllowAgentForwarding no</p>
+<p>AllowTcpForwarding no</p>
+<p>LogLevel VERBOSE  <span class="c"># anahtar parmak izi</span></p>
+</div>
+<div class="col" style="gap:16px;">
+<div class="card sm rise d2"><p class="tag">Doğrula</p><p><span class="mono">sshd -t</span> sözdizimi · <span class="mono">sshd -T | grep -i passw</span> geçerli değer</p></div>
+<div class="card sm rise d2"><p class="tag">Şifre takımları</p><p>RHEL: <span class="mono">update-crypto-policies --set FUTURE</span> · Denetim: <span class="mono">ssh-audit</span></p></div>
+<div class="card sm rise d3"><p class="tag">MFA</p><p>PAM + TOTP: <span class="mono">AuthenticationMethods publickey,keyboard-interactive</span></p></div>
+<div class="card sm red rise d4"><p class="tag">Kural</p><p>Yeni ayarı açık bir oturum dururken ikinci oturumla test et.</p></div>
+</div>
+</div>
+<div class="foot"><p>Modül 10 · Güvenlik ve Sıkılaştırma</p><p>LPIC-1 · 110.3 · LPIC-2 · 212.3</p></div>
+<aside>Modül 9’da root girişi ve anahtar kavramlarını gördük; burada üretim sunucusu için tam bir sıkılaştırma dosyası var. Ayarları ana dosyayı düzenlemek yerine sshd_config.d altına ayrı bir dosya olarak koymak paket güncellemelerinde çakışmayı önler; ancak dikkat: sshd ilk bulduğu değeri kullanır, bu yüzden 10- gibi küçük numaralı bir dosya önce okunur ve geçerli olur. sshd -T, tüm dosyalar birleştikten sonra geçerli olan değerleri gösterir; doğrulamanın en güvenilir yolu budur. MaxStartups, kimlik doğrulaması bitmemiş eşzamanlı bağlantıları sınırlar (10’dan sonra %30 olasılıkla düşür, 60’ta hepsini düşür) ve kaba kuvvet ile kaynak tüketme saldırılarını yavaşlatır. Yönlendirme seçeneklerinin kapatılması, ele geçirilen bir hesabın tünel açarak iç ağa sızmasını zorlaştırır; tünel gereken hesaplar için Match bloklarıyla istisna yapılabilir. LogLevel VERBOSE hangi anahtarla girildiğini kaydeder; denetimde değerlidir. RHEL’de şifre takımları sistem geneli crypto-policies ile yönetilir. OpenSSH 10.0 DSA desteğini tamamen kaldırdı ve varsayılan anahtar değişimini kuantum sonrası hibrit mlkem768x25519-sha256 yaptı. MFA için PAM’e google-authenticator gibi bir TOTP modülü eklenir (Modül 4’te PAM yapısını görmüştük). Altın kural: sshd’yi yeniden yüklerken mevcut oturumu kapatmayın; ikinci bir terminalden bağlanabildiğinizi doğrulayın.</aside>
+</section>
+
+<section id="f2b-model">
+<div class="mark"></div>
+<p class="eyebrow">fail2ban</p>
+<h2>Günlüğü oku, deseni say, adresi engelle</h2>
+<div class="row" style="gap:16px;align-items:stretch;margin-top:8px;">
+<div class="card rise d1" style="flex:1;padding:22px 26px;"><p class="tag">Kaynak</p><p>journald ya da log dosyası</p><p class="mono" style="font-size:24px;">backend = systemd</p></div>
+<div class="card rise d2" style="flex:1;padding:22px 26px;"><p class="tag">filter</p><p>Hatalı girişi tanıyan regex</p><p class="mono" style="font-size:24px;">filter.d/sshd.conf</p></div>
+<div class="card rise d3" style="flex:1;padding:22px 26px;"><p class="tag">jail</p><p>Kaç kez, ne kadar sürede, ne kadar ceza?</p><p class="mono" style="font-size:24px;">jail.local</p></div>
+<div class="card red rise d4" style="flex:1;padding:22px 26px;"><p class="tag">action</p><p>Güvenlik duvarına kural ekle</p><p class="mono" style="font-size:24px;">nftables · ufw · firewalld</p></div>
+</div>
+<table class="tight rise d5" style="margin-top:32px;">
+<tr><th style="width:340px;">Ayar</th><th style="width:260px;">Örnek</th><th>Anlamı</th></tr>
+<tr><td class="m">maxretry</td><td class="m">5</td><td>Bu kadar hatalı denemede engelle</td></tr>
+<tr><td class="m">findtime</td><td class="m">10m</td><td>…bu süre penceresi içinde</td></tr>
+<tr><td class="m">bantime</td><td class="m">1h</td><td>Engelin süresi (-1: kalıcı)</td></tr>
+<tr><td class="m">bantime.increment</td><td class="m">true</td><td>Tekrar edene her seferinde daha uzun ceza</td></tr>
+<tr><td class="m">ignoreip</td><td class="m">10.0.0.0/8</td><td>Asla engellenmeyecek adresler: yönetim ağı</td></tr>
+</table>
+<div class="foot"><p>Modül 10 · Güvenlik ve Sıkılaştırma</p><p>LPIC-2 · 212.4</p></div>
+<aside>fail2ban üç parçalı bir yapıdır. Filter, bir günlük satırını “başarısız giriş” olarak tanıyan düzenli ifadelerdir; dağıtımla sshd, nginx, postfix, dovecot gibi onlarca hazır filtre gelir. Jail, bir filtreyi bir kaynağa ve bir eyleme bağlar ve eşiği belirler: findtime penceresinde maxretry kadar eşleşme olursa adres bantime boyunca engellenir. Action, engelin nasıl uygulanacağıdır; modern sistemlerde nftables veya firewalld eylemi önerilir, ufw kullanan Ubuntu’da ufw eylemi de vardır. bantime.increment, tekrar eden saldırganların cezasını katlayarak uzatır. ignoreip çok önemlidir: kendi yönetim ağınızı eklemezseniz yanlış parolayı birkaç kez giren bir yönetici kendini dışarıda bırakabilir. Kaynak tarafında dikkat: Debian 12 ve sonrası varsayılan olarak rsyslog kurmaz ve /var/log/auth.log yoktur; fail2ban’in sshd jail’i bu dosyayı bulamazsa başlamaz. Çözüm backend = systemd ayarıyla günlüğü doğrudan journald’dan okumaktır. fail2ban parola tabanlı girişi açık tutmanın bahanesi değildir; anahtar kimlik doğrulamasının üstüne eklenen bir gürültü ve kaynak tüketimi azaltıcıdır.</aside>
+</section>
+
+<section id="f2b-config" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">fail2ban · yapılandırma ve komutlar</p>
+<h2>jail.local yaz, istemciyle izle</h2>
+<div class="grid2" style="gap:24px;align-items:start;">
+<div class="term s rise d1">
+<p><span class="c"># /etc/fail2ban/jail.local</span></p>
+<p><span class="c"># jail.conf’a dokunma: güncellemede ezilir</span></p>
+<p>[DEFAULT]</p>
+<p>bantime  = 1h</p>
+<p>findtime = 10m</p>
+<p>maxretry = 5</p>
+<p>bantime.increment = true</p>
+<p>ignoreip = 127.0.0.1/8 10.0.0.0/8</p>
+<p>banaction = nftables-multiport</p>
+<p>backend  = systemd</p>
+<p> </p>
+<p>[sshd]</p>
+<p>enabled = true</p>
+<p> </p>
+<p>[nginx-http-auth]</p>
+<p>enabled = true</p>
+</div>
+<div class="term s rise d2">
+<p><span class="pr">#</span> systemctl enable --now fail2ban</p>
+<p><span class="pr">#</span> fail2ban-client status</p>
+<p>Jail list: nginx-http-auth, sshd</p>
+<p><span class="pr">#</span> fail2ban-client status sshd</p>
+<p>Currently failed: 2</p>
+<p>Total banned:     7</p>
+<p>Banned IP list:   203.0.113.9</p>
+<p> </p>
+<p><span class="pr">#</span> fail2ban-client set sshd unbanip 203.0.113.9</p>
+<p><span class="pr">#</span> fail2ban-client set sshd banip 198.51.100.4</p>
+<p> </p>
+<p><span class="c"># filtre bu günlükte eşleşiyor mu?</span></p>
+<p><span class="pr">#</span> fail2ban-regex systemd-journal sshd</p>
+<p><span class="pr">#</span> nft list table inet f2b-table</p>
+</div>
+</div>
+<div class="foot"><p>Modül 10 · Güvenlik ve Sıkılaştırma</p><p>LPIC-2 · 212.4</p></div>
+<aside>Yapılandırma kuralı: jail.conf’u değiştirmeyin, jail.local veya jail.d altında kendi dosyanızı yazın; .local dosyaları .conf’un üzerine yazar ve paket güncellemelerinde korunur. [DEFAULT] bölümü tüm jail’lere uygulanır, her jail kendi değerleriyle ezebilir. Ubuntu’da sshd jail’i paketle birlikte açık gelir (defaults-debian.conf); RHEL’de fail2ban EPEL deposundan kurulur ve firewalld eylemi kullanılır (fail2ban-firewalld paketi). fail2ban-client çalışan servisle konuşur: durum, engellenen adresler, elle engel kaldırma. fail2ban-regex en değerli sorun giderme aracıdır: bir filtrenin gerçek günlüklerde kaç satır yakaladığını gösterir; özel bir uygulama için filtre yazarken önce bununla denenir. nginx-http-auth jail’i, birazdan kuracağımız basic auth’a yapılan kaba kuvvet denemelerini nginx hata günlüğünden yakalar. Engellenen adresler nftables’ta fail2ban’in kendi tablosunda görünür; yine her şey aynı kural kümesinde birleşir.</aside>
+</section>
+
+<section id="mac">
+<div class="mark"></div>
+<p class="eyebrow">Zorunlu erişim denetimi</p>
+<h2>DAC yetmez: root bile sınırlanabilir</h2>
+<div class="grid2" style="gap:24px;">
+<div class="card rise d1" style="padding:26px 32px;"><p class="tag">DAC · isteğe bağlı</p><p>Sahip izni verir: <span class="mono">rwx</span>, ACL. Ele geçirilen süreç, kullanıcısının dokunabildiği her şeye dokunur.</p></div>
+<div class="card red rise d2" style="padding:26px 32px;"><p class="tag">MAC · zorunlu</p><p>Politika sistemin: “nginx yalnızca web içeriğini okur.” İzinler <b>ve</b> politika birlikte izin vermeli.</p></div>
+</div>
+<table class="tight rise d3" style="margin-top:28px;">
+<tr><th style="width:360px;"> </th><th style="width:620px;">SELinux</th><th>AppArmor</th></tr>
+<tr><td class="k">Nerede varsayılan?</td><td>RHEL, Rocky, Alma, Fedora</td><td>Ubuntu, Debian 10+, SUSE</td></tr>
+<tr><td class="k">Neye dayanır?</td><td>Etiket: dosya ve süreç bağlamı</td><td>Yol: program profili</td></tr>
+<tr><td class="k">Kapsam</td><td>Tüm sistem, ince ayrıntı</td><td>Profili olan programlar</td></tr>
+<tr><td class="k">Öğrenme modu</td><td class="m">permissive</td><td class="m">complain</td></tr>
+<tr><td class="k">Retlerin yeri</td><td class="m">AVC denied · audit.log</td><td class="m">apparmor="DENIED" · journal</td></tr>
+</table>
+<div class="foot"><p>Modül 10 · Güvenlik ve Sıkılaştırma</p><p>LPIC-3 · 303</p></div>
+<aside>Modül 4’te gördüğümüz dosya izinleri ve ACL isteğe bağlı erişim denetimidir (DAC): dosyanın sahibi izni verir ve bir süreç, çalıştığı kullanıcının erişebildiği her şeye erişir. Bir web sunucusu açığı ele geçirilirse saldırgan www-data veya nginx kullanıcısının okuyabildiği her dosyayı okuyabilir. Zorunlu erişim denetimi (MAC) bunun üzerine sistem tarafından dayatılan bir politika ekler: nginx süreci yalnızca web içeriği olarak etiketlenmiş dosyaları okuyabilir, yalnızca web portlarına bağlanabilir; dosya izinleri izin verse bile politika reddederse erişim olmaz. Bu kontrol root olarak çalışan süreçlere de uygulanır. SELinux etiket tabanlıdır: her dosyanın ve sürecin bir bağlamı vardır ve politika bağlamlar arası izinleri tanımlar; çok güçlü ama öğrenme eğrisi diktir. AppArmor yol tabanlıdır: her program için hangi yollara ne yapabileceğini söyleyen bir profil yazılır; okunması daha kolaydır, kapsamı profili olan programlarla sınırlıdır. Her ikisinin de “kural ihlallerini engelleme ama kaydet” modu vardır; yeni bir uygulamayı devreye alırken bu mod kullanılır. Sahadaki en kötü alışkanlık SELinux’u ilk sorunda kapatmaktır; sonraki iki slayt bunun yerine ne yapılacağını gösteriyor.</aside>
+</section>
+
+<section id="selinux" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">SELinux · RHEL ailesi</p>
+<h2>Her şeyin bir etiketi var</h2>
+<div class="term s rise d1">
+<p><span class="pr">#</span> getenforce                       <span class="c"># Enforcing · Permissive · Disabled</span></p>
+<p><span class="pr">#</span> sestatus | head -5</p>
+<p> </p>
+<p><span class="pr">#</span> ls -Z /usr/share/nginx/html/index.html</p>
+<p>system_u:object_r:<span class="k">httpd_sys_content_t</span>:s0  index.html</p>
+<p><span class="pr">#</span> ps -eZ | grep nginx</p>
+<p>system_u:system_r:<span class="k">httpd_t</span>:s0   1234 ?  nginx</p>
+<p><span class="pr">#</span> id -Z                            <span class="c"># unconfined_u:unconfined_r:unconfined_t</span></p>
+<p> </p>
+<p><span class="c">#   kullanıcı : rol : TÜR : seviye   — kararların çoğu TÜR’e göre verilir</span></p>
+<p><span class="c">#   kural:  httpd_t  →  httpd_sys_content_t  dosyalarını okuyabilir</span></p>
+<p><span class="pr">#</span> setenforce 0                     <span class="c"># geçici permissive: yalnızca teşhis için</span></p>
+<p><span class="pr">#</span> grep ^SELINUX= /etc/selinux/config</p>
+</div>
+<p class="lead rise d2" style="margin-top:28px;">Kapatmak yerine permissive: retler kaydedilir ama uygulanmaz. Disabled’dan dönüş tüm diskin yeniden etiketlenmesini ister.</p>
+<div class="foot"><p>Modül 10 · Güvenlik ve Sıkılaştırma</p><p>LPIC-3 · 303</p></div>
+<aside>SELinux’ta her dosyanın ve her sürecin bir güvenlik bağlamı vardır; ls -Z ve ps -eZ ile görülür. Bağlam dört alandan oluşur: SELinux kullanıcısı, rol, tür ve MLS seviyesi. Hedefli (targeted) politikada kararların neredeyse tamamı türe göre verilir: httpd_t türündeki süreç (nginx, Apache) httpd_sys_content_t türündeki dosyaları okuyabilir, user_home_t türündeki ev dizini dosyalarını okuyamaz. Kullanıcı oturumları genellikle unconfined_t olarak çalışır, yani sınırlanmaz; sınırlama ağ servisleri gibi saldırıya açık süreçlere odaklanır. Üç mod vardır: Enforcing politikayı uygular; Permissive yalnızca kaydeder; Disabled tamamen kapatır. setenforce 0 geçici olarak permissive’e alır ve yeniden başlatmada geri döner; bir sorunun SELinux kaynaklı olup olmadığını anlamak için kısa süre kullanılabilir. Kalıcı mod /etc/selinux/config dosyasındadır. Disabled’a almak önerilmez: kapalıyken oluşturulan dosyalar etiketsiz kalır, yeniden açarken tüm dosya sisteminin yeniden etiketlenmesi (touch /.autorelabel) gerekir ve uzun sürebilir.</aside>
+</section>
+
+<section id="selinux-fix">
+<div class="mark"></div>
+<p class="eyebrow">SELinux · sorun giderme</p>
+<h2>403 Forbidden ama izinler doğru</h2>
+<div class="term s rise d1">
+<p><span class="c"># web içeriği /srv/site altına taşındı → nginx 403 veriyor</span></p>
+<p><span class="pr">#</span> ausearch -m AVC -ts recent</p>
+<p>avc: denied { read } comm="nginx" scontext=...httpd_t tcontext=...<span class="k">var_t</span></p>
+<p><span class="pr">#</span> sealert -a /var/log/audit/audit.log         <span class="c"># setroubleshoot: önerili açıklama</span></p>
+<p> </p>
+<p><span class="c"># 1) dosya etiketi yanlış → kalıcı kural yaz, sonra uygula</span></p>
+<p><span class="pr">#</span> semanage fcontext -a -t httpd_sys_content_t '/srv/site(/.*)?'</p>
+<p><span class="pr">#</span> restorecon -Rv /srv/site</p>
+<p><span class="c"># 2) standart dışı port → port etiketi</span></p>
+<p><span class="pr">#</span> semanage port -a -t http_port_t -p tcp 8090</p>
+<p><span class="c"># 3) davranış kapalı → boolean</span></p>
+<p><span class="pr">#</span> getsebool -a | grep httpd_can_network ; setsebool -P httpd_can_network_connect on</p>
+<p><span class="c"># 4) hiçbiri değilse: yerel modül (son çare, çıktısını oku!)</span></p>
+<p><span class="pr">#</span> ausearch -m AVC -c nginx | audit2allow -M nginx_yerel ; semodule -i nginx_yerel.pp</p>
+</div>
+<p class="lead rise d2" style="margin-top:24px;font-weight:600;">chcon geçicidir: bir sonraki restorecon onu geri alır. Kalıcı çözüm semanage fcontext.</p>
+<div class="foot"><p>Modül 10 · Güvenlik ve Sıkılaştırma</p><p>LPIC-3 · 303</p></div>
+<aside>Sahadaki en tipik SELinux sorunu budur: dosya izinleri doğru, servis çalışıyor ama 403 veya “Permission denied” alınıyor. İlk adım ret kaydını bulmaktır: ausearch -m AVC son AVC retlerini gösterir; scontext süreç bağlamı, tcontext hedef dosyanın bağlamıdır. Burada nginx (httpd_t) var_t etiketli bir dosyayı okumaya çalışmış; /srv altında oluşturulan dosyalar varsayılan olarak var_t alır. setroubleshoot-server paketi kuruluysa sealert her ret için insanca bir açıklama ve önerilen komutu verir. Çözümler sırayla denenir. Birincisi doğru etiket: semanage fcontext politikaya kalıcı bir yol kuralı ekler, restorecon bu kurala göre etiketleri uygular. chcon de etiketi değiştirir ama kalıcı değildir, bir sonraki yeniden etiketlemede kaybolur. mv ile taşınan dosyalar eski etiketini korur, cp ile kopyalananlar hedefin etiketini alır; bu fark da sık hata kaynağıdır. İkincisi port: nginx’i 8090’da dinletmek için portun http_port_t olarak tanımlanması gerekir. Üçüncüsü boolean: politikadaki isteğe bağlı davranışlar açılır kapanır; örneğin nginx’in arka uca proxy yapabilmesi için httpd_can_network_connect gerekir, -P kalıcı yapar. Dördüncüsü audit2allow ile yerel modül üretmektir; bu son çaredir, çünkü ne izin verdiğini okumadan uygulanırsa politikada gereğinden geniş delik açabilir.</aside>
+</section>
+
+<section id="apparmor" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">AppArmor · Ubuntu · Debian · SUSE</p>
+<h2>Programa göre profil, yola göre kural</h2>
+<div class="grid2" style="gap:24px;align-items:start;">
+<div class="term s rise d1">
+<p><span class="pr">#</span> aa-status</p>
+<p>48 profiles are in enforce mode.</p>
+<p>   /usr/sbin/cupsd</p>
+<p>   /usr/sbin/mysqld</p>
+<p>3 profiles are in complain mode.</p>
+<p> </p>
+<p><span class="c"># apparmor-utils paketi:</span></p>
+<p><span class="pr">#</span> aa-complain /usr/sbin/mysqld</p>
+<p><span class="pr">#</span> aa-enforce  /usr/sbin/mysqld</p>
+<p><span class="pr">#</span> aa-disable  /usr/sbin/cupsd</p>
+<p> </p>
+<p><span class="c"># retleri bul</span></p>
+<p><span class="pr">#</span> journalctl -k -g 'apparmor="DENIED"'</p>
+<p><span class="pr">#</span> aa-logprof   <span class="c"># retlerden kural öner</span></p>
+</div>
+<div class="term s rise d2">
+<p><span class="c"># /etc/apparmor.d/usr.sbin.mysqld (özet)</span></p>
+<p>/usr/sbin/mysqld {</p>
+<p>  #include &lt;abstractions/base&gt;</p>
+<p>  capability setuid,</p>
+<p>  network tcp,</p>
+<p>  /etc/mysql/** r,</p>
+<p>  /var/lib/mysql/ r,</p>
+<p>  /var/lib/mysql/** rwk,</p>
+<p>  /var/log/mysql/* rw,</p>
+<p>}</p>
+<p> </p>
+<p><span class="c"># veri dizinini taşıdınız mı?</span></p>
+<p><span class="c"># → local/usr.sbin.mysqld’e yeni yol</span></p>
+<p><span class="pr">#</span> apparmor_parser -r /etc/apparmor.d/usr.sbin.mysqld</p>
+</div>
+</div>
+<div class="foot"><p>Modül 10 · Güvenlik ve Sıkılaştırma</p><p>LPIC-3 · 303</p></div>
+<aside>AppArmor her program için bir profil tutar; profil, programın hangi yollara hangi izinlerle (r okuma, w yazma, k kilit, x çalıştırma) erişebileceğini ve hangi yeteneklere ve ağ türlerine sahip olduğunu listeler. Profili olmayan program sınırlanmaz. aa-status yüklü profilleri ve modlarını gösterir. Enforce modu kuralları uygular, complain modu yalnızca kaydeder; yeni veya değişen bir uygulamada önce complain ile çalıştırıp aa-logprof ile günlüklerden kural önerisi almak tipik iş akışıdır. Sahadaki en tipik AppArmor sorunu, SELinux’taki etiket sorununun karşılığıdır: MySQL veya MariaDB’nin veri dizini başka bir diske taşındığında, profil eski yolu tanıdığı için servis başlamaz ve journal’da apparmor="DENIED" görülür. Çözüm profili kapatmak değil, yeni yolu ekleyip profili yeniden yüklemektir. Ubuntu profilleri local/ altında yerel ekleme dosyasını içerir; değişikliği oraya yazmak paket güncellemelerinde korunmasını sağlar. Ubuntu, Snap paketlerini ve son sürümlerde ayrıcalıksız kullanıcı ad alanlarını da AppArmor ile sınırlar. Docker container’ları da varsayılan olarak docker-default profiliyle çalışır.</aside>
+</section>
+
+<section id="tls">
+<div class="mark"></div>
+<p class="eyebrow">TLS · temel kavramlar</p>
+<h2>Şifreleme, kimlik ve güven zinciri</h2>
+<div class="grid4" style="gap:16px;">
+<div class="card sm rise d1"><p class="tag">Özel anahtar</p><p>Sunucuda kalır, kimseyle paylaşılmaz. <span class="mono">chmod 600</span></p></div>
+<div class="card sm rise d1"><p class="tag">Sertifika</p><p>Açık anahtar + alan adları (SAN) + süre, CA tarafından imzalı</p></div>
+<div class="card sm rise d2"><p class="tag">Zincir</p><p>Sunucu → ara CA → kök CA. Sunucu ara sertifikayı da göndermeli.</p></div>
+<div class="card sm rise d2"><p class="tag">Güven deposu</p><p>İstemcideki kök CA listesi: <span class="mono">ca-certificates</span></p></div>
+</div>
+<table class="tight rise d3" style="margin-top:28px;">
+<tr><th style="width:300px;">Sürüm</th><th style="width:260px;">Durum</th><th>Not</th></tr>
+<tr><td class="m">SSL 3 · TLS 1.0 · 1.1</td><td class="k">Kapalı</td><td>Kullanımdan kaldırıldı (RFC 8996)</td></tr>
+<tr><td class="m">TLS 1.2</td><td class="k">Açık</td><td>Yalnızca ECDHE + AEAD (GCM, ChaCha20) takımları</td></tr>
+<tr><td class="m">TLS 1.3</td><td class="k">Tercih</td><td>Daha kısa el sıkışma, ileri gizlilik zorunlu, zayıf takım yok</td></tr>
+</table>
+<p class="lead rise d4" style="margin-top:28px;">TLS iki şey verir: araya girenin okuyamaması (şifreleme) ve doğru sunucuyla konuşulduğunun kanıtı (kimlik).</p>
+<div class="foot"><p>Modül 10 · Güvenlik ve Sıkılaştırma</p><p>LPIC-2 · 208.2</p></div>
+<aside>TLS’in temel kavramları. Özel anahtar sunucunun kimliğidir; ele geçirilirse saldırgan sunucunun yerine geçebilir, bu yüzden yalnızca root ve servis tarafından okunabilir olmalıdır. Sertifika, açık anahtarı bir kimliğe (alan adları) bağlayan ve bir sertifika otoritesi (CA) tarafından imzalanan belgedir; modern istemciler yalnızca Subject Alternative Name (SAN) alanına bakar, CN’ye bakmaz. İstemci sertifikanın imzasını ara CA üzerinden kök CA’ya kadar izler; kök CA istemcinin güven deposundaysa bağlantı güvenilir kabul edilir. Sık hata: sunucuya yalnızca kendi sertifikasını koyup ara sertifikayı (fullchain) eklememek; tarayıcılar bazen tolere eder ama curl, Java ve mobil istemciler hata verir. Sürümler: SSL 3, TLS 1.0 ve 1.1 RFC 8996 ile kullanımdan kaldırıldı ve kapatılmalı. TLS 1.2, yalnızca ECDHE anahtar değişimi ve AEAD şifreleriyle güvenlidir. TLS 1.3 tercih edilen sürümdür: tek turda el sıkışma, ileri gizlilik zorunlu, zayıf takımlar protokolden çıkarılmış. Takım seçimi için Mozilla SSL Configuration Generator’ın “intermediate” profili iyi bir başlangıçtır.</aside>
+</section>
+
+<section id="certs" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Sertifika nereden gelir?</p>
+<h2>Üç kaynak, üç kullanım</h2>
+<div class="grid3" style="gap:20px;">
+<div class="card rise d1" style="padding:24px 30px;"><p class="tag">Genel CA · ACME</p><p>Let’s Encrypt ve benzerleri. İnternete açık alan adları için. <span class="mono">certbot</span> ile otomatik yenileme.</p></div>
+<div class="card rise d2" style="padding:24px 30px;"><p class="tag">Kurum içi CA</p><p>İç servisler, kapalı ağlar. Kök sertifika tüm istemcilere dağıtılır. AD CS, FreeIPA, step-ca.</p></div>
+<div class="card red rise d3" style="padding:24px 30px;"><p class="tag">Self-signed</p><p>Yalnızca test ve laboratuvar. Kullanıcıyı uyarıyı geçmeye alıştırır.</p></div>
+</div>
+<table class="tight rise d4" style="margin-top:28px;">
+<tr><th style="width:420px;">Tarih</th><th>Let’s Encrypt sertifika ömrü</th></tr>
+<tr><td class="k">Bugün</td><td>90 gün · isteğe bağlı 6 günlük profil</td></tr>
+<tr><td class="k">10 Şubat 2027</td><td>64 gün</td></tr>
+<tr><td class="k">16 Şubat 2028</td><td>45 gün (CA/B Forum: 15 Mart 2029’dan itibaren üst sınır 47 gün)</td></tr>
+</table>
+<p class="lead rise d5" style="margin-top:28px;font-weight:600;">Sonuç: elle yenileme artık seçenek değil. Otomasyon ve süre izleme şart.</p>
+<div class="foot"><p>Modül 10 · Güvenlik ve Sıkılaştırma</p><p>LPIC-2 · 208.2</p></div>
+<aside>Sertifikanın kaynağı kullanım yerine göre seçilir. İnternete açık servislerde genel bir CA kullanılır; Let’s Encrypt ACME protokolüyle ücretsiz ve otomatik sertifika verir, certbot veya acme.sh gibi istemciler doğrulamayı ve yenilemeyi yapar (certbot bir systemd timer kurar). İç ağdaki servisler için kurum içi CA en doğrusudur: Active Directory Certificate Services, FreeIPA veya step-ca gibi bir CA kurulur, kök sertifikası tüm sunucu ve istemcilerin güven deposuna eklenir (Debian’da /usr/local/share/ca-certificates + update-ca-certificates, RHEL’de /etc/pki/ca-trust/source/anchors + update-ca-trust). Self-signed sertifika yalnızca test içindir; kullanıcıları tarayıcı uyarısını geçmeye alıştırmak, gerçek bir saldırıda da uyarıyı geçmelerine yol açar. Sertifika ömürleri kısalıyor: Let’s Encrypt bugün 90 gün veriyor, 10 Şubat 2027’de 64 güne, 16 Şubat 2028’de 45 güne inecek; CA/Browser Forum kararıyla 15 Mart 2029’dan itibaren tüm genel sertifikalar için üst sınır 47 gün. Ayrıca Let’s Encrypt OCSP adreslerini 2025’te kaldırdı ve istemci kimlik doğrulama (client auth) kullanımını genel sertifikalarından çıkardı; bu yüzden mTLS için kurum içi CA kullanılmalı. Pratik sonuç: yenileme tamamen otomatik olmalı ve sertifika bitiş tarihleri izlenmeli (sonraki slayttaki checkend).</aside>
+</section>
+
+<section id="openssl">
+<div class="mark"></div>
+<p class="eyebrow">openssl · certbot</p>
+<h2>Sertifika üret, incele, test et</h2>
+<div class="term s rise d1">
+<p><span class="c"># anahtar + CSR (SAN ile) — CA’ya gönderilecek istek</span></p>
+<p><span class="pr">$</span> openssl req -new -newkey rsa:3072 -nodes -keyout web.key -out web.csr \</p>
+<p>    -subj "/CN=web.kurum.local" -addext "subjectAltName=DNS:web.kurum.local,DNS:web"</p>
+<p><span class="c"># test için self-signed (1 yıl)</span></p>
+<p><span class="pr">$</span> openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -days 365 \</p>
+<p>    -keyout test.key -out test.crt -subj "/CN=test.local" -addext "subjectAltName=DNS:test.local"</p>
+<p><span class="c"># incele</span></p>
+<p><span class="pr">$</span> openssl x509 -in web.crt -noout -subject -issuer -dates -ext subjectAltName</p>
+<p><span class="pr">$</span> openssl x509 -in web.crt -noout -checkend 2592000 || echo "30 günden az kaldı!"</p>
+<p><span class="c"># uzaktaki sunucuyu test et</span></p>
+<p><span class="pr">$</span> openssl s_client -connect web.kurum.local:443 -servername web.kurum.local -brief &lt;/dev/null</p>
+<p><span class="pr">$</span> openssl s_client -connect web.kurum.local:443 -tls1_1 &lt;/dev/null   <span class="c"># reddedilmeli</span></p>
+<p><span class="c"># genel CA: Let’s Encrypt</span></p>
+<p><span class="pr">#</span> certbot --nginx -d ornek.com.tr ; certbot renew --dry-run ; systemctl list-timers | grep certbot</p>
+</div>
+<div class="foot"><p>Modül 10 · Güvenlik ve Sıkılaştırma</p><p>LPIC-2 · 208.2 · LPIC-1 · 110.3</p></div>
+<aside>openssl ile en sık yapılan işler. CSR (sertifika imzalama isteği) özel anahtarla birlikte üretilir ve CA’ya gönderilir; -addext ile SAN eklemek şarttır, çünkü modern istemciler yalnızca SAN’a bakar. -nodes anahtarı parolasız yazar; sunucunun açılışta parola sormadan başlaması için genellikle böyledir, karşılığında dosya izinleri sıkı tutulur. Anahtar türü olarak RSA 3072 veya ECDSA P-256 uygundur; ECDSA daha küçük ve hızlıdır. x509 -noout ile sertifikanın kime ait olduğu, kimin imzaladığı, geçerlilik tarihleri ve SAN listesi görülür. -checkend saniye cinsinden verilen süre içinde sertifikanın sona erip ermeyeceğini çıkış koduyla bildirir; izleme betiklerinde ve Modül 11’de yazacağımız otomasyonda kullanılır (2592000 saniye 30 gündür). s_client uzaktaki sunucunun TLS yapılandırmasını test eder: -servername SNI gönderir (aynı IP’de çok site varsa şart), -brief protokol ve takımı özetler; -tls1_1 ile eski protokolün gerçekten kapalı olduğu doğrulanır. Daha kapsamlı tarama için testssl.sh veya sslscan kullanılabilir. certbot --nginx sertifikayı alır ve nginx yapılandırmasını düzenler; renew --dry-run yenilemenin çalışacağını test eder.</aside>
+</section>
+
+<section id="nginx-tls" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">nginx örneği · HTTPS</p>
+<h2>Sertifikayı nginx’e takmak</h2>
+<div class="grid2" style="gap:24px;align-items:start;">
+<div class="term s rise d1">
+<p><span class="c"># /etc/nginx/conf.d/site.conf</span></p>
+<p>server {</p>
+<p>  listen 80;</p>
+<p>  server_name web.kurum.local;</p>
+<p>  return 301 https://$host$request_uri;</p>
+<p>}</p>
+<p>server {</p>
+<p>  listen 443 ssl;</p>
+<p>  server_name web.kurum.local;</p>
+<p>  ssl_certificate     /etc/ssl/web/fullchain.pem;</p>
+<p>  ssl_certificate_key /etc/ssl/web/web.key;</p>
+<p>  ssl_protocols TLSv1.2 TLSv1.3;</p>
+<p>  add_header Strict-Transport-Security</p>
+<p>    "max-age=31536000" always;</p>
+<p>  root /srv/site;</p>
+<p>}</p>
+</div>
+<div class="col" style="gap:16px;">
+<div class="card sm rise d2"><p class="tag">http {} içinde bir kez</p><p class="mono" style="font-size:24px;">server_tokens off;</p></div>
+<div class="card sm rise d3"><p class="tag">HSTS</p><p>Tarayıcı bir yıl boyunca yalnızca HTTPS dener. Önce kısa max-age ile dene.</p></div>
+<div class="card sm rise d3"><p class="tag">Uygula</p><p><span class="mono">nginx -t &amp;&amp; systemctl reload nginx</span></p></div>
+<div class="card sm blue rise d4"><p class="tag">Test</p><p><span class="mono">curl -I http://…</span> → 301 · <span class="mono">curl -v https://…</span></p></div>
+</div>
+</div>
+<div class="foot"><p>Modül 10 · Güvenlik ve Sıkılaştırma</p><p>LPIC-2 · 208.2 · 208.4</p></div>
+<aside>Kullanıcının istediği nginx sertifika örneği. İlk server bloğu 80 portundaki tüm istekleri kalıcı yönlendirmeyle (301) HTTPS’e gönderir. İkinci blok TLS’i sonlandırır: ssl_certificate dosyası sunucu sertifikasını ve ara CA sertifikasını (fullchain) içermeli, sıra önce sunucu sonra ara CA olmalı; ssl_certificate_key özel anahtardır ve yalnızca root tarafından okunabilir olmalıdır (nginx ana süreci root olarak okur, işçi süreçler okumaz). ssl_protocols yalnızca TLS 1.2 ve 1.3’ü açar. İsteğe bağlı eklemeler: ssl_prefer_server_ciphers off, modern takımlar kullanıldığında istemcinin donanımına uygun olanı (ör. AES donanımı olmayan telefonda ChaCha20) seçmesine izin verir; Mozilla intermediate profilinin önerisidir. ssl_session_tickets off ise ileri gizliliği zayıflatabilecek oturum biletlerini kapatır. HSTS başlığı tarayıcıya bu alan adına bir yıl boyunca yalnızca HTTPS ile gitmesini söyler; yanlış yapılandırmada geri alınması zor olduğu için önce kısa bir max-age (ör. 300) ile denenmelidir. server_tokens off hata sayfalarından ve Server başlığından sürüm numarasını kaldırır. Değişiklikten sonra her zaman nginx -t ile sözdizimi denetlenir ve restart yerine reload yapılır: reload mevcut bağlantıları koparmaz. nginx 1.25.1 ve sonrasında HTTP/2 için ayrı bir “http2 on;” yönergesi vardır. Laboratuvarda bu yapının aynısını 8008 ve 8443 portlarında kuracağız.</aside>
+</section>
+
+<section id="auth-types">
+<div class="mark"></div>
+<p class="eyebrow">Kimlik doğrulama yapıları</p>
+<h2>Kim olduğunu nasıl kanıtlıyor?</h2>
+<table class="tight">
+<tr><th style="width:380px;">Yöntem</th><th style="width:640px;">Nasıl çalışır?</th><th>Nerede uygun?</th></tr>
+<tr><td class="k">Basic auth</td><td>Her istekte kullanıcı:parola (Base64, şifresiz)</td><td>Yalnızca TLS ile; küçük iç araçlar</td></tr>
+<tr><td class="k">Digest auth</td><td>Parola özeti; eski ve zayıf algoritma</td><td>Yeni kurulumda kullanmayın</td></tr>
+<tr><td class="k">mTLS</td><td>İstemci de sertifika sunar</td><td>Servisten servise, yönetim panelleri</td></tr>
+<tr><td class="k">LDAP / AD</td><td>Parola dizin sunucusunda doğrulanır</td><td>Kurumsal kullanıcılar (Modül 4)</td></tr>
+<tr><td class="k">Kerberos · SPNEGO</td><td>Bilet ile tek oturum açma (SSO)</td><td>AD ortamında iç web uygulamaları</td></tr>
+<tr><td class="k">OAuth2 · OIDC</td><td>Kimlik sağlayıcı token verir: Keycloak, Entra ID</td><td>Modern web SSO, <span class="mono">oauth2-proxy</span></td></tr>
+<tr><td class="k">API anahtarı · JWT</td><td>İstek başlığında taşınan imzalı jeton</td><td>Makineden makineye API</td></tr>
+<tr><td class="k">MFA</td><td>İkinci etken: TOTP, FIDO2, push</td><td>Her yönetici erişimine eklenmeli</td></tr>
+</table>
+<div class="foot"><p>Modül 10 · Güvenlik ve Sıkılaştırma</p><p>LPIC-2 · 208.2 · 210.4</p></div>
+<aside>Kullanıcının istediği farklı kimlik doğrulama yapılarının özeti. Basic auth en basitidir: tarayıcı her istekte Authorization başlığında kullanıcı adı ve parolayı Base64 ile kodlanmış olarak gönderir. Base64 şifreleme değildir, bu yüzden basic auth yalnızca TLS üzerinde kullanılmalıdır; küçük iç araçlar, test ortamları ve geçici koruma için uygundur. Digest auth parolayı özetle gönderir ama MD5’e dayanır ve modern kullanımda önerilmez. mTLS (karşılıklı TLS) istemcinin de bir sertifika sunmasını ister; parolasızdır, sertifika ele geçirilmedikçe çok güçlüdür ve servisler arası iletişimde, yönetim panellerinde kullanılır. LDAP ve AD ile doğrulama Modül 4’te gördüğümüz merkezi kullanıcı yönetimidir; nginx için auth_request ile harici bir doğrulama servisine, Apache için mod_authnz_ldap ile yapılır. Kerberos ve SPNEGO, AD’ye girmiş Windows istemcilerin iç web uygulamalarına parola sormadan girmesini sağlar. OAuth2 ve OpenID Connect modern web SSO standardıdır: kimlik doğrulamayı Keycloak, Entra ID gibi bir kimlik sağlayıcı yapar; kendi kimlik doğrulaması olmayan bir uygulamanın önüne oauth2-proxy koyarak SSO eklenebilir. API anahtarları ve JWT makineler arası erişim içindir; anahtarların sızmaması ve döndürülmesi ayrı bir konudur. Hangisi seçilirse seçilsin yönetici erişimlerine MFA eklenmelidir.</aside>
+</section>
+
+<section id="nginx-auth" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">nginx örneği · basic auth ve mTLS</p>
+<h2>Aynı sunucuda iki koruma</h2>
+<div class="grid2" style="gap:24px;align-items:start;">
+<div class="term s rise d1">
+<p><span class="c"># parola dosyası (bcrypt)</span></p>
+<p><span class="pr">#</span> htpasswd -c -B /etc/nginx/.htpasswd ayse</p>
+<p><span class="pr">#</span> chown root:www-data /etc/nginx/.htpasswd</p>
+<p><span class="pr">#</span> chmod 640 /etc/nginx/.htpasswd</p>
+<p> </p>
+<p><span class="c"># server { … } içinde</span></p>
+<p>location /yonetim/ {</p>
+<p>  auth_basic "Yonetim";</p>
+<p>  auth_basic_user_file</p>
+<p>    /etc/nginx/.htpasswd;</p>
+<p>}</p>
+<p> </p>
+<p><span class="pr">$</span> curl -u ayse https://web/yonetim/</p>
+<p><span class="c"># parolasız → 401 Unauthorized</span></p>
+</div>
+<div class="term s rise d2">
+<p><span class="c"># istemci sertifikası isteyen sunucu</span></p>
+<p>ssl_client_certificate</p>
+<p>  /etc/ssl/kurum-ca.crt;</p>
+<p>ssl_verify_client optional;</p>
+<p> </p>
+<p>location /mtls/ {</p>
+<p>  if ($ssl_client_verify != SUCCESS) {</p>
+<p>    return 403;</p>
+<p>  }</p>
+<p>}</p>
+<p> </p>
+<p><span class="pr">$</span> curl --cert istemci.crt \</p>
+<p>    --key istemci.key https://web/mtls/</p>
+<p><span class="c"># sertifikasız → 403 Forbidden</span></p>
+</div>
+</div>
+<div class="foot"><p>Modül 10 · Güvenlik ve Sıkılaştırma</p><p>LPIC-2 · 208.2 · 208.4</p></div>
+<aside>İki korumanın nginx üzerindeki uygulaması; laboratuvarda ikisini de kuracağız. Basic auth için parola dosyası htpasswd ile oluşturulur (apache2-utils veya httpd-tools paketi). -B bcrypt kullanır; eski varsayılan MD5 tabanlı apr1’den çok daha dayanıklıdır. -c dosyayı yeniden oluşturur, ikinci kullanıcı eklerken kullanılmaz. Dosya nginx işçi süreçleri tarafından okunabilmeli ama herkese açık olmamalıdır: Ubuntu’da işçiler www-data, RHEL’de nginx kullanıcısıyla çalışır. auth_basic satırı tarayıcının gösterdiği alan (realm) adıdır. mTLS için ssl_client_certificate, istemci sertifikalarını imzalayan CA’yı gösterir. ssl_verify_client on tüm siteye sertifika şartı koyar; optional ise doğrulamayı yapar ama sertifikasız bağlantıyı da kabul eder, böylece sertifika şartını yalnızca belirli bir yola uygulayabiliriz. $ssl_client_verify değişkeni SUCCESS, FAILED:sebep veya NONE değerini alır. $ssl_client_s_dn ile sertifikadaki kimlik arka uca başlık olarak iletilebilir. Basic auth’a yapılan kaba kuvvet denemeleri nginx hata günlüğüne yazılır; fail2ban’in nginx-http-auth jail’i bunları yakalar. Bu iki örnek, yönetim arayüzlerini doğrudan internete açmamak gerektiği gerçeğini değiştirmez: önce ağ katmanında kısıtlama, sonra kimlik doğrulama.</aside>
+</section>
+
+<section id="harden-areas">
+<div class="mark"></div>
+<p class="eyebrow">Sıkılaştırma · tam resim</p>
+<h2>Duvar ve SSH’tan fazlası</h2>
+<div class="grid3" style="gap:18px;">
+<div class="card sm rise d1"><p class="tag">Hesaplar</p><p>Kişisel hesap, kayıtlı <span class="mono">sudo</span>, <span class="mono">pwquality</span> ve <span class="mono">faillock</span></p></div>
+<div class="card sm rise d1"><p class="tag">Dosya sistemi</p><p><span class="mono">/tmp</span> için <span class="mono">nodev,nosuid,noexec</span> · SUID envanteri</p></div>
+<div class="card sm rise d2"><p class="tag">Çekirdek</p><p><span class="mono">sysctl</span> ayarları, modül kara listesi</p></div>
+<div class="card sm rise d2"><p class="tag">Açılış</p><p>GRUB parolası, Secure Boot</p></div>
+<div class="card sm rise d3"><p class="tag">Kayıt ve denetim</p><p>Merkezi log, <span class="mono">auditd</span>, <span class="mono">AIDE</span></p></div>
+<div class="card sm rise d3"><p class="tag">Zaman</p><p><span class="mono">chrony</span>: TLS, Kerberos ve loglar doğru saate muhtaç</p></div>
+<div class="card sm rise d4"><p class="tag">Güncelleme</p><p>Otomatik güvenlik yaması, yeniden başlatma takibi</p></div>
+<div class="card sm rise d4"><p class="tag">Yedek</p><p>Çevrimdışı, değiştirilemez kopya</p></div>
+<div class="card sm red rise d5"><p class="tag">Ölçüm</p><p>CIS, STIG, OpenSCAP, Lynis raporu</p></div>
+</div>
+<div class="foot"><p>Modül 10 · Güvenlik ve Sıkılaştırma</p><p>LPIC-1 · 110.1 · 110.2</p></div>
+<aside>Kullanıcının istediği “hardening alanında daha detaylı anlatım” bu bölümde. Sıkılaştırma tek bir ayar değil, dokuz alanda yapılan bir kontrol listesidir. Hesaplar: herkes kendi hesabıyla girer, yetki sudo ile alınır ve kaydedilir (Modül 4); pam_pwquality parola karmaşıklığını, pam_faillock hatalı denemeden sonra hesabı kilitlemeyi sağlar. Dosya sistemi: geçici dizinler Modül 8’de gördüğümüz bağlama seçenekleriyle bağlanır; noexec, saldırganın /tmp’ye indirdiği bir dosyayı doğrudan çalıştırmasını zorlaştırır (tam koruma değildir). SUID dosyalar düzenli olarak listelenir ve beklenmeyen bir SUID dosya alarm sebebidir. Çekirdek ve açılış sonraki slayttadır. Kayıt: journal kalıcı olmalı (Storage=persistent) ve günlükler merkezi bir sunucuya gönderilmeli, çünkü saldırganın ilk işi yerel günlükleri silmektir. Zaman: saat kayması TLS doğrulamasını, Kerberos’u ve olay incelemesini bozar. Güncelleme: Ubuntu’da unattended-upgrades, RHEL’de dnf-automatic güvenlik yamalarını otomatik uygular; needrestart veya needs-restarting, yamadan sonra hangi servislerin yeniden başlatılması gerektiğini söyler. Yedek, güvenliğin parçasıdır: ağdan erişilemeyen veya değiştirilemez bir kopya fidye yazılımına karşı son savunmadır. Son olarak ölçüm: sıkılaştırma bir rapora dayanmalıdır.</aside>
+</section>
+
+<section id="sysctl" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Çekirdek ve dosya sistemi</p>
+<h2>sysctl, modüller ve SUID envanteri</h2>
+<div class="grid2" style="gap:24px;align-items:start;">
+<div class="term s rise d1">
+<p><span class="c"># /etc/sysctl.d/90-sikilastirma.conf</span></p>
+<p>net.ipv4.tcp_syncookies = 1</p>
+<p>net.ipv4.conf.all.rp_filter = 1</p>
+<p>net.ipv4.conf.all.accept_redirects = 0</p>
+<p>net.ipv4.conf.all.send_redirects = 0</p>
+<p>net.ipv4.conf.all.accept_source_route = 0</p>
+<p>net.ipv4.conf.all.log_martians = 1</p>
+<p>net.ipv4.ip_forward = 0  <span class="c"># router değilse</span></p>
+<p>kernel.kptr_restrict = 2</p>
+<p>kernel.dmesg_restrict = 1</p>
+<p>kernel.yama.ptrace_scope = 1</p>
+<p>fs.protected_symlinks = 1</p>
+<p>fs.suid_dumpable = 0</p>
+<p> </p>
+<p><span class="pr">#</span> sysctl --system</p>
+</div>
+<div class="term s rise d2">
+<p><span class="c"># kullanılmayan modülleri yükletme</span></p>
+<p><span class="c"># /etc/modprobe.d/kapali.conf</span></p>
+<p>install usb-storage /bin/false</p>
+<p>install cramfs /bin/false</p>
+<p>blacklist firewire-core</p>
+<p> </p>
+<p><span class="c"># SUID / SGID envanteri</span></p>
+<p><span class="pr">#</span> find / -xdev -perm /6000 -type f \</p>
+<p>    2&gt;/dev/null | sort &gt; suid.txt</p>
+<p><span class="pr">#</span> diff suid-dun.txt suid.txt</p>
+<p> </p>
+<p><span class="c"># herkesin yazabildiği dosyalar</span></p>
+<p><span class="pr">#</span> find / -xdev -perm -0002 -type f \</p>
+<p>    2&gt;/dev/null</p>
+<p><span class="pr">#</span> findmnt -o TARGET,OPTIONS /tmp</p>
+</div>
+</div>
+<div class="foot"><p>Modül 10 · Güvenlik ve Sıkılaştırma</p><p>LPIC-1 · 110.1 · 110.2</p></div>
+<aside>Çekirdek parametreleri sysctl ile ayarlanır ve /etc/sysctl.d altına dosya olarak yazılarak kalıcı yapılır. Ağ tarafında: SYN cookie’ler SYN seli saldırısında bağlantı tablosunun dolmasını engeller; rp_filter, gelen arayüzle uyuşmayan sahte kaynak adresli paketleri düşürür; ICMP yönlendirmelerini ve kaynak yönlendirmeyi kabul etmemek trafiğin saldırgan üzerinden geçirilmesini önler; log_martians imkânsız adresli paketleri günlüğe yazar; ip_forward yalnızca yönlendirici, VPN sunucusu veya container ana makinesinde açık olmalıdır (Docker bunu kendisi açar). Çekirdek tarafında: kptr_restrict ve dmesg_restrict çekirdek adreslerinin ve iletilerinin sıradan kullanıcılara gösterilmesini engeller; ptrace_scope bir sürecin başka bir sürecin belleğini okumasını yalnızca ebeveynine izin verecek şekilde sınırlar; protected_symlinks /tmp’deki sembolik bağlantı saldırılarını engeller; suid_dumpable 0, SUID programların çekirdek dökümüne gizli veri yazmasını önler. Bu değerlerin bir kısmı modern dağıtımlarda zaten varsayılandır; amaç bilmek ve doğrulamaktır. Modül kara listesi: install satırı modülün yüklenmesini tamamen engeller, blacklist yalnızca otomatik yüklemeyi engeller. USB depolamayı kapatmak veri sızıntısını önleyen yaygın bir kurumsal kuraldır. SUID envanteri bir temel çizgi olarak saklanır ve düzenli karşılaştırılır; yeni bir SUID dosya ciddi bir alarmdır.</aside>
+</section>
+
+<section id="audit">
+<div class="mark"></div>
+<p class="eyebrow">Fark etmek ve kanıtlamak</p>
+<h2>auditd ve AIDE</h2>
+<div class="grid2" style="gap:24px;align-items:start;">
+<div class="term s rise d1">
+<p><span class="c"># auditd: çekirdek düzeyinde olay kaydı</span></p>
+<p><span class="c"># /etc/audit/rules.d/50-kurum.rules</span></p>
+<p>-w /etc/passwd -p wa -k kimlik</p>
+<p>-w /etc/shadow -p wa -k kimlik</p>
+<p>-w /etc/sudoers -p wa -k yetki</p>
+<p>-w /etc/sudoers.d/ -p wa -k yetki</p>
+<p>-w /etc/ssh/sshd_config -p wa -k ssh</p>
+<p>-a always,exit -F arch=b64 \</p>
+<p>  -S execve -F euid=0 -F auid&gt;=1000 \</p>
+<p>  -F auid!=unset -k root_komut</p>
+<p> </p>
+<p><span class="pr">#</span> augenrules --load</p>
+<p><span class="pr">#</span> ausearch -k kimlik -i</p>
+<p><span class="pr">#</span> aureport --summary</p>
+</div>
+<div class="term s rise d2">
+<p><span class="c"># AIDE: dosya bütünlüğü</span></p>
+<p><span class="c"># önce temiz sistemde temel çizgi</span></p>
+<p><span class="pr">#</span> aide --init         <span class="c"># Debian: aideinit</span></p>
+<p><span class="pr">#</span> mv /var/lib/aide/aide.db.new.gz \</p>
+<p>     /var/lib/aide/aide.db.gz</p>
+<p> </p>
+<p><span class="c"># sonra düzenli karşılaştır</span></p>
+<p><span class="pr">#</span> aide --check</p>
+<p>changed: /usr/bin/sudo</p>
+<p>added:   /usr/local/bin/.x</p>
+<p> </p>
+<p><span class="c"># güncellemeden sonra çizgiyi yenile</span></p>
+<p><span class="pr">#</span> aide --update</p>
+<p><span class="c"># veritabanını salt okunur yere kopyala</span></p>
+</div>
+</div>
+<div class="foot"><p>Modül 10 · Güvenlik ve Sıkılaştırma</p><p>LPIC-2 · 212.4 · LPIC-3 · 303</p></div>
+<aside>Sıkılaştırma saldırıyı zorlaştırır; denetim ise bir şey olduğunda bunu fark etmeyi ve kanıtlamayı sağlar. auditd çekirdeğin denetim alt sistemini kullanır; olaylar uygulama günlüğünden bağımsız olarak çekirdekte yakalanır. -w ile izlenen dosyaya yazma (w) veya öznitelik değişikliği (a) kaydedilir; -k bir anahtar ekler ve ausearch -k ile arama kolaylaşır. execve kuralı, oturum açmış gerçek bir kullanıcının (auid, sudo’dan sonra da değişmeyen oturum kimliği) root yetkisiyle çalıştırdığı her komutu kaydeder; “sudo su ile root olup ne yaptı” sorusunun cevabıdır. Kurallar rules.d altına yazılır ve augenrules ile yüklenir; aureport özet raporlar üretir. Çok geniş kurallar disk ve performans sorunu yaratır, bu yüzden CIS veya STIG’in hazır kural setleriyle başlamak iyidir. AIDE (Advanced Intrusion Detection Environment) dosyaların özetini, izinlerini ve sahipliğini bir veritabanına kaydeder ve sonraki çalıştırmalarda farkları bildirir. Temel çizgi temiz bir sistemde alınmalı ve veritabanı saldırganın değiştiremeyeceği bir yerde (salt okunur ortam, başka bir sunucu) saklanmalıdır; aksi halde saldırgan veritabanını da günceller. Paket güncellemelerinden sonra beklenen değişiklikler için çizgi yenilenir. Debian’da kurulum aideinit ile, kontrol günlük cron işiyle yapılır; RHEL’de aide --init kullanılır.</aside>
+</section>
+
+<section id="compliance" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Uyumluluk taraması</p>
+<h2>Ölç, düzelt, yeniden ölç</h2>
+<table class="tight">
+<tr><th style="width:420px;">Araç / kılavuz</th><th style="width:640px;">Ne yapar?</th><th>Nerede?</th></tr>
+<tr><td class="k">CIS Benchmark</td><td>Dağıtım başına yüzlerce maddelik kılavuz, Seviye 1 ve 2</td><td>Tüm dağıtımlar</td></tr>
+<tr><td class="k">DISA STIG</td><td>ABD savunma standardı, daha katı</td><td>RHEL, Ubuntu</td></tr>
+<tr><td class="k">OpenSCAP</td><td>SCAP içeriğiyle tarama, HTML rapor, düzeltme betiği</td><td>RHEL ailesi başta</td></tr>
+<tr><td class="k">Ubuntu Security Guide</td><td>CIS ve STIG profili uygular ve denetler</td><td>Ubuntu Pro ile</td></tr>
+<tr><td class="k">Lynis</td><td>Ajansız hızlı denetim, puan ve öneri listesi</td><td>Tüm dağıtımlar</td></tr>
+</table>
+<div class="term s rise d2" style="margin-top:28px;">
+<p><span class="pr">#</span> oscap xccdf eval --profile cis_server_l1 --report rapor.html /usr/share/xml/scap/ssg/content/ssg-rhel9-ds.xml</p>
+<p><span class="pr">#</span> usg audit cis_level1_server          <span class="c"># Ubuntu Pro</span></p>
+<p><span class="pr">#</span> lynis audit system --quick ; grep suggestion /var/log/lynis-report.dat | head</p>
+</div>
+<div class="foot"><p>Modül 10 · Güvenlik ve Sıkılaştırma</p><p>LPIC dışı · saha pratiği</p></div>
+<aside>“Sunucuyu sıkılaştırdım” cümlesi bir raporla desteklenmelidir. CIS Benchmark’lar her dağıtım için ayrıntılı ve ücretsiz okunabilen kılavuzlardır; Seviye 1 işlevselliği bozmadan uygulanabilecek maddeleri, Seviye 2 daha katı ve bazen yan etkili maddeleri içerir. DISA STIG ABD savunma bakanlığının standardıdır ve kamu ile savunma sanayiinde sık istenir. OpenSCAP, scap-security-guide paketindeki içerikle sistemi seçilen profile göre tarar, okunabilir bir HTML rapor üretir ve düzeltme için Bash veya Ansible çıktısı verebilir; RHEL kurulum sırasında da bir profil uygulanabilir. Ubuntu tarafında aynı iş Ubuntu Security Guide (usg) ile yapılır ve Ubuntu Pro aboneliği gerektirir (Modül 7’de Pro’yu görmüştük). Lynis açık kaynaklı, ajansız bir denetim aracıdır; her dağıtımda çalışır, bir sıkılaştırma puanı ve öneri listesi üretir; başlangıç için idealdir. Önemli uyarı: bu araçların düzeltme betiklerini üretim sistemine doğrudan uygulamayın. Bazı maddeler (ör. belirli servisleri kapatmak, IPv6’yı devre dışı bırakmak, mount seçenekleri) uygulamaları bozabilir. Doğru akış: test sisteminde tara, düzelt, uygulamayı test et, istisnaları belgeleyip gerekçelendir, sonra üretime al ve düzenli yeniden tara. Profil adları dağıtıma ve içerik sürümüne göre değişir; oscap info ile dosyadaki profiller listelenir.</aside>
+</section>
+
+<section id="pkg-sec">
+<div class="mark"></div>
+<p class="eyebrow">Paket güvenliği · Modül 7’nin güvenlik yüzü</p>
+<h2>Yazılım zinciri de saldırı yüzeyi</h2>
+<div class="grid2" style="gap:24px;align-items:start;">
+<div class="col" style="gap:14px;">
+<div class="card sm rise d1"><p class="tag">İmza</p><p>Depo anahtarı <span class="mono">signed-by</span> ile depoya bağlı; <span class="mono">gpgcheck=1</span> kapatılmaz</p></div>
+<div class="card sm rise d1"><p class="tag">Kaynak</p><p>Yalnızca bilinen depolar; <span class="mono">curl | bash</span> kurulumu yok</p></div>
+<div class="card sm rise d2"><p class="tag">Doğrulama</p><p>Dosyalar paketle aynı mı? <span class="mono">rpm -Va</span> · <span class="mono">debsums -c</span></p></div>
+<div class="card sm red rise d3"><p class="tag">Sabitleme</p><p>Sabitlenen sürüm güvenlik yamasını da durdurur: süre ve sahip belirle</p></div>
+</div>
+<div class="term s rise d2">
+<p><span class="c"># bekleyen güvenlik güncellemeleri</span></p>
+<p><span class="pr">#</span> dnf updateinfo list --security</p>
+<p><span class="pr">#</span> dnf upgrade --security</p>
+<p><span class="pr">#</span> apt list --upgradable</p>
+<p><span class="pr">#</span> pro security-status</p>
+<p> </p>
+<p><span class="c"># otomatik güvenlik yaması</span></p>
+<p><span class="pr">#</span> dpkg-reconfigure unattended-upgrades</p>
+<p><span class="pr">#</span> systemctl enable --now \</p>
+<p>    dnf-automatic.timer</p>
+<p> </p>
+<p><span class="c"># yamadan sonra kim yeniden başlamalı?</span></p>
+<p><span class="pr">#</span> needrestart -r l</p>
+<p><span class="pr">#</span> dnf needs-restarting -r</p>
+</div>
+</div>
+<div class="foot"><p>Modül 10 · Güvenlik ve Sıkılaştırma</p><p>LPIC-1 · 110.1 · 102.4 · 102.5</p></div>
+<aside>Kullanıcının istediği paket güvenliği boyutu; Modül 7’deki depo ve sürüm sabitleme konularının güvenlik yüzüdür. İmza: her depo kendi anahtarıyla imzalanır; Debian ailesinde deb822 kaynak dosyasında Signed-By ile anahtar yalnızca o depoya bağlanır, RHEL’de gpgcheck=1 her zaman açık kalmalıdır. Modül 7 laboratuvarında “Trusted: yes” ve “gpgcheck=0” içeren riskli depo dosyasını incelemiştik. Kaynak: internetten indirilen bir betiği doğrudan kabuğa vermek, o sunucuyu ele geçiren herkese sisteminizde root yetkisi verir. Az paket: minimal kurulum ve gereksiz paketlerin kaldırılması saldırı yüzeyini küçültür. Doğrulama: rpm -Va ve debsums, kurulu dosyaların paketteki özetlerle aynı olup olmadığını gösterir; değiştirilmiş bir ikili dosya şüphelidir (yapılandırma dosyalarının değişmesi normaldir). Sabitleme: Modül 7’de belirttiğimiz gibi sürüm sabitlemek güvenlik yamalarını da durdurur; her sabitlemenin bir gerekçesi, sahibi ve bitiş tarihi olmalıdır. Güncelleme komutları: RHEL’de güvenlik bildirimleri updateinfo ile listelenir ve yalnızca güvenlik güncellemeleri uygulanabilir; Ubuntu’da pro security-status hangi paketlerin hangi depodan güvenlik desteği aldığını gösterir. Otomatik güvenlik yaması için Ubuntu’da unattended-upgrades, RHEL’de dnf-automatic kullanılır. Kütüphane güncellemesinden sonra eski kütüphaneyi kullanan servisler yeniden başlatılmadıkça açık devam eder; needrestart ve needs-restarting bunu gösterir.</aside>
+</section>
+
+<section id="net-sec" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Ağ güvenliği · duvarın ötesi</p>
+<h2>Ağ tasarımı da sıkılaştırmanın parçası</h2>
+<div class="grid3" style="gap:20px;">
+<div class="card rise d1" style="padding:24px 30px;"><p class="tag">Bölümleme</p><p>Yönetim, uygulama, veritabanı ve yedek ağları ayrı. Doğu–batı trafiği de süzülür.</p></div>
+<div class="card rise d1" style="padding:24px 30px;"><p class="tag">Yönetim yolu</p><p>SSH ve paneller yalnızca bastion ya da VPN (WireGuard) üzerinden.</p></div>
+<div class="card rise d2" style="padding:24px 30px;"><p class="tag">Çıkış denetimi</p><p>Sunucu internete serbestçe çıkmasın: proxy ya da izin listesi. Sızıntıyı ve C2’yi zorlaştırır.</p></div>
+<div class="card rise d2" style="padding:24px 30px;"><p class="tag">Şifreli iç trafik</p><p>İç ağ da güvenilmez: LDAPS, veritabanı TLS, mTLS.</p></div>
+<div class="card rise d3" style="padding:24px 30px;"><p class="tag">Görünürlük</p><p>Akış kayıtları, IDS (Suricata), DNS sorgu kayıtları.</p></div>
+<div class="card red rise d3" style="padding:24px 30px;"><p class="tag">Kendini tara</p><p><span class="mono">nmap</span> ile dış gözle düzenli tarama — yalnızca kendi ağında, izinle.</p></div>
+</div>
+<div class="foot"><p>Modül 10 · Güvenlik ve Sıkılaştırma</p><p>LPIC-2 · 212.1 · 212.4</p></div>
+<aside>Kullanıcının istediği ağ güvenliği detayı; tek sunucunun güvenlik duvarının ötesine geçer. Bölümleme: ağ, işlevlere göre ayrı segmentlere bölünür ve segmentler arası trafik yalnızca gerekenle sınırlanır; bir web sunucusu ele geçirildiğinde saldırganın doğrudan yedek sunucusuna veya etki alanı denetleyicisine ulaşamaması bu sayede olur. Doğu–batı (sunucudan sunucuya) trafik de en az kuzey–güney kadar önemlidir. Yönetim yolu: SSH ve yönetim panelleri internete açılmaz; Modül 9’da gördüğümüz ProxyJump ile bir bastion üzerinden ya da WireGuard gibi bir VPN ile erişilir. Çıkış denetimi sık ihmal edilir: bir sunucunun internete serbestçe bağlanabilmesi, ele geçirildiğinde veri sızdırmasını ve komuta-kontrol sunucusuyla konuşmasını kolaylaştırır; paket güncellemeleri Modül 7’deki yerel ayna veya proxy üzerinden alınırsa çıkış izni neredeyse tamamen kapatılabilir. Sıfır güven yaklaşımında iç ağ da güvenilir sayılmaz; dizin, veritabanı ve servisler arası trafik şifrelenir. Görünürlük: ağ akış kayıtları, Suricata gibi saldırı tespit sistemleri ve DNS sorgu kayıtları olay incelemesinde vazgeçilmezdir. Son olarak dışarıdan düzenli tarama yapılarak güvenlik duvarının gerçekten beklendiği gibi olduğu doğrulanır; tarama yalnızca kendi ve izinli ağlarda yapılmalıdır.</aside>
+</section>
+
+<section id="troubleshoot">
+<div class="mark"></div>
+<p class="eyebrow">Sahada sorun giderme</p>
+<h2>Belirti, olası neden, ilk komut</h2>
+<table class="tight">
+<tr><th style="width:560px;">Belirti</th><th style="width:560px;">Olası neden</th><th>İlk komut</th></tr>
+<tr><td class="k">ufw enable sonrası SSH yok</td><td>SSH izni verilmeden açıldı</td><td>Konsol: <span class="mono">ufw allow OpenSSH</span></td></tr>
+<tr><td class="k">ufw deny ama port dışarıdan açık</td><td>Docker kendi kurallarını yazdı</td><td class="m">nft list ruleset</td></tr>
+<tr><td class="k">firewalld kuralı açılışta kayıp</td><td>--permanent unutuldu</td><td class="m">--runtime-to-permanent</td></tr>
+<tr><td class="k">İzinler doğru ama 403</td><td>SELinux etiketi ya da AppArmor</td><td class="m">ausearch -m AVC · journalctl -k</td></tr>
+<tr><td class="k">fail2ban servisi başlamıyor</td><td>auth.log yok (Debian 12+)</td><td class="m">backend = systemd</td></tr>
+<tr><td class="k">curl: unable to get local issuer</td><td>Ara sertifika eksik ya da CA güvenilmiyor</td><td class="m">openssl s_client -showcerts</td></tr>
+<tr><td class="k">Sertifika birden süresi dolmuş</td><td>Yenileme otomasyonu çalışmıyor</td><td class="m">systemctl list-timers · -checkend</td></tr>
+<tr><td class="k">Basic auth hep 403 ya da 500</td><td>Parola dosyası yok veya okunamıyor</td><td class="m">tail /var/log/nginx/error.log</td></tr>
+</table>
+<div class="foot"><p>Modül 10 · Güvenlik ve Sıkılaştırma</p><p>LPIC-1 · 110.2 · LPIC-2 · 212.1 · 208.2</p></div>
+<aside>Güvenlik ayarlarının en sık yarattığı sorunlar ve ilk bakılacak yer. Kendini dışarıda bırakmak en yaygın hatadır; bulut ve sanallaştırma ortamlarında seri konsol veya VNC konsolu bu durumda kurtarıcıdır, bu yüzden sıkılaştırmadan önce konsol erişiminin çalıştığından emin olun. Docker’ın güvenlik duvarını atlaması şaşırtıcı ama belgelenmiş bir davranıştır; nft list ruleset gerçeği gösterir. firewalld’da runtime ve permanent ayrımı unutulursa kural yeniden başlatmada kaybolur. 403 alıp izinler doğruysa sıradaki şüpheli zorunlu erişim denetimidir; RHEL’de ausearch, Ubuntu’da çekirdek günlüğündeki apparmor="DENIED" satırları bakılacak yerdir. fail2ban’in Debian 12 ve sonrasında başlamaması auth.log’un olmamasından kaynaklanır. “unable to get local issuer certificate” hatası sunucunun ara sertifikayı göndermediğini ya da istemcinin CA’ya güvenmediğini gösterir; s_client -showcerts sunucunun gönderdiği zinciri listeler. Süresi dolan sertifika neredeyse her zaman çalışmayan bir yenileme otomasyonudur; certbot zamanlayıcısı ve checkend ile izleme bunu önler. Basic auth’ta parola dosyası yoksa veya nginx işçi kullanıcısı okuyamıyorsa istek başarısız olur ve nedeni hata günlüğünde açıkça yazar; laboratuvarda bunu göreceğiz.</aside>
+</section>
+
+<section id="lab" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Uygulama · 75 dakika · önce: sudo bash lab/hazirla.sh</p>
+<h2>Laboratuvar: bir siteyi sıkılaştırmak</h2>
+<div class="grid2" style="gap:24px;">
+<div class="card rise d1" style="padding:22px 32px;"><p class="tag">Görev 1 · Güvenlik duvarı</p><p>Önce SSH’a, sonra 8443’e izin ver ve etkinleştir. Kuralı nft list ruleset içinde bul; dışarıdan nmap ile dene.</p></div>
+<div class="card rise d1" style="padding:22px 32px;"><p class="tag">Görev 2 · SELinux / AppArmor</p><p>https://lab10.local:8443/ açılıyor mu? RHEL’de 403’ün nedenini bul, semanage + restorecon ile düzelt.</p></div>
+<div class="card rise d2" style="padding:22px 32px;"><p class="tag">Görev 3 · TLS ve HTTP</p><p>8008’i 301 ile HTTPS’e yönlendir; sürüm başlığını gizle, HSTS ekle, yalnız TLS 1.2–1.3. curl -I ve s_client ile kanıtla.</p></div>
+<div class="card rise d2" style="padding:22px 32px;"><p class="tag">Görev 4 · Basic auth</p><p>/yonetim/ neden hata veriyor? error.log’a bak; htpasswd -B ile kullanıcı oluştur, izinleri ayarla; 401 ve 200’ü gör.</p></div>
+<div class="card rise d3" style="padding:22px 32px;"><p class="tag">Görev 5 · mTLS</p><p>/mtls/ sertifikasız 403 verir. ~/lab10’daki istemci sertifikasını incele ve curl --cert ile gir.</p></div>
+<div class="card rise d3" style="padding:22px 32px;"><p class="tag">Görev 6 · Denetim</p><p>Dinleyen portlar, SUID envanteri, sshd -T değerleri, sertifika bitişi. Varsa lynis. Bitince: temizle.sh</p></div>
+</div>
+<div class="foot"><p>Modül 10 · Güvenlik ve Sıkılaştırma</p><p>LPIC-1 · 110.1–110.3 · LPIC-2 · 212 · 208</p></div>
+<aside>Laboratuvar betikleri depoda gun2/10-guvenlik-ve-sikilastirma/lab altındadır; YALNIZCA test sanal makinesinde çalıştırın. hazirla.sh eksik paketleri (nginx, openssl, curl, htpasswd aracı; RHEL’de semanage için policycoreutils-python-utils) kurar, bir laboratuvar CA’sı ile sunucu ve istemci sertifikası üretir, nginx’e 8008 ve 8443 portlarında bilerek eksik sıkılaştırılmış bir site ekler (/etc/nginx/conf.d/lab10.conf) ve /etc/hosts’a lab10.local girdisini yazar. İstemci dosyaları sudo’yu çalıştıran kullanıcının ~/lab10 dizinine konur; curl komutlarında --cacert ~/lab10/ca.crt kullanın.
+
+Görev 1: Ubuntu’da ufw allow OpenSSH, ufw allow 8443/tcp, ufw enable; RHEL’de firewall-cmd --add-port=8443/tcp, deneme sonrası --runtime-to-permanent. Kuralı nft çıktısında bulun; mümkünse ana makineden nmap -p 8008,8443 ile 8008’in filtered olduğunu görün.
+Görev 2: İçerik /srv altında olduğu için RHEL’de etiket var_t olur ve nginx 403 döner. ausearch -m AVC -ts recent ile reti görün; semanage fcontext -a -t httpd_sys_content_t '/srv/lab10(/.*)?' ve restorecon -Rv /srv/lab10 ile düzeltin. Ubuntu’da aa-status ile profilleri inceleyin; nginx için varsayılan profil olmadığını /proc/PID/attr/current ile görün.
+Görev 3: Birinci server bloğunu return 301 https://$host:8443$request_uri; yapın; server_tokens off, ssl_protocols TLSv1.2 TLSv1.3 ve Strict-Transport-Security (laboratuvarda max-age=300) ekleyin; nginx -t ve reload. s_client -tls1_1 -cipher 'DEFAULT@SECLEVEL=0' ile TLS 1.1’in sunucu tarafından reddedildiğini görün (istemci de kendi başına reddeder, bu yüzden seviye düşürülür).
+Görev 4: Parola dosyası yokken parolalı istek 403 döner ve error.log’da open() failed yazar. htpasswd -c -B /etc/nginx/lab10.htpasswd ayse; chown root:www-data (RHEL: nginx); chmod 640.
+Görev 5: openssl x509 -in ~/lab10/istemci.crt -noout -subject -ext extendedKeyUsage; curl --cacert ~/lab10/ca.crt --cert ~/lab10/istemci.crt --key ~/lab10/istemci.key https://lab10.local:8443/mtls/
+Görev 6: ss -tlnp, find / -xdev -perm /6000 -type f, sshd -T | grep -E 'permitrootlogin|passwordauthentication', openssl x509 -checkend.
+Örnek çözüm: lab/cozum/cozum.sh (güvenlik duvarı adımı yalnızca LAB10_FW=1 ile uygulanır) ve cozum/lab10-sikilastirilmis.conf. temizle.sh paketleri ve güvenlik duvarı kurallarını kaldırmaz, ne yapılacağını yazar.</aside>
+</section>
+
+<section id="quiz">
+<div class="mark"></div>
+<p class="eyebrow">Seviye kontrolü</p>
+<h2>Kendinizi yoklayın</h2>
+<div class="col" style="gap:0;">
+<div class="q rise d1"><p class="qn">1</p><p style="width:1576px;">ufw ile firewalld’ın ortak noktası nedir? Gerçekte yüklü kuralları hangi komut gösterir?</p></div>
+<div class="q rise d1"><p class="qn">2</p><p style="width:1576px;">Uzak sunucuda ufw’yu açmadan önce ne yapmalısınız? firewalld’da benzer güvenlik ağı nedir?</p></div>
+<div class="q rise d2"><p class="qn">3</p><p style="width:1576px;">Docker ile yayınlanan bir port ufw “deny” olmasına rağmen neden dışarıdan açık olabilir?</p></div>
+<div class="q rise d2"><p class="qn">4</p><p style="width:1576px;">fail2ban’de <b class="mono">findtime</b>, <b class="mono">maxretry</b> ve <b class="mono">bantime</b> birlikte ne anlatır? <b class="mono">ignoreip</b> neden önemli?</p></div>
+<div class="q rise d3"><p class="qn">5</p><p style="width:1576px;">DAC ile MAC arasındaki fark nedir? SELinux kapatmak yerine ne yapılmalı?</p></div>
+<div class="q rise d3"><p class="qn">6</p><p style="width:1576px;"><b class="mono">chcon</b> ile <b class="mono">semanage fcontext</b> + <b class="mono">restorecon</b> farkı nedir?</p></div>
+<div class="q rise d4"><p class="qn">7</p><p style="width:1576px;">Sunucu sertifikası doğru ama bazı istemciler “unable to get local issuer” diyor. Neden?</p></div>
+<div class="q rise d4"><p class="qn">8</p><p style="width:1576px;">Basic auth neden yalnızca TLS üzerinde kullanılmalı? mTLS’in ondan farkı nedir?</p></div>
+<div class="q rise d5"><p class="qn">9</p><p style="width:1576px;">Sertifika ömürleri 47 güne inerken operasyonda neyi değiştirmeniz gerekir?</p></div>
+</div>
+<div class="foot"><p>Modül 10 · Güvenlik ve Sıkılaştırma</p><p>LPIC-1 · 110.1–110.3 · LPIC-2 · 212</p></div>
+<aside>Cevaplar:
+1) İkisi de çekirdekteki netfilter’a nftables üzerinden kural yazan ön yüzlerdir (ufw iptables-nft aracılığıyla, firewalld doğrudan). Gerçekte yüklü olan her şeyi nft list ruleset gösterir.
+2) Önce varsayılan politikayı ayarlayıp SSH’a izin vermek (ufw allow OpenSSH), konsol erişiminin çalıştığını doğrulamak. firewalld’da değişikliği önce yalnız runtime’da (veya --timeout ile) denemek, çalışınca --runtime-to-permanent.
+3) Docker kendi NAT ve FORWARD kurallarını ekler; yayınlanan portun trafiği INPUT zincirinden değil forward yolundan geçer ve ufw kurallarına uğramaz. Çözüm: 127.0.0.1’e yayınlamak, DOCKER-USER zinciri.
+4) findtime penceresi içinde maxretry kadar hata olursa adres bantime boyunca engellenir. ignoreip yönetim ağını engellenmekten korur; yoksa yönetici kendini dışarıda bırakabilir.
+5) DAC’ta sahip izin verir, ele geçirilen süreç kullanıcısının her şeyine erişir; MAC’ta sistem politikası ek kısıt koyar ve root süreçleri de sınırlar. Kapatmak yerine permissive ile teşhis, sonra etiket, port ya da boolean ile doğru düzeltme.
+6) chcon etiketi geçici değiştirir, bir sonraki restorecon veya yeniden etiketlemede kaybolur. semanage fcontext politikaya kalıcı kural yazar, restorecon bu kurala göre uygular.
+7) Sunucu ara CA sertifikasını göndermiyor (fullchain yerine yalnız sunucu sertifikası) ya da istemci kök CA’ya güvenmiyor (kurum içi CA güven deposuna eklenmemiş).
+8) Basic auth parolayı yalnızca Base64 ile kodlar, şifrelemez; TLS olmadan ağdaki herkes okur. mTLS’te istemci parola yerine özel anahtarına dayanan bir sertifika sunar, parola dolaşmaz.
+9) Yenileme tamamen otomatik olmalı (ACME, certbot timer veya kurum içi CA otomasyonu), bitiş tarihleri izlenmeli ve uyarı üretilmeli; elle yenileme süreçleri kaldırılmalı.</aside>
+</section>
+
+<section id="next" class="dark" style="justify-content:center;">
+<div class="mark" style="top:330px;height:300px;"></div>
+<p class="eyebrow rise">Sıradaki modül · 2. Gün · Modül 11</p>
+<h1 class="rise d1">Bash ile otomasyon</h1>
+<p class="lead rise d2" style="margin-top:32px;width:1300px;">Değişkenler, koşullar, döngüler, fonksiyonlar, <span class="mono">set -euo pipefail</span>, cron ve systemd timer’lar.</p>
+<div class="row rise d3" style="margin-top:64px;gap:20px;">
+<div class="chip"><p>LPIC-1 · 105.2</p></div>
+<div class="chip"><p>LPIC-1 · 107.2</p></div>
+</div>
+<div class="foot"><p>Linux Eğitimi · Gün 2: Depolama, Ağ, Güvenlik ve Otomasyon</p><p>Modül 10 tamamlandı</p></div>
+<aside>Bu modülde kurduğumuz pek çok kontrol (SUID envanteri karşılaştırması, sertifika bitiş kontrolü, fail2ban durumu, güncelleme denetimi) tekrar eden işlerdir ve elle yapıldığında unutulur. Sıradaki modülde bunları güvenilir Bash betiklerine dönüştürmeyi ve systemd timer ya da cron ile zamanlamayı göreceğiz.</aside>
+</section>
+
+</div>
+<div class="notes"></div>
+<div class="ui"></div>
+<script>
+const S=[...document.querySelectorAll('.stage section')];
+const stage=document.querySelector('.stage'), ui=document.querySelector('.ui'), notes=document.querySelector('.notes');
+let i=Math.max(0,Math.min(S.length-1,(parseInt(location.hash.slice(1))||1)-1));
+function fit(){const k=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform=`translate(-50%,-50%) scale(${k})`;}
+function show(n){
+  i=Math.max(0,Math.min(S.length-1,n));
+  S.forEach((s,k)=>s.classList.toggle('active',k===i));
+  history.replaceState(null,'','#'+(i+1));
+  ui.textContent=(i+1)+' / '+S.length+'   ←/→ gezin · N notlar · F tam ekran';
+  const a=S[i].querySelector('aside'); notes.textContent=a?a.textContent.trim():'';
+}
+addEventListener('resize',fit);
+addEventListener('keydown',e=>{
+  if(['ArrowRight','PageDown',' ','Enter'].includes(e.key)){show(i+1);e.preventDefault();}
+  else if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){show(i-1);e.preventDefault();}
+  else if(e.key==='Home')show(0); else if(e.key==='End')show(S.length-1);
+  else if(e.key==='n'||e.key==='N')notes.classList.toggle('on');
+  else if(e.key==='f'||e.key==='F'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();}
+});
+addEventListener('click',e=>{if(!notes.contains(e.target))show(e.clientX>innerWidth/2?i+1:i-1);});
+fit();show(i);
+</script>
+</body>
+</html>

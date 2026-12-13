@@ -1,0 +1,41 @@
+<section id="apparmor" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">AppArmor · Ubuntu · Debian · SUSE</p>
+<h2>Programa göre profil, yola göre kural</h2>
+<div class="grid2" style="gap:24px;align-items:start;">
+<div class="term s rise d1">
+<p><span class="pr">#</span> aa-status</p>
+<p>48 profiles are in enforce mode.</p>
+<p>   /usr/sbin/cupsd</p>
+<p>   /usr/sbin/mysqld</p>
+<p>3 profiles are in complain mode.</p>
+<p> </p>
+<p><span class="c"># apparmor-utils paketi:</span></p>
+<p><span class="pr">#</span> aa-complain /usr/sbin/mysqld</p>
+<p><span class="pr">#</span> aa-enforce  /usr/sbin/mysqld</p>
+<p><span class="pr">#</span> aa-disable  /usr/sbin/cupsd</p>
+<p> </p>
+<p><span class="c"># retleri bul</span></p>
+<p><span class="pr">#</span> journalctl -k -g 'apparmor="DENIED"'</p>
+<p><span class="pr">#</span> aa-logprof   <span class="c"># retlerden kural öner</span></p>
+</div>
+<div class="term s rise d2">
+<p><span class="c"># /etc/apparmor.d/usr.sbin.mysqld (özet)</span></p>
+<p>/usr/sbin/mysqld {</p>
+<p>  #include &lt;abstractions/base&gt;</p>
+<p>  capability setuid,</p>
+<p>  network tcp,</p>
+<p>  /etc/mysql/** r,</p>
+<p>  /var/lib/mysql/ r,</p>
+<p>  /var/lib/mysql/** rwk,</p>
+<p>  /var/log/mysql/* rw,</p>
+<p>}</p>
+<p> </p>
+<p><span class="c"># veri dizinini taşıdınız mı?</span></p>
+<p><span class="c"># → local/usr.sbin.mysqld’e yeni yol</span></p>
+<p><span class="pr">#</span> apparmor_parser -r /etc/apparmor.d/usr.sbin.mysqld</p>
+</div>
+</div>
+<div class="foot"><p>Modül 10 · Güvenlik ve Sıkılaştırma</p><p>LPIC-3 · 303</p></div>
+<aside>AppArmor her program için bir profil tutar; profil, programın hangi yollara hangi izinlerle (r okuma, w yazma, k kilit, x çalıştırma) erişebileceğini ve hangi yeteneklere ve ağ türlerine sahip olduğunu listeler. Profili olmayan program sınırlanmaz. aa-status yüklü profilleri ve modlarını gösterir. Enforce modu kuralları uygular, complain modu yalnızca kaydeder; yeni veya değişen bir uygulamada önce complain ile çalıştırıp aa-logprof ile günlüklerden kural önerisi almak tipik iş akışıdır. Sahadaki en tipik AppArmor sorunu, SELinux’taki etiket sorununun karşılığıdır: MySQL veya MariaDB’nin veri dizini başka bir diske taşındığında, profil eski yolu tanıdığı için servis başlamaz ve journal’da apparmor="DENIED" görülür. Çözüm profili kapatmak değil, yeni yolu ekleyip profili yeniden yüklemektir. Ubuntu profilleri local/ altında yerel ekleme dosyasını içerir; değişikliği oraya yazmak paket güncellemelerinde korunmasını sağlar. Ubuntu, Snap paketlerini ve son sürümlerde ayrıcalıksız kullanıcı ad alanlarını da AppArmor ile sınırlar. Docker container’ları da varsayılan olarak docker-default profiliyle çalışır.</aside>
+</section>

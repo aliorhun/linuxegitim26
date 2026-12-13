@@ -1,0 +1,33 @@
+<section id="nginx-tls" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">nginx örneği · HTTPS</p>
+<h2>Sertifikayı nginx’e takmak</h2>
+<div class="grid2" style="gap:24px;align-items:start;">
+<div class="term s rise d1">
+<p><span class="c"># /etc/nginx/conf.d/site.conf</span></p>
+<p>server {</p>
+<p>  listen 80;</p>
+<p>  server_name web.kurum.local;</p>
+<p>  return 301 https://$host$request_uri;</p>
+<p>}</p>
+<p>server {</p>
+<p>  listen 443 ssl;</p>
+<p>  server_name web.kurum.local;</p>
+<p>  ssl_certificate     /etc/ssl/web/fullchain.pem;</p>
+<p>  ssl_certificate_key /etc/ssl/web/web.key;</p>
+<p>  ssl_protocols TLSv1.2 TLSv1.3;</p>
+<p>  add_header Strict-Transport-Security</p>
+<p>    "max-age=31536000" always;</p>
+<p>  root /srv/site;</p>
+<p>}</p>
+</div>
+<div class="col" style="gap:16px;">
+<div class="card sm rise d2"><p class="tag">http {} içinde bir kez</p><p class="mono" style="font-size:24px;">server_tokens off;</p></div>
+<div class="card sm rise d3"><p class="tag">HSTS</p><p>Tarayıcı bir yıl boyunca yalnızca HTTPS dener. Önce kısa max-age ile dene.</p></div>
+<div class="card sm rise d3"><p class="tag">Uygula</p><p><span class="mono">nginx -t &amp;&amp; systemctl reload nginx</span></p></div>
+<div class="card sm blue rise d4"><p class="tag">Test</p><p><span class="mono">curl -I http://…</span> → 301 · <span class="mono">curl -v https://…</span></p></div>
+</div>
+</div>
+<div class="foot"><p>Modül 10 · Güvenlik ve Sıkılaştırma</p><p>LPIC-2 · 208.2 · 208.4</p></div>
+<aside>Kullanıcının istediği nginx sertifika örneği. İlk server bloğu 80 portundaki tüm istekleri kalıcı yönlendirmeyle (301) HTTPS’e gönderir. İkinci blok TLS’i sonlandırır: ssl_certificate dosyası sunucu sertifikasını ve ara CA sertifikasını (fullchain) içermeli, sıra önce sunucu sonra ara CA olmalı; ssl_certificate_key özel anahtardır ve yalnızca root tarafından okunabilir olmalıdır (nginx ana süreci root olarak okur, işçi süreçler okumaz). ssl_protocols yalnızca TLS 1.2 ve 1.3’ü açar. İsteğe bağlı eklemeler: ssl_prefer_server_ciphers off, modern takımlar kullanıldığında istemcinin donanımına uygun olanı (ör. AES donanımı olmayan telefonda ChaCha20) seçmesine izin verir; Mozilla intermediate profilinin önerisidir. ssl_session_tickets off ise ileri gizliliği zayıflatabilecek oturum biletlerini kapatır. HSTS başlığı tarayıcıya bu alan adına bir yıl boyunca yalnızca HTTPS ile gitmesini söyler; yanlış yapılandırmada geri alınması zor olduğu için önce kısa bir max-age (ör. 300) ile denenmelidir. server_tokens off hata sayfalarından ve Server başlığından sürüm numarasını kaldırır. Değişiklikten sonra her zaman nginx -t ile sözdizimi denetlenir ve restart yerine reload yapılır: reload mevcut bağlantıları koparmaz. nginx 1.25.1 ve sonrasında HTTP/2 için ayrı bir “http2 on;” yönergesi vardır. Laboratuvarda bu yapının aynısını 8008 ve 8443 portlarında kuracağız.</aside>
+</section>

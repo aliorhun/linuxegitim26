@@ -1,0 +1,15 @@
+<section id="netfilter" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Güvenlik duvarı · arka plan</p>
+<h2>Hepsi aynı motoru sürüyor: netfilter</h2>
+<div class="row" style="gap:20px;align-items:stretch;">
+<div class="card rise d1" style="flex:1;padding:22px 28px;"><p class="tag">Ubuntu, Debian</p><p class="mono">ufw</p><p>→ iptables-nft</p></div>
+<div class="card rise d1" style="flex:1;padding:22px 28px;"><p class="tag">RHEL ailesi, SUSE</p><p class="mono">firewalld</p><p>→ doğrudan nftables</p></div>
+<div class="card rise d2" style="flex:1;padding:22px 28px;"><p class="tag">Diğer yazanlar</p><p class="mono">Docker · libvirt · fail2ban</p><p>→ kendi kuralları</p></div>
+</div>
+<div class="lay sc rise d3" style="margin-top:24px;"><h3 class="mono" style="width:420px;font-size:26px;">nftables kural kümesi</h3><p><span class="mono">nft list ruleset</span> — gerçekte yüklü olan her şey burada</p></div>
+<div class="lay hw rise d3" style="margin-top:10px;"><h3 style="width:420px;">Çekirdek: netfilter</h3><p>Paketin yolundaki kancalar: prerouting → input / forward → output → postrouting</p></div>
+<p class="lead rise d4" style="margin-top:32px;">Durum bilgili (stateful): kurulmuş bir bağlantının dönüş paketleri ayrı kural gerektirmez.</p>
+<div class="foot"><p>Modül 10 · Güvenlik ve Sıkılaştırma</p><p>LPIC-2 · 212.1</p></div>
+<aside>Kullanıcının sorduğu “arka planda ne oluyor?” sorusunun cevabı bu slayttadır. Linux’ta paket süzme çekirdekteki netfilter altyapısında olur; paket ağ yığınında ilerlerken belirli noktalarda (kancalarda) kurallara sorulur: makineye gelen paket input’tan, makineden geçen paket forward’dan, makineden çıkan paket output’tan geçer. Bu kancalara kural yükleyen modern arayüz nftables’tır; eski iptables komutu yeni sistemlerde arka planda nftables’a yazan bir uyumluluk katmanıdır (iptables-nft). Ubuntu 20.10’dan beri varsayılan arka uç nftables’tır; ufw ise hâlâ iptables komutuyla konuşur, iptables-nft de bu kuralları nftables’a çevirir. firewalld nftables’ı doğrudan kullanır. Önemli sonuç: aynı makinede kural yazan birden fazla yazılım olabilir (ufw, Docker, libvirt, fail2ban) ve hepsinin sonucu tek bir kural kümesinde birleşir. Gerçekte ne olduğunu görmenin tek güvenilir yolu nft list ruleset çıktısıdır. Durum bilgili süzme sayesinde “içeriden başlatılan bağlantıların yanıtı” için ayrı kural yazılmaz: conntrack, ESTABLISHED ve RELATED bağlantıları tanır.</aside>
+</section>

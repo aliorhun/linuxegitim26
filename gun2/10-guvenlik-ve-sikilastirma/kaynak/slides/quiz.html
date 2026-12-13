@@ -1,0 +1,27 @@
+<section id="quiz">
+<div class="mark"></div>
+<p class="eyebrow">Seviye kontrolü</p>
+<h2>Kendinizi yoklayın</h2>
+<div class="col" style="gap:0;">
+<div class="q rise d1"><p class="qn">1</p><p style="width:1576px;">ufw ile firewalld’ın ortak noktası nedir? Gerçekte yüklü kuralları hangi komut gösterir?</p></div>
+<div class="q rise d1"><p class="qn">2</p><p style="width:1576px;">Uzak sunucuda ufw’yu açmadan önce ne yapmalısınız? firewalld’da benzer güvenlik ağı nedir?</p></div>
+<div class="q rise d2"><p class="qn">3</p><p style="width:1576px;">Docker ile yayınlanan bir port ufw “deny” olmasına rağmen neden dışarıdan açık olabilir?</p></div>
+<div class="q rise d2"><p class="qn">4</p><p style="width:1576px;">fail2ban’de <b class="mono">findtime</b>, <b class="mono">maxretry</b> ve <b class="mono">bantime</b> birlikte ne anlatır? <b class="mono">ignoreip</b> neden önemli?</p></div>
+<div class="q rise d3"><p class="qn">5</p><p style="width:1576px;">DAC ile MAC arasındaki fark nedir? SELinux kapatmak yerine ne yapılmalı?</p></div>
+<div class="q rise d3"><p class="qn">6</p><p style="width:1576px;"><b class="mono">chcon</b> ile <b class="mono">semanage fcontext</b> + <b class="mono">restorecon</b> farkı nedir?</p></div>
+<div class="q rise d4"><p class="qn">7</p><p style="width:1576px;">Sunucu sertifikası doğru ama bazı istemciler “unable to get local issuer” diyor. Neden?</p></div>
+<div class="q rise d4"><p class="qn">8</p><p style="width:1576px;">Basic auth neden yalnızca TLS üzerinde kullanılmalı? mTLS’in ondan farkı nedir?</p></div>
+<div class="q rise d5"><p class="qn">9</p><p style="width:1576px;">Sertifika ömürleri 47 güne inerken operasyonda neyi değiştirmeniz gerekir?</p></div>
+</div>
+<div class="foot"><p>Modül 10 · Güvenlik ve Sıkılaştırma</p><p>LPIC-1 · 110.1–110.3 · LPIC-2 · 212</p></div>
+<aside>Cevaplar:
+1) İkisi de çekirdekteki netfilter’a nftables üzerinden kural yazan ön yüzlerdir (ufw iptables-nft aracılığıyla, firewalld doğrudan). Gerçekte yüklü olan her şeyi nft list ruleset gösterir.
+2) Önce varsayılan politikayı ayarlayıp SSH’a izin vermek (ufw allow OpenSSH), konsol erişiminin çalıştığını doğrulamak. firewalld’da değişikliği önce yalnız runtime’da (veya --timeout ile) denemek, çalışınca --runtime-to-permanent.
+3) Docker kendi NAT ve FORWARD kurallarını ekler; yayınlanan portun trafiği INPUT zincirinden değil forward yolundan geçer ve ufw kurallarına uğramaz. Çözüm: 127.0.0.1’e yayınlamak, DOCKER-USER zinciri.
+4) findtime penceresi içinde maxretry kadar hata olursa adres bantime boyunca engellenir. ignoreip yönetim ağını engellenmekten korur; yoksa yönetici kendini dışarıda bırakabilir.
+5) DAC’ta sahip izin verir, ele geçirilen süreç kullanıcısının her şeyine erişir; MAC’ta sistem politikası ek kısıt koyar ve root süreçleri de sınırlar. Kapatmak yerine permissive ile teşhis, sonra etiket, port ya da boolean ile doğru düzeltme.
+6) chcon etiketi geçici değiştirir, bir sonraki restorecon veya yeniden etiketlemede kaybolur. semanage fcontext politikaya kalıcı kural yazar, restorecon bu kurala göre uygular.
+7) Sunucu ara CA sertifikasını göndermiyor (fullchain yerine yalnız sunucu sertifikası) ya da istemci kök CA’ya güvenmiyor (kurum içi CA güven deposuna eklenmemiş).
+8) Basic auth parolayı yalnızca Base64 ile kodlar, şifrelemez; TLS olmadan ağdaki herkes okur. mTLS’te istemci parola yerine özel anahtarına dayanan bir sertifika sunar, parola dolaşmaz.
+9) Yenileme tamamen otomatik olmalı (ACME, certbot timer veya kurum içi CA otomasyonu), bitiş tarihleri izlenmeli ve uyarı üretilmeli; elle yenileme süreçleri kaldırılmalı.</aside>
+</section>

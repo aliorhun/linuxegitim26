@@ -1,0 +1,15 @@
+<section id="net-sec" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Ağ güvenliği · duvarın ötesi</p>
+<h2>Ağ tasarımı da sıkılaştırmanın parçası</h2>
+<div class="grid3" style="gap:20px;">
+<div class="card rise d1" style="padding:24px 30px;"><p class="tag">Bölümleme</p><p>Yönetim, uygulama, veritabanı ve yedek ağları ayrı. Doğu–batı trafiği de süzülür.</p></div>
+<div class="card rise d1" style="padding:24px 30px;"><p class="tag">Yönetim yolu</p><p>SSH ve paneller yalnızca bastion ya da VPN (WireGuard) üzerinden.</p></div>
+<div class="card rise d2" style="padding:24px 30px;"><p class="tag">Çıkış denetimi</p><p>Sunucu internete serbestçe çıkmasın: proxy ya da izin listesi. Sızıntıyı ve C2’yi zorlaştırır.</p></div>
+<div class="card rise d2" style="padding:24px 30px;"><p class="tag">Şifreli iç trafik</p><p>İç ağ da güvenilmez: LDAPS, veritabanı TLS, mTLS.</p></div>
+<div class="card rise d3" style="padding:24px 30px;"><p class="tag">Görünürlük</p><p>Akış kayıtları, IDS (Suricata), DNS sorgu kayıtları.</p></div>
+<div class="card red rise d3" style="padding:24px 30px;"><p class="tag">Kendini tara</p><p><span class="mono">nmap</span> ile dış gözle düzenli tarama — yalnızca kendi ağında, izinle.</p></div>
+</div>
+<div class="foot"><p>Modül 10 · Güvenlik ve Sıkılaştırma</p><p>LPIC-2 · 212.1 · 212.4</p></div>
+<aside>Kullanıcının istediği ağ güvenliği detayı; tek sunucunun güvenlik duvarının ötesine geçer. Bölümleme: ağ, işlevlere göre ayrı segmentlere bölünür ve segmentler arası trafik yalnızca gerekenle sınırlanır; bir web sunucusu ele geçirildiğinde saldırganın doğrudan yedek sunucusuna veya etki alanı denetleyicisine ulaşamaması bu sayede olur. Doğu–batı (sunucudan sunucuya) trafik de en az kuzey–güney kadar önemlidir. Yönetim yolu: SSH ve yönetim panelleri internete açılmaz; Modül 9’da gördüğümüz ProxyJump ile bir bastion üzerinden ya da WireGuard gibi bir VPN ile erişilir. Çıkış denetimi sık ihmal edilir: bir sunucunun internete serbestçe bağlanabilmesi, ele geçirildiğinde veri sızdırmasını ve komuta-kontrol sunucusuyla konuşmasını kolaylaştırır; paket güncellemeleri Modül 7’deki yerel ayna veya proxy üzerinden alınırsa çıkış izni neredeyse tamamen kapatılabilir. Sıfır güven yaklaşımında iç ağ da güvenilir sayılmaz; dizin, veritabanı ve servisler arası trafik şifrelenir. Görünürlük: ağ akış kayıtları, Suricata gibi saldırı tespit sistemleri ve DNS sorgu kayıtları olay incelemesinde vazgeçilmezdir. Son olarak dışarıdan düzenli tarama yapılarak güvenlik duvarının gerçekten beklendiği gibi olduğu doğrulanır; tarama yalnızca kendi ve izinli ağlarda yapılmalıdır.</aside>
+</section>

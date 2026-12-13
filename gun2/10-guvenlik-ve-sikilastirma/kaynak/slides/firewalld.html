@@ -1,0 +1,22 @@
+<section id="firewalld" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">RHEL · Rocky · Alma · Fedora · SUSE</p>
+<h2>firewalld: bölgeler ve servisler</h2>
+<div class="term s rise d1">
+<p><span class="pr">#</span> firewall-cmd --get-active-zones</p>
+<p>public   interfaces: enp1s0</p>
+<p><span class="pr">#</span> firewall-cmd --list-all                          <span class="c"># bölgedeki servisler, portlar, kurallar</span></p>
+<p><span class="pr">#</span> firewall-cmd --permanent --add-service=https</p>
+<p><span class="pr">#</span> firewall-cmd --permanent --add-port=8443/tcp</p>
+<p><span class="pr">#</span> firewall-cmd --permanent --add-rich-rule='rule family=ipv4 source address=10.0.0.0/24 port port=5432 protocol=tcp accept'</p>
+<p><span class="pr">#</span> firewall-cmd --reload                            <span class="c"># kalıcı kuralları çalışana yükle</span></p>
+<p> </p>
+<p><span class="pr">#</span> firewall-cmd --permanent --zone=trusted --add-source=10.10.0.5</p>
+<p><span class="pr">#</span> firewall-cmd --add-service=http --timeout=10m    <span class="c"># geçici: süre dolunca kalkar</span></p>
+<p><span class="pr">#</span> firewall-cmd --runtime-to-permanent              <span class="c"># denediğini kalıcı yap</span></p>
+<p><span class="pr">$</span> ls /usr/lib/firewalld/services/                   <span class="c"># hazır servis tanımları (XML)</span></p>
+</div>
+<p class="lead rise d2" style="margin-top:28px;">Çalışan (runtime) ve kalıcı (permanent) ayrıdır: --permanent unutulursa kural yeniden başlatmada kaybolur.</p>
+<div class="foot"><p>Modül 10 · Güvenlik ve Sıkılaştırma</p><p>LPIC-1 · 110.2 · LPIC-2 · 212.1</p></div>
+<aside>firewalld bir servis olarak çalışır ve kuralları bölgeler (zone) halinde düzenler. Her arayüz veya kaynak adres bir bölgeye bağlıdır; bölge, o yönden gelen trafiğe hangi servislerin açık olduğunu belirler. Varsayılan bölge public’tir; trusted her şeye izin verir, drop her şeyi sessizce düşürür. Bu model, birden çok ağa bağlı sunucularda (ör. biri internet, biri yönetim ağı) güçlüdür: yönetim arayüzünü internal bölgesine, dış arayüzü public’e koyup SSH’ı yalnızca internal’da açmak gibi. firewalld iki yapılandırma tutar: çalışan (runtime) ve kalıcı (permanent). --permanent olmadan yapılan değişiklik hemen geçerli olur ama yeniden başlatmada kaybolur; --permanent ile yapılan değişiklik --reload yapılana kadar uygulanmaz. Bu ayrım uzak sunucuda bir güvenlik ağıdır: önce runtime’da deneyin, çalışıyorsa --runtime-to-permanent ile kalıcı yapın. --timeout ile süreli kural da eklenebilir. Rich rule’lar kaynak adres, port ve eylemi birlikte tanımlar. Servis tanımları XML dosyalarıdır; kendi servisinizi /etc/firewalld/services altına ekleyebilirsiniz.</aside>
+</section>

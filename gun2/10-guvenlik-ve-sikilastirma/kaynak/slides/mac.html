@@ -1,0 +1,19 @@
+<section id="mac">
+<div class="mark"></div>
+<p class="eyebrow">Zorunlu erişim denetimi</p>
+<h2>DAC yetmez: root bile sınırlanabilir</h2>
+<div class="grid2" style="gap:24px;">
+<div class="card rise d1" style="padding:26px 32px;"><p class="tag">DAC · isteğe bağlı</p><p>Sahip izni verir: <span class="mono">rwx</span>, ACL. Ele geçirilen süreç, kullanıcısının dokunabildiği her şeye dokunur.</p></div>
+<div class="card red rise d2" style="padding:26px 32px;"><p class="tag">MAC · zorunlu</p><p>Politika sistemin: “nginx yalnızca web içeriğini okur.” İzinler <b>ve</b> politika birlikte izin vermeli.</p></div>
+</div>
+<table class="tight rise d3" style="margin-top:28px;">
+<tr><th style="width:360px;"> </th><th style="width:620px;">SELinux</th><th>AppArmor</th></tr>
+<tr><td class="k">Nerede varsayılan?</td><td>RHEL, Rocky, Alma, Fedora</td><td>Ubuntu, Debian 10+, SUSE</td></tr>
+<tr><td class="k">Neye dayanır?</td><td>Etiket: dosya ve süreç bağlamı</td><td>Yol: program profili</td></tr>
+<tr><td class="k">Kapsam</td><td>Tüm sistem, ince ayrıntı</td><td>Profili olan programlar</td></tr>
+<tr><td class="k">Öğrenme modu</td><td class="m">permissive</td><td class="m">complain</td></tr>
+<tr><td class="k">Retlerin yeri</td><td class="m">AVC denied · audit.log</td><td class="m">apparmor="DENIED" · journal</td></tr>
+</table>
+<div class="foot"><p>Modül 10 · Güvenlik ve Sıkılaştırma</p><p>LPIC-3 · 303</p></div>
+<aside>Modül 4’te gördüğümüz dosya izinleri ve ACL isteğe bağlı erişim denetimidir (DAC): dosyanın sahibi izni verir ve bir süreç, çalıştığı kullanıcının erişebildiği her şeye erişir. Bir web sunucusu açığı ele geçirilirse saldırgan www-data veya nginx kullanıcısının okuyabildiği her dosyayı okuyabilir. Zorunlu erişim denetimi (MAC) bunun üzerine sistem tarafından dayatılan bir politika ekler: nginx süreci yalnızca web içeriği olarak etiketlenmiş dosyaları okuyabilir, yalnızca web portlarına bağlanabilir; dosya izinleri izin verse bile politika reddederse erişim olmaz. Bu kontrol root olarak çalışan süreçlere de uygulanır. SELinux etiket tabanlıdır: her dosyanın ve sürecin bir bağlamı vardır ve politika bağlamlar arası izinleri tanımlar; çok güçlü ama öğrenme eğrisi diktir. AppArmor yol tabanlıdır: her program için hangi yollara ne yapabileceğini söyleyen bir profil yazılır; okunması daha kolaydır, kapsamı profili olan programlarla sınırlıdır. Her ikisinin de “kural ihlallerini engelleme ama kaydet” modu vardır; yeni bir uygulamayı devreye alırken bu mod kullanılır. Sahadaki en kötü alışkanlık SELinux’u ilk sorunda kapatmaktır; sonraki iki slayt bunun yerine ne yapılacağını gösteriyor.</aside>
+</section>

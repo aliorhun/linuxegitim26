@@ -1,0 +1,18 @@
+<section id="troubleshoot">
+<div class="mark"></div>
+<p class="eyebrow">Sahada sorun giderme</p>
+<h2>Belirti, olası neden, ilk komut</h2>
+<table class="tight">
+<tr><th style="width:560px;">Belirti</th><th style="width:560px;">Olası neden</th><th>İlk komut</th></tr>
+<tr><td class="k">ufw enable sonrası SSH yok</td><td>SSH izni verilmeden açıldı</td><td>Konsol: <span class="mono">ufw allow OpenSSH</span></td></tr>
+<tr><td class="k">ufw deny ama port dışarıdan açık</td><td>Docker kendi kurallarını yazdı</td><td class="m">nft list ruleset</td></tr>
+<tr><td class="k">firewalld kuralı açılışta kayıp</td><td>--permanent unutuldu</td><td class="m">--runtime-to-permanent</td></tr>
+<tr><td class="k">İzinler doğru ama 403</td><td>SELinux etiketi ya da AppArmor</td><td class="m">ausearch -m AVC · journalctl -k</td></tr>
+<tr><td class="k">fail2ban servisi başlamıyor</td><td>auth.log yok (Debian 12+)</td><td class="m">backend = systemd</td></tr>
+<tr><td class="k">curl: unable to get local issuer</td><td>Ara sertifika eksik ya da CA güvenilmiyor</td><td class="m">openssl s_client -showcerts</td></tr>
+<tr><td class="k">Sertifika birden süresi dolmuş</td><td>Yenileme otomasyonu çalışmıyor</td><td class="m">systemctl list-timers · -checkend</td></tr>
+<tr><td class="k">Basic auth hep 403 ya da 500</td><td>Parola dosyası yok veya okunamıyor</td><td class="m">tail /var/log/nginx/error.log</td></tr>
+</table>
+<div class="foot"><p>Modül 10 · Güvenlik ve Sıkılaştırma</p><p>LPIC-1 · 110.2 · LPIC-2 · 212.1 · 208.2</p></div>
+<aside>Güvenlik ayarlarının en sık yarattığı sorunlar ve ilk bakılacak yer. Kendini dışarıda bırakmak en yaygın hatadır; bulut ve sanallaştırma ortamlarında seri konsol veya VNC konsolu bu durumda kurtarıcıdır, bu yüzden sıkılaştırmadan önce konsol erişiminin çalıştığından emin olun. Docker’ın güvenlik duvarını atlaması şaşırtıcı ama belgelenmiş bir davranıştır; nft list ruleset gerçeği gösterir. firewalld’da runtime ve permanent ayrımı unutulursa kural yeniden başlatmada kaybolur. 403 alıp izinler doğruysa sıradaki şüpheli zorunlu erişim denetimidir; RHEL’de ausearch, Ubuntu’da çekirdek günlüğündeki apparmor="DENIED" satırları bakılacak yerdir. fail2ban’in Debian 12 ve sonrasında başlamaması auth.log’un olmamasından kaynaklanır. “unable to get local issuer certificate” hatası sunucunun ara sertifikayı göndermediğini ya da istemcinin CA’ya güvenmediğini gösterir; s_client -showcerts sunucunun gönderdiği zinciri listeler. Süresi dolan sertifika neredeyse her zaman çalışmayan bir yenileme otomasyonudur; certbot zamanlayıcısı ve checkend ile izleme bunu önler. Basic auth’ta parola dosyası yoksa veya nginx işçi kullanıcısı okuyamıyorsa istek başarısız olur ve nedeni hata günlüğünde açıkça yazar; laboratuvarda bunu göreceğiz.</aside>
+</section>

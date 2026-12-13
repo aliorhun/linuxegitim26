@@ -1,0 +1,16 @@
+<section id="layers">
+<div class="mark"></div>
+<p class="eyebrow">Katmanlı savunma</p>
+<h2>Tek bir duvar yok, katmanlar var</h2>
+<div class="col" style="gap:10px;">
+<div class="lay sc rise d1"><h3 style="width:400px;">Ağ</h3><p>Güvenlik duvarı, yönetim ağı, bastion — <span class="mono">ufw · firewalld</span></p></div>
+<div class="lay sc rise d1"><h3 style="width:400px;">Servis</h3><p>Az servis, dar dinleme adresi, systemd yalıtımı — <span class="mono">ss · systemd-analyze security</span></p></div>
+<div class="lay k rise d2"><h3 style="width:400px;">Kimlik</h3><p>Anahtar, MFA, sudo, fail2ban — <span class="mono">sshd · pam · fail2ban</span></p></div>
+<div class="lay k rise d2"><h3 style="width:400px;">Süreç</h3><p>Ele geçirilen süreç ne kadar ileri gidebilir? — <span class="mono">SELinux · AppArmor</span></p></div>
+<div class="lay u rise d3"><h3 style="width:400px;">Veri ve iletişim</h3><p>TLS, sertifika, izinler, bağlama seçenekleri — <span class="mono">nginx · openssl</span></p></div>
+<div class="lay u rise d3"><h3 style="width:400px;">Paket</h3><p>Güncel ve imzalı yazılım, az paket — <span class="mono">apt · dnf</span></p></div>
+<div class="lay hw rise d4"><h3 style="width:400px;">Kayıt ve denetim</h3><p>Fark etmek ve kanıtlamak — <span class="mono">journald · auditd · AIDE</span></p></div>
+</div>
+<div class="foot"><p>Modül 10 · Güvenlik ve Sıkılaştırma</p><p>LPIC-1 · 110.1 · 110.2</p></div>
+<aside>Sıkılaştırmanın temel ilkesi katmanlı savunmadır: hiçbir önlem tek başına yeterli değildir, her katman bir öncekinin gözden kaçırdığını yakalamaya çalışır. Saldırgan güvenlik duvarındaki açık bir porttan girerse servis kendi kullanıcısıyla ve yalıtılmış çalıştığı için sınırlı yetkiye sahip olur; SELinux veya AppArmor o süreç için izin verilmeyen dosyalara erişimi engeller; denetim kayıtları da ne olduğunu sonradan gösterir. İkinci ilke saldırı yüzeyini küçültmektir: çalışmayan servis, kurulu olmayan paket, açık olmayan port saldırıya uğramaz. Üçüncü ilke en az yetkidir: her süreç ve kullanıcı yalnızca işi için gerekeni yapabilmeli. Bu modülün slaytları bu katmanları sırayla izler; önceki modüllerde kurduğumuz parçalar (sudo, systemd yalıtımı, güncellemeler, bağlama seçenekleri, SSH anahtarları) aynı resmin parçalarıdır.</aside>
+</section>

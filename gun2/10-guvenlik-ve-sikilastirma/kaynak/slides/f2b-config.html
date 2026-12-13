@@ -1,0 +1,43 @@
+<section id="f2b-config" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">fail2ban · yapılandırma ve komutlar</p>
+<h2>jail.local yaz, istemciyle izle</h2>
+<div class="grid2" style="gap:24px;align-items:start;">
+<div class="term s rise d1">
+<p><span class="c"># /etc/fail2ban/jail.local</span></p>
+<p><span class="c"># jail.conf’a dokunma: güncellemede ezilir</span></p>
+<p>[DEFAULT]</p>
+<p>bantime  = 1h</p>
+<p>findtime = 10m</p>
+<p>maxretry = 5</p>
+<p>bantime.increment = true</p>
+<p>ignoreip = 127.0.0.1/8 10.0.0.0/8</p>
+<p>banaction = nftables-multiport</p>
+<p>backend  = systemd</p>
+<p> </p>
+<p>[sshd]</p>
+<p>enabled = true</p>
+<p> </p>
+<p>[nginx-http-auth]</p>
+<p>enabled = true</p>
+</div>
+<div class="term s rise d2">
+<p><span class="pr">#</span> systemctl enable --now fail2ban</p>
+<p><span class="pr">#</span> fail2ban-client status</p>
+<p>Jail list: nginx-http-auth, sshd</p>
+<p><span class="pr">#</span> fail2ban-client status sshd</p>
+<p>Currently failed: 2</p>
+<p>Total banned:     7</p>
+<p>Banned IP list:   203.0.113.9</p>
+<p> </p>
+<p><span class="pr">#</span> fail2ban-client set sshd unbanip 203.0.113.9</p>
+<p><span class="pr">#</span> fail2ban-client set sshd banip 198.51.100.4</p>
+<p> </p>
+<p><span class="c"># filtre bu günlükte eşleşiyor mu?</span></p>
+<p><span class="pr">#</span> fail2ban-regex systemd-journal sshd</p>
+<p><span class="pr">#</span> nft list table inet f2b-table</p>
+</div>
+</div>
+<div class="foot"><p>Modül 10 · Güvenlik ve Sıkılaştırma</p><p>LPIC-2 · 212.4</p></div>
+<aside>Yapılandırma kuralı: jail.conf’u değiştirmeyin, jail.local veya jail.d altında kendi dosyanızı yazın; .local dosyaları .conf’un üzerine yazar ve paket güncellemelerinde korunur. [DEFAULT] bölümü tüm jail’lere uygulanır, her jail kendi değerleriyle ezebilir. Ubuntu’da sshd jail’i paketle birlikte açık gelir (defaults-debian.conf); RHEL’de fail2ban EPEL deposundan kurulur ve firewalld eylemi kullanılır (fail2ban-firewalld paketi). fail2ban-client çalışan servisle konuşur: durum, engellenen adresler, elle engel kaldırma. fail2ban-regex en değerli sorun giderme aracıdır: bir filtrenin gerçek günlüklerde kaç satır yakaladığını gösterir; özel bir uygulama için filtre yazarken önce bununla denenir. nginx-http-auth jail’i, birazdan kuracağımız basic auth’a yapılan kaba kuvvet denemelerini nginx hata günlüğünden yakalar. Engellenen adresler nftables’ta fail2ban’in kendi tablosunda görünür; yine her şey aynı kural kümesinde birleşir.</aside>
+</section>

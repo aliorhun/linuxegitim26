@@ -101,3 +101,12 @@ section.dark .term p,section.accent .term p{color:var(--code);}
 
 table.tight td{padding:9px 20px;}
 table.tight th{padding:12px 20px;}
+
+/* Modül 4 eklemeleri: küçük terminal ve kart (yalnızca yeni slaytlar) */
+.term.s{padding:24px 28px;}
+.term.s p{font-size:22px;line-height:1.5;white-space:pre-wrap;}
+.card.sm{padding:20px 24px;}
+.card.sm p{font-size:24px;}
+section.dark table.tight td{color:var(--body-d);border-color:#2A4470;}
+section.dark table.tight td.k{color:var(--light);}
+section.dark table.tight td.m{color:var(--code);}

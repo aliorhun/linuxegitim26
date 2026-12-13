@@ -1,0 +1,40 @@
+<section id="openvpn">
+<div class="mark"></div>
+<p class="eyebrow">Uzaktan erişim · OpenVPN</p>
+<h2>Şifreli tünelle iç ağa girmek</h2>
+<div class="grid2" style="gap:24px;align-items:start;">
+<div class="term s rise d1">
+<p><span class="c"># /etc/openvpn/server/server.conf</span></p>
+<p>port 1194</p>
+<p>proto udp</p>
+<p>dev tun</p>
+<p>topology subnet</p>
+<p>server 10.8.0.0 255.255.255.0</p>
+<p>push "route 10.20.0.0 255.255.0.0"</p>
+<p>ca ca.crt</p>
+<p>cert vpn01.crt</p>
+<p>key vpn01.key</p>
+<p>dh none</p>
+<p>tls-crypt ta.key</p>
+<p>data-ciphers AES-256-GCM:CHACHA20-POLY1305</p>
+<p>crl-verify crl.pem</p>
+<p>user nobody</p>
+<p>group nogroup        <span class="c"># RHEL: nobody</span></p>
+</div>
+<div class="col" style="gap:14px;">
+<div class="term s rise d2">
+<p><span class="c"># PKI: easy-rsa</span></p>
+<p><span class="pr">$</span> ./easyrsa init-pki ; ./easyrsa build-ca</p>
+<p><span class="pr">$</span> ./easyrsa build-server-full vpn01 nopass</p>
+<p><span class="pr">$</span> ./easyrsa build-client-full ayse</p>
+<p><span class="pr">$</span> ./easyrsa gen-crl</p>
+<p><span class="pr">$</span> openvpn --genkey secret ta.key</p>
+<p><span class="pr">#</span> systemctl enable --now openvpn-server@server</p>
+<p><span class="c"># istemcileri iç ağa çıkarmak: NAT (Modül 9)</span></p>
+</div>
+<div class="card sm blue rise d3"><p class="tag">WireGuard mı, OpenVPN mi?</p><p>WireGuard: çekirdekte, sade, hızlı, anahtar çifti. OpenVPN: TLS ve PKI, TCP 443’e geçebilir, LDAP ve MFA eklentileri.</p></div>
+</div>
+</div>
+<div class="foot"><p>Modül 10 · Güvenlik ve Sıkılaştırma</p><p>LPIC-2 · 212.5</p></div>
+<aside>OpenVPN, TLS üzerine kurulu, olgun bir VPN çözümüdür; uzaktaki çalışanların (noktadan siteye) veya iki şubenin (siteden siteye) iç ağa şifreli tünelle bağlanması için kullanılır ve ağ güvenliği slaytındaki “yönetim yolu yalnızca VPN üzerinden” ilkesinin uygulamasıdır. Kimlik PKI ile kurulur: easy-rsa bir CA oluşturur, sunucu ve her kullanıcı için ayrı sertifika imzalar. İstemci anahtarı parolalı üretilir (nopass yok); sunucu anahtarı servisin parola sormadan başlaması için parolasızdır. Ayrılan bir çalışanın erişimi easyrsa revoke ve gen-crl ile iptal edilir; crl-verify satırı sunucunun iptal listesini denetlemesini sağlar. Bu, Modül 10’un sertifika bölümündeki mTLS mantığının aynısıdır. Yapılandırmada dev tun 3. katman tünel, server istemcilere dağıtılacak adres havuzu, push istemcilere iç ağa giden rotayı bildirir. dh none ile anahtar değişimi ECDHE ile yapılır; tls-crypt ön paylaşımlı bir anahtarla TLS el sıkışmasını da şifreler ve imzalar, böylece anahtarı olmayan birinin paketleri sunucu tarafından sessizce düşürülür (tarama ve DoS’a karşı). data-ciphers yalnızca modern AEAD şifrelerine izin verir. Sunucu ayrıcalıklarını nobody kullanıcısına düşürür. Debian ve Ubuntu’da yapılandırma /etc/openvpn/server altında, servis openvpn-server@server adıyla çalışır; RHEL’de paket EPEL’dedir. İstemcilerin iç ağa ulaşabilmesi için sunucuda ip_forward ve 10.8.0.0/24 için masquerade gerekir (Modül 9’daki NAT slaytı); güvenlik duvarında 1194/udp açılır. İstemci için sertifika, anahtar ve ayarlar tek bir .ovpn dosyasında birleştirilir; Linux’ta openvpn --config ile veya nmcli connection import type openvpn ile kullanılır. WireGuard daha yeni, çekirdeğe gömülü, çok daha az kodlu ve hızlı bir alternatiftir; anahtar çiftleriyle çalışır, PKI ve kullanıcı yönetimi yoktur. OpenVPN, kurumsal kimlik entegrasyonu (PAM, LDAP, MFA eklentileri) ve kısıtlı ağlarda TCP 443 üzerinden çalışabilmesi nedeniyle hâlâ yaygındır. Bu yapılandırma ve easy-rsa komutları OpenVPN 2.6 ile denenmiş, sunucu tüneli açmıştır.</aside>
+</section>

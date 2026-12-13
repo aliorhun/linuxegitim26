@@ -1,0 +1,33 @@
+<section id="notify" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Kullanıcı bildirimi</p>
+<h2>Kullanıcıya haber vermek</h2>
+<div class="grid2" style="gap:24px;align-items:start;">
+<div class="term s rise d1">
+<p><span class="c"># giriş öncesi, yerel konsol</span></p>
+<p><span class="pr">$</span> cat /etc/issue</p>
+<p>\S{PRETTY_NAME} · \n · \l</p>
+<p><span class="c"># SSH girişinden önce (sshd_config)</span></p>
+<p>Banner /etc/issue.net</p>
+<p><span class="c"># giriş sonrası</span></p>
+<p><span class="pr">$</span> cat /etc/motd</p>
+<p><span class="pr">$</span> ls /etc/update-motd.d/   <span class="c"># Ubuntu</span></p>
+<p><span class="c"># bakım duyurusu</span></p>
+<p><span class="pr">#</span> wall "22:00 bakım: 15 dk kesinti"</p>
+<p><span class="pr">#</span> shutdown -r 22:00 "Planlı bakım"</p>
+<p><span class="pr">#</span> shutdown -c        <span class="c"># iptal</span></p>
+<p><span class="pr">#</span> echo "Bakım sürüyor" &gt; /etc/nologin</p>
+</div>
+<table class="tight rise d2">
+<tr><th style="width:300px;">Araç</th><th>Ne zaman görünür?</th></tr>
+<tr><td class="m">/etc/issue</td><td>Konsolda giriş isteminden önce</td></tr>
+<tr><td class="m">/etc/issue.net</td><td>Uzak girişte, SSH <span class="mono">Banner</span> ile</td></tr>
+<tr><td class="m">/etc/motd</td><td>Başarılı girişten sonra</td></tr>
+<tr><td class="m">wall · write</td><td>Oturumu açık herkese · tek kişiye, anında</td></tr>
+<tr><td class="m">shutdown +n</td><td>Duyurur; son 5 dk’da yeni girişi kapatır</td></tr>
+<tr><td class="m">/etc/nologin</td><td>root dışında girişi engeller, mesajı gösterir</td></tr>
+</table>
+</div>
+<div class="foot"><p>Modül 4 · Kullanıcılar, Gruplar, İzinler ve Kimlik</p><p>LPIC-2 · 206.3</p></div>
+<aside>Kullanıcıları sistemle ilgili durumlardan haberdar etmek LPIC-2 206.3 hedefidir ve kurumsal ortamda iki amaca hizmet eder: bakım duyurusu ve yasal uyarı. /etc/issue yerel konsolda giriş isteminden önce gösterilir; agetty içindeki kaçış dizilerini açar: \S{PRETTY_NAME} dağıtım adı, \n makine adı, \l terminal, \r çekirdek sürümü. /etc/issue.net eskiden telnet için kullanılırdı; bugün sshd_config içinde Banner /etc/issue.net yazılarak SSH girişinden önce gösterilir. Kurumlarda buraya “Bu sistem yalnızca yetkili kullanıcılar içindir, işlemler kayıt altındadır” gibi bir yasal uyarı konur; sürüm bilgisi yazılmaz, çünkü saldırgana bilgi verir. /etc/motd (message of the day) başarılı girişten sonra gösterilir. Ubuntu’da motd dinamiktir: /etc/update-motd.d altındaki betiklerin çıktısı pam_motd ile birleştirilir; RHEL’de /etc/motd.d dizini de okunur. Bakım öncesi wall oturumu açık tüm kullanıcıların terminaline mesaj gönderir; write tek bir kullanıcıya yazar, mesg n ile kullanıcı bu mesajları kapatabilir. shutdown zamanlı yeniden başlatmada kendisi duyuru yapar ve planlanan zamandan 5 dakika önce /run/nologin dosyasını oluşturarak yeni girişleri engeller; shutdown -c iptal eder. /etc/nologin elle oluşturulduğunda pam_nologin root dışındaki herkesin girişini reddeder ve dosyanın içeriğini gösterir; bakım bitince silinmelidir.</aside>
+</section>

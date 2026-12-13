@@ -1,0 +1,24 @@
+<section id="nat">
+<div class="mark"></div>
+<p class="eyebrow">NAT ve masquerade · Linux’u yönlendirici yapmak</p>
+<h2>İç ağı dışarı çıkarmak, port yönlendirmek</h2>
+<div class="grid3" style="gap:16px;">
+<div class="card sm rise d1"><p class="tag">Masquerade · SNAT</p><p>Çıkan paketin kaynağı dış arayüzün adresi olur</p></div>
+<div class="card sm rise d1"><p class="tag">DNAT</p><p>Dışarıdan gelen 8080, içerideki 10.10.0.5:80’e gider</p></div>
+<div class="card sm red rise d2"><p class="tag">Ön koşul</p><p><span class="mono">ip_forward=1</span> ve FORWARD zincirinde izin</p></div>
+</div>
+<div class="term s rise d2" style="margin-top:20px;">
+<p><span class="pr">#</span> echo 'net.ipv4.ip_forward = 1' &gt; /etc/sysctl.d/90-yonlendirme.conf &amp;&amp; sysctl --system</p>
+<p><span class="c"># nftables · iç ağ 10.10.0.0/24, dış arayüz enp1s0</span></p>
+<p><span class="pr">#</span> nft add table ip nat</p>
+<p><span class="pr">#</span> nft 'add chain ip nat postrouting { type nat hook postrouting priority srcnat; }'</p>
+<p><span class="pr">#</span> nft add rule ip nat postrouting ip saddr 10.10.0.0/24 oifname "enp1s0" masquerade</p>
+<p><span class="pr">#</span> nft 'add chain ip nat prerouting { type nat hook prerouting priority dstnat; }'</p>
+<p><span class="pr">#</span> nft add rule ip nat prerouting iifname "enp1s0" tcp dport 8080 dnat to 10.10.0.5:80</p>
+<p><span class="c"># iptables:  iptables -t nat -A POSTROUTING -s 10.10.0.0/24 -o enp1s0 -j MASQUERADE</span></p>
+<p><span class="c"># firewalld: firewall-cmd --permanent --zone=external --add-masquerade</span></p>
+<p><span class="pr">#</span> conntrack -L -n          <span class="c"># kaynak NAT’lanmış bağlantılar (conntrack-tools)</span></p>
+</div>
+<div class="foot"><p>Modül 9 · Ağ Yönetimi</p><p>LPIC-2 · 212.1</p></div>
+<aside>NAT (Network Address Translation), özel adresli bir iç ağın (RFC 1918: 10/8, 172.16/12, 192.168/16) tek bir dış adres üzerinden internete çıkmasını sağlar; ev modemlerinin ve kurumsal ağ geçitlerinin yaptığı iş budur. Bir Linux sunucu iki arayüzle bu rolü üstlenebilir. Kaynak NAT (SNAT), iç ağdan çıkan paketlerin kaynak adresini dış arayüzün adresiyle değiştirir; masquerade bunun dış adresi dinamik olan (DHCP ile alan) arayüzler için özel halidir ve adresi her paket için arayüzden okur. Dış adres sabitse snat to 203.0.113.10 biraz daha verimlidir. Dönüş paketleri bağlantı izleme (conntrack) tablosu sayesinde otomatik olarak doğru iç adrese geri çevrilir; conntrack -L bu tabloyu gösterir. Hedef NAT (DNAT) ters yöndedir: dış arayüzün bir portuna gelen bağlantıyı iç ağdaki bir sunucuya yönlendirir (port yönlendirme). İki ön koşul vardır: çekirdeğin paket yönlendirmesi açık olmalı (net.ipv4.ip_forward=1; Modül 10’da yönlendirici değilse kapalı tutmayı önermiştik) ve FORWARD zincirinde bu trafiğe izin verilmeli; güvenlik duvarının varsayılan politikası drop ise NAT kuralı tek başına yetmez. Örnekteki nftables kuralları çalışan bir sistemde denenmiştir; kalıcı yapmak için nft list ruleset çıktısı /etc/nftables.conf’a yazılır. iptables karşılığı LPIC-2 212.1’in kullandığı söz dizimidir. firewalld’da external bölgesi masquerade ile gelir; --add-forward-port ile port yönlendirme yapılır. ufw’de NAT kuralları /etc/ufw/before.rules dosyasının *nat bölümüne yazılır. Docker ve libvirt de kendi NAT kurallarını bu mekanizmayla ekler. Sonraki modüldeki OpenVPN sunucusu da istemcilerini iç ağa bu şekilde çıkarır.</aside>
+</section>

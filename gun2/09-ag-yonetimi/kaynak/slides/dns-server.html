@@ -1,0 +1,24 @@
+<section id="dns-server">
+<div class="mark"></div>
+<p class="eyebrow">DNS sunucusu · BIND 9</p>
+<h2>Önce rolü seç, sonra yapılandır</h2>
+<div class="grid3" style="gap:16px;">
+<div class="card sm rise d1"><p class="tag">Yetkili</p><p>Kendi bölgesinin (ornek.local) cevabını verir</p></div>
+<div class="card sm rise d1"><p class="tag">Özyinelemeli</p><p>İstemci adına sorar, önbelleğe alır</p></div>
+<div class="card sm blue rise d2"><p class="tag">Diğerleri</p><p>dnsmasq · Unbound · PowerDNS</p></div>
+</div>
+<div class="term s rise d2" style="margin-top:20px;">
+<p><span class="c">// Debian: /etc/bind/named.conf.options + named.conf.local · RHEL: /etc/named.conf, bölgeler /var/named/</span></p>
+<p>options {</p>
+<p>    listen-on { 10.20.5.2; 127.0.0.1; };</p>
+<p>    allow-query { 10.20.0.0/16; 127.0.0.1; };</p>
+<p>    recursion yes;  allow-recursion { 10.20.0.0/16; 127.0.0.1; };   <span class="c">// açık çözümleyici olma!</span></p>
+<p>    forwarders { 10.0.0.53; };  allow-transfer { none; };  dnssec-validation auto;</p>
+<p>};</p>
+<p>zone "ornek.local"          { type primary; file "/etc/bind/db.ornek.local"; };</p>
+<p>zone "5.20.10.in-addr.arpa" { type primary; file "/etc/bind/db.10.20.5"; };</p>
+<p><span class="pr">#</span> named-checkconf -z &amp;&amp; rndc reload      <span class="c"># Debian’da servis adı named (takma ad: bind9)</span></p>
+</div>
+<div class="foot"><p>Modül 9 · Ağ Yönetimi</p><p>LPIC-2 · 207.1 · 207.3</p></div>
+<aside>Önceki slaytta DNS’in istemci tarafını gördük; şimdi sunucu tarafı. İlk karar rolüdür. Yetkili (authoritative) sunucu belirli bir bölgenin (ornek.local) kayıtlarının sahibidir ve yalnızca o bölge için cevap verir. Özyinelemeli çözümleyici (recursive resolver) istemciler adına kökten başlayarak sorar ve cevapları önbelleğe alır. Küçük ortamlarda BIND ikisini birden yapar; büyük ortamlarda roller ayrılır. Hafif alternatifler: dnsmasq (DNS ve DHCP, laboratuvar ve küçük ağlar), Unbound (yalnızca özyinelemeli, güvenli), PowerDNS (veritabanı arka uçlu yetkili sunucu). Yapılandırmada en önemli güvenlik kuralı: özyinelemeyi yalnızca kendi ağınıza açın (allow-recursion). İnternete açık bir özyinelemeli çözümleyici DNS yükseltme saldırılarında kullanılır. allow-transfer { none; } bölge aktarımını kapatır; ikincil sunucu varsa yalnızca onun adresine (ve tercihen TSIG anahtarıyla) izin verilir. forwarders, dış adları şirketin üst DNS sunucusuna yönlendirir. dnssec-validation auto, imzalı bölgelerin cevaplarını doğrular. BIND 9.16’dan beri master/slave yerine primary/secondary yazılabilir. Dosya yerleri dağıtıma göre değişir: Debian ve Ubuntu’da bind9 paketi, /etc/bind altında options ve local dosyaları; RHEL’de bind paketi, /etc/named.conf ve /var/named. named-checkconf -z yapılandırmayı ve tüm bölge dosyalarını denetler; rndc reload servisi durdurmadan yeniden yükler, rndc status durumu gösterir. Güvenlik duvarında 53/udp ve 53/tcp açılmalıdır; büyük cevaplar ve bölge aktarımı TCP kullanır. BIND güvenlik açısından ayrı kullanıcıyla (bind veya named) çalışır; LPIC-2 207.3 chroot ve DNSSEC imzalamayı da anar.</aside>
+</section>

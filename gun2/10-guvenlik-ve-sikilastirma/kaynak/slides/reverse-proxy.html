@@ -1,0 +1,32 @@
+<section id="reverse-proxy">
+<div class="mark"></div>
+<p class="eyebrow">nginx örneği · reverse proxy</p>
+<h2>Uygulamaların önünde tek kapı</h2>
+<div class="row" style="gap:24px;align-items:start;">
+<div class="term s rise d1" style="width:980px;">
+<p>upstream uygulama {</p>
+<p>    server 10.0.0.11:8080;</p>
+<p>    server 10.0.0.12:8080;</p>
+<p>}</p>
+<p>server {</p>
+<p>    listen 443 ssl;</p>
+<p>    server_name app.kurum.local;</p>
+<p>    # ssl_certificate … : önceki slaytlar</p>
+<p>    location / {</p>
+<p>        proxy_pass http://uygulama;</p>
+<p>        proxy_set_header Host $host;</p>
+<p>        proxy_set_header X-Real-IP $remote_addr;</p>
+<p>        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;</p>
+<p>        proxy_set_header X-Forwarded-Proto $scheme;</p>
+<p>    }</p>
+<p>}</p>
+</div>
+<div class="col" style="flex:1;gap:14px;">
+<div class="card sm rise d2"><p class="tag">Ne kazandırır?</p><p>TLS tek yerde, yük dağıtımı, arka uçlar gizli, tek log</p></div>
+<div class="card sm rise d2"><p class="tag">Container ile</p><p><span class="mono">-p 127.0.0.1:8080:80</span> + önünde nginx</p></div>
+<div class="card sm red rise d3"><p class="tag">502 Bad Gateway</p><p>Arka uç kapalı ya da RHEL’de <span class="mono">httpd_can_network_connect</span></p></div>
+</div>
+</div>
+<div class="foot"><p>Modül 10 · Güvenlik ve Sıkılaştırma</p><p>LPIC-2 · 208.4</p></div>
+<aside>Reverse proxy, istemcilerin doğrudan uygulama sunucularına değil, önlerindeki nginx’e bağlandığı yapıdır. Kazanımlar: TLS sertifikası ve ayarları tek yerde yönetilir (arka uçlar düz HTTP konuşabilir, iç ağda yine de şifreleme tercih edilir), upstream bloğundaki sunucular arasında yük dağıtılır ve biri yanıt vermezse nginx isteği diğerine yönlendirir, arka uç sunucular ve portları dışarıya hiç açılmaz, basic auth veya mTLS gibi kimlik doğrulama (önceki slayt) ve hız sınırlama tek noktada uygulanır, tüm istekler tek bir erişim loguna düşer (Modül 12’deki analiz). Yapılandırma örneğin /etc/nginx/conf.d/app.conf dosyasına yazılır. proxy_pass isteği upstream grubuna iletir. proxy_set_header satırları önemlidir: Host özgün alan adını, X-Real-IP ve X-Forwarded-For gerçek istemci adresini, X-Forwarded-Proto isteğin HTTPS ile geldiğini arka uca bildirir; bunlar olmadan uygulama tüm istekleri nginx’in adresinden geliyor sanır ve yanlış yönlendirme adresleri üretir. Debian ve Ubuntu’da bu başlıklar hazır bir dosyada gelir: include proxy_params; yazılabilir. WebSocket kullanan uygulamalar için ayrıca proxy_http_version 1.1 ve Upgrade/Connection başlıkları eklenir. Docker ile çalışırken container portunu yalnızca 127.0.0.1’e yayınlamak ve dışarıya nginx üzerinden açmak, önceki bölümde konuştuğumuz güvenlik duvarını atlama sorununu da çözer. En sık hata 502 Bad Gateway’dir: arka uç çalışmıyor, yanlış portta dinliyor ya da RHEL’de SELinux nginx’in ağa bağlanmasını engelliyor; setsebool -P httpd_can_network_connect on ile açılır (SELinux slaytı). nginx hata logu hangi arka uca bağlanamadığını açıkça yazar. Bu yapılandırma iki arka uçtan biri kapalıyken nginx üzerinde denenmiş ve istekler çalışan arka uca yönlenmiştir.</aside>
+</section>

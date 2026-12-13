@@ -170,12 +170,13 @@ x-shape[kind="arrow-right"]{clip-path:polygon(0 30%,62% 30%,62% 0,100% 50%,62% 1
 <tr><td class="k">SSH sıkılaştırma, anahtarlar, GPG</td><td class="m">LPIC-1 110.3 · LPIC-2 212.3</td><td>Derin</td></tr>
 <tr><td class="k">Güvenlik duvarı: nftables, ufw, firewalld</td><td class="m">LPIC-2 212.1</td><td>Derin</td></tr>
 <tr><td class="k">fail2ban, denetim ve tarama araçları</td><td class="m">LPIC-2 212.4</td><td>Uygulamalı</td></tr>
-<tr><td class="k">TLS, sertifika, nginx ve kimlik doğrulama</td><td class="m">LPIC-2 208.2 · 208.4</td><td>Uygulamalı</td></tr>
+<tr><td class="k">TLS, nginx: HTTPS, reverse proxy, kimlik doğrulama</td><td class="m">LPIC-2 208.2 · 208.4</td><td>Uygulamalı</td></tr>
+<tr><td class="k">VPN: OpenVPN, WireGuard</td><td class="m">LPIC-2 212.5</td><td>Uygulamalı</td></tr>
 <tr><td class="k">SELinux ve AppArmor</td><td class="m">LPIC-3 303</td><td>Giriş</td></tr>
 <tr><td class="k">Uyumluluk: CIS, STIG, OpenSCAP</td><td class="m">LPIC dışı · saha pratiği</td><td>Farkındalık</td></tr>
 </table>
 <div class="foot"><p>Modül 10 · Güvenlik ve Sıkılaştırma</p><p>LPIC-1: 102 sınavı · LPIC-2: 202 sınavı</p></div>
-<aside>LPIC-1 110 güvenlik hedefidir: 110.1 güvenlik yönetimi görevleri (SUID/SGID dosyalarını bulmak, parola yaşlandırma, açık portlar, ulimit, who/last, sudo), 110.2 sunucu güvenliği (gereksiz servisleri kapatmak, shadow parolalar, nologin), 110.3 şifreleme (OpenSSH, ssh-agent, GPG). LPIC-2’de 212 sistem güvenliğidir: 212.1 güvenlik duvarı (iptables ve nftables), 212.3 SSH, 212.4 güvenlik görevleri (fail2ban, nmap, AIDE gibi araçlar). Web tarafı 208’dedir: 208.2 HTTPS yapılandırması, 208.4 nginx. SELinux ve AppArmor’ın ayrıntısı LPIC-3 303 (Security) sınavına aittir; burada giriş düzeyinde ve sorun giderme odaklı işliyoruz.</aside>
+<aside>LPIC-1 110 güvenlik hedefidir: 110.1 güvenlik yönetimi görevleri (SUID/SGID dosyalarını bulmak, parola yaşlandırma, açık portlar, ulimit, who/last, sudo), 110.2 sunucu güvenliği (gereksiz servisleri kapatmak, shadow parolalar, nologin), 110.3 şifreleme (OpenSSH, ssh-agent, GPG). LPIC-2’de 212 sistem güvenliğidir: 212.1 güvenlik duvarı (iptables ve nftables), 212.3 SSH, 212.4 güvenlik görevleri (fail2ban, nmap, AIDE gibi araçlar). Web tarafı 208’dedir: 208.2 HTTPS yapılandırması, 208.4 nginx (web sunucusu ve reverse proxy). 212.5 OpenVPN’dir. SELinux ve AppArmor’ın ayrıntısı LPIC-3 303 (Security) sınavına aittir; burada giriş düzeyinde ve sorun giderme odaklı işliyoruz.</aside>
 </section>
 
 <section id="layers">
@@ -700,6 +701,39 @@ x-shape[kind="arrow-right"]{clip-path:polygon(0 30%,62% 30%,62% 0,100% 50%,62% 1
 <aside>İki korumanın nginx üzerindeki uygulaması; laboratuvarda ikisini de kuracağız. Basic auth için parola dosyası htpasswd ile oluşturulur (apache2-utils veya httpd-tools paketi). -B bcrypt kullanır; eski varsayılan MD5 tabanlı apr1’den çok daha dayanıklıdır. -c dosyayı yeniden oluşturur, ikinci kullanıcı eklerken kullanılmaz. Dosya nginx işçi süreçleri tarafından okunabilmeli ama herkese açık olmamalıdır: Ubuntu’da işçiler www-data, RHEL’de nginx kullanıcısıyla çalışır. auth_basic satırı tarayıcının gösterdiği alan (realm) adıdır. mTLS için ssl_client_certificate, istemci sertifikalarını imzalayan CA’yı gösterir. ssl_verify_client on tüm siteye sertifika şartı koyar; optional ise doğrulamayı yapar ama sertifikasız bağlantıyı da kabul eder, böylece sertifika şartını yalnızca belirli bir yola uygulayabiliriz. $ssl_client_verify değişkeni SUCCESS, FAILED:sebep veya NONE değerini alır. $ssl_client_s_dn ile sertifikadaki kimlik arka uca başlık olarak iletilebilir. Basic auth’a yapılan kaba kuvvet denemeleri nginx hata günlüğüne yazılır; fail2ban’in nginx-http-auth jail’i bunları yakalar. Bu iki örnek, yönetim arayüzlerini doğrudan internete açmamak gerektiği gerçeğini değiştirmez: önce ağ katmanında kısıtlama, sonra kimlik doğrulama.</aside>
 </section>
 
+<section id="reverse-proxy">
+<div class="mark"></div>
+<p class="eyebrow">nginx örneği · reverse proxy</p>
+<h2>Uygulamaların önünde tek kapı</h2>
+<div class="row" style="gap:24px;align-items:start;">
+<div class="term s rise d1" style="width:980px;">
+<p>upstream uygulama {</p>
+<p>    server 10.0.0.11:8080;</p>
+<p>    server 10.0.0.12:8080;</p>
+<p>}</p>
+<p>server {</p>
+<p>    listen 443 ssl;</p>
+<p>    server_name app.kurum.local;</p>
+<p>    # ssl_certificate … : önceki slaytlar</p>
+<p>    location / {</p>
+<p>        proxy_pass http://uygulama;</p>
+<p>        proxy_set_header Host $host;</p>
+<p>        proxy_set_header X-Real-IP $remote_addr;</p>
+<p>        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;</p>
+<p>        proxy_set_header X-Forwarded-Proto $scheme;</p>
+<p>    }</p>
+<p>}</p>
+</div>
+<div class="col" style="flex:1;gap:14px;">
+<div class="card sm rise d2"><p class="tag">Ne kazandırır?</p><p>TLS tek yerde, yük dağıtımı, arka uçlar gizli, tek log</p></div>
+<div class="card sm rise d2"><p class="tag">Container ile</p><p><span class="mono">-p 127.0.0.1:8080:80</span> + önünde nginx</p></div>
+<div class="card sm red rise d3"><p class="tag">502 Bad Gateway</p><p>Arka uç kapalı ya da RHEL’de <span class="mono">httpd_can_network_connect</span></p></div>
+</div>
+</div>
+<div class="foot"><p>Modül 10 · Güvenlik ve Sıkılaştırma</p><p>LPIC-2 · 208.4</p></div>
+<aside>Reverse proxy, istemcilerin doğrudan uygulama sunucularına değil, önlerindeki nginx’e bağlandığı yapıdır. Kazanımlar: TLS sertifikası ve ayarları tek yerde yönetilir (arka uçlar düz HTTP konuşabilir, iç ağda yine de şifreleme tercih edilir), upstream bloğundaki sunucular arasında yük dağıtılır ve biri yanıt vermezse nginx isteği diğerine yönlendirir, arka uç sunucular ve portları dışarıya hiç açılmaz, basic auth veya mTLS gibi kimlik doğrulama (önceki slayt) ve hız sınırlama tek noktada uygulanır, tüm istekler tek bir erişim loguna düşer (Modül 12’deki analiz). Yapılandırma örneğin /etc/nginx/conf.d/app.conf dosyasına yazılır. proxy_pass isteği upstream grubuna iletir. proxy_set_header satırları önemlidir: Host özgün alan adını, X-Real-IP ve X-Forwarded-For gerçek istemci adresini, X-Forwarded-Proto isteğin HTTPS ile geldiğini arka uca bildirir; bunlar olmadan uygulama tüm istekleri nginx’in adresinden geliyor sanır ve yanlış yönlendirme adresleri üretir. Debian ve Ubuntu’da bu başlıklar hazır bir dosyada gelir: include proxy_params; yazılabilir. WebSocket kullanan uygulamalar için ayrıca proxy_http_version 1.1 ve Upgrade/Connection başlıkları eklenir. Docker ile çalışırken container portunu yalnızca 127.0.0.1’e yayınlamak ve dışarıya nginx üzerinden açmak, önceki bölümde konuştuğumuz güvenlik duvarını atlama sorununu da çözer. En sık hata 502 Bad Gateway’dir: arka uç çalışmıyor, yanlış portta dinliyor ya da RHEL’de SELinux nginx’in ağa bağlanmasını engelliyor; setsebool -P httpd_can_network_connect on ile açılır (SELinux slaytı). nginx hata logu hangi arka uca bağlanamadığını açıkça yazar. Bu yapılandırma iki arka uçtan biri kapalıyken nginx üzerinde denenmiş ve istekler çalışan arka uca yönlenmiştir.</aside>
+</section>
+
 <section id="harden-areas">
 <div class="mark"></div>
 <p class="eyebrow">Sıkılaştırma · tam resim</p>
@@ -872,6 +906,47 @@ x-shape[kind="arrow-right"]{clip-path:polygon(0 30%,62% 30%,62% 0,100% 50%,62% 1
 </div>
 <div class="foot"><p>Modül 10 · Güvenlik ve Sıkılaştırma</p><p>LPIC-2 · 212.1 · 212.4</p></div>
 <aside>Kullanıcının istediği ağ güvenliği detayı; tek sunucunun güvenlik duvarının ötesine geçer. Bölümleme: ağ, işlevlere göre ayrı segmentlere bölünür ve segmentler arası trafik yalnızca gerekenle sınırlanır; bir web sunucusu ele geçirildiğinde saldırganın doğrudan yedek sunucusuna veya etki alanı denetleyicisine ulaşamaması bu sayede olur. Doğu–batı (sunucudan sunucuya) trafik de en az kuzey–güney kadar önemlidir. Yönetim yolu: SSH ve yönetim panelleri internete açılmaz; Modül 9’da gördüğümüz ProxyJump ile bir bastion üzerinden ya da WireGuard gibi bir VPN ile erişilir. Çıkış denetimi sık ihmal edilir: bir sunucunun internete serbestçe bağlanabilmesi, ele geçirildiğinde veri sızdırmasını ve komuta-kontrol sunucusuyla konuşmasını kolaylaştırır; paket güncellemeleri Modül 7’deki yerel ayna veya proxy üzerinden alınırsa çıkış izni neredeyse tamamen kapatılabilir. Sıfır güven yaklaşımında iç ağ da güvenilir sayılmaz; dizin, veritabanı ve servisler arası trafik şifrelenir. Görünürlük: ağ akış kayıtları, Suricata gibi saldırı tespit sistemleri ve DNS sorgu kayıtları olay incelemesinde vazgeçilmezdir. Son olarak dışarıdan düzenli tarama yapılarak güvenlik duvarının gerçekten beklendiği gibi olduğu doğrulanır; tarama yalnızca kendi ve izinli ağlarda yapılmalıdır.</aside>
+</section>
+
+<section id="openvpn">
+<div class="mark"></div>
+<p class="eyebrow">Uzaktan erişim · OpenVPN</p>
+<h2>Şifreli tünelle iç ağa girmek</h2>
+<div class="grid2" style="gap:24px;align-items:start;">
+<div class="term s rise d1">
+<p><span class="c"># /etc/openvpn/server/server.conf</span></p>
+<p>port 1194</p>
+<p>proto udp</p>
+<p>dev tun</p>
+<p>topology subnet</p>
+<p>server 10.8.0.0 255.255.255.0</p>
+<p>push "route 10.20.0.0 255.255.0.0"</p>
+<p>ca ca.crt</p>
+<p>cert vpn01.crt</p>
+<p>key vpn01.key</p>
+<p>dh none</p>
+<p>tls-crypt ta.key</p>
+<p>data-ciphers AES-256-GCM:CHACHA20-POLY1305</p>
+<p>crl-verify crl.pem</p>
+<p>user nobody</p>
+<p>group nogroup        <span class="c"># RHEL: nobody</span></p>
+</div>
+<div class="col" style="gap:14px;">
+<div class="term s rise d2">
+<p><span class="c"># PKI: easy-rsa</span></p>
+<p><span class="pr">$</span> ./easyrsa init-pki ; ./easyrsa build-ca</p>
+<p><span class="pr">$</span> ./easyrsa build-server-full vpn01 nopass</p>
+<p><span class="pr">$</span> ./easyrsa build-client-full ayse</p>
+<p><span class="pr">$</span> ./easyrsa gen-crl</p>
+<p><span class="pr">$</span> openvpn --genkey secret ta.key</p>
+<p><span class="pr">#</span> systemctl enable --now openvpn-server@server</p>
+<p><span class="c"># istemcileri iç ağa çıkarmak: NAT (Modül 9)</span></p>
+</div>
+<div class="card sm blue rise d3"><p class="tag">WireGuard mı, OpenVPN mi?</p><p>WireGuard: çekirdekte, sade, hızlı, anahtar çifti. OpenVPN: TLS ve PKI, TCP 443’e geçebilir, LDAP ve MFA eklentileri.</p></div>
+</div>
+</div>
+<div class="foot"><p>Modül 10 · Güvenlik ve Sıkılaştırma</p><p>LPIC-2 · 212.5</p></div>
+<aside>OpenVPN, TLS üzerine kurulu, olgun bir VPN çözümüdür; uzaktaki çalışanların (noktadan siteye) veya iki şubenin (siteden siteye) iç ağa şifreli tünelle bağlanması için kullanılır ve ağ güvenliği slaytındaki “yönetim yolu yalnızca VPN üzerinden” ilkesinin uygulamasıdır. Kimlik PKI ile kurulur: easy-rsa bir CA oluşturur, sunucu ve her kullanıcı için ayrı sertifika imzalar. İstemci anahtarı parolalı üretilir (nopass yok); sunucu anahtarı servisin parola sormadan başlaması için parolasızdır. Ayrılan bir çalışanın erişimi easyrsa revoke ve gen-crl ile iptal edilir; crl-verify satırı sunucunun iptal listesini denetlemesini sağlar. Bu, Modül 10’un sertifika bölümündeki mTLS mantığının aynısıdır. Yapılandırmada dev tun 3. katman tünel, server istemcilere dağıtılacak adres havuzu, push istemcilere iç ağa giden rotayı bildirir. dh none ile anahtar değişimi ECDHE ile yapılır; tls-crypt ön paylaşımlı bir anahtarla TLS el sıkışmasını da şifreler ve imzalar, böylece anahtarı olmayan birinin paketleri sunucu tarafından sessizce düşürülür (tarama ve DoS’a karşı). data-ciphers yalnızca modern AEAD şifrelerine izin verir. Sunucu ayrıcalıklarını nobody kullanıcısına düşürür. Debian ve Ubuntu’da yapılandırma /etc/openvpn/server altında, servis openvpn-server@server adıyla çalışır; RHEL’de paket EPEL’dedir. İstemcilerin iç ağa ulaşabilmesi için sunucuda ip_forward ve 10.8.0.0/24 için masquerade gerekir (Modül 9’daki NAT slaytı); güvenlik duvarında 1194/udp açılır. İstemci için sertifika, anahtar ve ayarlar tek bir .ovpn dosyasında birleştirilir; Linux’ta openvpn --config ile veya nmcli connection import type openvpn ile kullanılır. WireGuard daha yeni, çekirdeğe gömülü, çok daha az kodlu ve hızlı bir alternatiftir; anahtar çiftleriyle çalışır, PKI ve kullanıcı yönetimi yoktur. OpenVPN, kurumsal kimlik entegrasyonu (PAM, LDAP, MFA eklentileri) ve kısıtlı ağlarda TCP 443 üzerinden çalışabilmesi nedeniyle hâlâ yaygındır. Bu yapılandırma ve easy-rsa komutları OpenVPN 2.6 ile denenmiş, sunucu tüneli açmıştır.</aside>
 </section>
 
 <section id="troubleshoot">

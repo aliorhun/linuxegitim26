@@ -1,0 +1,31 @@
+<section id="dns-zone" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">DNS sunucusu · bölge dosyası</p>
+<h2>Kayıtları yazmak ve doğrulamak</h2>
+<div class="row" style="gap:24px;align-items:start;">
+<div class="term s rise d1" style="width:980px;">
+<p><span class="c">; /etc/bind/db.ornek.local</span></p>
+<p>$TTL 3600</p>
+<p>@   IN SOA ns1.ornek.local. hostmaster.ornek.local. (</p>
+<p>        2026121301   <span class="c">; seri: YYYYMMDDnn</span></p>
+<p>        3600 900 1209600 300 )</p>
+<p>    IN NS     ns1.ornek.local.</p>
+<p>    IN MX     10 posta.ornek.local.</p>
+<p>ns1       IN A      10.20.5.2</p>
+<p>intranet  IN A      10.20.5.8</p>
+<p>posta     IN A      10.20.5.25</p>
+<p>www       IN CNAME  intranet</p>
+<p> </p>
+<p><span class="pr">#</span> named-checkzone ornek.local /etc/bind/db.ornek.local</p>
+<p><span class="pr">#</span> rndc reload ornek.local</p>
+<p><span class="pr">$</span> dig @10.20.5.2 www.ornek.local +short</p>
+</div>
+<div class="col" style="flex:1;gap:14px;">
+<div class="card sm rise d2"><p class="tag">Sondaki nokta</p><p><span class="mono">ns1.ornek.local.</span> tam addır. Noktasız yazılırsa bölge adı eklenir.</p></div>
+<div class="card sm rise d2"><p class="tag">Seri numarası</p><p>Her değişiklikte artır; yoksa ikincil sunucular güncellemez.</p></div>
+<div class="card sm rise d3"><p class="tag">Ters bölge</p><p><span class="mono">8 IN PTR intranet.ornek.local.</span> → <span class="mono">dig -x</span></p></div>
+</div>
+</div>
+<div class="foot"><p>Modül 9 · Ağ Yönetimi</p><p>LPIC-2 · 207.2</p></div>
+<aside>Bölge dosyası düz bir metin dosyasıdır. $TTL varsayılan önbellek süresidir. SOA (Start of Authority) kaydı bölgenin yetkilisini tanımlar: birincil ad sunucusu, yönetici e-posta adresi (@ yerine nokta ile: hostmaster.ornek.local.), seri numarası ve ikincil sunucuların ne sıklıkla yenileyeceğini, hata durumunda ne zaman yeniden deneyeceğini, ne zaman vazgeçeceğini ve olumsuz cevapların ne kadar önbellekte kalacağını belirleyen sayılar. Seri numarası için YYYYMMDDnn geleneği kullanılır; her değişiklikte artırılmazsa ikincil sunucular değişikliği almaz. Bu, DNS’te en sık yapılan hatadır. NS bölgenin ad sunucularını, MX posta sunucularını (öncelik değeriyle), A IPv4, AAAA IPv6 adreslerini, CNAME bir takma adı tanımlar. Sondaki nokta kritiktir: ns1.ornek.local. tam adtır; noktasız yazılan bir ad bölge adına eklenir ve ns1.ornek.local.ornek.local gibi hatalı kayıtlar oluşur. @ bölgenin kendisini, satır başındaki boşluk bir önceki adı ifade eder. Ters bölge (5.20.10.in-addr.arpa) adresten ada çeviri yapar ve PTR kayıtları içerir; posta sunucuları ve bazı servisler ters kaydı denetler. named-checkzone bölge dosyasını yüklemeden önce sözdizimini ve kayıtları denetler; rndc reload ile yalnızca o bölge yeniden yüklenir. Doğrulama her zaman belirli sunucuya sorarak yapılır: dig @10.20.5.2, böylece önbellekteki eski cevap yerine sunucunun gerçek cevabı görülür. Bu iki slayttaki yapılandırma ve bölge dosyaları named-checkconf ve named-checkzone ile denetlenmiştir.</aside>
+</section>

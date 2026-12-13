@@ -168,15 +168,15 @@ x-shape[kind="arrow-right"]{clip-path:polygon(0 30%,62% 30%,62% 0,100% 50%,62% 1
 <tr><td class="k">İstemci–sunucu, TCP/UDP, portlar, adresleme</td><td class="m">LPIC-1 109.1</td><td>Derin</td></tr>
 <tr><td class="k">ip, ss, ping, tracepath, nc</td><td class="m">LPIC-1 109.3 · LPIC-2 205.3</td><td>Derin</td></tr>
 <tr><td class="k">DNS istemcisi: dig, getent, resolvectl</td><td class="m">LPIC-1 109.4</td><td>Derin</td></tr>
+<tr><td class="k">DNS sunucusu: BIND, bölge dosyaları</td><td class="m">LPIC-2 207.1–207.3</td><td>Uygulamalı</td></tr>
 <tr><td class="k">Kalıcı yapılandırma: netplan, nmcli, hostname</td><td class="m">LPIC-1 109.2 · LPIC-2 205.1</td><td>Uygulamalı</td></tr>
-<tr><td class="k">Bond, VLAN, köprü</td><td class="m">LPIC-2 205.2</td><td>Farkındalık</td></tr>
-<tr><td class="k">SSH sunucusu ve istemcisi, anahtarlar</td><td class="m">LPIC-1 110.3 · LPIC-2 212.3</td><td>Derin</td></tr>
-<tr><td class="k">SSH tünelleme</td><td class="m">LPIC-1 110.3 · LPIC-2 212.3</td><td>Uygulamalı</td></tr>
-<tr><td class="k">scp, rsync</td><td class="m">LPIC-1 110.3</td><td>Uygulamalı</td></tr>
+<tr><td class="k">Bond, VLAN, köprü · NAT ve masquerade</td><td class="m">LPIC-2 205.2 · 212.1</td><td>Farkındalık · Uygulamalı</td></tr>
+<tr><td class="k">SSH sunucusu, anahtarlar, tünelleme</td><td class="m">LPIC-1 110.3 · LPIC-2 212.3</td><td>Derin</td></tr>
+<tr><td class="k">scp, rsync · FTP sunucusu (vsftpd)</td><td class="m">LPIC-1 110.3 · LPIC-2 212.2</td><td>Uygulamalı</td></tr>
 <tr><td class="k">Güvenlik duvarı, fail2ban</td><td class="m">LPIC-1 110.1 · 110.2</td><td>Modül 10’da</td></tr>
 </table>
 <div class="foot"><p>Modül 9 · Ağ Yönetimi</p><p>LPIC-1: 102 sınavı · LPIC-2: 202 sınavı</p></div>
-<aside>LPIC-1 109 ağ temelleri hedefidir: 109.1 internet protokollerinin temelleri (adres sınıfları, CIDR, özel adresler, TCP/UDP/ICMP, yaygın portlar, IPv6 farkları), 109.2 kalıcı ağ yapılandırması (NetworkManager, nmcli, hostnamectl, /etc/hosts, /etc/resolv.conf, /etc/nsswitch.conf), 109.3 temel sorun giderme (ip, ss, ping, traceroute, tracepath, netcat), 109.4 istemci tarafı DNS (dig, host, getent, resolvectl). 110.3 SSH ile şifreleme (anahtarlar, ssh-agent, tüneller). LPIC-2’de 205 ağ yapılandırması ve sorun giderme, 212.3 SSH sunucusudur. Güvenlik duvarı bu modülün konusu değildir; Modül 10’da SSH sıkılaştırmasıyla birlikte ele alınacak.</aside>
+<aside>LPIC-1 109 ağ temelleri hedefidir: 109.1 internet protokollerinin temelleri (adres sınıfları, CIDR, özel adresler, TCP/UDP/ICMP, yaygın portlar, IPv6 farkları), 109.2 kalıcı ağ yapılandırması (NetworkManager, nmcli, hostnamectl, /etc/hosts, /etc/resolv.conf, /etc/nsswitch.conf), 109.3 temel sorun giderme (ip, ss, ping, traceroute, tracepath, netcat), 109.4 istemci tarafı DNS (dig, host, getent, resolvectl). 110.3 SSH ile şifreleme (anahtarlar, ssh-agent, tüneller). LPIC-2’de 205 ağ yapılandırması ve sorun giderme, 207 DNS sunucusu (BIND yapılandırması, bölge dosyaları, güvenlik), 212.1 yönlendirici ve NAT, 212.2 FTP sunucusu, 212.3 SSH sunucusudur. Güvenlik duvarı bu modülün konusu değildir; Modül 10’da SSH sıkılaştırmasıyla birlikte ele alınacak.</aside>
 </section>
 
 <section id="client-server">
@@ -422,6 +422,63 @@ x-shape[kind="arrow-right"]{clip-path:polygon(0 30%,62% 30%,62% 0,100% 50%,62% 1
 <aside>dig (Debian’da bind9-dnsutils, RHEL’de bind-utils paketi) DNS’i doğrudan sorgular ve yanıtın tamamını gösterir: ANSWER bölümü kayıtları ve TTL’lerini, alt kısımdaki SERVER satırı sorunun hangi sunucuya gittiğini, “status: NXDOMAIN” ise adın hiç olmadığını söyler. @sunucu ile belirli bir DNS sunucusuna sormak, iç ve dış DNS’in (split-horizon) farklı yanıt verdiği durumları ve bir değişikliğin hangi sunucuya yayıldığını görmeyi sağlar. +trace kökten başlayıp yetkili sunucuya kadar zinciri izler; yanlış yetkilendirme sorunlarını bulmanın yoludur. getent hosts ise nsswitch sırasını izler, yani uygulamanın gerçekte göreceği sonucu verir; dig ile getent farklı sonuç veriyorsa /etc/hosts’a bakın. host ve nslookup daha kısa çıktılı eski araçlardır, LPIC-1 109.4’te geçer. hostnamectl makinenin adını kalıcı olarak ayarlar; tam adın (FQDN) çözülebilir olması Kerberos ve etki alanı üyeliği (Modül 4) için önemlidir.</aside>
 </section>
 
+<section id="dns-server">
+<div class="mark"></div>
+<p class="eyebrow">DNS sunucusu · BIND 9</p>
+<h2>Önce rolü seç, sonra yapılandır</h2>
+<div class="grid3" style="gap:16px;">
+<div class="card sm rise d1"><p class="tag">Yetkili</p><p>Kendi bölgesinin (ornek.local) cevabını verir</p></div>
+<div class="card sm rise d1"><p class="tag">Özyinelemeli</p><p>İstemci adına sorar, önbelleğe alır</p></div>
+<div class="card sm blue rise d2"><p class="tag">Diğerleri</p><p>dnsmasq · Unbound · PowerDNS</p></div>
+</div>
+<div class="term s rise d2" style="margin-top:20px;">
+<p><span class="c">// Debian: /etc/bind/named.conf.options + named.conf.local · RHEL: /etc/named.conf, bölgeler /var/named/</span></p>
+<p>options {</p>
+<p>    listen-on { 10.20.5.2; 127.0.0.1; };</p>
+<p>    allow-query { 10.20.0.0/16; 127.0.0.1; };</p>
+<p>    recursion yes;  allow-recursion { 10.20.0.0/16; 127.0.0.1; };   <span class="c">// açık çözümleyici olma!</span></p>
+<p>    forwarders { 10.0.0.53; };  allow-transfer { none; };  dnssec-validation auto;</p>
+<p>};</p>
+<p>zone "ornek.local"          { type primary; file "/etc/bind/db.ornek.local"; };</p>
+<p>zone "5.20.10.in-addr.arpa" { type primary; file "/etc/bind/db.10.20.5"; };</p>
+<p><span class="pr">#</span> named-checkconf -z &amp;&amp; rndc reload      <span class="c"># Debian’da servis adı named (takma ad: bind9)</span></p>
+</div>
+<div class="foot"><p>Modül 9 · Ağ Yönetimi</p><p>LPIC-2 · 207.1 · 207.3</p></div>
+<aside>Önceki slaytta DNS’in istemci tarafını gördük; şimdi sunucu tarafı. İlk karar rolüdür. Yetkili (authoritative) sunucu belirli bir bölgenin (ornek.local) kayıtlarının sahibidir ve yalnızca o bölge için cevap verir. Özyinelemeli çözümleyici (recursive resolver) istemciler adına kökten başlayarak sorar ve cevapları önbelleğe alır. Küçük ortamlarda BIND ikisini birden yapar; büyük ortamlarda roller ayrılır. Hafif alternatifler: dnsmasq (DNS ve DHCP, laboratuvar ve küçük ağlar), Unbound (yalnızca özyinelemeli, güvenli), PowerDNS (veritabanı arka uçlu yetkili sunucu). Yapılandırmada en önemli güvenlik kuralı: özyinelemeyi yalnızca kendi ağınıza açın (allow-recursion). İnternete açık bir özyinelemeli çözümleyici DNS yükseltme saldırılarında kullanılır. allow-transfer { none; } bölge aktarımını kapatır; ikincil sunucu varsa yalnızca onun adresine (ve tercihen TSIG anahtarıyla) izin verilir. forwarders, dış adları şirketin üst DNS sunucusuna yönlendirir. dnssec-validation auto, imzalı bölgelerin cevaplarını doğrular. BIND 9.16’dan beri master/slave yerine primary/secondary yazılabilir. Dosya yerleri dağıtıma göre değişir: Debian ve Ubuntu’da bind9 paketi, /etc/bind altında options ve local dosyaları; RHEL’de bind paketi, /etc/named.conf ve /var/named. named-checkconf -z yapılandırmayı ve tüm bölge dosyalarını denetler; rndc reload servisi durdurmadan yeniden yükler, rndc status durumu gösterir. Güvenlik duvarında 53/udp ve 53/tcp açılmalıdır; büyük cevaplar ve bölge aktarımı TCP kullanır. BIND güvenlik açısından ayrı kullanıcıyla (bind veya named) çalışır; LPIC-2 207.3 chroot ve DNSSEC imzalamayı da anar.</aside>
+</section>
+
+<section id="dns-zone" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">DNS sunucusu · bölge dosyası</p>
+<h2>Kayıtları yazmak ve doğrulamak</h2>
+<div class="row" style="gap:24px;align-items:start;">
+<div class="term s rise d1" style="width:980px;">
+<p><span class="c">; /etc/bind/db.ornek.local</span></p>
+<p>$TTL 3600</p>
+<p>@   IN SOA ns1.ornek.local. hostmaster.ornek.local. (</p>
+<p>        2026121301   <span class="c">; seri: YYYYMMDDnn</span></p>
+<p>        3600 900 1209600 300 )</p>
+<p>    IN NS     ns1.ornek.local.</p>
+<p>    IN MX     10 posta.ornek.local.</p>
+<p>ns1       IN A      10.20.5.2</p>
+<p>intranet  IN A      10.20.5.8</p>
+<p>posta     IN A      10.20.5.25</p>
+<p>www       IN CNAME  intranet</p>
+<p> </p>
+<p><span class="pr">#</span> named-checkzone ornek.local /etc/bind/db.ornek.local</p>
+<p><span class="pr">#</span> rndc reload ornek.local</p>
+<p><span class="pr">$</span> dig @10.20.5.2 www.ornek.local +short</p>
+</div>
+<div class="col" style="flex:1;gap:14px;">
+<div class="card sm rise d2"><p class="tag">Sondaki nokta</p><p><span class="mono">ns1.ornek.local.</span> tam addır. Noktasız yazılırsa bölge adı eklenir.</p></div>
+<div class="card sm rise d2"><p class="tag">Seri numarası</p><p>Her değişiklikte artır; yoksa ikincil sunucular güncellemez.</p></div>
+<div class="card sm rise d3"><p class="tag">Ters bölge</p><p><span class="mono">8 IN PTR intranet.ornek.local.</span> → <span class="mono">dig -x</span></p></div>
+</div>
+</div>
+<div class="foot"><p>Modül 9 · Ağ Yönetimi</p><p>LPIC-2 · 207.2</p></div>
+<aside>Bölge dosyası düz bir metin dosyasıdır. $TTL varsayılan önbellek süresidir. SOA (Start of Authority) kaydı bölgenin yetkilisini tanımlar: birincil ad sunucusu, yönetici e-posta adresi (@ yerine nokta ile: hostmaster.ornek.local.), seri numarası ve ikincil sunucuların ne sıklıkla yenileyeceğini, hata durumunda ne zaman yeniden deneyeceğini, ne zaman vazgeçeceğini ve olumsuz cevapların ne kadar önbellekte kalacağını belirleyen sayılar. Seri numarası için YYYYMMDDnn geleneği kullanılır; her değişiklikte artırılmazsa ikincil sunucular değişikliği almaz. Bu, DNS’te en sık yapılan hatadır. NS bölgenin ad sunucularını, MX posta sunucularını (öncelik değeriyle), A IPv4, AAAA IPv6 adreslerini, CNAME bir takma adı tanımlar. Sondaki nokta kritiktir: ns1.ornek.local. tam adtır; noktasız yazılan bir ad bölge adına eklenir ve ns1.ornek.local.ornek.local gibi hatalı kayıtlar oluşur. @ bölgenin kendisini, satır başındaki boşluk bir önceki adı ifade eder. Ters bölge (5.20.10.in-addr.arpa) adresten ada çeviri yapar ve PTR kayıtları içerir; posta sunucuları ve bazı servisler ters kaydı denetler. named-checkzone bölge dosyasını yüklemeden önce sözdizimini ve kayıtları denetler; rndc reload ile yalnızca o bölge yeniden yüklenir. Doğrulama her zaman belirli sunucuya sorarak yapılır: dig @10.20.5.2, böylece önbellekteki eski cevap yerine sunucunun gerçek cevabı görülür. Bu iki slayttaki yapılandırma ve bölge dosyaları named-checkconf ve named-checkzone ile denetlenmiştir.</aside>
+</section>
+
 <section id="static-dynamic">
 <div class="mark"></div>
 <p class="eyebrow">Adres nasıl verilir?</p>
@@ -539,6 +596,31 @@ x-shape[kind="arrow-right"]{clip-path:polygon(0 30%,62% 30%,62% 0,100% 50%,62% 1
 </div>
 <div class="foot"><p>Modül 9 · Ağ Yönetimi</p><p>LPIC-2 · 205.1 · 205.2</p></div>
 <aside>Laboratuvar makinesinde tek bir kart olur ama veri merkezindeki sunucular genellikle daha karmaşıktır. Bond (Linux bonding) iki veya daha fazla kartı tek mantıksal arayüzde birleştirir: active-backup kipinde biri aktif, diğeri yedektir ve anahtar tarafında ayar gerekmez; 802.3ad (LACP) kipinde iki kart birlikte taşır ama anahtarda da port kanalı yapılandırılmalıdır. RHEL 10’da eski “team” sürücüsü kaldırıldı; bonding kullanılır. VLAN, tek bir kablo üzerinden birden çok mantıksal ağı etiketle taşır (anahtar portu trunk olmalı). Köprü, sanal makinelerin ve container’ların fiziksel ağda kendi adresleriyle görünmesini sağlar; KVM’de virbr0, Docker’da docker0 hazır gelir. MTU uyumsuzluğu klasik bir “küçük paketler gidiyor, büyükleri gitmiyor” sorunudur: ping -M do -s 8972 hedef ile yol üzerindeki MTU denetlenir. Bunların hepsi nmcli ve netplan ile kalıcı tanımlanır; ayrıntılar LPIC-2 205.2’nin konusudur.</aside>
+</section>
+
+<section id="nat">
+<div class="mark"></div>
+<p class="eyebrow">NAT ve masquerade · Linux’u yönlendirici yapmak</p>
+<h2>İç ağı dışarı çıkarmak, port yönlendirmek</h2>
+<div class="grid3" style="gap:16px;">
+<div class="card sm rise d1"><p class="tag">Masquerade · SNAT</p><p>Çıkan paketin kaynağı dış arayüzün adresi olur</p></div>
+<div class="card sm rise d1"><p class="tag">DNAT</p><p>Dışarıdan gelen 8080, içerideki 10.10.0.5:80’e gider</p></div>
+<div class="card sm red rise d2"><p class="tag">Ön koşul</p><p><span class="mono">ip_forward=1</span> ve FORWARD zincirinde izin</p></div>
+</div>
+<div class="term s rise d2" style="margin-top:20px;">
+<p><span class="pr">#</span> echo 'net.ipv4.ip_forward = 1' &gt; /etc/sysctl.d/90-yonlendirme.conf &amp;&amp; sysctl --system</p>
+<p><span class="c"># nftables · iç ağ 10.10.0.0/24, dış arayüz enp1s0</span></p>
+<p><span class="pr">#</span> nft add table ip nat</p>
+<p><span class="pr">#</span> nft 'add chain ip nat postrouting { type nat hook postrouting priority srcnat; }'</p>
+<p><span class="pr">#</span> nft add rule ip nat postrouting ip saddr 10.10.0.0/24 oifname "enp1s0" masquerade</p>
+<p><span class="pr">#</span> nft 'add chain ip nat prerouting { type nat hook prerouting priority dstnat; }'</p>
+<p><span class="pr">#</span> nft add rule ip nat prerouting iifname "enp1s0" tcp dport 8080 dnat to 10.10.0.5:80</p>
+<p><span class="c"># iptables:  iptables -t nat -A POSTROUTING -s 10.10.0.0/24 -o enp1s0 -j MASQUERADE</span></p>
+<p><span class="c"># firewalld: firewall-cmd --permanent --zone=external --add-masquerade</span></p>
+<p><span class="pr">#</span> conntrack -L -n          <span class="c"># kaynak NAT’lanmış bağlantılar (conntrack-tools)</span></p>
+</div>
+<div class="foot"><p>Modül 9 · Ağ Yönetimi</p><p>LPIC-2 · 212.1</p></div>
+<aside>NAT (Network Address Translation), özel adresli bir iç ağın (RFC 1918: 10/8, 172.16/12, 192.168/16) tek bir dış adres üzerinden internete çıkmasını sağlar; ev modemlerinin ve kurumsal ağ geçitlerinin yaptığı iş budur. Bir Linux sunucu iki arayüzle bu rolü üstlenebilir. Kaynak NAT (SNAT), iç ağdan çıkan paketlerin kaynak adresini dış arayüzün adresiyle değiştirir; masquerade bunun dış adresi dinamik olan (DHCP ile alan) arayüzler için özel halidir ve adresi her paket için arayüzden okur. Dış adres sabitse snat to 203.0.113.10 biraz daha verimlidir. Dönüş paketleri bağlantı izleme (conntrack) tablosu sayesinde otomatik olarak doğru iç adrese geri çevrilir; conntrack -L bu tabloyu gösterir. Hedef NAT (DNAT) ters yöndedir: dış arayüzün bir portuna gelen bağlantıyı iç ağdaki bir sunucuya yönlendirir (port yönlendirme). İki ön koşul vardır: çekirdeğin paket yönlendirmesi açık olmalı (net.ipv4.ip_forward=1; Modül 10’da yönlendirici değilse kapalı tutmayı önermiştik) ve FORWARD zincirinde bu trafiğe izin verilmeli; güvenlik duvarının varsayılan politikası drop ise NAT kuralı tek başına yetmez. Örnekteki nftables kuralları çalışan bir sistemde denenmiştir; kalıcı yapmak için nft list ruleset çıktısı /etc/nftables.conf’a yazılır. iptables karşılığı LPIC-2 212.1’in kullandığı söz dizimidir. firewalld’da external bölgesi masquerade ile gelir; --add-forward-port ile port yönlendirme yapılır. ufw’de NAT kuralları /etc/ufw/before.rules dosyasının *nat bölümüne yazılır. Docker ve libvirt de kendi NAT kurallarını bu mekanizmayla ekler. Sonraki modüldeki OpenVPN sunucusu da istemcilerini iç ağa bu şekilde çıkarır.</aside>
 </section>
 
 <section id="ssh-model">
@@ -732,6 +814,37 @@ x-shape[kind="arrow-right"]{clip-path:polygon(0 30%,62% 30%,62% 0,100% 50%,62% 1
 <p class="lead rise d2" style="margin-top:28px;font-weight:600;">Kaynaktaki sondaki “/” sonucu değiştirir. --delete’ten önce mutlaka -n.</p>
 <div class="foot"><p>Modül 9 · Ağ Yönetimi</p><p>LPIC-1 · 110.3</p></div>
 <aside>rsync’in en çok hata yapılan noktası kaynak yolun sonundaki eğik çizgidir. /srv/site/ “bu dizinin içindekileri” demektir ve hedefe doğrudan dökülür; /srv/site ise “bu dizinin kendisini” demektir ve hedefte bir alt dizin oluşur. Hedef yoldaki eğik çizginin böyle bir etkisi yoktur. --delete ile birlikte bu fark yıkıcı olabilir: yanlış seviyedeki bir hedef dizinde, kaynakta olmayan her şey silinir. Bu yüzden önce -n (--dry-run) ile listeyi görmek alışkanlık olmalıdır. -a arşiv kipidir (özyineleme, izinler, sahiplik, zamanlar, bağlantılar), -v ayrıntı, -h okunaklı boyut, -z sıkıştırma (yavaş hatlar için; zaten sıkıştırılmış dosyalarda faydasız). -e ile SSH seçenekleri verilir; ~/.ssh/config’teki takma adlar da kullanılabilir. --partial yarıda kalan büyük dosyanın baştan değil kaldığı yerden devam etmesini sağlar; --bwlimit üretim hattını doyurmamak içindir. Yedekleme için rsync’in --link-dest seçeneğiyle her gün tam görünen ama yalnızca değişenleri yer kaplayan anlık yedekler alınabilir; otomasyon Modül 11’de.</aside>
+</section>
+
+<section id="ftp">
+<div class="mark"></div>
+<p class="eyebrow">FTP · eski ama hâlâ karşınıza çıkar</p>
+<h2>FTP sunucusu: vsftpd ve FTPS</h2>
+<div class="grid2" style="gap:24px;align-items:start;">
+<div class="term s rise d1">
+<p><span class="c"># /etc/vsftpd.conf  (RHEL: /etc/vsftpd/)</span></p>
+<p>anonymous_enable=NO</p>
+<p>local_enable=YES</p>
+<p>write_enable=YES</p>
+<p>chroot_local_user=YES</p>
+<p>pasv_min_port=40000</p>
+<p>pasv_max_port=40100</p>
+<p>ssl_enable=YES               <span class="c"># FTPS</span></p>
+<p>rsa_cert_file=/etc/ssl/ftp/ftp.pem</p>
+<p>force_local_logins_ssl=YES</p>
+<p>force_local_data_ssl=YES</p>
+<p><span class="pr">#</span> systemctl enable --now vsftpd</p>
+<p><span class="pr">#</span> firewall-cmd --permanent \</p>
+<p>    --add-service=ftp --add-port=40000-40100/tcp</p>
+</div>
+<div class="col" style="gap:14px;">
+<div class="card sm rise d2"><p class="tag">Aktif · pasif</p><p>Aktif: sunucu istemciye bağlanır, NAT’ta kırılır. Pasif: istemci sunucunun port aralığına bağlanır.</p></div>
+<div class="card sm rise d2"><p class="tag">Anonim yükleme</p><p>Ayrı ve yalnızca yazılabilir dizin, indirme kapalı.</p></div>
+<div class="card sm red rise d3"><p class="tag">Önce SFTP</p><p>Düz FTP parolayı açık taşır. Yeni kurulum: SSH <span class="mono">internal-sftp</span> + chroot.</p></div>
+</div>
+</div>
+<div class="foot"><p>Modül 9 · Ağ Yönetimi</p><p>LPIC-2 · 212.2</p></div>
+<aside>FTP 1970’lerden kalma bir protokoldür ama yazıcılar, tarayıcılar, eski iş uygulamaları ve bazı dış kurumlarla veri alışverişinde hâlâ karşınıza çıkar. Linux’ta en yaygın sunucu vsftpd’dir (very secure FTP daemon); Pure-FTPd ve ProFTPD alternatiflerdir. Örnek yapılandırma anonim erişimi kapatır, yerel kullanıcıların girişine ve yazmasına izin verir ve chroot_local_user ile her kullanıcıyı kendi ev dizinine hapseder. vsftpd, chroot kökü kullanıcı tarafından yazılabilirse güvenlik nedeniyle bağlantıyı reddeder (“refusing to run with writable root inside chroot”); çözüm ev dizinini yazılamaz yapıp altında yazılabilir bir alt dizin açmaktır. FTP iki bağlantı kullanır: komutlar için 21 numaralı port ve her dosya aktarımı için ayrı bir veri bağlantısı. Aktif kipte sunucu 20 numaralı porttan istemcinin bildirdiği porta bağlanır; istemci NAT veya güvenlik duvarı arkasındaysa bu kırılır. Pasif kipte istemci sunucunun bildirdiği yüksek porta bağlanır; bu yüzden pasif port aralığı sabitlenip güvenlik duvarında açılır. Güvenlik duvarındaki FTP yardımcı modülü (nf_conntrack_ftp) bu dinamik portları izleyebilir ama şifreli FTPS’te kontrol kanalını okuyamadığı için işe yaramaz. Anonim yükleme gerekiyorsa yüklenen dosyalar ayrı bir dizine gitmeli, indirilememeli ve sahipliği değiştirilmelidir (chown_uploads); aksi halde sunucu kısa sürede yasa dışı dosya deposuna dönüşür. Düz FTP kullanıcı adı ve parolayı açık metin taşır; ssl_enable ile FTPS açılır. Yeni bir ihtiyaçta doğru cevap genellikle FTP değil SFTP’dir: bu modülün laboratuvarında kullandığımız internal-sftp ve Match Group ile ChrootDirectory, ayrı servis ve port gerektirmeden aynı işi şifreli yapar.</aside>
 </section>
 
 <section id="troubleshoot">

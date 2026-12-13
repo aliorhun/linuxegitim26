@@ -1,0 +1,31 @@
+<section id="openldap">
+<div class="mark"></div>
+<p class="eyebrow">OpenLDAP sunucusu · slapd</p>
+<h2>Kendi dizin sunucunu kurmak</h2>
+<div class="row" style="gap:24px;align-items:start;">
+<div class="term s rise d1" style="width:1000px;">
+<p><span class="pr">#</span> apt install slapd ldap-utils ; dpkg-reconfigure slapd</p>
+<p><span class="c"># kullanici.ldif: ou=people altına bir POSIX hesabı</span></p>
+<p>dn: uid=ayse,ou=people,dc=kurum,dc=local</p>
+<p>objectClass: inetOrgPerson</p>
+<p>objectClass: posixAccount</p>
+<p>uid: ayse</p>
+<p>cn: Ayse Kaya</p>
+<p>sn: Kaya</p>
+<p>uidNumber: 10001</p>
+<p>gidNumber: 10001</p>
+<p>homeDirectory: /home/ayse</p>
+<p>loginShell: /bin/bash</p>
+<p> </p>
+<p><span class="pr">$</span> ldapadd -x -D cn=admin,dc=kurum,dc=local -W -f kullanici.ldif</p>
+<p><span class="pr">$</span> ldapsearch -x -H ldap://localhost -b dc=kurum,dc=local '(uid=ayse)'</p>
+</div>
+<div class="col" style="flex:1;gap:14px;">
+<div class="card sm rise d2"><p class="tag">cn=config</p><p>Yapılandırma da LDAP’ta: <span class="mono">ldapmodify -Y EXTERNAL -H ldapi:///</span></p></div>
+<div class="card sm rise d2"><p class="tag">Yedek</p><p><span class="mono">slapcat</span> ile LDIF al · <span class="mono">slapadd</span> ile servis dururken geri yükle</p></div>
+<div class="card sm red rise d3"><p class="tag">RHEL’de yok</p><p>RHEL 8’den beri sunucu paketi yok: 389 DS ya da IdM</p></div>
+</div>
+</div>
+<div class="foot"><p>Modül 4 · Kullanıcılar, Gruplar, İzinler ve Kimlik</p><p>LPIC-2 · 210.4</p></div>
+<aside>Samba AD DC Windows uyumlu bir dizin sunarken, OpenLDAP saf bir LDAP sunucusudur (slapd): Kerberos, GPO veya DNS içermez, ama uygulamalar için hafif ve esnek bir kullanıcı dizini olarak yaygındır; Pardus ortamındaki Lider Ahenk de LDAP tabanlıdır. Debian ve Ubuntu’da slapd paketi kurulur ve dpkg-reconfigure slapd ile kök (dc=kurum,dc=local) ve yönetici parolası belirlenir. Veri LDIF (LDAP Data Interchange Format) dosyalarıyla eklenir: her girdinin bir ayırt edici adı (dn) ve nesne sınıfları vardır; inetOrgPerson kişi bilgilerini, posixAccount Linux girişi için gereken uidNumber, gidNumber, homeDirectory ve loginShell özniteliklerini getirir. LDIF’te ASCII dışı değerler (ör. Türkçe karakterli ad) base64 ile ve çift iki nokta (cn:: …) ile yazılır; bu yüzden örnekte ASCII kullanıldı. ldapadd -x basit kimlik doğrulama, -D yönetici DN’si, -W parola sorar. ldapsearch Modül 4’ün başında gördüğümüz istemci aracıdır. Modern OpenLDAP yapılandırmayı da dizinde tutar (cn=config, OLC); slapd.conf dosyası yerine yapılandırma ldapmodify ile ve yerel ldapi soketi üzerinden root kimliğiyle (-Y EXTERNAL) değiştirilir. Erişim denetimi olcAccess öznitelikleriyle yazılır (parola alanını yalnızca sahibi ve yönetici okuyabilmeli). Yedek için slapcat tüm dizini LDIF’e döker; slapadd ise servis durmuşken toplu yükleme yapar, slapindex dizinleri yeniden oluşturur. Üretimde LDAPS (636) veya StartTLS zorunlu tutulmalı; yoksa parolalar ağda açık gider. Red Hat, RHEL 8 ile openldap-servers paketini dağıtımdan çıkardı; RHEL tarafında Red Hat Directory Server (389 DS) veya IdM önerilir. Linux istemcilerin bu dizine bağlanması SSSD ile, önceki slaytlarda gördüğümüz şekilde yapılır.</aside>
+</section>

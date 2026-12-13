@@ -112,6 +112,15 @@ section.dark .term p,section.accent .term p{color:var(--code);}
 table.tight td{padding:9px 20px;}
 table.tight th{padding:12px 20px;}
 
+/* Modül 4 eklemeleri: küçük terminal ve kart (yalnızca yeni slaytlar) */
+.term.s{padding:24px 28px;}
+.term.s p{font-size:22px;line-height:1.5;white-space:pre-wrap;}
+.card.sm{padding:20px 24px;}
+.card.sm p{font-size:24px;}
+section.dark table.tight td{color:var(--body-d);border-color:#2A4470;}
+section.dark table.tight td.k{color:var(--light);}
+section.dark table.tight td.m{color:var(--code);}
+
 
 html,body{margin:0;height:100%;background:#05101F;overflow:hidden;}
 .stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center center;}
@@ -158,17 +167,18 @@ x-shape[kind="arrow-right"]{clip-path:polygon(0 30%,62% 30%,62% 0,100% 50%,62% 1
 <table class="tight">
 <tr><th>Bu modülde</th><th>LPIC hedefi</th><th>Derinlik</th></tr>
 <tr><td class="k">Kullanıcı ve grup yönetimi, passwd ve shadow</td><td class="m">LPIC-1 107.1</td><td>Derin</td></tr>
+<tr><td class="k">Kullanıcı bildirimi: issue, motd, wall</td><td class="m">LPIC-2 206.3</td><td>Uygulamalı</td></tr>
 <tr><td class="k">İzinler, SUID/SGID/sticky bit, umask</td><td class="m">LPIC-1 104.5</td><td>Derin</td></tr>
 <tr><td class="k">SUID denetimi, sudo ve sudoers</td><td class="m">LPIC-1 110.1</td><td>Derin</td></tr>
 <tr><td class="k">POSIX ACL, Windows ACL karşılaştırması</td><td class="m">LPIC-3 300</td><td>Uygulamalı</td></tr>
 <tr><td class="k">PAM ile oturum açma, MFA</td><td class="m">LPIC-2 210.2</td><td>Derin</td></tr>
 <tr><td class="k">LDAP istemcisi, SSSD</td><td class="m">LPIC-2 210.3</td><td>Uygulamalı</td></tr>
 <tr><td class="k">Domaine alma: realmd, SSSD, winbind</td><td class="m">LPIC-3 300</td><td>Uygulamalı</td></tr>
-<tr><td class="k">Samba dosya paylaşımı</td><td class="m">LPIC-2 209.1</td><td>Uygulamalı</td></tr>
-<tr><td class="k">Samba AD DC</td><td class="m">LPIC-3 300</td><td>Ön bakış</td></tr>
+<tr><td class="k">Samba ve NFS dosya sunucusu</td><td class="m">LPIC-2 209.1 · 209.2</td><td>Uygulamalı</td></tr>
+<tr><td class="k">Samba AD DC · OpenLDAP sunucusu</td><td class="m">LPIC-3 300 · LPIC-2 210.4</td><td>Ön bakış · Uygulamalı</td></tr>
 </table>
 <div class="foot"><p>Modül 4 · Kullanıcılar, Gruplar, İzinler ve Kimlik</p><p>LPIC-3 300: Mixed Environments</p></div>
-<aside>LPIC-2 202 sınavının 209 (dosya paylaşımı) ve 210 (ağ istemci yönetimi: PAM, LDAP istemcisi) konuları bu modülün ikinci yarısıyla örtüşür. Domain üyeliği, SSSD/winbind ve Samba AD DC ise LPIC-3 300 Mixed Environments sertifikasının ana konusudur; burada uygulamalı bir ön bakış yapıyoruz. SSH ve SELinux tarafındaki sıkılaştırma Modül 10’da.</aside>
+<aside>LPIC-2 202 sınavının 209 (dosya paylaşımı: Samba ve NFS sunucusu) ve 210 (ağ istemci yönetimi: PAM, LDAP istemcisi, OpenLDAP sunucusu) konuları; kullanıcı bildirimi ise 201 sınavının 206.3 hedefidir. Bu konular bu modülün ikinci yarısıyla örtüşür. Domain üyeliği, SSSD/winbind ve Samba AD DC ise LPIC-3 300 Mixed Environments sertifikasının ana konusudur; burada uygulamalı bir ön bakış yapıyoruz. SSH ve SELinux tarafındaki sıkılaştırma Modül 10’da.</aside>
 </section>
 
 <section id="identity">
@@ -220,6 +230,40 @@ x-shape[kind="arrow-right"]{clip-path:polygon(0 30%,62% 30%,62% 0,100% 50%,62% 1
 </table>
 <div class="foot"><p>Modül 4 · Kullanıcılar, Gruplar, İzinler ve Kimlik</p><p>LPIC-1 · 107.1</p></div>
 <aside>Debian ve Ubuntu’da adduser etkileşimli bir sarmalayıcıdır; RHEL ailesinde adduser, useradd’e bağlantıdır. Grup üyeliği değişikliği kullanıcının mevcut oturumuna yansımaz: yeniden giriş yapması (veya newgrp proje) gerekir. Ayrılan bir çalışanın hesabını hemen silmek yerine önce kilitlemek (usermod -L ve chage -E 0) dosya sahipliği ve denetim izi açısından daha güvenlidir; silinmiş bir UID yeni bir kullanıcıya verilirse eski dosyaların sahibi o olur.</aside>
+</section>
+
+<section id="notify" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Kullanıcı bildirimi</p>
+<h2>Kullanıcıya haber vermek</h2>
+<div class="grid2" style="gap:24px;align-items:start;">
+<div class="term s rise d1">
+<p><span class="c"># giriş öncesi, yerel konsol</span></p>
+<p><span class="pr">$</span> cat /etc/issue</p>
+<p>\S{PRETTY_NAME} · \n · \l</p>
+<p><span class="c"># SSH girişinden önce (sshd_config)</span></p>
+<p>Banner /etc/issue.net</p>
+<p><span class="c"># giriş sonrası</span></p>
+<p><span class="pr">$</span> cat /etc/motd</p>
+<p><span class="pr">$</span> ls /etc/update-motd.d/   <span class="c"># Ubuntu</span></p>
+<p><span class="c"># bakım duyurusu</span></p>
+<p><span class="pr">#</span> wall "22:00 bakım: 15 dk kesinti"</p>
+<p><span class="pr">#</span> shutdown -r 22:00 "Planlı bakım"</p>
+<p><span class="pr">#</span> shutdown -c        <span class="c"># iptal</span></p>
+<p><span class="pr">#</span> echo "Bakım sürüyor" &gt; /etc/nologin</p>
+</div>
+<table class="tight rise d2">
+<tr><th style="width:300px;">Araç</th><th>Ne zaman görünür?</th></tr>
+<tr><td class="m">/etc/issue</td><td>Konsolda giriş isteminden önce</td></tr>
+<tr><td class="m">/etc/issue.net</td><td>Uzak girişte, SSH <span class="mono">Banner</span> ile</td></tr>
+<tr><td class="m">/etc/motd</td><td>Başarılı girişten sonra</td></tr>
+<tr><td class="m">wall · write</td><td>Oturumu açık herkese · tek kişiye, anında</td></tr>
+<tr><td class="m">shutdown +n</td><td>Duyurur; son 5 dk’da yeni girişi kapatır</td></tr>
+<tr><td class="m">/etc/nologin</td><td>root dışında girişi engeller, mesajı gösterir</td></tr>
+</table>
+</div>
+<div class="foot"><p>Modül 4 · Kullanıcılar, Gruplar, İzinler ve Kimlik</p><p>LPIC-2 · 206.3</p></div>
+<aside>Kullanıcıları sistemle ilgili durumlardan haberdar etmek LPIC-2 206.3 hedefidir ve kurumsal ortamda iki amaca hizmet eder: bakım duyurusu ve yasal uyarı. /etc/issue yerel konsolda giriş isteminden önce gösterilir; agetty içindeki kaçış dizilerini açar: \S{PRETTY_NAME} dağıtım adı, \n makine adı, \l terminal, \r çekirdek sürümü. /etc/issue.net eskiden telnet için kullanılırdı; bugün sshd_config içinde Banner /etc/issue.net yazılarak SSH girişinden önce gösterilir. Kurumlarda buraya “Bu sistem yalnızca yetkili kullanıcılar içindir, işlemler kayıt altındadır” gibi bir yasal uyarı konur; sürüm bilgisi yazılmaz, çünkü saldırgana bilgi verir. /etc/motd (message of the day) başarılı girişten sonra gösterilir. Ubuntu’da motd dinamiktir: /etc/update-motd.d altındaki betiklerin çıktısı pam_motd ile birleştirilir; RHEL’de /etc/motd.d dizini de okunur. Bakım öncesi wall oturumu açık tüm kullanıcıların terminaline mesaj gönderir; write tek bir kullanıcıya yazar, mesg n ile kullanıcı bu mesajları kapatabilir. shutdown zamanlı yeniden başlatmada kendisi duyuru yapar ve planlanan zamandan 5 dakika önce /run/nologin dosyasını oluşturarak yeni girişleri engeller; shutdown -c iptal eder. /etc/nologin elle oluşturulduğunda pam_nologin root dışındaki herkesin girişini reddeder ve dosyanın içeriğini gösterir; bakım bitince silinmelidir.</aside>
 </section>
 
 <section id="perms">
@@ -790,6 +834,31 @@ x-shape[kind="arrow-right"]{clip-path:polygon(0 30%,62% 30%,62% 0,100% 50%,62% 1
 <aside>En sık yapılan hata, yetkiyi yalnızca smb.conf’ta verip dosya sisteminde vermemek (veya tersi). directory mask = 2770, Modül 4’ün başındaki SGID’li ekip dizini desenidir. vfs_acl_xattr, Windows istemcilerin Özellikler › Güvenlik sekmesinden ayarladığı NT ACL’yi security.NTACL genişletilmiş özniteliğinde saklar; böylece Windows’un ayrıntılı izin modeli Linux dosya sistemini değiştirmeden korunur. testparm yapılandırmayı doğrular ve etkin değerleri gösterir; smbstatus bağlı kullanıcıları ve kilitli dosyaları listeler. Güvenlik duvarı (445/tcp) ve SELinux ayarları 2. Gün’de.</aside>
 </section>
 
+<section id="nfs-server" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">NFS sunucusu · Linux’tan Linux’a paylaşım</p>
+<h2>/etc/exports ile dışa aktarmak</h2>
+<div class="term s rise d1">
+<p><span class="c"># paket: Debian nfs-kernel-server · RHEL nfs-utils    /etc/exports:</span></p>
+<p>/srv/nfs/proje   10.0.0.0/24(rw,sync,root_squash,no_subtree_check)</p>
+<p>/srv/nfs/arsiv   10.0.0.21(ro,no_subtree_check) yedek01.kurum.local(ro,no_subtree_check)</p>
+<p><span class="pr">#</span> exportfs -ra &amp;&amp; exportfs -v                       <span class="c"># yeniden oku · etkin seçenekler</span></p>
+<p><span class="pr">#</span> systemctl enable --now nfs-server</p>
+<p><span class="pr">#</span> firewall-cmd --permanent --add-service=nfs        <span class="c"># NFSv4: yalnızca 2049/tcp · v3: rpc-bind, mountd da</span></p>
+<p><span class="pr">$</span> showmount -e fs01                                  <span class="c"># dışa aktarımlar (v3 protokolüyle sorar)</span></p>
+<p><span class="pr">#</span> mount -t nfs4 fs01:/srv/nfs/proje /mnt/proje       <span class="c"># istemci: Modül 8</span></p>
+<p><span class="pr">$</span> nfsstat -s                                         <span class="c"># sunucu istatistikleri</span></p>
+</div>
+<div class="row" style="gap:16px;margin-top:28px;align-items:stretch;">
+<div class="card sm rise d2" style="flex:1;"><p class="tag">Kimlik</p><p>sec=sys istemcinin UID’sine güvenir; UID’ler her yerde aynı olmalı</p></div>
+<div class="card sm rise d2" style="flex:1;"><p class="tag">root_squash</p><p>İstemcideki root, sunucuda nobody olur</p></div>
+<div class="card sm red rise d3" style="flex:1;"><p class="tag">Boşluk tuzağı</p><p><span class="mono">host (rw)</span> = herkese rw</p></div>
+<div class="card sm blue rise d3" style="flex:1;"><p class="tag">Ne zaman?</p><p>Linux istemciler, sanallaştırma, yedek hedefi</p></div>
+</div>
+<div class="foot"><p>Modül 4 · Kullanıcılar, Gruplar, İzinler ve Kimlik</p><p>LPIC-2 · 209.2</p></div>
+<aside>Samba Windows istemciler için doğru seçimse, Linux ve Unix istemciler arasında dosya paylaşımının yerel yolu NFS’tir; sanallaştırma platformlarının veri deposu ve yedek hedefi olarak da yaygındır. Sunucu tarafı tek bir dosyadır: /etc/exports. Her satır bir dizin ve ona erişebilecek istemcilerden oluşur; istemci bir adres, ağ, ana makine adı veya joker olabilir, seçenekler istemcinin hemen yanında parantez içinde yazılır. rw/ro yazma iznini, sync verinin diske yazıldıktan sonra onaylanmasını belirler (async daha hızlı ama çökmede veri kaybı riski taşır). En kritik tuzak boşluktur: “10.0.0.21 (rw)” yazılırsa 10.0.0.21 varsayılan seçenekleri, parantez içindeki rw ise herkesi kapsar. exportfs -ra dosyayı yeniden okur, -v etkin seçenekleri gösterir; istemci tarafındaki bağlama Modül 8’de işlendi. Güvenlik modeli: varsayılan sec=sys istemcinin gönderdiği UID’ye güvenir; istemcide root olan biri başka bir kullanıcının UID’siyle dosyalara erişebilir. root_squash istemcideki root’u nobody’ye eşler; no_root_squash yalnızca bilinçli ve güvenilen istemciler için kullanılmalıdır. all_squash ve anonuid tüm kullanıcıları tek bir hesaba eşler. Güçlü kimlik doğrulama için Kerberos ile sec=krb5p kullanılır. UID’lerin tutarlı olması için istemciler aynı dizine (SSSD, IdM, AD) bağlı olmalıdır. NFSv4 yalnızca 2049/tcp ister; NFSv3 ayrıca rpcbind (111) ve mountd portlarına ihtiyaç duyar, rpcinfo -p bunları listeler.</aside>
+</section>
+
 <section id="samba-ad" class="dark">
 <div class="mark"></div>
 <p class="eyebrow">Samba AD DC · Aktif Dizin alternatifi</p>
@@ -815,6 +884,38 @@ x-shape[kind="arrow-right"]{clip-path:polygon(0 30%,62% 30%,62% 0,100% 50%,62% 1
 </div>
 <div class="foot"><p>Modül 4 · Kullanıcılar, Gruplar, İzinler ve Kimlik</p><p>LPIC-3 · 300</p></div>
 <aside>Samba 4.19 sürüm notlarına göre Samba varsayılan olarak yalnızca 2008 R2 işlev düzeyini sunuyordu, ancak yeni domainler için veritabanı 2016 düzeyine ve 2019 şemasına hazırlanıyordu; daha yüksek düzey smb.conf’ta “ad dc functional level” ayarıyla açılıyordu. 4.20 ile kimlik doğrulama siloları ve politikaları da (2012 R2+ düzeyinde) geldi. Kurulumdan önce hedef sürümün sürüm notlarında işlev düzeyi desteğini kontrol edin. --use-rfc2307, AD’de uidNumber/gidNumber gibi POSIX özniteliklerini etkinleştirir; Linux istemcilerin tutarlı UID alması için önerilir. Aralık 2026 güvenlik sürümü düşük yetkili kimlik doğrulamalı LDAP erişiminin domain ele geçirmeye yol açabildiği bir açığı kapattı: Samba AD DC’ler internetten yalıtılmalı ve güvenlik sürümleri hızla uygulanmalıdır. Türkiye kamu ortamında Pardus ile birlikte kullanılan LDAP tabanlı Lider Ahenk merkezi yönetimi de alternatifler arasında anılabilir.</aside>
+</section>
+
+<section id="openldap">
+<div class="mark"></div>
+<p class="eyebrow">OpenLDAP sunucusu · slapd</p>
+<h2>Kendi dizin sunucunu kurmak</h2>
+<div class="row" style="gap:24px;align-items:start;">
+<div class="term s rise d1" style="width:1000px;">
+<p><span class="pr">#</span> apt install slapd ldap-utils ; dpkg-reconfigure slapd</p>
+<p><span class="c"># kullanici.ldif: ou=people altına bir POSIX hesabı</span></p>
+<p>dn: uid=ayse,ou=people,dc=kurum,dc=local</p>
+<p>objectClass: inetOrgPerson</p>
+<p>objectClass: posixAccount</p>
+<p>uid: ayse</p>
+<p>cn: Ayse Kaya</p>
+<p>sn: Kaya</p>
+<p>uidNumber: 10001</p>
+<p>gidNumber: 10001</p>
+<p>homeDirectory: /home/ayse</p>
+<p>loginShell: /bin/bash</p>
+<p> </p>
+<p><span class="pr">$</span> ldapadd -x -D cn=admin,dc=kurum,dc=local -W -f kullanici.ldif</p>
+<p><span class="pr">$</span> ldapsearch -x -H ldap://localhost -b dc=kurum,dc=local '(uid=ayse)'</p>
+</div>
+<div class="col" style="flex:1;gap:14px;">
+<div class="card sm rise d2"><p class="tag">cn=config</p><p>Yapılandırma da LDAP’ta: <span class="mono">ldapmodify -Y EXTERNAL -H ldapi:///</span></p></div>
+<div class="card sm rise d2"><p class="tag">Yedek</p><p><span class="mono">slapcat</span> ile LDIF al · <span class="mono">slapadd</span> ile servis dururken geri yükle</p></div>
+<div class="card sm red rise d3"><p class="tag">RHEL’de yok</p><p>RHEL 8’den beri sunucu paketi yok: 389 DS ya da IdM</p></div>
+</div>
+</div>
+<div class="foot"><p>Modül 4 · Kullanıcılar, Gruplar, İzinler ve Kimlik</p><p>LPIC-2 · 210.4</p></div>
+<aside>Samba AD DC Windows uyumlu bir dizin sunarken, OpenLDAP saf bir LDAP sunucusudur (slapd): Kerberos, GPO veya DNS içermez, ama uygulamalar için hafif ve esnek bir kullanıcı dizini olarak yaygındır; Pardus ortamındaki Lider Ahenk de LDAP tabanlıdır. Debian ve Ubuntu’da slapd paketi kurulur ve dpkg-reconfigure slapd ile kök (dc=kurum,dc=local) ve yönetici parolası belirlenir. Veri LDIF (LDAP Data Interchange Format) dosyalarıyla eklenir: her girdinin bir ayırt edici adı (dn) ve nesne sınıfları vardır; inetOrgPerson kişi bilgilerini, posixAccount Linux girişi için gereken uidNumber, gidNumber, homeDirectory ve loginShell özniteliklerini getirir. LDIF’te ASCII dışı değerler (ör. Türkçe karakterli ad) base64 ile ve çift iki nokta (cn:: …) ile yazılır; bu yüzden örnekte ASCII kullanıldı. ldapadd -x basit kimlik doğrulama, -D yönetici DN’si, -W parola sorar. ldapsearch Modül 4’ün başında gördüğümüz istemci aracıdır. Modern OpenLDAP yapılandırmayı da dizinde tutar (cn=config, OLC); slapd.conf dosyası yerine yapılandırma ldapmodify ile ve yerel ldapi soketi üzerinden root kimliğiyle (-Y EXTERNAL) değiştirilir. Erişim denetimi olcAccess öznitelikleriyle yazılır (parola alanını yalnızca sahibi ve yönetici okuyabilmeli). Yedek için slapcat tüm dizini LDIF’e döker; slapadd ise servis durmuşken toplu yükleme yapar, slapindex dizinleri yeniden oluşturur. Üretimde LDAPS (636) veya StartTLS zorunlu tutulmalı; yoksa parolalar ağda açık gider. Red Hat, RHEL 8 ile openldap-servers paketini dağıtımdan çıkardı; RHEL tarafında Red Hat Directory Server (389 DS) veya IdM önerilir. Linux istemcilerin bu dizine bağlanması SSSD ile, önceki slaytlarda gördüğümüz şekilde yapılır.</aside>
 </section>
 
 <section id="id-options">

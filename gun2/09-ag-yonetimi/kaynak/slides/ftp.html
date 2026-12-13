@@ -1,0 +1,30 @@
+<section id="ftp">
+<div class="mark"></div>
+<p class="eyebrow">FTP · eski ama hâlâ karşınıza çıkar</p>
+<h2>FTP sunucusu: vsftpd ve FTPS</h2>
+<div class="grid2" style="gap:24px;align-items:start;">
+<div class="term s rise d1">
+<p><span class="c"># /etc/vsftpd.conf  (RHEL: /etc/vsftpd/)</span></p>
+<p>anonymous_enable=NO</p>
+<p>local_enable=YES</p>
+<p>write_enable=YES</p>
+<p>chroot_local_user=YES</p>
+<p>pasv_min_port=40000</p>
+<p>pasv_max_port=40100</p>
+<p>ssl_enable=YES               <span class="c"># FTPS</span></p>
+<p>rsa_cert_file=/etc/ssl/ftp/ftp.pem</p>
+<p>force_local_logins_ssl=YES</p>
+<p>force_local_data_ssl=YES</p>
+<p><span class="pr">#</span> systemctl enable --now vsftpd</p>
+<p><span class="pr">#</span> firewall-cmd --permanent \</p>
+<p>    --add-service=ftp --add-port=40000-40100/tcp</p>
+</div>
+<div class="col" style="gap:14px;">
+<div class="card sm rise d2"><p class="tag">Aktif · pasif</p><p>Aktif: sunucu istemciye bağlanır, NAT’ta kırılır. Pasif: istemci sunucunun port aralığına bağlanır.</p></div>
+<div class="card sm rise d2"><p class="tag">Anonim yükleme</p><p>Ayrı ve yalnızca yazılabilir dizin, indirme kapalı.</p></div>
+<div class="card sm red rise d3"><p class="tag">Önce SFTP</p><p>Düz FTP parolayı açık taşır. Yeni kurulum: SSH <span class="mono">internal-sftp</span> + chroot.</p></div>
+</div>
+</div>
+<div class="foot"><p>Modül 9 · Ağ Yönetimi</p><p>LPIC-2 · 212.2</p></div>
+<aside>FTP 1970’lerden kalma bir protokoldür ama yazıcılar, tarayıcılar, eski iş uygulamaları ve bazı dış kurumlarla veri alışverişinde hâlâ karşınıza çıkar. Linux’ta en yaygın sunucu vsftpd’dir (very secure FTP daemon); Pure-FTPd ve ProFTPD alternatiflerdir. Örnek yapılandırma anonim erişimi kapatır, yerel kullanıcıların girişine ve yazmasına izin verir ve chroot_local_user ile her kullanıcıyı kendi ev dizinine hapseder. vsftpd, chroot kökü kullanıcı tarafından yazılabilirse güvenlik nedeniyle bağlantıyı reddeder (“refusing to run with writable root inside chroot”); çözüm ev dizinini yazılamaz yapıp altında yazılabilir bir alt dizin açmaktır. FTP iki bağlantı kullanır: komutlar için 21 numaralı port ve her dosya aktarımı için ayrı bir veri bağlantısı. Aktif kipte sunucu 20 numaralı porttan istemcinin bildirdiği porta bağlanır; istemci NAT veya güvenlik duvarı arkasındaysa bu kırılır. Pasif kipte istemci sunucunun bildirdiği yüksek porta bağlanır; bu yüzden pasif port aralığı sabitlenip güvenlik duvarında açılır. Güvenlik duvarındaki FTP yardımcı modülü (nf_conntrack_ftp) bu dinamik portları izleyebilir ama şifreli FTPS’te kontrol kanalını okuyamadığı için işe yaramaz. Anonim yükleme gerekiyorsa yüklenen dosyalar ayrı bir dizine gitmeli, indirilememeli ve sahipliği değiştirilmelidir (chown_uploads); aksi halde sunucu kısa sürede yasa dışı dosya deposuna dönüşür. Düz FTP kullanıcı adı ve parolayı açık metin taşır; ssl_enable ile FTPS açılır. Yeni bir ihtiyaçta doğru cevap genellikle FTP değil SFTP’dir: bu modülün laboratuvarında kullandığımız internal-sftp ve Match Group ile ChrootDirectory, ayrı servis ve port gerektirmeden aynı işi şifreli yapar.</aside>
+</section>

@@ -1,0 +1,22 @@
+<section id="lab" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Uygulama · 45 dakika · önce: sudo bash lab/hazirla.sh</p>
+<h2>Laboratuvar: süreçten servise</h2>
+<div class="grid2" style="gap:24px;">
+<div class="card rise d1" style="padding:22px 32px;"><p class="tag">Görev 1 · Bul</p><p>8082’yi dinleyen unutulmuş süreci bul. Unit sütunu ve nohup.out ile neden servis olmadığını göster, sonra durdur.</p></div>
+<div class="card rise d1" style="padding:22px 32px;"><p class="tag">Görev 2 · Servisleştir</p><p>/opt/lab6/siparis.py için siparis.service yaz: DynamicUser, StateDirectory, Restart=on-failure. curl :8081/health</p></div>
+<div class="card rise d2" style="padding:22px 32px;"><p class="tag">Görev 3 · Kır ve izle</p><p>curl :8081/coz ile çökert. NRestarts, ExecMainStatus ve journal’daki yeniden başlatma satırını bul.</p></div>
+<div class="card rise d2" style="padding:22px 32px;"><p class="tag">Görev 4 · Sınırla</p><p>systemd-analyze security puanını not al; drop-in ile MemoryMax= ve ProtectSystem=strict ekleyip tekrar ölç.</p></div>
+<div class="card rise d3" style="padding:22px 32px;"><p class="tag">Görev 5 · Zamanla</p><p>/opt/lab6/yedek.sh için oneshot servis ve 2 dakikada bir çalışan timer yaz; list-timers ile doğrula.</p></div>
+<div class="card rise d3" style="padding:22px 32px;"><p class="tag">Görev 6 · Ağa duyarlı ol</p><p>senkron.service’e ExecCondition=/opt/lab6/erisim-var-mi ekle; merkez yokken “atlandı” görünsün. Bitince: temizle.sh</p></div>
+</div>
+<div class="foot"><p>Modül 6 · systemd ve Servis Yönetimi</p><p>LPIC-1 · 101.3 · 107.2 · 108.2 · LPIC-2 · 202.1</p></div>
+<aside>Örnek çözümler (tam dosyalar depoda gun1/06-systemd-ve-servisler/lab/cozum/ altında):
+1) ss -tlnp 'sport = :8082' → PID; ps -o pid,etime,unit,args -p PID → unit sütununda session-N.scope; lsof -p PID | grep nohup.out veya readlink /proc/PID/cwd; kill PID (veya kill $(cat /run/lab6/raporcu.pid)).
+2) cozum/siparis.service dosyasını /etc/systemd/system/ altına koy; systemd-analyze verify …; systemctl daemon-reload; systemctl enable --now siparis; curl -s localhost:8081/health.
+3) curl -s localhost:8081/coz; sleep 4; systemctl show -p NRestarts,ExecMainStatus,MainPID siparis (ExecMainStatus=3); journalctl -u siparis -n 20 → “Scheduled restart job” satırı.
+4) systemd-analyze security siparis | tail -1; systemctl edit siparis ile cozum/siparis.service.d/10-sinirlar.conf içeriğini ekle; systemctl restart siparis; tekrar ölç.
+5) cozum/yedek.service ve cozum/yedek.timer (OnCalendar=*:0/2); systemctl enable --now yedek.timer; systemctl list-timers yedek.timer; journalctl -u yedek -f; ls /var/tmp/lab6-yedek.
+6) cozum/senkron.service; systemctl start senkron; systemctl status senkron → Active: inactive (dead), ExecCondition satırında status=28 (curl zaman aşımı); servis failed değil, systemctl is-failed senkron “inactive” der. Drop-in ile Environment=MERKEZ_URL=http://127.0.0.1:8081/health verip tekrar çalıştır: bu kez gonder çalışır.
+Betikler yalnızca test sanal makinesinde çalıştırılmalı; temizle.sh laboratuvarın oluşturduğu unit ve dosyaları kaldırır.</aside>
+</section>

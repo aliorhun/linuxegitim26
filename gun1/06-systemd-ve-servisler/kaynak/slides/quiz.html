@@ -1,0 +1,27 @@
+<section id="quiz">
+<div class="mark"></div>
+<p class="eyebrow">Seviye kontrolü</p>
+<h2>Kendinizi yoklayın</h2>
+<div class="col" style="gap:0;">
+<div class="q rise d1"><p class="qn">1</p><p style="width:1576px;">Bir sürecin servis olması gerektiğini gösteren üç belirti nedir? Böyle süreçleri nasıl bulursunuz?</p></div>
+<div class="q rise d1"><p class="qn">2</p><p style="width:1576px;"><b class="mono">start</b>, <b class="mono">enable</b> ve <b class="mono">mask</b> arasındaki fark nedir?</p></div>
+<div class="q rise d2"><p class="qn">3</p><p style="width:1576px;">Paketle gelen bir servisin ayarını neden /usr/lib altında değiştirmezsiniz? Doğrusu nedir?</p></div>
+<div class="q rise d2"><p class="qn">4</p><p style="width:1576px;"><b class="mono">After=</b> ile <b class="mono">Wants=</b> farkı nedir? Neden çoğu zaman ikisi birlikte yazılır?</p></div>
+<div class="q rise d3"><p class="qn">5</p><p style="width:1576px;">Açılışta veritabanına bağlanamayan, elle başlatınca çalışan servisin sorunu ne olabilir?</p></div>
+<div class="q rise d3"><p class="qn">6</p><p style="width:1576px;">Servis <b class="mono">start-limit-hit</b> durumunda. Ne olmuştur, sırasıyla ne yaparsınız?</p></div>
+<div class="q rise d4"><p class="qn">7</p><p style="width:1576px;">Sunucu gece kendiliğinden yeniden başladı. Önceki açılışın hatalarını nasıl görürsünüz?</p></div>
+<div class="q rise d4"><p class="qn">8</p><p style="width:1576px;">cron yerine timer kullanmanın üç somut faydası nedir?</p></div>
+<div class="q rise d5"><p class="qn">9</p><p style="width:1576px;">Bir yedekleme ajanını container olarak mı, servis olarak mı çalıştırırsınız? Neden?</p></div>
+</div>
+<div class="foot"><p>Modül 6 · systemd ve Servis Yönetimi</p><p>LPIC-1 · 101.3 · 107.2 · 108.2 · LPIC-2 · 202.1</p></div>
+<aside>Cevaplar:
+1) Açılışta kendiliğinden kalkmaması, çökünce kimsenin haberi olmaması, logunun nohup.out gibi dağınık bir yerde olması, root ile çalışması. ps -eo pid,etimes,unit,args ile unit sütununda session-N.scope olanlar; lsof | grep nohup.out; crontab’da @reboot, rc.local.
+2) start şimdi başlatır; enable [Install] bölümüne göre açılış bağlantısını kurar (şimdi başlatmaz, --now ile ikisi birden); mask /dev/null’a bağlar, servis elle veya bağımlılıkla bile başlatılamaz.
+3) Paket güncellemesinde ezilir. Doğrusu: systemctl edit ad ile /etc/systemd/system/ad.service.d/override.conf drop-in’i; ardından daemon-reload (systemctl edit bunu kendisi yapar).
+4) After= yalnızca sıradır, Wants= ise diğer birimi de başlatmaya çalışır. After= tek başına diğer servisi başlatmaz; Wants= tek başına sırayı garanti etmez.
+5) Servis network.target ile sıralanmış ama ağ henüz çevrimiçi değil (veya veritabanı servisi henüz hazır değil). Çözüm: Wants= + After=network-online.target (yerel veritabanı için After=postgresql.service); ek olarak Restart=on-failure ve RestartSec=.
+6) Servis kısa sürede çok kez (varsayılan 10 sn’de 5) yeniden başlatıldı ve systemd vazgeçti. journalctl -u ad -b ile asıl hatayı bul, düzelt, systemctl reset-failed ad, sonra start.
+7) journalctl -b -1 -p err (veya --list-boots ile açılışı seç). Journal kalıcı değilse önceki açılışın kaydı yoktur: /var/log/journal oluştur veya Storage=persistent.
+8) Log ve çıkış kodu journal’da; Persistent=true ile kaçırılan çalışma telafi edilir; iş sürüyorsa ikinci kopya başlamaz; servis yönergeleriyle sınır ve yalıtım; RandomizedDelaySec; systemctl start ile kolay test.
+9) Servis olarak: yedekleme ajanı makinenin kendisine hizmet eder, host dosya sistemine geniş erişim ister ve makinenin yaşam döngüsüne bağlıdır. Container’a koymak ayrıcalıklı container ve host bağlamaları gerektirir, yani yalıtımdan vazgeçmek demektir.</aside>
+</section>

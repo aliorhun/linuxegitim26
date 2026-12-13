@@ -1,0 +1,15 @@
+<section id="write-steps">
+<div class="mark"></div>
+<p class="eyebrow">İlk servisimiz · adım adım</p>
+<h2>Önce süreç çalışsın, sonra servis olsun</h2>
+<div class="grid3" style="gap:28px;">
+<div class="card blue rise d1" style="padding:24px 32px;"><p class="tag">1 · Uygulama</p><p>Programı sabit bir yere koyun: /opt/siparis/app.py. Sahibi root, servis kullanıcısı yalnızca okuyabilsin.</p></div>
+<div class="card blue rise d1" style="padding:24px 32px;"><p class="tag">2 · Elle dene</p><p>python3 app.py → curl localhost:8081/health. Elle çalışmayan program servis olarak da çalışmaz.</p></div>
+<div class="card blue rise d2" style="padding:24px 32px;"><p class="tag">3 · Kim çalıştıracak?</p><p>Ayrı sistem hesabı (useradd -r) ya da hesap yönetimi gerektirmeyen DynamicUser=yes.</p></div>
+<div class="card blue rise d2" style="padding:24px 32px;"><p class="tag">4 · Nereye yazacak?</p><p>StateDirectory= ve LogsDirectory= dizinleri oluşturur ve sahipliğini ayarlar.</p></div>
+<div class="card red rise d3" style="padding:24px 32px;"><p class="tag">5 · Unit dosyası</p><p>/etc/systemd/system/siparis.service; [Install] bölümünü unutmayın.</p></div>
+<div class="card red rise d3" style="padding:24px 32px;"><p class="tag">6 · Doğrula ve izle</p><p>systemd-analyze verify → daemon-reload → enable --now → journalctl -u -f</p></div>
+</div>
+<div class="foot"><p>Modül 6 · systemd ve Servis Yönetimi</p><p>LPIC-2 · 202.1</p></div>
+<aside>Sık yapılan hata, unit dosyasını yazıp çalışmayınca systemd’yi suçlamaktır. Önce programın elle, aynı kullanıcı ve aynı ortamla çalıştığından emin olun. Servis ortamı etkileşimli kabuktan farklıdır: PATH kısıtlıdır, .bashrc okunmaz, çalışma dizini varsayılan olarak / dizinidir, terminal yoktur. 3. adımdaki DynamicUser=yes, servis her başladığında geçici bir kullanıcı kimliği atar; hesap oluşturmak ve silmek gerekmez, ayrıca /usr ve /etc otomatik salt okunur olur. Kalıcı veri gerekiyorsa StateDirectory=siparis, /var/lib/siparis dizinini oluşturup servise yazma izni verir. Bu örneği laboratuvarda birebir yapacağız; uygulama dosyası lab/hazirla.sh ile geliyor.</aside>
+</section>

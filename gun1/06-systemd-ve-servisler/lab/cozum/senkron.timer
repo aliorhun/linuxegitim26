@@ -1,0 +1,10 @@
+# /etc/systemd/system/senkron.timer — Görev 6 (isteğe bağlı)
+[Unit]
+Description=Merkeze rapor gönder: 15 dakikada bir
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=15min
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,17 @@
+<section id="net-targets" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Ağa duyarlı servisler</p>
+<h2>network.target ≠ network-online.target</h2>
+<div class="col" style="gap:12px;">
+<div class="lay k rise d1" style="background:var(--navy2);"><h3 class="mono" style="width:560px;font-size:26px;">network.target</h3><p>Ağ yönetimi başladı. Arayüzlerin adres alması garanti değil. Yalnızca port dinleyen sunucular için yeterli.</p></div>
+<div class="lay sc rise d2"><h3 class="mono" style="width:560px;font-size:26px;">network-online.target</h3><p>Yapılandırılmış ağ çevrimiçi. Uzak bir sunucuya bağlanacak servisler için: Wants= ve After= birlikte.</p></div>
+<div class="lay hw rise d3"><h3 class="mono" style="width:560px;font-size:26px;">*-wait-online.service</h3><p>Online hedefini gerçekte sağlayan servis: NetworkManager veya systemd-networkd sürümü.</p></div>
+</div>
+<div class="term rise d4" style="margin-top:28px;">
+<p><span class="pr">$</span> systemctl is-enabled NetworkManager-wait-online systemd-networkd-wait-online</p>
+<p><span class="pr">$</span> systemd-analyze critical-chain siparis.service     <span class="c"># açılışta neyi bekledi?</span></p>
+</div>
+<p class="lead rise d4" style="margin-top:24px;">Açılışta çevrimiçi olmak, ağın sonra kopmayacağı anlamına gelmez.</p>
+<div class="foot"><p>Modül 6 · systemd ve Servis Yönetimi</p><p>LPIC-2 · 202.1</p></div>
+<aside>En sık görülen açılış hatası: veritabanına veya merkezi bir sunucuya bağlanan servis açılışta “connection refused / network unreachable” verip düşer, elle başlatınca sorunsuz çalışır. Neden: servis network.target’a göre sıralanmış ama o anda arayüz henüz adres almamıştır. Çözüm iki satır: Wants=network-online.target ve After=network-online.target. Yalnızca Wants= yazarsanız sıralama olmaz; yalnızca After= yazarsanız online hedefi hiç çekilmeyebilir. Bedeli: açılış, ağ gelene ya da wait-online zaman aşımına uğrayana kadar bekler. Bu yüzden yalnızca port dinleyen sunucularda (nginx, sshd) online hedefini kullanmayın. Hangi wait-online servisinin etkin olduğu dağıtıma göre değişir: RHEL ailesi NetworkManager, bazı sunucu kurulumları systemd-networkd kullanır. Ağ yapılandırmasının ayrıntıları Modül 9’da.</aside>
+</section>

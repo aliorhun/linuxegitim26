@@ -1,0 +1,28 @@
+<section id="svc-or-container">
+<div class="mark"></div>
+<p class="eyebrow">Katman kararı</p>
+<h2>Servis mi, container mı?</h2>
+<div class="grid2" style="gap:32px;">
+<div class="card red rise d1" style="padding:28px 36px;">
+<p class="tag">İşletim sistemi katmanı · systemd servisi</p>
+<div class="col" style="gap:10px;margin-top:8px;">
+<p>— Çekirdeğe, donanıma, ağ yığınına dokunanlar: sshd, chronyd, auditd, firewalld</p>
+<p>— Makinenin kendisini yöneten ajanlar: yedek, izleme, log toplayıcı, EDR</p>
+<p>— Container ortamının kendisi: dockerd, containerd, kubelet</p>
+<p>— Tek sürüm, dağıtım paketiyle gelen, güncellemesini dağıtımın verdiği yazılımlar</p>
+</div>
+</div>
+<div class="card blue rise d2" style="padding:28px 36px;">
+<p class="tag">Soyut katman · container</p>
+<div class="col" style="gap:10px;margin-top:8px;">
+<p>— Bağımlılıklarıyla birlikte geliştirmeden üretime aynen taşınacak uygulamalar</p>
+<p>— Aynı makinede farklı sürümlerin yan yana çalışması gerekiyorsa</p>
+<p>— CI/CD ile sık dağıtılan, imajı otomatik üretilen iş uygulamaları</p>
+<p>— Yatay ölçekleme ve orkestrasyon (Kubernetes) hedefleniyorsa</p>
+</div>
+</div>
+</div>
+<p class="lead rise d3" style="margin-top:36px;font-weight:600;">Karar sorusu: bu yazılım makineye mi ait, uygulamaya mı? Makineye aitse servis, uygulamaya aitse container.</p>
+<div class="foot"><p>Modül 6 · systemd ve Servis Yönetimi</p><p>LPIC-3 · 305 (farkındalık)</p></div>
+<aside>Son yıllarda uygulamaları systemd servisi yerine Docker veya Podman container’ı olarak çalıştırmaya doğru güçlü bir yönelim var ve bu çoğu iş uygulaması için doğru bir yönelim. Ancak “her şey container olsun” yanlış bir genellemedir. Makinenin kendisine hizmet eden yazılımlar (SSH, zaman senkronu, denetim kaydı, güvenlik ajanları, yedek) host’un yaşam döngüsüne bağlıdır, çekirdeğe ve donanıma doğrudan erişim ister ve dağıtımın güvenlik güncellemelerinden yararlanır; bunları container’a koymak çoğu zaman ayrıcalıklı container, host ağı ve host bağlama noktaları demektir, yani yalıtımın kendisinden vazgeçmek. Tersine, iş uygulamaları birden çok ortamda aynı şekilde çalışmalı, kendi bağımlılık sürümlerini taşımalı ve sık güncellenmeli; container bu soyutlamayı verir. Pratik kural: yazılım makine öldüğünde onunla birlikte ölmesi gereken bir şeyse servistir; makineden bağımsız taşınabilmesi gerekiyorsa container’dır. Gri alanda (ör. tek sunucuda çalışan bir iç uygulama) ekip yetkinliği ve güncelleme süreci belirleyicidir.</aside>
+</section>

@@ -1,0 +1,34 @@
+<section id="onfailure" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Var olan bir servisi izlemek</p>
+<h2>Haberdar olmak: OnFailure= ve watchdog</h2>
+<div class="grid2" style="gap:32px;">
+<div class="col" style="gap:12px;">
+<p class="tag rise d1">systemctl edit siparis · drop-in</p>
+<div class="term s rise d1">
+<p><span class="pr">[Unit]</span></p>
+<p>OnFailure=bildir@%n.service</p>
+<p><span class="pr">[Service]</span></p>
+<p>WatchdogSec=30s</p>
+<p><span class="c"># uygulama 30 sn içinde WATCHDOG=1</span></p>
+<p><span class="c"># göndermezse systemd onu öldürür</span></p>
+<p><span class="c"># ve Restart= ile yeniden başlatır</span></p>
+</div>
+</div>
+<div class="col" style="gap:12px;">
+<p class="tag rise d2">/etc/systemd/system/bildir@.service</p>
+<div class="term s rise d2">
+<p><span class="pr">[Unit]</span></p>
+<p>Description=%i için hata bildirimi</p>
+<p><span class="pr">[Service]</span></p>
+<p>Type=oneshot</p>
+<p>ExecStart=/usr/local/bin/bildir %i</p>
+<p><span class="c"># bildir: journalctl -u "$1" -n 30</span></p>
+<p><span class="c">#   | mail -s "$1 düştü" ops@ornek.local</span></p>
+</div>
+</div>
+</div>
+<p class="lead rise d3" style="margin-top:32px;font-weight:600;">Kritik her servis ya izleme sistemine bağlı olsun ya da OnFailure= ile birine haber versin.</p>
+<div class="foot"><p>Modül 6 · systemd ve Servis Yönetimi</p><p>LPIC-2 · 202.1 · 200.1</p></div>
+<aside>OnFailure=, servis failed durumuna geçtiğinde başka bir unit’i başlatır. Burada bir şablon unit kullanıyoruz: bildir@.service dosyasındaki %i, @ işaretinden sonra gelen örnek adıdır; %n ise çağıran servisin tam adıdır (siparis.service). Böylece tek bir bildirim tanımı makinedeki tüm servisler için kullanılabilir. Bildirim e-posta, Slack/Teams webhook’u veya izleme sistemine bir olay olabilir. Dikkat: Restart= ile başarıyla yeniden başlayan servis failed durumuna düşmez, bu yüzden OnFailure= çoğunlukla start-limit-hit gibi “artık vazgeçtim” durumlarında tetiklenir; ara çöküşleri NRestarts ile izleyin. WatchdogSec= yalnızca sd_notify ile düzenli “yaşıyorum” mesajı gönderen uygulamalarda çalışır (Type=notify ile birlikte); kilitlenip yanıt vermeyen ama süreci ölmeyen uygulamaları yakalamanın tek yoludur.</aside>
+</section>

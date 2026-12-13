@@ -1,0 +1,27 @@
+<section id="journald" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">journald yapılandırması</p>
+<h2>Nerede, ne kadar, nereye?</h2>
+<div class="row" style="gap:40px;">
+<div class="col" style="width:760px;gap:20px;">
+<div class="card rise d1" style="padding:22px 28px;"><p class="tag">Storage=auto</p><p>/var/log/journal varsa kalıcı; yoksa /run’da tutulur ve yeniden başlatınca silinir.</p></div>
+<div class="card rise d2" style="padding:22px 28px;"><p class="tag">rsyslog ile birlikte</p><p>Debian 12 ve sonrası rsyslog’u varsayılan kurmaz; journal ana kayıttır. RHEL ailesinde rsyslog da /var/log/messages’a yazar.</p></div>
+<div class="card rise d3" style="padding:22px 28px;"><p class="tag">Kendi logunuz</p><p>logger -t yedek "bitti" · systemd-cat -t yedek /usr/local/bin/yedek.sh</p></div>
+</div>
+<div class="term s rise d2" style="flex:1;">
+<p><span class="c"># /etc/systemd/journald.conf.d/boyut.conf</span></p>
+<p><span class="pr">[Journal]</span></p>
+<p>Storage=persistent</p>
+<p>SystemMaxUse=2G</p>
+<p>MaxRetentionSec=1month</p>
+<p> </p>
+<p><span class="pr">#</span> systemctl restart systemd-journald</p>
+<p><span class="pr">#</span> journalctl --disk-usage</p>
+<p><span class="pr">#</span> journalctl --vacuum-time=2weeks</p>
+<p><span class="pr">#</span> journalctl --vacuum-size=1G</p>
+<p><span class="pr">#</span> journalctl --verify</p>
+</div>
+</div>
+<div class="foot"><p>Modül 6 · systemd ve Servis Yönetimi</p><p>LPIC-1 · 108.2</p></div>
+<aside>Kalıcılık ilk kontrol edilecek ayardır: /var/log/journal dizini yoksa ve Storage=auto ise loglar yalnızca bellekte tutulur, sunucu yeniden başlayınca “neden yeniden başladı?” sorusunun cevabı da kaybolur. mkdir -p /var/log/journal ve journald yeniden başlatma bunu düzeltir; Storage=persistent daha açık bir ifadedir. Ayarları ana journald.conf yerine journald.conf.d altına drop-in olarak yazın. SystemMaxUse= diske yazılan journal’ın üst sınırıdır; varsayılan dosya sisteminin %10’u (en çok 4 GB). Merkezi log toplama için iki yol vardır: rsyslog ile uzak sunucuya iletmek (ForwardToSyslog=yes) veya systemd-journal-upload/remote ile journal biçiminde göndermek; ayrıntısı Modül 12’de. logger ve systemd-cat, kendi betiklerinizin çıktısını journal’a etiketli olarak düşürmenin yoludur; sonra journalctl -t yedek ile süzülür.</aside>
+</section>

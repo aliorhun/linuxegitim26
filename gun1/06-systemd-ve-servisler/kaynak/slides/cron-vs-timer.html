@@ -1,0 +1,21 @@
+<section id="cron-vs-timer">
+<div class="mark"></div>
+<p class="eyebrow">systemd timer’lar</p>
+<h2>cron mu, timer mı?</h2>
+<table class="tight">
+<tr><th style="width:420px;">Konu</th><th style="width:560px;">cron</th><th>systemd timer</th></tr>
+<tr><td class="k">Tanım</td><td>Tek satır</td><td>İki dosya: .timer ve .service</td></tr>
+<tr><td class="k">Log ve çıkış kodu</td><td>E-posta ya da hiç</td><td>journalctl -u, ExecMainStatus</td></tr>
+<tr><td class="k">Makine kapalıyken</td><td>Kaçırılır (anacron hariç)</td><td>Persistent=true ile telafi</td></tr>
+<tr><td class="k">Önceki iş sürüyorsa</td><td>İkinci kopya da başlar</td><td>Yeni kopya başlamaz</td></tr>
+<tr><td class="k">Sınır ve yalıtım</td><td>Yok</td><td>Servisin tüm yönergeleri</td></tr>
+<tr><td class="k">Rastgele gecikme</td><td>Yok</td><td>RandomizedDelaySec=</td></tr>
+<tr><td class="k">Elle test</td><td>Komutu kopyalayıp çalıştır</td><td>systemctl start ad.service</td></tr>
+<tr><td class="k">Taşınabilirlik</td><td>Her Unix’te</td><td>Yalnızca systemd olan sistemlerde</td></tr>
+</table>
+<div class="term rise d2" style="margin-top:28px;">
+<p><span class="pr">#</span> systemd-run --on-active=30min /usr/local/bin/temizle.sh   <span class="c"># tek seferlik: at komutunun yerine</span></p>
+</div>
+<div class="foot"><p>Modül 6 · systemd ve Servis Yönetimi</p><p>LPIC-1 · 107.2</p></div>
+<aside>cron yok olmuyor ve LPIC-1 107.2 hâlâ crontab sözdizimini, /etc/cron.allow ve at komutunu soruyor. Ancak sunucu tarafında yeni yazılan işler için timer’ın üstünlükleri açık: log ve çıkış kodu journal’da, kaçırılan çalışma telafi edilir, üst üste binme yoktur ve servise uygulanan tüm sınır ve yalıtım yönergeleri (MemoryMax=, ProtectSystem= vb.) zamanlanmış işe de uygulanır. cron’un hâlâ mantıklı olduğu durumlar: tek satırlık kişisel kullanıcı işleri, systemd olmayan sistemler (bazı gömülü ve container ortamları) ve var olan, sorunsuz çalışan crontab’lar. systemd-run ile geçici bir servis veya timer oluşturulur: --on-active=30min “30 dakika sonra bir kez çalıştır” demektir; --on-calendar ile takvim de verilebilir. Oluşan geçici birimler /run altında yaşar ve yeniden başlatmada kaybolur.</aside>
+</section>

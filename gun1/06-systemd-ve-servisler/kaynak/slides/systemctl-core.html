@@ -1,0 +1,19 @@
+<section id="systemctl-core">
+<div class="mark"></div>
+<p class="eyebrow">systemctl ile servis yönetimi</p>
+<h2>Günlük komutlar</h2>
+<table class="tight">
+<tr><th style="width:720px;">Komut</th><th>Ne yapar</th></tr>
+<tr><td class="m">start · stop · restart</td><td>Şimdi başlat, durdur, yeniden başlat</td></tr>
+<tr><td class="m">reload · reload-or-restart</td><td>Ayarları süreç düşmeden yeniden okut (servis destekliyorsa)</td></tr>
+<tr><td class="m">enable · disable</td><td>Açılışta başlat: [Install] bölümüne göre bağlantı oluşturur veya siler</td></tr>
+<tr><td class="m">enable --now · disable --now</td><td>İkisi birden: açılış ayarı ve şimdiki durum</td></tr>
+<tr><td class="m">mask · unmask</td><td>/dev/null’a bağla: elle ve bağımlılıkla bile başlatılamaz</td></tr>
+<tr><td class="m">is-active · is-enabled · is-failed</td><td>Betikler için: çıkış kodu 0 ise evet</td></tr>
+<tr><td class="m">status · cat · show -p Özellik</td><td>Özet durum, unit dosyasının tamamı, tek bir özellik</td></tr>
+<tr><td class="m">list-units --failed · reset-failed</td><td>Başarısız birimler; hata sayacını sıfırla</td></tr>
+<tr><td class="m">daemon-reload</td><td>Unit dosyası değişti: systemd yeniden okusun</td></tr>
+</table>
+<div class="foot"><p>Modül 6 · systemd ve Servis Yönetimi</p><p>LPIC-1 · 101.3 · LPIC-2 · 202.1</p></div>
+<aside>LPIC-1 101.3 sınavında bu komutların hepsi çıkar. Sık karıştırılanlar: reload ile restart farkı (reload süreci düşürmeden yapılandırmayı yeniden okutur, ancak servis ExecReload= tanımlamışsa çalışır; reload-or-restart güvenli seçimdir), enable ile start farkı (sonraki slayt) ve mask ile disable farkı. disable edilmiş bir servis başka bir servisin bağımlılığı olarak yine başlayabilir; mask edilmiş olan hiçbir şekilde başlayamaz. is-active ve is-enabled betik yazarken çok kullanışlıdır: if systemctl is-active --quiet nginx; then … şeklinde. Uzak sunucu için systemctl -H kullanici@sunucu de kullanılabilir.</aside>
+</section>

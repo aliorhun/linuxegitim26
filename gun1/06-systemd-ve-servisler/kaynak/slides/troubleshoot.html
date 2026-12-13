@@ -1,0 +1,18 @@
+<section id="troubleshoot">
+<div class="mark"></div>
+<p class="eyebrow">Sahada sorun giderme</p>
+<h2>Belirti, anlamı, çözüm</h2>
+<table class="tight">
+<tr><th style="width:500px;">Belirti</th><th style="width:500px;">Anlamı</th><th>Çözüm</th></tr>
+<tr><td class="m">status=203/EXEC</td><td>ExecStart çalıştırılamadı</td><td>Tam yol, çalıştırma izni, shebang, SELinux etiketi</td></tr>
+<tr><td class="m">status=217/USER</td><td>User= ile verilen hesap yok</td><td>useradd -r veya DynamicUser=yes</td></tr>
+<tr><td class="m">status=200/CHDIR</td><td>WorkingDirectory= erişilemez</td><td>Dizini ve izinlerini kontrol et</td></tr>
+<tr><td class="m">start-limit-hit</td><td>Çok hızlı, çok kez çöktü</td><td>Asıl hatayı journal’da bul, reset-failed</td></tr>
+<tr><td class="m">changed on disk</td><td>Dosya değişti, okunmadı</td><td>systemctl daemon-reload</td></tr>
+<tr><td class="m">start operation timed out</td><td>“Hazır” bilgisi gelmedi</td><td>Type= doğru mu? TimeoutStartSec=</td></tr>
+<tr><td class="k">Elle çalışıyor, servisle değil</td><td>PATH, HOME, çalışma dizini, SELinux</td><td>Environment=, WorkingDirectory=, ausearch -m avc</td></tr>
+<tr><td class="k">Açılışta ağ hatası, sonra düzeliyor</td><td>network.target yetmiyor</td><td>Wants= + After=network-online.target</td></tr>
+</table>
+<div class="foot"><p>Modül 6 · systemd ve Servis Yönetimi</p><p>LPIC-2 · 202.1 · LPIC-1 · 101.3</p></div>
+<aside>Servis sorunlarında ilk iki komut her zaman aynıdır: systemctl status ad (çıkış kodu ve son satırlar) ve journalctl -u ad -b (bu açılıştaki tüm loglar). status çıktısındaki “code=exited, status=203/EXEC” gibi değerler systemd’nin kendi hata kodlarıdır ve uygulamanın değil, servisi başlatma aşamasının başarısız olduğunu söyler; tam liste man systemd.exec içinde “Process Exit Codes” bölümündedir. “Elle çalışıyor ama servis olarak çalışmıyor” durumu en sık görülen sorundur: servis ortamında PATH kısıtlıdır, HOME ve .bashrc yoktur, çalışma dizini / dizinidir ve SELinux etkin sistemlerde servis farklı bir bağlamda (ör. /home altındaki bir betiği çalıştırması engellenebilir) çalışır. Uygulamayı /opt veya /usr/local altına koymak ve restorecon çalıştırmak bu sorunların çoğunu çözer.</aside>
+</section>

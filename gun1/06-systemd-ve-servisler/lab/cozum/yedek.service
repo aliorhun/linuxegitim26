@@ -1,0 +1,9 @@
+# /etc/systemd/system/yedek.service — Görev 5
+[Unit]
+Description=Laboratuvar yedeği
+
+[Service]
+Type=oneshot
+ExecStart=/opt/lab6/yedek.sh
+Nice=10
+IOSchedulingClass=idle

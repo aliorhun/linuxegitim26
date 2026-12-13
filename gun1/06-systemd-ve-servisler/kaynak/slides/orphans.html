@@ -1,0 +1,16 @@
+<section id="orphans">
+<div class="mark"></div>
+<p class="eyebrow">Sahada sık görülen durum</p>
+<h2>Servis olması gerekirken olmayanlar</h2>
+<div class="grid3" style="gap:28px;">
+<div class="card red rise d1" style="padding:24px 32px;"><p class="tag">nohup java -jar app.jar &amp;</p><p>SSH’tan başlatılmış; yeniden başlatmada geri gelmez, nohup.out diski doldurur.</p></div>
+<div class="card red rise d1" style="padding:24px 32px;"><p class="tag">screen / tmux içinde</p><p>Oturum yöneticisi servis yöneticisi değildir. Makine kapanınca uygulama da gider.</p></div>
+<div class="card red rise d2" style="padding:24px 32px;"><p class="tag">crontab: @reboot</p><p>Açılışta başlar ama çökünce kalkmaz; bağımlılık sırası ve log yoktur.</p></div>
+<div class="card red rise d2" style="padding:24px 32px;"><p class="tag">/etc/rc.local</p><p>systemd 260 ile rc-local ve SysV betik desteği kaldırıldı; yeni dağıtımlarda hiç çalışmayabilir.</p></div>
+<div class="card red rise d3" style="padding:24px 32px;"><p class="tag">while true; do ./app; done</p><p>Kendi “Restart=” taklidi. Durdurmak için hem döngüyü hem uygulamayı bulmak gerekir.</p></div>
+<div class="card red rise d3" style="padding:24px 32px;"><p class="tag">.bashrc / profil içinden</p><p>Her girişte yeniden başlar; aynı uygulamanın iki kopyası portu kapışır.</p></div>
+</div>
+<p class="lead rise d4" style="margin-top:36px;font-weight:600;">Ortak belirti: <span class="mono">ps -o unit</span> sütununda servis adı yerine <span class="mono">session-N.scope</span> görünür.</p>
+<div class="foot"><p>Modül 6 · systemd ve Servis Yönetimi</p><p>LPIC-1 · 103.5 · 101.3</p></div>
+<aside>Bu örneklerin hepsi gerçek denetimlerde sık çıkar. En tehlikelisi rc.local’dır: systemd 260 (Mart 2026) SysV init betiklerini ve rc-local üreticisini tamamen kaldırdı. Dağıtımlar bu sürüme geçtikçe rc.local’a yazılmış her şey sessizce çalışmamaya başlar. Diğerlerinin ortak sorunları: açılışta otomatik başlamamak, çökünce kimsenin haberdar olmaması, logların kaybolması ve uygulamanın gereğinden fazla yetkiyle (çoğu zaman root) çalışması. Sonraki slaytta bunları sistematik olarak bulmanın yolları var.</aside>
+</section>

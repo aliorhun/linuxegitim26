@@ -1,0 +1,18 @@
+<section id="unit-paths">
+<div class="mark"></div>
+<p class="eyebrow">Unit dosyası yazma</p>
+<h2>Dosyalar nerede, hangisi kazanır?</h2>
+<div class="col" style="gap:12px;">
+<div class="lay sc rise d1"><h3 class="mono" style="width:560px;font-size:26px;">/etc/systemd/system</h3><p>Yönetici. En yüksek öncelik: kendi servisleriniz ve değişiklikleriniz burada.</p></div>
+<div class="lay k rise d1"><h3 class="mono" style="width:560px;font-size:26px;">/run/systemd/system</h3><p>Çalışma zamanı; yeniden başlatınca silinir (systemd-run, üreticiler).</p></div>
+<div class="lay u rise d2"><h3 class="mono" style="width:560px;font-size:26px;">/usr/lib/systemd/system</h3><p>Paketler. Elle düzenlemeyin: güncellemede ezilir.</p></div>
+<div class="lay hw rise d2"><h3 class="mono" style="width:560px;font-size:26px;">~/.config/systemd/user</h3><p>Kullanıcı servisleri: systemctl --user</p></div>
+</div>
+<div class="term rise d3" style="margin-top:28px;">
+<p><span class="pr">#</span> systemctl edit nginx          <span class="c"># drop-in: /etc/systemd/system/nginx.service.d/override.conf</span></p>
+<p><span class="pr">#</span> systemctl edit --full nginx   <span class="c"># tam kopya /etc altına: paketin yeni sürümünü gölgeler</span></p>
+<p><span class="pr">#</span> systemd-delta --type=extended,overridden   <span class="c"># bu makinede neler değiştirilmiş?</span></p>
+</div>
+<div class="foot"><p>Modül 6 · systemd ve Servis Yönetimi</p><p>LPIC-2 · 202.1</p></div>
+<aside>Aynı adlı unit birden fazla dizinde varsa /etc kazanır, ardından /run, en son /usr/lib (Debian ailesinde /lib/systemd/system de aynı katmandadır). Paketle gelen bir servisin ayarını değiştirmenin doğru yolu drop-in’dir: systemctl edit ad, yalnızca değiştirdiğiniz satırları içeren bir override.conf oluşturur, paket güncellenince sizin satırlarınız korunur ve paketin yeni ayarları da gelir. edit --full tüm dosyayı /etc’ye kopyalar; bu, paketin sonraki güncellemelerdeki iyileştirmelerini gölgeler, bu yüzden son çare olmalı. Drop-in’de liste türündeki ayarları (ExecStart= gibi) değiştirirken önce boş bir ExecStart= satırıyla eskisini temizlemek gerekir. systemd-delta, devraldığınız bir sunucuda ilk bakılacak komutlardandır.</aside>
+</section>

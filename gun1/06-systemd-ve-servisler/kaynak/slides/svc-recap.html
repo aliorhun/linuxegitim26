@@ -1,0 +1,18 @@
+<section id="svc-recap">
+<div class="mark"></div>
+<p class="eyebrow">Hatırlatma: servis ve süreç</p>
+<h2>Aynı program, iki farklı hayat</h2>
+<table class="tight">
+<tr><th style="width:360px;">Konu</th><th style="width:600px;">Elle başlatılan süreç (nohup, screen)</th><th>systemd servisi</th></tr>
+<tr><td class="k">Açılışta</td><td>Biri hatırlayıp başlatmalı</td><td class="m">WantedBy=multi-user.target</td></tr>
+<tr><td class="k">Çökünce</td><td>Öylece kalır, kimse fark etmez</td><td class="m">Restart=on-failure</td></tr>
+<tr><td class="k">Log</td><td>nohup.out şişer veya kaybolur</td><td class="m">journalctl -u ad</td></tr>
+<tr><td class="k">Kim çalıştırıyor</td><td>Başlatan kişi, çoğu zaman root</td><td class="m">User= · DynamicUser=yes</td></tr>
+<tr><td class="k">Kaynak sınırı</td><td>Yok</td><td class="m">MemoryMax= · CPUQuota=</td></tr>
+<tr><td class="k">Bağımlılık</td><td>“sleep 30” ile tahmin</td><td class="m">After= · Wants=</td></tr>
+<tr><td class="k">Durdurma</td><td>kill PID; çocuk süreçler kalabilir</td><td class="m">systemctl stop: tüm cgroup</td></tr>
+<tr><td class="k">Güvenlik</td><td>Başlatanın tüm yetkisi</td><td class="m">ProtectSystem= · NoNewPrivileges=</td></tr>
+</table>
+<div class="foot"><p>Modül 6 · systemd ve Servis Yönetimi</p><p>LPIC-1 · 103.5 · 101.3</p></div>
+<aside>Modül 5’teki tanımı hatırlayalım: süreç, çekirdeğin çalıştırdığı program örneğidir; servis ise o süreci yöneten tanımdır. Bu tablo “neden servis?” sorusunun cevabıdır. Sağ sütundaki her satır bu modülde tek tek açılacak. Özellikle “Durdurma” satırı önemli: systemd her servisi kendi cgroup’unda çalıştırır, bu yüzden servisin ürettiği tüm çocuk süreçler birlikte durdurulur. Elle başlatılan bir betiğin çocukları ise kill sonrasında yetim kalıp PID 1’e devredilebilir.</aside>
+</section>

@@ -1,0 +1,22 @@
+<section id="find-orphans" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Pratik: denetim komutları</p>
+<h2>Unutulmuş süreçleri bulmak</h2>
+<div class="term rise d1">
+<p><span class="c"># servise değil kullanıcı oturumuna ait, bir günden uzun süredir çalışanlar</span></p>
+<p><span class="pr">#</span> ps -eo pid,user,etimes,unit,args --no-headers | awk '$4 ~ /^session-/ &amp;&amp; $3 &gt; 86400'</p>
+<p> </p>
+<p><span class="pr">#</span> systemd-cgls --no-pager /user.slice      <span class="c"># oturumlardaki süreç ağacı</span></p>
+<p><span class="pr">#</span> loginctl list-sessions                   <span class="c"># haftalardır açık kalmış oturumlar</span></p>
+<p><span class="pr">#</span> lsof 2&gt;/dev/null | grep nohup.out          <span class="c"># nohup ile başlatılıp hâlâ yazanlar</span></p>
+<p><span class="pr">#</span> pgrep -a 'screen|tmux'                   <span class="c"># içinde uygulama çalışan oturumlar</span></p>
+<p> </p>
+<p><span class="pr">#</span> grep -rs @reboot /etc/crontab /etc/cron.d /var/spool/cron</p>
+<p><span class="pr">#</span> ls -l /etc/rc.local /etc/rc.d/rc.local 2&gt;/dev/null</p>
+<p> </p>
+<p><span class="c"># porttan başla: dinleyen süreç bir servise mi ait?</span></p>
+<p><span class="pr">#</span> ss -tlnp  →  ps -o unit= -p PID         <span class="c"># session-7.scope ise aday</span></p>
+</div>
+<div class="foot"><p>Modül 6 · systemd ve Servis Yönetimi</p><p>LPIC-1 · 103.5 · 101.3</p></div>
+<aside>İlk satır en verimli denetim komutudur: unit sütunu “session-” ile başlayan, yani bir servise değil bir kullanıcının giriş oturumuna ait olan ve bir günden (86400 saniye) uzun süredir çalışan süreçleri listeler. Bunlar büyük olasılıkla biri tarafından elle başlatılıp unutulmuş uygulamalardır. Port tarafından gitmek de iyi çalışır: Modül 5’teki “8080’i kim dinliyor?” zincirinde ps -o unit boş ya da session-N.scope dönüyorsa, o port bir servise değil bir kişiye bağlıdır. nohup, komutu kendi yerine çalıştırdığı için süreç listesinde “nohup” görünmez; bu yüzden nohup.out dosyasını açık tutan süreçleri lsof ile arıyoruz. Bulduklarınızı birer servise dönüştürmek bu modülün laboratuvar görevidir.</aside>
+</section>

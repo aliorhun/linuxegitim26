@@ -1,0 +1,32 @@
+<section id="timers">
+<div class="mark"></div>
+<p class="eyebrow">systemd timer’lar</p>
+<h2>Bir timer, bir servisi zamanında başlatır</h2>
+<div class="row" style="gap:40px;">
+<table class="tight" style="width:960px;">
+<tr><th style="width:480px;">Yönerge</th><th>Anlamı</th></tr>
+<tr><td class="m">OnCalendar=*-*-* 02:30</td><td>Takvime göre: her gece 02.30</td></tr>
+<tr><td class="m">OnCalendar=Mon..Fri 08:00</td><td>Hafta içi her sabah</td></tr>
+<tr><td class="m">OnBootSec=5min</td><td>Açılıştan 5 dakika sonra</td></tr>
+<tr><td class="m">OnUnitActiveSec=15min</td><td>Son çalışmadan 15 dakika sonra</td></tr>
+<tr><td class="m">Persistent=true</td><td>Makine kapalıyken kaçırılanı açılışta çalıştır</td></tr>
+<tr><td class="m">RandomizedDelaySec=10min</td><td>Yüz sunucu aynı saniyede vurmasın</td></tr>
+<tr><td class="m">AccuracySec=1s</td><td>Varsayılan 1 dk birleştirme payı</td></tr>
+</table>
+<div class="term s rise d2" style="flex:1;">
+<p><span class="pr">$</span> systemd-analyze calendar \</p>
+<p>    'Mon..Fri 08:00'</p>
+<p><span class="c">  Original form: Mon..Fri 08:00</span></p>
+<p><span class="c">Normalized form:</span></p>
+<p><span class="c">  Mon..Fri *-*-* 08:00:00</span></p>
+<p><span class="c">    Next elapse:</span></p>
+<p><span class="c">  Mon 2026-12-14 08:00:00 +03</span></p>
+<p> </p>
+<p><span class="pr">$</span> systemctl list-timers --all</p>
+<p><span class="c"># NEXT · LEFT · LAST · PASSED</span></p>
+<p><span class="c"># UNIT · ACTIVATES</span></p>
+</div>
+</div>
+<div class="foot"><p>Modül 6 · systemd ve Servis Yönetimi</p><p>LPIC-1 · 107.2</p></div>
+<aside>Timer’ın iki tür tetikleyicisi vardır. Gerçek saat (realtime) tetikleyicisi OnCalendar= ile takvime bağlıdır, cron’un karşılığıdır. Monotonik tetikleyiciler (OnBootSec=, OnUnitActiveSec=) bir olaya göre göreli süre sayar; “açılıştan 5 dakika sonra, sonra her 15 dakikada bir” gibi düzenler cron ile zor, timer ile iki satırdır. OnCalendar ifadesi yazdıktan sonra mutlaka systemd-analyze calendar ile doğrulayın: normalleştirilmiş biçimi ve bir sonraki çalışma zamanını gösterir; --iterations=5 ile sonraki beş çalışmayı listeler. Persistent=true, dizüstü bilgisayarlarda ve gece kapatılan makinelerde kaçırılan yedeği açılışta çalıştırır. RandomizedDelaySec=, yüzlerce sunucunun aynı anda depo veya yedek sunucusuna yüklenmesini önler. AccuracySec varsayılanı 1 dakikadır: systemd enerji tasarrufu için yakın zamanlı tetiklemeleri birleştirebilir.</aside>
+</section>

@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Linux Eğitimi 1.6 - systemd ve Servis Yönetimi</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{
+  --navy:#0B1F3A;
+  --navy2:#15305A;
+  --ink:#0B1F3A;
+  --light:#F5F6F8;
+  --light2:#E8EDF4;
+  --card:#FCFCFD;
+  --red:#C8102E;
+  --red-l:#FF5C6A;
+  --blue:#1F5FAD;
+  --body:#3E4C5F;
+  --body-d:#B8C5D6;
+  --muted:#5D6B80;
+  --line:#D5DCE6;
+  --term:#0A1628;
+  --code:#E6EDF5;
+  --cmt:#8FA3BC;
+}
+
+section{padding:128px 128px 160px;background:var(--light);color:var(--ink);font-family:'Inter',Arial,sans-serif;display:flex;flex-direction:column;}
+section.dark{background:var(--navy);color:var(--light);}
+section.accent{background:var(--red);color:var(--light);}
+
+h1{font-family:'Space Grotesk',Arial,sans-serif;font-weight:700;font-size:96px;line-height:1.05;margin:0;color:var(--light);}
+h2{font-family:'Space Grotesk',Arial,sans-serif;font-weight:700;font-size:64px;line-height:1.1;margin:0 0 40px;color:var(--navy);}
+section.dark h2,section.accent h2{color:var(--light);}
+h3{font-family:'Space Grotesk',Arial,sans-serif;font-weight:700;font-size:30px;line-height:1.25;margin:0 0 12px;color:var(--navy);}
+section.dark h3,section.accent h3{color:var(--light);}
+p{margin:0;font-size:24px;line-height:1.45;color:var(--body);}
+section.dark p{color:var(--body-d);}
+section.accent p{color:var(--light);}
+
+.eyebrow{font-size:24px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--red);margin:0 0 16px;}
+section.dark .eyebrow{color:var(--red-l);}
+section.accent .eyebrow{color:var(--light);}
+.lead{font-size:30px;line-height:1.45;color:var(--body);}
+section.dark .lead{color:var(--body-d);}
+section.accent .lead{color:var(--light);}
+
+.mark{position:absolute;left:0;top:128px;width:16px;height:104px;background:var(--red);}
+section.dark .mark{background:var(--red-l);}
+
+.foot{position:absolute;left:128px;bottom:64px;width:1664px;display:flex;justify-content:space-between;align-items:center;}
+.foot p{font-size:24px;color:var(--muted);}
+section.dark .foot p{color:var(--cmt);}
+section.accent .foot p{color:var(--light);}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:32px;}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:32px;}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;}
+.row{display:flex;gap:32px;}
+.col{display:flex;flex-direction:column;gap:20px;}
+.card{background:var(--card);border-top:6px solid var(--navy);padding:32px;}
+.card.red{border-top-color:var(--red);}
+.card.blue{border-top-color:var(--blue);}
+section.dark .card{background:var(--navy2);border-top-color:var(--red-l);}
+.tag{font-family:'JetBrains Mono',monospace;font-size:24px;font-weight:600;color:var(--blue);margin:0 0 8px;}
+section.dark .tag{color:var(--red-l);}
+.chip{display:inline-block;border:2px solid var(--cmt);padding:8px 20px;border-radius:40px;}
+.chip p{font-size:24px;color:var(--code);}
+
+table{border-collapse:collapse;width:100%;}
+th{background:var(--navy);color:var(--light);font-family:'Inter',Arial,sans-serif;font-weight:600;font-size:24px;text-align:left;padding:14px 20px;}
+td{font-size:24px;line-height:1.35;color:var(--body);padding:12px 20px;border-bottom:2px solid var(--line);vertical-align:top;}
+td.m{font-family:'JetBrains Mono',monospace;color:var(--navy);font-weight:600;}
+td.k{font-weight:700;color:var(--navy);}
+
+.term{background:var(--term);padding:28px 36px;border-radius:12px;border-left:6px solid var(--red);}
+.term p{font-family:'JetBrains Mono',monospace;font-size:24px;line-height:1.55;color:var(--code);}
+section.dark .term p,section.accent .term p{color:var(--code);}
+.term .c{color:var(--cmt);}
+.term .pr{color:var(--red-l);}
+.mono{font-family:'JetBrains Mono',monospace;}
+
+.big{font-family:'Space Grotesk',Arial,sans-serif;font-weight:700;font-size:96px;line-height:1;margin:0 0 12px;color:var(--light);}
+.bigd{font-family:'Space Grotesk',Arial,sans-serif;font-weight:700;font-size:96px;line-height:1;margin:0 0 12px;color:var(--red);}
+
+.lay{display:flex;align-items:center;gap:40px;padding:18px 32px;}
+.lay h3{width:400px;margin:0;}
+.lay.u{background:var(--light2);}
+.lay.sc{background:var(--red);padding:12px 32px;}
+.lay.sc h3,.lay.sc p{color:var(--light);}
+.lay.k{background:var(--navy);}
+.lay.k h3{color:var(--light);}
+.lay.k p{color:var(--body-d);}
+.lay.hw{background:var(--term);}
+.lay.hw h3{color:var(--light);}
+.lay.hw p{color:var(--body-d);}
+
+.q{display:flex;gap:24px;align-items:flex-start;padding:16px 0;border-bottom:2px solid var(--line);}
+.qn{font-family:'Space Grotesk',Arial,sans-serif;font-weight:700;font-size:40px;line-height:1;color:var(--red);width:64px;}
+
+@keyframes rise{from{opacity:0;transform:translateY(24px);}to{opacity:1;transform:none;}}
+.rise{animation:rise 0.5s ease-out both;}
+.d1{animation-delay:0.1s;}
+.d2{animation-delay:0.2s;}
+.d3{animation-delay:0.3s;}
+.d4{animation-delay:0.4s;}
+.d5{animation-delay:0.5s;}
+.d6{animation-delay:0.6s;}
+
+table.tight td{padding:9px 20px;}
+table.tight th{padding:12px 20px;}
+
+.term.s p{font-size:22px;line-height:1.5;}
+.card.sm{padding:20px 24px;}
+.card.sm p{font-size:24px;}
+.term .k{color:#7FB3F0;}
+.term p{white-space:pre-wrap;}
+
+
+html,body{margin:0;height:100%;background:#05101F;overflow:hidden;}
+.stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center center;}
+.stage section{position:absolute;inset:0;width:1920px;height:1080px;box-sizing:border-box;overflow:hidden;display:none !important;}
+.stage section.active{display:flex !important;}
+.stage section aside{display:none;}
+x-shape{display:block;flex:none;}
+x-shape[kind="arrow-right"]{clip-path:polygon(0 30%,62% 30%,62% 0,100% 50%,62% 100%,62% 70%,0 70%);}
+.ui{position:fixed;right:16px;bottom:12px;font:14px Inter,Arial,sans-serif;color:#8FA3BC;z-index:10;user-select:none;}
+.notes{position:fixed;left:0;right:0;bottom:0;max-height:38%;overflow:auto;background:rgba(10,22,40,.96);color:#E6EDF5;
+  font:18px/1.5 Inter,Arial,sans-serif;padding:20px 28px;white-space:pre-line;display:none;z-index:9;border-top:3px solid #C8102E;}
+.notes.on{display:block;}
+@page{size:1920px 1080px;margin:0;}
+@media print{
+  html,body{overflow:visible;height:auto;background:none;}
+  .stage{position:static;transform:none !important;width:auto;height:auto;}
+  .stage section{position:relative;display:flex !important;page-break-after:always;break-after:page;}
+  .ui,.notes{display:none !important;}
+  *{animation:none !important;}
+}
+
+</style>
+</head>
+<body>
+<div class="stage">
+<section id="cover" class="dark" style="justify-content:center;">
+<div class="mark" style="top:330px;height:300px;"></div>
+<p class="eyebrow rise">Orta–İleri Seviye Linux Eğitimi · 1. Gün · Modül 6</p>
+<h1 class="rise d1">systemd ve Servis Yönetimi</h1>
+<p class="lead rise d2" style="margin-top:32px;width:1440px;">Süreçten servise: systemctl, kendi servisimizi yazmak, ağ varken ve yokken davranmak, var olan servisi izlemek, journalctl, timer’lar ve “servis mi, container mı?” kararı</p>
+<div class="row rise d3" style="margin-top:64px;gap:20px;">
+<div class="chip"><p>LPIC-1 · 101.3 · 107.2 · 108.2</p></div>
+<div class="chip"><p>LPIC-2 · 202.1</p></div>
+</div>
+<div class="foot"><p>Linux Eğitimi · Gün 1: Sistemi Derinlemesine Tanımak ve Yönetmek</p><p>Modül 6 / 7</p></div>
+<aside>Bu modülün ana sorusu: “Bu program bu makinede nasıl yaşamalı?” Modül 5’te servisin arkasındaki süreçlere indik; burada tersine gidiyoruz: elle başlatılmış bir süreci düzgün bir servise dönüştürüyoruz. Modülün sonunda katılımcılar kendi unit dosyasını yazabilmeli, mevcut bir servisi okuyup izleyebilmeli, journalctl ile sorgu yapabilmeli ve cron yerine timer kurabilmeli. Kapanışta yeni bir soru açıyoruz: bu yazılım işletim sistemi katmanında mı yaşamalı, yoksa container içinde mi?</aside>
+</section>
+
+<section id="lpic">
+<div class="mark"></div>
+<p class="eyebrow">Sertifikasyon eşleşmesi</p>
+<h2>Bu modülün LPIC karşılıkları</h2>
+<table class="tight">
+<tr><th>Bu modülde</th><th>LPIC hedefi</th><th>Derinlik</th></tr>
+<tr><td class="k">Servis olması gereken süreçleri bulmak</td><td class="m">LPIC-1 103.5 · 101.3</td><td>Uygulamalı</td></tr>
+<tr><td class="k">systemctl ile servis yönetimi</td><td class="m">LPIC-1 101.3 · LPIC-2 202.1</td><td>Derin</td></tr>
+<tr><td class="k">Unit dosyası: konum, drop-in, Type=, Restart=</td><td class="m">LPIC-2 202.1</td><td>Derin</td></tr>
+<tr><td class="k">Ağa duyarlı servisler</td><td class="m">LPIC-2 202.1</td><td>Uygulamalı</td></tr>
+<tr><td class="k">Var olan servisi okumak ve izlemek</td><td class="m">LPIC-1 101.3 · LPIC-2 200.1</td><td>Uygulamalı</td></tr>
+<tr><td class="k">journalctl, journald, logger, systemd-cat</td><td class="m">LPIC-1 108.2</td><td>Derin</td></tr>
+<tr><td class="k">systemd timer, systemd-run</td><td class="m">LPIC-1 107.2</td><td>Derin</td></tr>
+<tr><td class="k">Servis mi, container mı?</td><td class="m">LPIC-3 305 (konteyner)</td><td>Farkındalık</td></tr>
+<tr><td class="k">Hedefler (target), açılış sırası</td><td class="m">LPIC-1 101.3</td><td>Modül 2’de işlendi</td></tr>
+</table>
+<div class="foot"><p>Modül 6 · systemd ve Servis Yönetimi</p><p>LPIC-1: 101 ve 102 sınavları · LPIC-2: 201 sınavı</p></div>
+<aside>LPIC-1 101.3 systemctl ile hedef ve servis yönetimini, 107.2 zamanlanmış işleri (cron, at ve systemd timer), 108.2 sistem günlüğünü (journald, journalctl, logger, systemd-cat) kapsar. LPIC-2 202.1 açılışın özelleştirilmesini, yani unit dosyalarını ve hedefleri ister. Konteyner tarafı LPIC-3 305 (Virtualization and Containerization) sınavındadır; burada yalnızca karar düzeyinde ele alıyoruz. Hedefler ve açılış sırası Modül 2’de işlendi; burada yalnızca WantedBy= bağlantısını kuruyoruz. Sıkılaştırma ayrıntıları Modül 10’da, performans izleme Modül 12’de.</aside>
+</section>
+
+<section id="svc-recap">
+<div class="mark"></div>
+<p class="eyebrow">Hatırlatma: servis ve süreç</p>
+<h2>Aynı program, iki farklı hayat</h2>
+<table class="tight">
+<tr><th style="width:360px;">Konu</th><th style="width:600px;">Elle başlatılan süreç (nohup, screen)</th><th>systemd servisi</th></tr>
+<tr><td class="k">Açılışta</td><td>Biri hatırlayıp başlatmalı</td><td class="m">WantedBy=multi-user.target</td></tr>
+<tr><td class="k">Çökünce</td><td>Öylece kalır, kimse fark etmez</td><td class="m">Restart=on-failure</td></tr>
+<tr><td class="k">Log</td><td>nohup.out şişer veya kaybolur</td><td class="m">journalctl -u ad</td></tr>
+<tr><td class="k">Kim çalıştırıyor</td><td>Başlatan kişi, çoğu zaman root</td><td class="m">User= · DynamicUser=yes</td></tr>
+<tr><td class="k">Kaynak sınırı</td><td>Yok</td><td class="m">MemoryMax= · CPUQuota=</td></tr>
+<tr><td class="k">Bağımlılık</td><td>“sleep 30” ile tahmin</td><td class="m">After= · Wants=</td></tr>
+<tr><td class="k">Durdurma</td><td>kill PID; çocuk süreçler kalabilir</td><td class="m">systemctl stop: tüm cgroup</td></tr>
+<tr><td class="k">Güvenlik</td><td>Başlatanın tüm yetkisi</td><td class="m">ProtectSystem= · NoNewPrivileges=</td></tr>
+</table>
+<div class="foot"><p>Modül 6 · systemd ve Servis Yönetimi</p><p>LPIC-1 · 103.5 · 101.3</p></div>
+<aside>Modül 5’teki tanımı hatırlayalım: süreç, çekirdeğin çalıştırdığı program örneğidir; servis ise o süreci yöneten tanımdır. Bu tablo “neden servis?” sorusunun cevabıdır. Sağ sütundaki her satır bu modülde tek tek açılacak. Özellikle “Durdurma” satırı önemli: systemd her servisi kendi cgroup’unda çalıştırır, bu yüzden servisin ürettiği tüm çocuk süreçler birlikte durdurulur. Elle başlatılan bir betiğin çocukları ise kill sonrasında yetim kalıp PID 1’e devredilebilir.</aside>
+</section>
+
+<section id="orphans">
+<div class="mark"></div>
+<p class="eyebrow">Sahada sık görülen durum</p>
+<h2>Servis olması gerekirken olmayanlar</h2>
+<div class="grid3" style="gap:28px;">
+<div class="card red rise d1" style="padding:24px 32px;"><p class="tag">nohup java -jar app.jar &amp;</p><p>SSH’tan başlatılmış; yeniden başlatmada geri gelmez, nohup.out diski doldurur.</p></div>
+<div class="card red rise d1" style="padding:24px 32px;"><p class="tag">screen / tmux içinde</p><p>Oturum yöneticisi servis yöneticisi değildir. Makine kapanınca uygulama da gider.</p></div>
+<div class="card red rise d2" style="padding:24px 32px;"><p class="tag">crontab: @reboot</p><p>Açılışta başlar ama çökünce kalkmaz; bağımlılık sırası ve log yoktur.</p></div>
+<div class="card red rise d2" style="padding:24px 32px;"><p class="tag">/etc/rc.local</p><p>systemd 260 ile rc-local ve SysV betik desteği kaldırıldı; yeni dağıtımlarda hiç çalışmayabilir.</p></div>
+<div class="card red rise d3" style="padding:24px 32px;"><p class="tag">while true; do ./app; done</p><p>Kendi “Restart=” taklidi. Durdurmak için hem döngüyü hem uygulamayı bulmak gerekir.</p></div>
+<div class="card red rise d3" style="padding:24px 32px;"><p class="tag">.bashrc / profil içinden</p><p>Her girişte yeniden başlar; aynı uygulamanın iki kopyası portu kapışır.</p></div>
+</div>
+<p class="lead rise d4" style="margin-top:36px;font-weight:600;">Ortak belirti: <span class="mono">ps -o unit</span> sütununda servis adı yerine <span class="mono">session-N.scope</span> görünür.</p>
+<div class="foot"><p>Modül 6 · systemd ve Servis Yönetimi</p><p>LPIC-1 · 103.5 · 101.3</p></div>
+<aside>Bu örneklerin hepsi gerçek denetimlerde sık çıkar. En tehlikelisi rc.local’dır: systemd 260 (Mart 2026) SysV init betiklerini ve rc-local üreticisini tamamen kaldırdı. Dağıtımlar bu sürüme geçtikçe rc.local’a yazılmış her şey sessizce çalışmamaya başlar. Diğerlerinin ortak sorunları: açılışta otomatik başlamamak, çökünce kimsenin haberdar olmaması, logların kaybolması ve uygulamanın gereğinden fazla yetkiyle (çoğu zaman root) çalışması. Sonraki slaytta bunları sistematik olarak bulmanın yolları var.</aside>
+</section>
+
+<section id="find-orphans" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Pratik: denetim komutları</p>
+<h2>Unutulmuş süreçleri bulmak</h2>
+<div class="term rise d1">
+<p><span class="c"># servise değil kullanıcı oturumuna ait, bir günden uzun süredir çalışanlar</span></p>
+<p><span class="pr">#</span> ps -eo pid,user,etimes,unit,args --no-headers | awk '$4 ~ /^session-/ &amp;&amp; $3 &gt; 86400'</p>
+<p> </p>
+<p><span class="pr">#</span> systemd-cgls --no-pager /user.slice      <span class="c"># oturumlardaki süreç ağacı</span></p>
+<p><span class="pr">#</span> loginctl list-sessions                   <span class="c"># haftalardır açık kalmış oturumlar</span></p>
+<p><span class="pr">#</span> lsof 2&gt;/dev/null | grep nohup.out          <span class="c"># nohup ile başlatılıp hâlâ yazanlar</span></p>
+<p><span class="pr">#</span> pgrep -a 'screen|tmux'                   <span class="c"># içinde uygulama çalışan oturumlar</span></p>
+<p> </p>
+<p><span class="pr">#</span> grep -rs @reboot /etc/crontab /etc/cron.d /var/spool/cron</p>
+<p><span class="pr">#</span> ls -l /etc/rc.local /etc/rc.d/rc.local 2&gt;/dev/null</p>
+<p> </p>
+<p><span class="c"># porttan başla: dinleyen süreç bir servise mi ait?</span></p>
+<p><span class="pr">#</span> ss -tlnp  →  ps -o unit= -p PID         <span class="c"># session-7.scope ise aday</span></p>
+</div>
+<div class="foot"><p>Modül 6 · systemd ve Servis Yönetimi</p><p>LPIC-1 · 103.5 · 101.3</p></div>
+<aside>İlk satır en verimli denetim komutudur: unit sütunu “session-” ile başlayan, yani bir servise değil bir kullanıcının giriş oturumuna ait olan ve bir günden (86400 saniye) uzun süredir çalışan süreçleri listeler. Bunlar büyük olasılıkla biri tarafından elle başlatılıp unutulmuş uygulamalardır. Port tarafından gitmek de iyi çalışır: Modül 5’teki “8080’i kim dinliyor?” zincirinde ps -o unit boş ya da session-N.scope dönüyorsa, o port bir servise değil bir kişiye bağlıdır. nohup, komutu kendi yerine çalıştırdığı için süreç listesinde “nohup” görünmez; bu yüzden nohup.out dosyasını açık tutan süreçleri lsof ile arıyoruz. Bulduklarınızı birer servise dönüştürmek bu modülün laboratuvar görevidir.</aside>
+</section>
+
+<section id="unit-types">
+<div class="mark"></div>
+<p class="eyebrow">systemd’nin dili</p>
+<h2>Her şey bir unit</h2>
+<div class="grid4">
+<div class="card red rise d1 sm"><p class="tag">.service</p><p>Bir süreç veya komut: sshd, nginx, yedek işi</p></div>
+<div class="card blue rise d1 sm"><p class="tag">.timer</p><p>Bir servisi zamanında tetikler; cron’un karşılığı</p></div>
+<div class="card rise d1 sm"><p class="tag">.socket</p><p>Portu systemd açar, ilk bağlantıda servisi başlatır</p></div>
+<div class="card rise d1 sm"><p class="tag">.path</p><p>Bir dosya veya dizin değişince servisi tetikler</p></div>
+<div class="card rise d2 sm"><p class="tag">.target</p><p>Unit grubu ve eşitleme noktası: multi-user, network-online</p></div>
+<div class="card rise d2 sm"><p class="tag">.mount · .automount</p><p>Bağlama noktaları; fstab’dan otomatik üretilir</p></div>
+<div class="card rise d2 sm"><p class="tag">.slice</p><p>Kaynak grubu: system.slice, user.slice</p></div>
+<div class="card rise d2 sm"><p class="tag">.scope</p><p>systemd’nin başlatmadığı süreç grubu: oturumlar, container’lar</p></div>
+</div>
+<div class="term rise d3" style="margin-top:36px;">
+<p><span class="pr">$</span> systemctl list-units --type=service --state=running     <span class="c"># şu an çalışan servisler</span></p>
+<p><span class="pr">$</span> systemctl -t help                                    <span class="c"># tüm unit türleri</span></p>
+</div>
+<div class="foot"><p>Modül 6 · systemd ve Servis Yönetimi</p><p>LPIC-1 · 101.3 · LPIC-2 · 202.1</p></div>
+<aside>Bu modülde ağırlıkla .service ve .timer ile çalışacağız; .target’ları Modül 2’de açılış sırası konusunda gördük. .socket etkinleştirme (systemd’nin portu açıp ilk bağlantıda servisi başlatması) cups ve sshd gibi bazı servislerde kullanılır. .path birimi bir dizine dosya düştüğünde işlem yapmak için pratiktir: örneğin /srv/gelen dizinine dosya geldiğinde işleme servisini çalıştırmak. .scope önemli bir ayrım: systemd’nin başlatmadığı ama izlediği süreç gruplarıdır. SSH oturumlarınız (session-N.scope) ve Docker container’ları (docker-ID.scope) böyle görünür. Önceki slayttaki “session-” araması da bu yüzden işe yarıyor.</aside>
+</section>
+
+<section id="systemctl-core">
+<div class="mark"></div>
+<p class="eyebrow">systemctl ile servis yönetimi</p>
+<h2>Günlük komutlar</h2>
+<table class="tight">
+<tr><th style="width:720px;">Komut</th><th>Ne yapar</th></tr>
+<tr><td class="m">start · stop · restart</td><td>Şimdi başlat, durdur, yeniden başlat</td></tr>
+<tr><td class="m">reload · reload-or-restart</td><td>Ayarları süreç düşmeden yeniden okut (servis destekliyorsa)</td></tr>
+<tr><td class="m">enable · disable</td><td>Açılışta başlat: [Install] bölümüne göre bağlantı oluşturur veya siler</td></tr>
+<tr><td class="m">enable --now · disable --now</td><td>İkisi birden: açılış ayarı ve şimdiki durum</td></tr>
+<tr><td class="m">mask · unmask</td><td>/dev/null’a bağla: elle ve bağımlılıkla bile başlatılamaz</td></tr>
+<tr><td class="m">is-active · is-enabled · is-failed</td><td>Betikler için: çıkış kodu 0 ise evet</td></tr>
+<tr><td class="m">status · cat · show -p Özellik</td><td>Özet durum, unit dosyasının tamamı, tek bir özellik</td></tr>
+<tr><td class="m">list-units --failed · reset-failed</td><td>Başarısız birimler; hata sayacını sıfırla</td></tr>
+<tr><td class="m">daemon-reload</td><td>Unit dosyası değişti: systemd yeniden okusun</td></tr>
+</table>
+<div class="foot"><p>Modül 6 · systemd ve Servis Yönetimi</p><p>LPIC-1 · 101.3 · LPIC-2 · 202.1</p></div>
+<aside>LPIC-1 101.3 sınavında bu komutların hepsi çıkar. Sık karıştırılanlar: reload ile restart farkı (reload süreci düşürmeden yapılandırmayı yeniden okutur, ancak servis ExecReload= tanımlamışsa çalışır; reload-or-restart güvenli seçimdir), enable ile start farkı (sonraki slayt) ve mask ile disable farkı. disable edilmiş bir servis başka bir servisin bağımlılığı olarak yine başlayabilir; mask edilmiş olan hiçbir şekilde başlayamaz. is-active ve is-enabled betik yazarken çok kullanışlıdır: if systemctl is-active --quiet nginx; then … şeklinde. Uzak sunucu için systemctl -H kullanici@sunucu de kullanılabilir.</aside>
+</section>
+
+<section id="start-enable" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">En sık karıştırılan ikili</p>
+<h2>start şimdi, enable açılışta</h2>
+<div class="term rise d1">
+<p><span class="pr">#</span> systemctl enable chronyd</p>
+<p><span class="c">Created symlink …/multi-user.target.wants/chronyd.service → /usr/lib/systemd/system/chronyd.service.</span></p>
+<p><span class="pr">#</span> systemctl is-enabled chronyd; systemctl is-active chronyd</p>
+<p>enabled</p>
+<p>inactive          <span class="c"># açılışta kalkacak ama şu an çalışmıyor!</span></p>
+<p> </p>
+<p><span class="pr">#</span> systemctl enable --now chronyd           <span class="c"># kurulumda doğru alışkanlık</span></p>
+<p><span class="pr">#</span> systemctl mask --now cups</p>
+<p><span class="c">Created symlink /etc/systemd/system/cups.service → /dev/null.</span></p>
+<p> </p>
+<p><span class="pr">#</span> systemctl list-unit-files --type=service --state=enabled</p>
+<p><span class="pr">#</span> systemctl list-dependencies multi-user.target   <span class="c"># açılışta neler kalkıyor?</span></p>
+</div>
+<p class="lead rise d2" style="margin-top:32px;font-weight:600;">enable yalnızca bir bağlantı oluşturur; bağlantıyı [Install] bölümündeki WantedBy= belirler.</p>
+<div class="foot"><p>Modül 6 · systemd ve Servis Yönetimi</p><p>LPIC-1 · 101.3</p></div>
+<aside>enable bir “açılışta çalıştır” anahtarı değil, bir sembolik bağlantı işlemidir: [Install] bölümündeki WantedBy=multi-user.target satırı, enable sırasında /etc/systemd/system/multi-user.target.wants/ altına bağlantı oluşturur. Açılışta multi-user.target ulaşılmaya çalışılırken o dizindeki her şey de başlatılır. Bu yüzden [Install] bölümü olmayan bir unit “enable” edilemez (static görünür). Denetimde iki ayrı soru sorun: açılışta kalkıyor mu (is-enabled) ve şu an çalışıyor mu (is-active)? Sunucuda gereksiz servisleri kapatırken disable --now yeterlidir; başka bir servisin bağımlılık olarak çekmesini de engellemek istiyorsanız mask kullanın.</aside>
+</section>
+
+<section id="unit-paths">
+<div class="mark"></div>
+<p class="eyebrow">Unit dosyası yazma</p>
+<h2>Dosyalar nerede, hangisi kazanır?</h2>
+<div class="col" style="gap:12px;">
+<div class="lay sc rise d1"><h3 class="mono" style="width:560px;font-size:26px;">/etc/systemd/system</h3><p>Yönetici. En yüksek öncelik: kendi servisleriniz ve değişiklikleriniz burada.</p></div>
+<div class="lay k rise d1"><h3 class="mono" style="width:560px;font-size:26px;">/run/systemd/system</h3><p>Çalışma zamanı; yeniden başlatınca silinir (systemd-run, üreticiler).</p></div>
+<div class="lay u rise d2"><h3 class="mono" style="width:560px;font-size:26px;">/usr/lib/systemd/system</h3><p>Paketler. Elle düzenlemeyin: güncellemede ezilir.</p></div>
+<div class="lay hw rise d2"><h3 class="mono" style="width:560px;font-size:26px;">~/.config/systemd/user</h3><p>Kullanıcı servisleri: systemctl --user</p></div>
+</div>
+<div class="term rise d3" style="margin-top:28px;">
+<p><span class="pr">#</span> systemctl edit nginx          <span class="c"># drop-in: /etc/systemd/system/nginx.service.d/override.conf</span></p>
+<p><span class="pr">#</span> systemctl edit --full nginx   <span class="c"># tam kopya /etc altına: paketin yeni sürümünü gölgeler</span></p>
+<p><span class="pr">#</span> systemd-delta --type=extended,overridden   <span class="c"># bu makinede neler değiştirilmiş?</span></p>
+</div>
+<div class="foot"><p>Modül 6 · systemd ve Servis Yönetimi</p><p>LPIC-2 · 202.1</p></div>
+<aside>Aynı adlı unit birden fazla dizinde varsa /etc kazanır, ardından /run, en son /usr/lib (Debian ailesinde /lib/systemd/system de aynı katmandadır). Paketle gelen bir servisin ayarını değiştirmenin doğru yolu drop-in’dir: systemctl edit ad, yalnızca değiştirdiğiniz satırları içeren bir override.conf oluşturur, paket güncellenince sizin satırlarınız korunur ve paketin yeni ayarları da gelir. edit --full tüm dosyayı /etc’ye kopyalar; bu, paketin sonraki güncellemelerdeki iyileştirmelerini gölgeler, bu yüzden son çare olmalı. Drop-in’de liste türündeki ayarları (ExecStart= gibi) değiştirirken önce boş bir ExecStart= satırıyla eskisini temizlemek gerekir. systemd-delta, devraldığınız bir sunucuda ilk bakılacak komutlardandır.</aside>
+</section>
+
+<section id="anatomy">
+<div class="mark"></div>
+<p class="eyebrow">Unit dosyası yazma</p>
+<h2>Bir unit dosyasının anatomisi</h2>
+<div class="row" style="gap:40px;">
+<div class="term rise d1" style="width:860px;">
+<p><span class="pr">[Unit]</span></p>
+<p>Description=Sipariş API</p>
+<p>Documentation=https://wiki.ornek.local/siparis</p>
+<p>After=network-online.target postgresql.service</p>
+<p>Wants=network-online.target</p>
+<p>Requires=postgresql.service</p>
+<p> </p>
+<p><span class="pr">[Service]</span></p>
+<p>Type=exec</p>
+<p>ExecStart=/opt/siparis/bin/siparis --port 8081</p>
+<p>Restart=on-failure</p>
+<p> </p>
+<p><span class="pr">[Install]</span></p>
+<p>WantedBy=multi-user.target</p>
+</div>
+<div class="col" style="flex:1;gap:20px;">
+<div class="card red rise d2" style="padding:22px 28px;"><p class="tag">[Unit] · ne ve ne zaman</p><p>After= yalnızca sırayı, Wants= ve Requires= bağımlılığı belirler. Sıra ile bağımlılık ayrı şeylerdir.</p></div>
+<div class="card blue rise d3" style="padding:22px 28px;"><p class="tag">[Service] · nasıl</p><p>Type=, ExecStart=, kullanıcı, Restart=, ortam ve kaynak sınırları.</p></div>
+<div class="card rise d4" style="padding:22px 28px;"><p class="tag">[Install] · enable ne yapsın</p><p>WantedBy=multi-user.target: açılışta, ağ ve çoklu kullanıcı moduyla.</p></div>
+</div>
+</div>
+<div class="foot"><p>Modül 6 · systemd ve Servis Yönetimi</p><p>LPIC-2 · 202.1</p></div>
+<aside>Üç bölüm, üç soru: [Unit] bu ne ve neyle ilişkili, [Service] nasıl çalışacak, [Install] enable edilince nereye bağlanacak. En çok yapılan hata After= ile Wants=/Requires= farkını karıştırmaktır: “After=postgresql.service” tek başına PostgreSQL’i başlatmaz, yalnızca ikisi birlikte başlıyorsa sırayı belirler. Requires= katıdır: PostgreSQL başlatılamazsa bu servis de başlamaz, PostgreSQL durdurulursa bu da durdurulur. Wants= gevşektir: çekmeye çalışır ama başarısızlığı bu servisi engellemez. Çoğu durumda Wants= + After= ikilisi doğru seçimdir. Description= systemctl status ve journal’da görünen addır; Documentation= devralan ekip için altın değerindedir.</aside>
+</section>
+
+<section id="types">
+<div class="mark"></div>
+<p class="eyebrow">Unit dosyası yazma</p>
+<h2>Type=: servis ne zaman “hazır”?</h2>
+<table class="tight">
+<tr><th style="width:280px;">Type=</th><th style="width:640px;">Hazır sayılma anı</th><th>Ne için</th></tr>
+<tr><td class="m">simple</td><td>Süreç oluşturulduğu an (varsayılan)</td><td>Hatalı ExecStart bile “başladı” görünür</td></tr>
+<tr><td class="m">exec</td><td>İkili dosya başarıyla çalıştırılınca</td><td>Yeni servisler için önerilen</td></tr>
+<tr><td class="m">forking</td><td>Ebeveyn süreç çıkınca; PIDFile= ile</td><td>Kendini arka plana atan eski daemon’lar, nginx</td></tr>
+<tr><td class="m">oneshot</td><td>Süreç işini bitirip çıkınca</td><td>Yedek, temizlik; RemainAfterExit=yes ile “active” kalır</td></tr>
+<tr><td class="m">notify</td><td>Uygulama sd_notify ile READY=1 gönderince</td><td>systemd uyumlu uygulamalar; en doğru “hazır” bilgisi</td></tr>
+<tr><td class="m">notify-reload</td><td>notify + reload’un bittiğini de bildirir</td><td>systemd 253 ve sonrası</td></tr>
+<tr><td class="m">dbus</td><td>Uygulama D-Bus adını alınca</td><td>Sistem ve masaüstü servisleri</td></tr>
+</table>
+<p class="lead rise d2" style="margin-top:28px;font-weight:600;">Yanlış Type= en sık iki belirtiyi verir: “start operation timed out” ya da sonraki servisin erken başlaması.</p>
+<div class="foot"><p>Modül 6 · systemd ve Servis Yönetimi</p><p>LPIC-2 · 202.1</p></div>
+<aside>Type= sorusu şudur: systemd, After= ile bu servise bağlı olan diğer servisleri ne zaman başlatabilir? simple ile süreç oluşturulur oluşturulmaz “başladı” denir; ExecStart’taki dosya yoksa bile servis bir an “active” görünür, sonra düşer. exec, ikilinin gerçekten çalıştırılmasını bekler ve bu hatayı başlatma anında yakalar (status=203/EXEC); kendi yazdığınız servisler için bunu seçin. forking, kendini arka plana atan (fork edip ebeveyni çıkan) geleneksel daemon’lar içindir; bu durumda systemd ana süreci PIDFile= ile bulur. Yanlışlıkla forking yazılmış bir ön plan uygulaması zaman aşımına düşer; tersine, forking yapan bir daemon’a simple yazılırsa systemd ebeveynin çıkışını servisin bitişi sanar. oneshot yedek ve temizlik betikleri içindir; timer’larla birlikte sık kullanacağız.</aside>
+</section>
+
+<section id="write-steps">
+<div class="mark"></div>
+<p class="eyebrow">İlk servisimiz · adım adım</p>
+<h2>Önce süreç çalışsın, sonra servis olsun</h2>
+<div class="grid3" style="gap:28px;">
+<div class="card blue rise d1" style="padding:24px 32px;"><p class="tag">1 · Uygulama</p><p>Programı sabit bir yere koyun: /opt/siparis/app.py. Sahibi root, servis kullanıcısı yalnızca okuyabilsin.</p></div>
+<div class="card blue rise d1" style="padding:24px 32px;"><p class="tag">2 · Elle dene</p><p>python3 app.py → curl localhost:8081/health. Elle çalışmayan program servis olarak da çalışmaz.</p></div>
+<div class="card blue rise d2" style="padding:24px 32px;"><p class="tag">3 · Kim çalıştıracak?</p><p>Ayrı sistem hesabı (useradd -r) ya da hesap yönetimi gerektirmeyen DynamicUser=yes.</p></div>
+<div class="card blue rise d2" style="padding:24px 32px;"><p class="tag">4 · Nereye yazacak?</p><p>StateDirectory= ve LogsDirectory= dizinleri oluşturur ve sahipliğini ayarlar.</p></div>
+<div class="card red rise d3" style="padding:24px 32px;"><p class="tag">5 · Unit dosyası</p><p>/etc/systemd/system/siparis.service; [Install] bölümünü unutmayın.</p></div>
+<div class="card red rise d3" style="padding:24px 32px;"><p class="tag">6 · Doğrula ve izle</p><p>systemd-analyze verify → daemon-reload → enable --now → journalctl -u -f</p></div>
+</div>
+<div class="foot"><p>Modül 6 · systemd ve Servis Yönetimi</p><p>LPIC-2 · 202.1</p></div>
+<aside>Sık yapılan hata, unit dosyasını yazıp çalışmayınca systemd’yi suçlamaktır. Önce programın elle, aynı kullanıcı ve aynı ortamla çalıştığından emin olun. Servis ortamı etkileşimli kabuktan farklıdır: PATH kısıtlıdır, .bashrc okunmaz, çalışma dizini varsayılan olarak / dizinidir, terminal yoktur. 3. adımdaki DynamicUser=yes, servis her başladığında geçici bir kullanıcı kimliği atar; hesap oluşturmak ve silmek gerekmez, ayrıca /usr ve /etc otomatik salt okunur olur. Kalıcı veri gerekiyorsa StateDirectory=siparis, /var/lib/siparis dizinini oluşturup servise yazma izni verir. Bu örneği laboratuvarda birebir yapacağız; uygulama dosyası lab/hazirla.sh ile geliyor.</aside>
+</section>
+
+<section id="write-unit" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">/etc/systemd/system/siparis.service</p>
+<h2>Unit dosyamız</h2>
+<div class="row" style="gap:40px;">
+<div class="term s rise d1" style="width:880px;">
+<p><span class="pr">[Unit]</span></p>
+<p>Description=Sipariş API (eğitim örneği)</p>
+<p>After=network.target</p>
+<p><span class="pr">[Service]</span></p>
+<p>Type=exec</p>
+<p>DynamicUser=yes</p>
+<p>StateDirectory=siparis</p>
+<p>Environment=PORT=8081</p>
+<p>EnvironmentFile=-/etc/siparis/siparis.env</p>
+<p>ExecStart=/usr/bin/python3 /opt/siparis/app.py</p>
+<p>Restart=on-failure</p>
+<p>RestartSec=3</p>
+<p><span class="pr">[Install]</span></p>
+<p>WantedBy=multi-user.target</p>
+</div>
+<div class="col" style="flex:1;gap:16px;">
+<div class="card sm rise d2"><p class="tag">DynamicUser=yes</p><p>Geçici kullanıcı; /usr ve /etc salt okunur.</p></div>
+<div class="card sm rise d2"><p class="tag">StateDirectory=</p><p>/var/lib/siparis oluşturulur, servise ait olur.</p></div>
+<div class="card sm rise d3"><p class="tag">EnvironmentFile=-</p><p>Baştaki “-”: dosya yoksa hata verme.</p></div>
+<div class="card sm rise d3"><p class="tag">Restart= · RestartSec=</p><p>Hatayla çıkarsa 3 saniye sonra yeniden başlat.</p></div>
+</div>
+</div>
+<div class="foot"><p>Modül 6 · systemd ve Servis Yönetimi</p><p>LPIC-2 · 202.1</p></div>
+<aside>Bu dosya bir sürecin servis olması için yeterli olan en küçük ama sağlıklı tanımdır. After=network.target yeterli, çünkü bu uygulama yalnızca bir port dinliyor, dışarıdaki bir sunucuya bağlanmıyor; dışarıya bağlanan servislerde network-online.target gerekir (ağ bölümünde). ExecStart= tam yol ister; systemd PATH aramasına güvenmeyin. EnvironmentFile ile port, veritabanı adresi gibi değişkenleri unit dosyasının dışında tutarız; böylece aynı unit farklı ortamlarda farklı ayarla çalışır. Parola ve anahtar gibi gizli değerleri Environment= ile yazmayın: systemctl show ile her kullanıcı okuyabilir; bunun için LoadCredential= kullanılır. Dosyayı kaydettikten sonra daemon-reload şarttır.</aside>
+</section>
+
+<section id="write-run">
+<div class="mark"></div>
+<p class="eyebrow">İlk servisimiz · devreye alma</p>
+<h2>Kur, doğrula, kır, izle</h2>
+<div class="term rise d1">
+<p><span class="pr">#</span> systemd-analyze verify /etc/systemd/system/siparis.service   <span class="c"># yazım ve yol hataları</span></p>
+<p><span class="pr">#</span> systemctl daemon-reload</p>
+<p><span class="pr">#</span> systemctl enable --now siparis</p>
+<p><span class="pr">#</span> curl -s localhost:8081/health                <span class="c"># {"durum": "ok"}</span></p>
+<p> </p>
+<p><span class="c"># çökme testi: süreci dışarıdan öldür, systemd geri getirsin</span></p>
+<p><span class="pr">#</span> systemctl kill -s KILL siparis</p>
+<p><span class="pr">#</span> systemctl show -p NRestarts,MainPID,ActiveState siparis</p>
+<p>NRestarts=1</p>
+<p>MainPID=4127                                  <span class="c"># yeni PID</span></p>
+<p>ActiveState=active</p>
+<p><span class="pr">#</span> journalctl -u siparis -n 20 --no-pager     <span class="c"># “Scheduled restart job” satırı</span></p>
+</div>
+<p class="lead rise d2" style="margin-top:28px;font-weight:600;">Bir servisi teslim etmeden önce mutlaka bir kez bilerek öldürün.</p>
+<div class="foot"><p>Modül 6 · systemd ve Servis Yönetimi</p><p>LPIC-2 · 202.1</p></div>
+<aside>systemd-analyze verify, unit dosyasındaki yazım hatalarını, bilinmeyen yönergeleri ve var olmayan ExecStart yollarını servis başlatılmadan önce yakalar. systemctl kill, servisin cgroup’undaki süreçlere sinyal gönderir; SIGKILL temiz olmayan bir çıkış sayıldığı için Restart=on-failure devreye girer. NRestarts, servisin bu açılıştan beri kaç kez yeniden başlatıldığını gösterir; izleme sistemlerine eklenecek en değerli tek sayıdır: sürekli artıyorsa servis “çalışıyor görünüp” aslında sürekli çöküyordur. Not: systemctl stop ile durdurulan servis Restart= ayarı ne olursa olsun yeniden başlatılmaz; systemd yöneticinin isteğini bilir.</aside>
+</section>
+
+<section id="restart">
+<div class="mark"></div>
+<p class="eyebrow">Unit dosyası yazma</p>
+<h2>Çökünce ne olsun? Restart= ve sınırlar</h2>
+<table class="tight">
+<tr><th style="width:360px;">Restart=</th><th>Temiz çıkış (0)</th><th>Hata kodu (≠ 0)</th><th>Sinyal · zaman aşımı · watchdog</th></tr>
+<tr><td class="m">no (varsayılan)</td><td>Hayır</td><td>Hayır</td><td>Hayır</td></tr>
+<tr><td class="m">on-failure</td><td>Hayır</td><td class="k">Evet</td><td class="k">Evet</td></tr>
+<tr><td class="m">on-abnormal</td><td>Hayır</td><td>Hayır</td><td class="k">Evet</td></tr>
+<tr><td class="m">always</td><td class="k">Evet</td><td class="k">Evet</td><td class="k">Evet</td></tr>
+</table>
+<div class="grid3" style="margin-top:36px;gap:28px;">
+<div class="card blue rise d1" style="padding:24px 32px;"><p class="tag">RestartSec=5</p><p>Yeniden denemeden önce bekleme. Varsayılan 100 ms; veritabanı gibi bağımlılıklara nefes aldırın.</p></div>
+<div class="card red rise d2" style="padding:24px 32px;"><p class="tag">StartLimitBurst= · IntervalSec=</p><p>Varsayılan: 10 saniyede 5 başlatma. Aşılırsa “start-limit-hit” ve servis failed kalır.</p></div>
+<div class="card rise d3" style="padding:24px 32px;"><p class="tag">reset-failed</p><p>Asıl hatayı journal’da bulup düzelttikten sonra: systemctl reset-failed siparis</p></div>
+</div>
+<div class="foot"><p>Modül 6 · systemd ve Servis Yönetimi</p><p>LPIC-2 · 202.1</p></div>
+<aside>Uzun süre çalışan servisler için on-failure çoğu zaman doğru seçimdir; always, bilerek ve 0 koduyla çıkan bir programı da sonsuza kadar yeniden başlatır. StartLimitIntervalSec= ve StartLimitBurst= [Service] değil [Unit] bölümüne yazılır; yanlış bölüme yazılırsa sessizce yok sayılır (systemd-analyze verify uyarır). start-limit-hit gördüğünüzde sorun sınır değil, servisin sürekli çökmesidir: önce journalctl -u ile asıl hatayı bulun. Sınırı kaldırmak (StartLimitIntervalSec=0) bazen gerekir ama bozuk bir servisin sistemi sonsuz döngüde meşgul etmesine yol açabilir. Restart= değerlerinin tam tablosu man systemd.service içinde.</aside>
+</section>
+
+<section id="env-dirs">
+<div class="mark"></div>
+<p class="eyebrow">Unit dosyası yazma</p>
+<h2>Kim olarak, hangi ortamda, nereye yazarak?</h2>
+<table class="tight">
+<tr><th style="width:600px;">Yönerge</th><th style="width:500px;">Ne yapar</th><th>Not</th></tr>
+<tr><td class="m">User= · Group=</td><td>Belirli bir hesapla çalıştırır</td><td>useradd -r -s /usr/sbin/nologin</td></tr>
+<tr><td class="m">DynamicUser=yes</td><td>Her başlangıçta geçici kimlik</td><td>Hesap yönetimi gerekmez</td></tr>
+<tr><td class="m">Environment= · EnvironmentFile=</td><td>Ortam değişkenleri</td><td>Gizli değer için LoadCredential=</td></tr>
+<tr><td class="m">WorkingDirectory=</td><td>Çalışma dizini</td><td>Varsayılan: /</td></tr>
+<tr><td class="m">StateDirectory=</td><td>/var/lib/ad</td><td>Kalıcı veri, sahibi servis</td></tr>
+<tr><td class="m">LogsDirectory= · CacheDirectory=</td><td>/var/log/ad · /var/cache/ad</td><td>Dosyaya da log yazan uygulamalar</td></tr>
+<tr><td class="m">RuntimeDirectory=</td><td>/run/ad; servis durunca silinir</td><td>PID dosyası, soket</td></tr>
+<tr><td class="m">ExecStartPre= · ExecStopPost=</td><td>Öncesinde ve sonrasında komut</td><td>Başta “-”: hatası yok sayılır</td></tr>
+</table>
+<div class="foot"><p>Modül 6 · systemd ve Servis Yönetimi</p><p>LPIC-2 · 202.1</p></div>
+<aside>Root olarak çalışmak zorunda olmayan hiçbir servis root olarak çalışmamalı. User= ile ayrı bir sistem hesabı (useradd -r, giriş kabuğu nologin) klasik yöntemdir; DynamicUser=yes daha yeni ve daha az bakım isteyen yöntemdir. *Directory= ailesi, dizini oluşturma, sahipliğini ayarlama ve izinleri doğru tutma işini systemd’ye bırakır; ExecStartPre=mkdir … chown … gibi satırlara gerek kalmaz. Gizli bilgiler için Environment= kullanmayın: systemctl show -p Environment ile herkes okuyabilir. LoadCredential=parola:/etc/siparis/parola satırı dosyayı servise özel, yalnızca onun okuyabildiği bir dizine ($CREDENTIALS_DIRECTORY) koyar. Başta “-” öneki EnvironmentFile= ve Exec*= satırlarında “bu başarısız olursa önemli değil” demektir.</aside>
+</section>
+
+<section id="net-targets" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Ağa duyarlı servisler</p>
+<h2>network.target ≠ network-online.target</h2>
+<div class="col" style="gap:12px;">
+<div class="lay k rise d1" style="background:var(--navy2);"><h3 class="mono" style="width:560px;font-size:26px;">network.target</h3><p>Ağ yönetimi başladı. Arayüzlerin adres alması garanti değil. Yalnızca port dinleyen sunucular için yeterli.</p></div>
+<div class="lay sc rise d2"><h3 class="mono" style="width:560px;font-size:26px;">network-online.target</h3><p>Yapılandırılmış ağ çevrimiçi. Uzak bir sunucuya bağlanacak servisler için: Wants= ve After= birlikte.</p></div>
+<div class="lay hw rise d3"><h3 class="mono" style="width:560px;font-size:26px;">*-wait-online.service</h3><p>Online hedefini gerçekte sağlayan servis: NetworkManager veya systemd-networkd sürümü.</p></div>
+</div>
+<div class="term rise d4" style="margin-top:28px;">
+<p><span class="pr">$</span> systemctl is-enabled NetworkManager-wait-online systemd-networkd-wait-online</p>
+<p><span class="pr">$</span> systemd-analyze critical-chain siparis.service     <span class="c"># açılışta neyi bekledi?</span></p>
+</div>
+<p class="lead rise d4" style="margin-top:24px;">Açılışta çevrimiçi olmak, ağın sonra kopmayacağı anlamına gelmez.</p>
+<div class="foot"><p>Modül 6 · systemd ve Servis Yönetimi</p><p>LPIC-2 · 202.1</p></div>
+<aside>En sık görülen açılış hatası: veritabanına veya merkezi bir sunucuya bağlanan servis açılışta “connection refused / network unreachable” verip düşer, elle başlatınca sorunsuz çalışır. Neden: servis network.target’a göre sıralanmış ama o anda arayüz henüz adres almamıştır. Çözüm iki satır: Wants=network-online.target ve After=network-online.target. Yalnızca Wants= yazarsanız sıralama olmaz; yalnızca After= yazarsanız online hedefi hiç çekilmeyebilir. Bedeli: açılış, ağ gelene ya da wait-online zaman aşımına uğrayana kadar bekler. Bu yüzden yalnızca port dinleyen sunucularda (nginx, sshd) online hedefini kullanmayın. Hangi wait-online servisinin etkin olduğu dağıtıma göre değişir: RHEL ailesi NetworkManager, bazı sunucu kurulumları systemd-networkd kullanır. Ağ yapılandırmasının ayrıntıları Modül 9’da.</aside>
+</section>
+
+<section id="net-modes">
+<div class="mark"></div>
+<p class="eyebrow">Ağa duyarlı servisler</p>
+<h2>Ağ varken ve yokken farklı davranmak</h2>
+<table class="tight">
+<tr><th style="width:420px;">İhtiyaç</th><th style="width:720px;">Araç</th><th>Sonuç</th></tr>
+<tr><td class="k">Ağ gelmeden başlama</td><td class="m">Wants= + After=network-online.target</td><td>Açılışta bekler</td></tr>
+<tr><td class="k">Ağ yoksa bu çalıştırmayı atla</td><td class="m">ExecCondition=/yol/erisim-var-mi</td><td>Çıkış 1–254: atlandı, hata değil</td></tr>
+<tr><td class="k">Ağ yoksa başka iş yap</td><td class="m">İkinci servis veya betik içinde dal</td><td>Çevrimdışı: yerel kuyruğa yaz</td></tr>
+<tr><td class="k">Ağ gelince ve gidince tetikle</td><td class="m">NetworkManager dispatcher (up/down)</td><td>systemctl start/stop çağrılır</td></tr>
+<tr><td class="k">Bağlantı koptu, sonra dene</td><td class="m">Restart=on-failure + RestartSec=30</td><td>Sonsuz döngüyü systemd yönetir</td></tr>
+<tr><td class="k">Belirli bir arayüze bağlı kal</td><td class="m">BindsTo= + After=sys-subsystem-net-devices-eth1.device</td><td>Arayüz giderse servis durur</td></tr>
+</table>
+<div class="foot"><p>Modül 6 · systemd ve Servis Yönetimi</p><p>LPIC-2 · 202.1</p></div>
+<aside>Bu tablo “ağ açık mı kapalı mı?” sorusunun systemd tarafındaki araçlarıdır. ExecCondition= (systemd 243 ve sonrası) ExecStart’tan önce çalışır: 0 dönerse servis devam eder, 1–254 arası dönerse servis hata vermeden “atlandı” olarak işaretlenir, 255 veya sinyalle biterse servis başarısız sayılır. Bu, timer ile çalışan senkron işleri için idealdir: ağ yoksa her 15 dakikada bir “failed” alarmı üretmek yerine sessizce atlar. NetworkManager dispatcher betikleri /etc/NetworkManager/dispatcher.d/ altına konur, arayüz adı ve olay (up, down) argüman olarak gelir; root’a ait ve başkalarınca yazılamaz olmalıdırlar ve NetworkManager-dispatcher.service etkin olmalıdır. systemd-networkd kullanan sistemlerde aynı işi networkd-dispatcher yapar. Son satırdaki .device birimi udev tarafından her ağ arayüzü için otomatik oluşturulur. Restart= ile yeniden deneme, uygulamanın içine yazılmış “while true; sleep” döngüsünden her zaman daha iyidir: log, sayaç ve sınır ücretsiz gelir.</aside>
+</section>
+
+<section id="net-example" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Örnek: merkeze rapor gönderen şube sunucusu</p>
+<h2>Ağ olaylarına göre iki ayrı yol</h2>
+<div class="grid2" style="gap:32px;">
+<div class="col" style="gap:12px;">
+<p class="tag rise d1">senkron.service · senkron.timer ile her 15 dk</p>
+<div class="term s rise d1">
+<p><span class="pr">[Unit]</span></p>
+<p>Description=Merkeze rapor gönder</p>
+<p>After=network-online.target</p>
+<p><span class="pr">[Service]</span></p>
+<p>Type=oneshot</p>
+<p>ExecCondition=/opt/rapor/erisim-var-mi</p>
+<p>ExecStart=/opt/rapor/gonder</p>
+<p><span class="c"># erisim-var-mi: curl -fs -m 3 merkez/saglik</span></p>
+<p><span class="c"># 0 → gönder · 1 → atla, failed olmaz</span></p>
+</div>
+</div>
+<div class="col" style="gap:12px;">
+<p class="tag rise d2">/etc/NetworkManager/dispatcher.d/50-rapor</p>
+<div class="term s rise d2">
+<p>#!/bin/sh</p>
+<p><span class="c"># $1 = arayüz · $2 = olay</span></p>
+<p>case "$2" in</p>
+<p>  up)</p>
+<p>    systemctl start senkron.timer ;;</p>
+<p>  down)</p>
+<p>    systemctl stop senkron.timer</p>
+<p>    systemctl start yerel-kuyruk.service ;;</p>
+<p>esac</p>
+</div>
+</div>
+</div>
+<p class="lead rise d3" style="margin-top:32px;">Dispatcher olaylara tepki verir; ExecCondition her çalıştırmada son kontrolü yapar. Arayüz “up” olsa da merkez erişilemez olabilir.</p>
+<div class="foot"><p>Modül 6 · systemd ve Servis Yönetimi</p><p>LPIC-2 · 202.1</p></div>
+<aside>Senaryo: şubedeki bir sunucu raporlarını merkeze gönderiyor, ancak hat zaman zaman kopuyor. İki katmanlı çözüm: (1) NetworkManager dispatcher, arayüz ayağa kalkınca senkron zamanlayıcısını başlatır, düşünce durdurur ve yerel kuyruk servisini başlatır; böylece çevrimdışıyken raporlar diske yazılır. (2) senkron.service her çalıştırmada ExecCondition ile merkezin gerçekten erişilebilir olduğunu kontrol eder; erişim yoksa çalıştırma “atlandı” olarak kaydedilir, servis failed durumuna düşmez ve gereksiz alarm üretmez. erisim-var-mi betiği tek satırdır: exec curl -fs -m 3 -o /dev/null https://merkez.ornek.local/saglik — curl başarısız olursa sıfırdan farklı (1–254 arası) bir kodla çıkar. Bu örneğin bir benzeri laboratuvarın 6. görevi. Dispatcher betiği chmod 755 ve sahibi root olmalı, aksi halde NetworkManager çalıştırmaz.</aside>
+</section>
+
+<section id="limits">
+<div class="mark"></div>
+<p class="eyebrow">Servis olmanın ücretsiz kazancı</p>
+<h2>Kaynak sınırları ve yalıtım</h2>
+<div class="row" style="gap:40px;">
+<table class="tight" style="width:900px;">
+<tr><th style="width:420px;">Yönerge</th><th>Etkisi</th></tr>
+<tr><td class="m">MemoryMax=512M</td><td>Aşınca yalnızca bu servis OOM olur</td></tr>
+<tr><td class="m">CPUQuota=50%</td><td>Tek çekirdeğin en çok yarısı</td></tr>
+<tr><td class="m">TasksMax=64</td><td>Süreç ve iş parçacığı sınırı</td></tr>
+<tr><td class="m">Nice=10 · IOSchedulingClass=idle</td><td>Modül 5’teki nice ve ionice, kalıcı</td></tr>
+<tr><td class="m">NoNewPrivileges=yes</td><td>SUID ile yetki yükseltme yok</td></tr>
+<tr><td class="m">ProtectSystem=strict</td><td>Tüm dosya sistemi salt okunur</td></tr>
+<tr><td class="m">ReadWritePaths=/srv/veri</td><td>Yazılabilir istisna</td></tr>
+<tr><td class="m">ProtectHome=yes · PrivateTmp=yes</td><td>/home görünmez; özel /tmp</td></tr>
+</table>
+<div class="term rise d2" style="flex:1;">
+<p><span class="pr">$</span> systemd-analyze security</p>
+<p><span class="c">UNIT            EXPOSURE PREDICATE</span></p>
+<p>cups.service         9.6 UNSAFE</p>
+<p>siparis.service      2.1 OK</p>
+<p>sshd.service         9.6 UNSAFE</p>
+<p> </p>
+<p><span class="pr">$</span> systemd-analyze security siparis</p>
+<p><span class="c"># her yönerge için ✓ / ✗ ve kısa açıklama</span></p>
+</div>
+</div>
+<div class="foot"><p>Modül 6 · systemd ve Servis Yönetimi</p><p>LPIC-2 · 202.1 · 200.1</p></div>
+<aside>Bu yönergeler cgroup ve namespace özelliklerini tek satırla kullanmamızı sağlar. MemoryMax= aşıldığında çekirdek OOM killer’ı yalnızca o servisin cgroup’u içinde çalıştırır; makinedeki diğer servisler etkilenmez. Modül 5’te nice ve ionice ile elle yaptığımız önceliklendirme burada Nice= ve IOSchedulingClass= ile kalıcı hale gelir. systemd-analyze security her servis için 0 (iyi) ile 10 (açık) arasında bir maruziyet puanı verir; ekrandaki değerler örnektir ve sürüme göre değişir. sshd gibi servislerin yüksek puan alması normaldir, çünkü işleri gereği geniş yetki isterler; puan bir yapılacaklar listesidir, sınav notu değil. DynamicUser=yes, ProtectSystem=strict, PrivateTmp ve NoNewPrivileges gibi birçok korumayı kendiliğinden açar; siparis servisinin düşük puanının nedeni budur. Sıkılaştırmanın ayrıntısı Modül 10’da.</aside>
+</section>
+
+<section id="status-read" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Var olan bir servisi izlemek</p>
+<h2>status çıktısını okumak</h2>
+<div class="term rise d1">
+<p><span class="pr">●</span> siparis.service - Sipariş API (eğitim örneği)</p>
+<p>     Loaded: loaded (/etc/systemd/system/siparis.service; <span class="pr">enabled</span>; preset: disabled)</p>
+<p>    Drop-In: /etc/systemd/system/siparis.service.d</p>
+<p>             └─<span class="pr">limits.conf</span></p>
+<p>     Active: active (running) since Sun 2026-12-13 09:12:04 +03; <span class="pr">2h 10min ago</span></p>
+<p>   Main PID: 4127 (python3)</p>
+<p>      Tasks: 3 (limit: 64)</p>
+<p>     Memory: 38.2M (max: 512.0M available: 473.8M)</p>
+<p>        CPU: 1.204s</p>
+<p>     CGroup: /system.slice/siparis.service</p>
+<p>             └─4127 /usr/bin/python3 /opt/siparis/app.py</p>
+</div>
+<p class="lead rise d2" style="margin-top:28px;">Okuma sırası: <b>Loaded</b> nereden geliyor, açılışta mı? → <b>Drop-In</b> biri değiştirmiş mi? → <b>Active</b> ne zamandır ayakta? → <b>Tasks / Memory</b> sınıra yakın mı? → altındaki son log satırları.</p>
+<div class="foot"><p>Modül 6 · systemd ve Servis Yönetimi</p><p>LPIC-1 · 101.3 · LPIC-2 · 200.1</p></div>
+<aside>systemctl status en çok çalıştırılan ama en az okunan komuttur. Satır satır: Loaded satırı unit dosyasının yolunu (paket mi, /etc mi?), açılışta etkin olup olmadığını ve dağıtımın varsayılan önerisini (preset) gösterir. Drop-In satırı varsa biri ayarları değiştirmiştir; systemctl cat ile içeriğine bakın. Active satırındaki “since” zamanı önemli bir ipucudur: servis bir aydır çalışması gerekirken 5 dakika önce başlamışsa yakın zamanda çökmüş veya yeniden başlatılmıştır. Memory satırındaki max ve available değerleri MemoryMax= tanımlıysa görünür. CGroup ağacı servise ait tüm süreçleri gösterir; beklenmedik bir çocuk süreç (ör. bir sh -c) dikkat çekmelidir. Çıktının altında journal’dan son 10 satır gelir; sürüme göre biçim biraz değişebilir.</aside>
+</section>
+
+<section id="inherit">
+<div class="mark"></div>
+<p class="eyebrow">Var olan bir servisi izlemek</p>
+<h2>Devraldığınız bir servisi tanımak</h2>
+<div class="term rise d1">
+<p><span class="pr">$</span> systemctl cat raporcu                    <span class="c"># unit + tüm drop-in’ler, yollarıyla</span></p>
+<p><span class="pr">$</span> systemctl show raporcu -p FragmentPath,DropInPaths,User,ExecStart,Restart</p>
+<p><span class="pr">$</span> systemd-delta | grep raporcu             <span class="c"># paket dosyası gölgelenmiş mi?</span></p>
+<p><span class="pr">$</span> systemctl list-dependencies --reverse raporcu   <span class="c"># bu servise kim bağlı?</span></p>
+<p> </p>
+<p><span class="c"># sağlık göstergeleri: izleme sistemine bağlanacak değerler</span></p>
+<p><span class="pr">$</span> systemctl show raporcu -p ActiveState,SubState,NRestarts,ExecMainStatus</p>
+<p><span class="pr">$</span> systemctl show raporcu -p ActiveEnterTimestamp,MemoryCurrent,TasksCurrent</p>
+<p><span class="pr">$</span> journalctl -u raporcu --since -7d -p warning   <span class="c"># son haftanın uyarıları</span></p>
+<p><span class="pr">$</span> systemd-cgtop                            <span class="c"># servis bazında canlı CPU ve bellek</span></p>
+<p><span class="pr">$</span> systemctl list-units --failed            <span class="c"># makinede başka ne bozuk?</span></p>
+</div>
+<p class="lead rise d2" style="margin-top:28px;font-weight:600;">NRestarts sürekli artıyorsa servis “çalışıyor” görünür ama aslında sürekli çöküyordur.</p>
+<div class="foot"><p>Modül 6 · systemd ve Servis Yönetimi</p><p>LPIC-1 · 101.3 · LPIC-2 · 200.1</p></div>
+<aside>Senaryo: başka bir ekibin yazdığı “raporcu” servisini devraldınız. İlk on dakikada cevaplanacak sorular: Tanım nerede ve kim değiştirmiş (cat, show -p FragmentPath,DropInPaths, systemd-delta)? Kim olarak ve hangi komutla çalışıyor (User, ExecStart)? Çökünce ne oluyor (Restart)? Bu servise başka neler bağlı, durdurursam ne kırılır (list-dependencies --reverse)? Sonra sağlık göstergeleri: ActiveState/SubState anlık durum, NRestarts yeniden başlatma sayısı, ExecMainStatus son çıkış kodu, ActiveEnterTimestamp son başlama zamanı. systemctl show -p ile alınan değerler “Ad=Değer” biçimindedir, bu yüzden izleme betiklerine (Zabbix, Prometheus node_exporter’ın systemd toplayıcısı vb.) doğrudan bağlanabilir. Performans tarafının ayrıntısı Modül 12’de.</aside>
+</section>
+
+<section id="onfailure" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Var olan bir servisi izlemek</p>
+<h2>Haberdar olmak: OnFailure= ve watchdog</h2>
+<div class="grid2" style="gap:32px;">
+<div class="col" style="gap:12px;">
+<p class="tag rise d1">systemctl edit siparis · drop-in</p>
+<div class="term s rise d1">
+<p><span class="pr">[Unit]</span></p>
+<p>OnFailure=bildir@%n.service</p>
+<p><span class="pr">[Service]</span></p>
+<p>WatchdogSec=30s</p>
+<p><span class="c"># uygulama 30 sn içinde WATCHDOG=1</span></p>
+<p><span class="c"># göndermezse systemd onu öldürür</span></p>
+<p><span class="c"># ve Restart= ile yeniden başlatır</span></p>
+</div>
+</div>
+<div class="col" style="gap:12px;">
+<p class="tag rise d2">/etc/systemd/system/bildir@.service</p>
+<div class="term s rise d2">
+<p><span class="pr">[Unit]</span></p>
+<p>Description=%i için hata bildirimi</p>
+<p><span class="pr">[Service]</span></p>
+<p>Type=oneshot</p>
+<p>ExecStart=/usr/local/bin/bildir %i</p>
+<p><span class="c"># bildir: journalctl -u "$1" -n 30</span></p>
+<p><span class="c">#   | mail -s "$1 düştü" ops@ornek.local</span></p>
+</div>
+</div>
+</div>
+<p class="lead rise d3" style="margin-top:32px;font-weight:600;">Kritik her servis ya izleme sistemine bağlı olsun ya da OnFailure= ile birine haber versin.</p>
+<div class="foot"><p>Modül 6 · systemd ve Servis Yönetimi</p><p>LPIC-2 · 202.1 · 200.1</p></div>
+<aside>OnFailure=, servis failed durumuna geçtiğinde başka bir unit’i başlatır. Burada bir şablon unit kullanıyoruz: bildir@.service dosyasındaki %i, @ işaretinden sonra gelen örnek adıdır; %n ise çağıran servisin tam adıdır (siparis.service). Böylece tek bir bildirim tanımı makinedeki tüm servisler için kullanılabilir. Bildirim e-posta, Slack/Teams webhook’u veya izleme sistemine bir olay olabilir. Dikkat: Restart= ile başarıyla yeniden başlayan servis failed durumuna düşmez, bu yüzden OnFailure= çoğunlukla start-limit-hit gibi “artık vazgeçtim” durumlarında tetiklenir; ara çöküşleri NRestarts ile izleyin. WatchdogSec= yalnızca sd_notify ile düzenli “yaşıyorum” mesajı gönderen uygulamalarda çalışır (Type=notify ile birlikte); kilitlenip yanıt vermeyen ama süreci ölmeyen uygulamaları yakalamanın tek yoludur.</aside>
+</section>
+
+<section id="journal">
+<div class="mark"></div>
+<p class="eyebrow">journalctl ile log okuma</p>
+<h2>Logları dosya değil, sorgu olarak düşünün</h2>
+<table class="tight">
+<tr><th style="width:820px;">Komut</th><th>Ne verir</th></tr>
+<tr><td class="m">journalctl -u siparis -f</td><td>Bir servisi canlı izle</td></tr>
+<tr><td class="m">-b · -b -1 · --list-boots</td><td>Bu açılış · önceki açılış · açılış listesi</td></tr>
+<tr><td class="m">-p err · -p warning..err</td><td>Öncelik süzgeci (0 emerg … 7 debug)</td></tr>
+<tr><td class="m">--since "09:00" --until "10:00" · --since -1h</td><td>Zaman aralığı</td></tr>
+<tr><td class="m">-k</td><td>Çekirdek mesajları (dmesg karşılığı)</td></tr>
+<tr><td class="m">_PID=4127 · _UID=1001 · _COMM=sshd</td><td>Alan süzgeci; journalctl -N tüm alanları listeler</td></tr>
+<tr><td class="m">-g 'timeout|refused'</td><td>Mesaj içinde düzenli ifade araması</td></tr>
+<tr><td class="m">-o cat · -o short-iso · -o json-pretty</td><td>Çıktı biçimi</td></tr>
+<tr><td class="m">-xe · -n 50 --no-pager</td><td>Son satırlar, açıklamalarıyla</td></tr>
+</table>
+<div class="foot"><p>Modül 6 · systemd ve Servis Yönetimi</p><p>LPIC-1 · 108.2</p></div>
+<aside>journald her log satırını alanlarıyla saklar: hangi servis (_SYSTEMD_UNIT), hangi süreç (_PID), hangi kullanıcı (_UID), hangi açılış (_BOOT_ID), öncelik. Bu yüzden grep ile dosya taramak yerine sorgu yazarız. Süzgeçler birleştirilebilir: journalctl -u siparis -b -1 -p err, “önceki açılışta siparis servisinin hataları” demektir; sunucu gece kendiliğinden yeniden başladıysa ilk bakılacak sorgu budur. -o json-pretty çıktısı, logları başka bir sisteme aktarırken veya alan adlarını öğrenirken işe yarar. -x, bazı mesajlara açıklama metni ekler; -e sona atlar. LPIC-1 108.2 sınavında journalctl, journald.conf, logger ve systemd-cat sorulur; rsyslog ile birlikte çalışma da bu hedefin parçasıdır.</aside>
+</section>
+
+<section id="journald" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">journald yapılandırması</p>
+<h2>Nerede, ne kadar, nereye?</h2>
+<div class="row" style="gap:40px;">
+<div class="col" style="width:760px;gap:20px;">
+<div class="card rise d1" style="padding:22px 28px;"><p class="tag">Storage=auto</p><p>/var/log/journal varsa kalıcı; yoksa /run’da tutulur ve yeniden başlatınca silinir.</p></div>
+<div class="card rise d2" style="padding:22px 28px;"><p class="tag">rsyslog ile birlikte</p><p>Debian 12 ve sonrası rsyslog’u varsayılan kurmaz; journal ana kayıttır. RHEL ailesinde rsyslog da /var/log/messages’a yazar.</p></div>
+<div class="card rise d3" style="padding:22px 28px;"><p class="tag">Kendi logunuz</p><p>logger -t yedek "bitti" · systemd-cat -t yedek /usr/local/bin/yedek.sh</p></div>
+</div>
+<div class="term s rise d2" style="flex:1;">
+<p><span class="c"># /etc/systemd/journald.conf.d/boyut.conf</span></p>
+<p><span class="pr">[Journal]</span></p>
+<p>Storage=persistent</p>
+<p>SystemMaxUse=2G</p>
+<p>MaxRetentionSec=1month</p>
+<p> </p>
+<p><span class="pr">#</span> systemctl restart systemd-journald</p>
+<p><span class="pr">#</span> journalctl --disk-usage</p>
+<p><span class="pr">#</span> journalctl --vacuum-time=2weeks</p>
+<p><span class="pr">#</span> journalctl --vacuum-size=1G</p>
+<p><span class="pr">#</span> journalctl --verify</p>
+</div>
+</div>
+<div class="foot"><p>Modül 6 · systemd ve Servis Yönetimi</p><p>LPIC-1 · 108.2</p></div>
+<aside>Kalıcılık ilk kontrol edilecek ayardır: /var/log/journal dizini yoksa ve Storage=auto ise loglar yalnızca bellekte tutulur, sunucu yeniden başlayınca “neden yeniden başladı?” sorusunun cevabı da kaybolur. mkdir -p /var/log/journal ve journald yeniden başlatma bunu düzeltir; Storage=persistent daha açık bir ifadedir. Ayarları ana journald.conf yerine journald.conf.d altına drop-in olarak yazın. SystemMaxUse= diske yazılan journal’ın üst sınırıdır; varsayılan dosya sisteminin %10’u (en çok 4 GB). Merkezi log toplama için iki yol vardır: rsyslog ile uzak sunucuya iletmek (ForwardToSyslog=yes) veya systemd-journal-upload/remote ile journal biçiminde göndermek; ayrıntısı Modül 12’de. logger ve systemd-cat, kendi betiklerinizin çıktısını journal’a etiketli olarak düşürmenin yoludur; sonra journalctl -t yedek ile süzülür.</aside>
+</section>
+
+<section id="timers">
+<div class="mark"></div>
+<p class="eyebrow">systemd timer’lar</p>
+<h2>Bir timer, bir servisi zamanında başlatır</h2>
+<div class="row" style="gap:40px;">
+<table class="tight" style="width:960px;">
+<tr><th style="width:480px;">Yönerge</th><th>Anlamı</th></tr>
+<tr><td class="m">OnCalendar=*-*-* 02:30</td><td>Takvime göre: her gece 02.30</td></tr>
+<tr><td class="m">OnCalendar=Mon..Fri 08:00</td><td>Hafta içi her sabah</td></tr>
+<tr><td class="m">OnBootSec=5min</td><td>Açılıştan 5 dakika sonra</td></tr>
+<tr><td class="m">OnUnitActiveSec=15min</td><td>Son çalışmadan 15 dakika sonra</td></tr>
+<tr><td class="m">Persistent=true</td><td>Makine kapalıyken kaçırılanı açılışta çalıştır</td></tr>
+<tr><td class="m">RandomizedDelaySec=10min</td><td>Yüz sunucu aynı saniyede vurmasın</td></tr>
+<tr><td class="m">AccuracySec=1s</td><td>Varsayılan 1 dk birleştirme payı</td></tr>
+</table>
+<div class="term s rise d2" style="flex:1;">
+<p><span class="pr">$</span> systemd-analyze calendar \</p>
+<p>    'Mon..Fri 08:00'</p>
+<p><span class="c">  Original form: Mon..Fri 08:00</span></p>
+<p><span class="c">Normalized form:</span></p>
+<p><span class="c">  Mon..Fri *-*-* 08:00:00</span></p>
+<p><span class="c">    Next elapse:</span></p>
+<p><span class="c">  Mon 2026-12-14 08:00:00 +03</span></p>
+<p> </p>
+<p><span class="pr">$</span> systemctl list-timers --all</p>
+<p><span class="c"># NEXT · LEFT · LAST · PASSED</span></p>
+<p><span class="c"># UNIT · ACTIVATES</span></p>
+</div>
+</div>
+<div class="foot"><p>Modül 6 · systemd ve Servis Yönetimi</p><p>LPIC-1 · 107.2</p></div>
+<aside>Timer’ın iki tür tetikleyicisi vardır. Gerçek saat (realtime) tetikleyicisi OnCalendar= ile takvime bağlıdır, cron’un karşılığıdır. Monotonik tetikleyiciler (OnBootSec=, OnUnitActiveSec=) bir olaya göre göreli süre sayar; “açılıştan 5 dakika sonra, sonra her 15 dakikada bir” gibi düzenler cron ile zor, timer ile iki satırdır. OnCalendar ifadesi yazdıktan sonra mutlaka systemd-analyze calendar ile doğrulayın: normalleştirilmiş biçimi ve bir sonraki çalışma zamanını gösterir; --iterations=5 ile sonraki beş çalışmayı listeler. Persistent=true, dizüstü bilgisayarlarda ve gece kapatılan makinelerde kaçırılan yedeği açılışta çalıştırır. RandomizedDelaySec=, yüzlerce sunucunun aynı anda depo veya yedek sunucusuna yüklenmesini önler. AccuracySec varsayılanı 1 dakikadır: systemd enerji tasarrufu için yakın zamanlı tetiklemeleri birleştirebilir.</aside>
+</section>
+
+<section id="timer-example" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Örnek: gece yedeği</p>
+<h2>İki dosya, bir zamanlanmış iş</h2>
+<div class="grid2" style="gap:32px;">
+<div class="col" style="gap:12px;">
+<p class="tag rise d1">/etc/systemd/system/yedek.service</p>
+<div class="term s rise d1">
+<p><span class="pr">[Unit]</span></p>
+<p>Description=Gece yedeği</p>
+<p><span class="pr">[Service]</span></p>
+<p>Type=oneshot</p>
+<p>ExecStart=/usr/local/bin/yedek.sh</p>
+<p>Nice=10</p>
+<p>IOSchedulingClass=idle</p>
+<p>OnFailure=bildir@%n.service</p>
+</div>
+</div>
+<div class="col" style="gap:12px;">
+<p class="tag rise d2">/etc/systemd/system/yedek.timer</p>
+<div class="term s rise d2">
+<p><span class="pr">[Unit]</span></p>
+<p>Description=Gece yedeği zamanlayıcısı</p>
+<p><span class="pr">[Timer]</span></p>
+<p>OnCalendar=*-*-* 02:30</p>
+<p>Persistent=true</p>
+<p>RandomizedDelaySec=15min</p>
+<p><span class="pr">[Install]</span></p>
+<p>WantedBy=timers.target</p>
+</div>
+</div>
+</div>
+<div class="term rise d3" style="margin-top:28px;">
+<p><span class="pr">#</span> systemctl enable --now yedek.timer        <span class="c"># servisi değil, timer’ı etkinleştirin</span></p>
+<p><span class="pr">#</span> systemctl start yedek.service            <span class="c"># elle bir kez dene</span></p>
+<p><span class="pr">#</span> journalctl -u yedek.service --since today</p>
+</div>
+<div class="foot"><p>Modül 6 · systemd ve Servis Yönetimi</p><p>LPIC-1 · 107.2</p></div>
+<aside>Kural: timer ile servis aynı adı taşır (yedek.timer → yedek.service); farklı bir adla eşlemek için [Timer] içinde Unit= yazılır. Servis dosyasında [Install] bölümü yoktur, çünkü servisi açılışta değil timer başlatacak; etkinleştirdiğimiz şey timer’dır. Bunun güzel bir yan etkisi: yedeği test etmek için gece 02.30’u beklemeden systemctl start yedek.service yazabilirsiniz, sonuç journalctl -u ile tam olarak görünür. Type=oneshot, iş bitene kadar servisin “activating” durumunda kalmasını sağlar; iş sürerken timer tekrar tetiklenirse ikinci bir kopya başlamaz. Nice= ve IOSchedulingClass=idle yedeğin üretim yükünü ezmemesini, OnFailure= ise başarısız yedeğin fark edilmesini sağlar: sessizce başarısız olan yedek, hiç olmayan yedekten daha tehlikelidir.</aside>
+</section>
+
+<section id="cron-vs-timer">
+<div class="mark"></div>
+<p class="eyebrow">systemd timer’lar</p>
+<h2>cron mu, timer mı?</h2>
+<table class="tight">
+<tr><th style="width:420px;">Konu</th><th style="width:560px;">cron</th><th>systemd timer</th></tr>
+<tr><td class="k">Tanım</td><td>Tek satır</td><td>İki dosya: .timer ve .service</td></tr>
+<tr><td class="k">Log ve çıkış kodu</td><td>E-posta ya da hiç</td><td>journalctl -u, ExecMainStatus</td></tr>
+<tr><td class="k">Makine kapalıyken</td><td>Kaçırılır (anacron hariç)</td><td>Persistent=true ile telafi</td></tr>
+<tr><td class="k">Önceki iş sürüyorsa</td><td>İkinci kopya da başlar</td><td>Yeni kopya başlamaz</td></tr>
+<tr><td class="k">Sınır ve yalıtım</td><td>Yok</td><td>Servisin tüm yönergeleri</td></tr>
+<tr><td class="k">Rastgele gecikme</td><td>Yok</td><td>RandomizedDelaySec=</td></tr>
+<tr><td class="k">Elle test</td><td>Komutu kopyalayıp çalıştır</td><td>systemctl start ad.service</td></tr>
+<tr><td class="k">Taşınabilirlik</td><td>Her Unix’te</td><td>Yalnızca systemd olan sistemlerde</td></tr>
+</table>
+<div class="term rise d2" style="margin-top:28px;">
+<p><span class="pr">#</span> systemd-run --on-active=30min /usr/local/bin/temizle.sh   <span class="c"># tek seferlik: at komutunun yerine</span></p>
+</div>
+<div class="foot"><p>Modül 6 · systemd ve Servis Yönetimi</p><p>LPIC-1 · 107.2</p></div>
+<aside>cron yok olmuyor ve LPIC-1 107.2 hâlâ crontab sözdizimini, /etc/cron.allow ve at komutunu soruyor. Ancak sunucu tarafında yeni yazılan işler için timer’ın üstünlükleri açık: log ve çıkış kodu journal’da, kaçırılan çalışma telafi edilir, üst üste binme yoktur ve servise uygulanan tüm sınır ve yalıtım yönergeleri (MemoryMax=, ProtectSystem= vb.) zamanlanmış işe de uygulanır. cron’un hâlâ mantıklı olduğu durumlar: tek satırlık kişisel kullanıcı işleri, systemd olmayan sistemler (bazı gömülü ve container ortamları) ve var olan, sorunsuz çalışan crontab’lar. systemd-run ile geçici bir servis veya timer oluşturulur: --on-active=30min “30 dakika sonra bir kez çalıştır” demektir; --on-calendar ile takvim de verilebilir. Oluşan geçici birimler /run altında yaşar ve yeniden başlatmada kaybolur.</aside>
+</section>
+
+<section id="svc-or-container">
+<div class="mark"></div>
+<p class="eyebrow">Katman kararı</p>
+<h2>Servis mi, container mı?</h2>
+<div class="grid2" style="gap:32px;">
+<div class="card red rise d1" style="padding:28px 36px;">
+<p class="tag">İşletim sistemi katmanı · systemd servisi</p>
+<div class="col" style="gap:10px;margin-top:8px;">
+<p>— Çekirdeğe, donanıma, ağ yığınına dokunanlar: sshd, chronyd, auditd, firewalld</p>
+<p>— Makinenin kendisini yöneten ajanlar: yedek, izleme, log toplayıcı, EDR</p>
+<p>— Container ortamının kendisi: dockerd, containerd, kubelet</p>
+<p>— Tek sürüm, dağıtım paketiyle gelen, güncellemesini dağıtımın verdiği yazılımlar</p>
+</div>
+</div>
+<div class="card blue rise d2" style="padding:28px 36px;">
+<p class="tag">Soyut katman · container</p>
+<div class="col" style="gap:10px;margin-top:8px;">
+<p>— Bağımlılıklarıyla birlikte geliştirmeden üretime aynen taşınacak uygulamalar</p>
+<p>— Aynı makinede farklı sürümlerin yan yana çalışması gerekiyorsa</p>
+<p>— CI/CD ile sık dağıtılan, imajı otomatik üretilen iş uygulamaları</p>
+<p>— Yatay ölçekleme ve orkestrasyon (Kubernetes) hedefleniyorsa</p>
+</div>
+</div>
+</div>
+<p class="lead rise d3" style="margin-top:36px;font-weight:600;">Karar sorusu: bu yazılım makineye mi ait, uygulamaya mı? Makineye aitse servis, uygulamaya aitse container.</p>
+<div class="foot"><p>Modül 6 · systemd ve Servis Yönetimi</p><p>LPIC-3 · 305 (farkındalık)</p></div>
+<aside>Son yıllarda uygulamaları systemd servisi yerine Docker veya Podman container’ı olarak çalıştırmaya doğru güçlü bir yönelim var ve bu çoğu iş uygulaması için doğru bir yönelim. Ancak “her şey container olsun” yanlış bir genellemedir. Makinenin kendisine hizmet eden yazılımlar (SSH, zaman senkronu, denetim kaydı, güvenlik ajanları, yedek) host’un yaşam döngüsüne bağlıdır, çekirdeğe ve donanıma doğrudan erişim ister ve dağıtımın güvenlik güncellemelerinden yararlanır; bunları container’a koymak çoğu zaman ayrıcalıklı container, host ağı ve host bağlama noktaları demektir, yani yalıtımın kendisinden vazgeçmek. Tersine, iş uygulamaları birden çok ortamda aynı şekilde çalışmalı, kendi bağımlılık sürümlerini taşımalı ve sık güncellenmeli; container bu soyutlamayı verir. Pratik kural: yazılım makine öldüğünde onunla birlikte ölmesi gereken bir şeyse servistir; makineden bağımsız taşınabilmesi gerekiyorsa container’dır. Gri alanda (ör. tek sunucuda çalışan bir iç uygulama) ekip yetkinliği ve güncelleme süreci belirleyicidir.</aside>
+</section>
+
+<section id="container-systemd" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Katman kararı</p>
+<h2>Container da sonunda bir süreçtir</h2>
+<div class="row" style="gap:40px;">
+<div class="col" style="width:700px;gap:20px;">
+<div class="card rise d1" style="padding:22px 28px;"><p class="tag">Docker</p><p>dockerd bir systemd servisidir; container’ın yeniden başlatma politikası (--restart) ise Docker’dadır. İkisini birden yönetmeyin.</p></div>
+<div class="card rise d2" style="padding:22px 28px;"><p class="tag">Süreçler hâlâ host’ta</p><p>ps, ss -tlnp ve systemd-cgls ile görülür: docker-&lt;id&gt;.scope.</p></div>
+<div class="card rise d3" style="padding:22px 28px;"><p class="tag">Podman Quadlet</p><p>.container dosyası bir systemd servisine dönüşür; Podman 4.4’ten beri, RHEL 10’da destekli.</p></div>
+</div>
+<div class="term s rise d2" style="flex:1;">
+<p><span class="c"># /etc/containers/systemd/siparis.container</span></p>
+<p><span class="pr">[Unit]</span></p>
+<p>Description=Sipariş API (container)</p>
+<p><span class="pr">[Container]</span></p>
+<p>Image=registry.ornek.local/siparis:1.4</p>
+<p>PublishPort=8081:8081</p>
+<p>AutoUpdate=registry</p>
+<p><span class="pr">[Service]</span></p>
+<p>Restart=on-failure</p>
+<p>TimeoutStartSec=900</p>
+<p><span class="pr">[Install]</span></p>
+<p>WantedBy=multi-user.target</p>
+<p> </p>
+<p><span class="pr">#</span> systemctl daemon-reload</p>
+<p><span class="pr">#</span> systemctl start siparis</p>
+</div>
+</div>
+<div class="foot"><p>Modül 6 · systemd ve Servis Yönetimi</p><p>LPIC-3 · 305 (farkındalık)</p></div>
+<aside>Container seçmek systemd bilgisini gereksiz kılmaz. Docker’da container’ları dockerd yönetir, dockerd’yi ise systemd: Docker kapanırsa ya da açılışta başlamazsa tüm container’lar da gider. Docker container’ı için ayrıca bir systemd servisi yazıp içinde docker run çalıştırmak ve aynı anda --restart=always kullanmak iki yöneticinin aynı şeyi kontrol etmesi demektir; birini seçin. Container süreçleri ayrı bir makinede değil, host çekirdeğinde çalışır: Modül 5’teki ps, ss -tlnp, /proc araçlarıyla görünürler. Podman Quadlet ise iki dünyayı birleştirir: [Container] bölümü podman run seçeneklerini tanımlar, diğer bölümler bildiğimiz systemd yönergeleridir. daemon-reload sırasında Podman’ın üreticisi bu dosyadan siparis.service oluşturur; sonra journalctl -u siparis, Restart=, OnFailure=, timer ile tetikleme gibi bu modülde gördüğümüz her şey container için de geçerlidir. TimeoutStartSec=900, imaj çekmenin varsayılan 90 saniyelik başlatma süresini aşabileceği için önerilir. AutoUpdate=registry, podman-auto-update.timer ile imajın yeni sürümünü otomatik çeker.</aside>
+</section>
+
+<section id="troubleshoot">
+<div class="mark"></div>
+<p class="eyebrow">Sahada sorun giderme</p>
+<h2>Belirti, anlamı, çözüm</h2>
+<table class="tight">
+<tr><th style="width:500px;">Belirti</th><th style="width:500px;">Anlamı</th><th>Çözüm</th></tr>
+<tr><td class="m">status=203/EXEC</td><td>ExecStart çalıştırılamadı</td><td>Tam yol, çalıştırma izni, shebang, SELinux etiketi</td></tr>
+<tr><td class="m">status=217/USER</td><td>User= ile verilen hesap yok</td><td>useradd -r veya DynamicUser=yes</td></tr>
+<tr><td class="m">status=200/CHDIR</td><td>WorkingDirectory= erişilemez</td><td>Dizini ve izinlerini kontrol et</td></tr>
+<tr><td class="m">start-limit-hit</td><td>Çok hızlı, çok kez çöktü</td><td>Asıl hatayı journal’da bul, reset-failed</td></tr>
+<tr><td class="m">changed on disk</td><td>Dosya değişti, okunmadı</td><td>systemctl daemon-reload</td></tr>
+<tr><td class="m">start operation timed out</td><td>“Hazır” bilgisi gelmedi</td><td>Type= doğru mu? TimeoutStartSec=</td></tr>
+<tr><td class="k">Elle çalışıyor, servisle değil</td><td>PATH, HOME, çalışma dizini, SELinux</td><td>Environment=, WorkingDirectory=, ausearch -m avc</td></tr>
+<tr><td class="k">Açılışta ağ hatası, sonra düzeliyor</td><td>network.target yetmiyor</td><td>Wants= + After=network-online.target</td></tr>
+</table>
+<div class="foot"><p>Modül 6 · systemd ve Servis Yönetimi</p><p>LPIC-2 · 202.1 · LPIC-1 · 101.3</p></div>
+<aside>Servis sorunlarında ilk iki komut her zaman aynıdır: systemctl status ad (çıkış kodu ve son satırlar) ve journalctl -u ad -b (bu açılıştaki tüm loglar). status çıktısındaki “code=exited, status=203/EXEC” gibi değerler systemd’nin kendi hata kodlarıdır ve uygulamanın değil, servisi başlatma aşamasının başarısız olduğunu söyler; tam liste man systemd.exec içinde “Process Exit Codes” bölümündedir. “Elle çalışıyor ama servis olarak çalışmıyor” durumu en sık görülen sorundur: servis ortamında PATH kısıtlıdır, HOME ve .bashrc yoktur, çalışma dizini / dizinidir ve SELinux etkin sistemlerde servis farklı bir bağlamda (ör. /home altındaki bir betiği çalıştırması engellenebilir) çalışır. Uygulamayı /opt veya /usr/local altına koymak ve restorecon çalıştırmak bu sorunların çoğunu çözer.</aside>
+</section>
+
+<section id="lab" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Uygulama · 45 dakika · önce: sudo bash lab/hazirla.sh</p>
+<h2>Laboratuvar: süreçten servise</h2>
+<div class="grid2" style="gap:24px;">
+<div class="card rise d1" style="padding:22px 32px;"><p class="tag">Görev 1 · Bul</p><p>8082’yi dinleyen unutulmuş süreci bul. Unit sütunu ve nohup.out ile neden servis olmadığını göster, sonra durdur.</p></div>
+<div class="card rise d1" style="padding:22px 32px;"><p class="tag">Görev 2 · Servisleştir</p><p>/opt/lab6/siparis.py için siparis.service yaz: DynamicUser, StateDirectory, Restart=on-failure. curl :8081/health</p></div>
+<div class="card rise d2" style="padding:22px 32px;"><p class="tag">Görev 3 · Kır ve izle</p><p>curl :8081/coz ile çökert. NRestarts, ExecMainStatus ve journal’daki yeniden başlatma satırını bul.</p></div>
+<div class="card rise d2" style="padding:22px 32px;"><p class="tag">Görev 4 · Sınırla</p><p>systemd-analyze security puanını not al; drop-in ile MemoryMax= ve ProtectSystem=strict ekleyip tekrar ölç.</p></div>
+<div class="card rise d3" style="padding:22px 32px;"><p class="tag">Görev 5 · Zamanla</p><p>/opt/lab6/yedek.sh için oneshot servis ve 2 dakikada bir çalışan timer yaz; list-timers ile doğrula.</p></div>
+<div class="card rise d3" style="padding:22px 32px;"><p class="tag">Görev 6 · Ağa duyarlı ol</p><p>senkron.service’e ExecCondition=/opt/lab6/erisim-var-mi ekle; merkez yokken “atlandı” görünsün. Bitince: temizle.sh</p></div>
+</div>
+<div class="foot"><p>Modül 6 · systemd ve Servis Yönetimi</p><p>LPIC-1 · 101.3 · 107.2 · 108.2 · LPIC-2 · 202.1</p></div>
+<aside>Örnek çözümler (tam dosyalar depoda gun1/06-systemd-ve-servisler/lab/cozum/ altında):
+1) ss -tlnp 'sport = :8082' → PID; ps -o pid,etime,unit,args -p PID → unit sütununda session-N.scope; lsof -p PID | grep nohup.out veya readlink /proc/PID/cwd; kill PID (veya kill $(cat /run/lab6/raporcu.pid)).
+2) cozum/siparis.service dosyasını /etc/systemd/system/ altına koy; systemd-analyze verify …; systemctl daemon-reload; systemctl enable --now siparis; curl -s localhost:8081/health.
+3) curl -s localhost:8081/coz; sleep 4; systemctl show -p NRestarts,ExecMainStatus,MainPID siparis (ExecMainStatus=3); journalctl -u siparis -n 20 → “Scheduled restart job” satırı.
+4) systemd-analyze security siparis | tail -1; systemctl edit siparis ile cozum/siparis.service.d/10-sinirlar.conf içeriğini ekle; systemctl restart siparis; tekrar ölç.
+5) cozum/yedek.service ve cozum/yedek.timer (OnCalendar=*:0/2); systemctl enable --now yedek.timer; systemctl list-timers yedek.timer; journalctl -u yedek -f; ls /var/tmp/lab6-yedek.
+6) cozum/senkron.service; systemctl start senkron; systemctl status senkron → Active: inactive (dead), ExecCondition satırında status=28 (curl zaman aşımı); servis failed değil, systemctl is-failed senkron “inactive” der. Drop-in ile Environment=MERKEZ_URL=http://127.0.0.1:8081/health verip tekrar çalıştır: bu kez gonder çalışır.
+Betikler yalnızca test sanal makinesinde çalıştırılmalı; temizle.sh laboratuvarın oluşturduğu unit ve dosyaları kaldırır.</aside>
+</section>
+
+<section id="quiz">
+<div class="mark"></div>
+<p class="eyebrow">Seviye kontrolü</p>
+<h2>Kendinizi yoklayın</h2>
+<div class="col" style="gap:0;">
+<div class="q rise d1"><p class="qn">1</p><p style="width:1576px;">Bir sürecin servis olması gerektiğini gösteren üç belirti nedir? Böyle süreçleri nasıl bulursunuz?</p></div>
+<div class="q rise d1"><p class="qn">2</p><p style="width:1576px;"><b class="mono">start</b>, <b class="mono">enable</b> ve <b class="mono">mask</b> arasındaki fark nedir?</p></div>
+<div class="q rise d2"><p class="qn">3</p><p style="width:1576px;">Paketle gelen bir servisin ayarını neden /usr/lib altında değiştirmezsiniz? Doğrusu nedir?</p></div>
+<div class="q rise d2"><p class="qn">4</p><p style="width:1576px;"><b class="mono">After=</b> ile <b class="mono">Wants=</b> farkı nedir? Neden çoğu zaman ikisi birlikte yazılır?</p></div>
+<div class="q rise d3"><p class="qn">5</p><p style="width:1576px;">Açılışta veritabanına bağlanamayan, elle başlatınca çalışan servisin sorunu ne olabilir?</p></div>
+<div class="q rise d3"><p class="qn">6</p><p style="width:1576px;">Servis <b class="mono">start-limit-hit</b> durumunda. Ne olmuştur, sırasıyla ne yaparsınız?</p></div>
+<div class="q rise d4"><p class="qn">7</p><p style="width:1576px;">Sunucu gece kendiliğinden yeniden başladı. Önceki açılışın hatalarını nasıl görürsünüz?</p></div>
+<div class="q rise d4"><p class="qn">8</p><p style="width:1576px;">cron yerine timer kullanmanın üç somut faydası nedir?</p></div>
+<div class="q rise d5"><p class="qn">9</p><p style="width:1576px;">Bir yedekleme ajanını container olarak mı, servis olarak mı çalıştırırsınız? Neden?</p></div>
+</div>
+<div class="foot"><p>Modül 6 · systemd ve Servis Yönetimi</p><p>LPIC-1 · 101.3 · 107.2 · 108.2 · LPIC-2 · 202.1</p></div>
+<aside>Cevaplar:
+1) Açılışta kendiliğinden kalkmaması, çökünce kimsenin haberi olmaması, logunun nohup.out gibi dağınık bir yerde olması, root ile çalışması. ps -eo pid,etimes,unit,args ile unit sütununda session-N.scope olanlar; lsof | grep nohup.out; crontab’da @reboot, rc.local.
+2) start şimdi başlatır; enable [Install] bölümüne göre açılış bağlantısını kurar (şimdi başlatmaz, --now ile ikisi birden); mask /dev/null’a bağlar, servis elle veya bağımlılıkla bile başlatılamaz.
+3) Paket güncellemesinde ezilir. Doğrusu: systemctl edit ad ile /etc/systemd/system/ad.service.d/override.conf drop-in’i; ardından daemon-reload (systemctl edit bunu kendisi yapar).
+4) After= yalnızca sıradır, Wants= ise diğer birimi de başlatmaya çalışır. After= tek başına diğer servisi başlatmaz; Wants= tek başına sırayı garanti etmez.
+5) Servis network.target ile sıralanmış ama ağ henüz çevrimiçi değil (veya veritabanı servisi henüz hazır değil). Çözüm: Wants= + After=network-online.target (yerel veritabanı için After=postgresql.service); ek olarak Restart=on-failure ve RestartSec=.
+6) Servis kısa sürede çok kez (varsayılan 10 sn’de 5) yeniden başlatıldı ve systemd vazgeçti. journalctl -u ad -b ile asıl hatayı bul, düzelt, systemctl reset-failed ad, sonra start.
+7) journalctl -b -1 -p err (veya --list-boots ile açılışı seç). Journal kalıcı değilse önceki açılışın kaydı yoktur: /var/log/journal oluştur veya Storage=persistent.
+8) Log ve çıkış kodu journal’da; Persistent=true ile kaçırılan çalışma telafi edilir; iş sürüyorsa ikinci kopya başlamaz; servis yönergeleriyle sınır ve yalıtım; RandomizedDelaySec; systemctl start ile kolay test.
+9) Servis olarak: yedekleme ajanı makinenin kendisine hizmet eder, host dosya sistemine geniş erişim ister ve makinenin yaşam döngüsüne bağlıdır. Container’a koymak ayrıcalıklı container ve host bağlamaları gerektirir, yani yalıtımdan vazgeçmek demektir.</aside>
+</section>
+
+<section id="next" class="dark" style="justify-content:center;">
+<div class="mark" style="top:330px;height:300px;"></div>
+<p class="eyebrow rise">Sıradaki modül · 1. Gün · Modül 7</p>
+<h1 class="rise d1">Paket yönetimi</h1>
+<p class="lead rise d2" style="margin-top:32px;width:1300px;">Yazılımın makineye nasıl geldiği: paket yöneticileri, depolar ve imzalar, bağımlılıklar ve güncelleme stratejileri.</p>
+<div class="row rise d3" style="margin-top:64px;gap:20px;">
+<div class="chip"><p>LPIC-1 · 102.4 · 102.5</p></div>
+</div>
+<div class="foot"><p>Linux Eğitimi · Gün 1: Sistemi Derinlemesine Tanımak ve Yönetmek</p><p>Modül 6 tamamlandı</p></div>
+<aside>Kapanış: Bu modülde bir programın makinede nasıl yaşaması gerektiğini konuştuk: servis olarak, sınırlarıyla, loglarıyla ve zamanlanmış işleriyle. Container tarafında “makineye mi ait, uygulamaya mı?” sorusunu sorduk. Bir sonraki modülde o yazılımın makineye nasıl geldiğine bakıyoruz: paket yöneticileri, depolar ve paket imzaları. Bağlantı noktası: paketle gelen servisler /usr/lib/systemd/system altına kurulur, güncellemeden sonra hangi servislerin yeniden başlatılması gerektiği de (needs-restarting, needrestart) iki modülün kesişimidir.</aside>
+</section>
+
+</div>
+<div class="notes"></div>
+<div class="ui"></div>
+<script>
+const S=[...document.querySelectorAll('.stage section')];
+const stage=document.querySelector('.stage'), ui=document.querySelector('.ui'), notes=document.querySelector('.notes');
+let i=Math.max(0,Math.min(S.length-1,(parseInt(location.hash.slice(1))||1)-1));
+function fit(){const k=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform=`translate(-50%,-50%) scale(${k})`;}
+function show(n){
+  i=Math.max(0,Math.min(S.length-1,n));
+  S.forEach((s,k)=>s.classList.toggle('active',k===i));
+  history.replaceState(null,'','#'+(i+1));
+  ui.textContent=(i+1)+' / '+S.length+'   ←/→ gezin · N notlar · F tam ekran';
+  const a=S[i].querySelector('aside'); notes.textContent=a?a.textContent.trim():'';
+}
+addEventListener('resize',fit);
+addEventListener('keydown',e=>{
+  if(['ArrowRight','PageDown',' ','Enter'].includes(e.key)){show(i+1);e.preventDefault();}
+  else if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){show(i-1);e.preventDefault();}
+  else if(e.key==='Home')show(0); else if(e.key==='End')show(S.length-1);
+  else if(e.key==='n'||e.key==='N')notes.classList.toggle('on');
+  else if(e.key==='f'||e.key==='F'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();}
+});
+addEventListener('click',e=>{if(!notes.contains(e.target))show(e.clientX>innerWidth/2?i+1:i-1);});
+fit();show(i);
+</script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+<section id="start-enable" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">En sık karıştırılan ikili</p>
+<h2>start şimdi, enable açılışta</h2>
+<div class="term rise d1">
+<p><span class="pr">#</span> systemctl enable chronyd</p>
+<p><span class="c">Created symlink …/multi-user.target.wants/chronyd.service → /usr/lib/systemd/system/chronyd.service.</span></p>
+<p><span class="pr">#</span> systemctl is-enabled chronyd; systemctl is-active chronyd</p>
+<p>enabled</p>
+<p>inactive          <span class="c"># açılışta kalkacak ama şu an çalışmıyor!</span></p>
+<p> </p>
+<p><span class="pr">#</span> systemctl enable --now chronyd           <span class="c"># kurulumda doğru alışkanlık</span></p>
+<p><span class="pr">#</span> systemctl mask --now cups</p>
+<p><span class="c">Created symlink /etc/systemd/system/cups.service → /dev/null.</span></p>
+<p> </p>
+<p><span class="pr">#</span> systemctl list-unit-files --type=service --state=enabled</p>
+<p><span class="pr">#</span> systemctl list-dependencies multi-user.target   <span class="c"># açılışta neler kalkıyor?</span></p>
+</div>
+<p class="lead rise d2" style="margin-top:32px;font-weight:600;">enable yalnızca bir bağlantı oluşturur; bağlantıyı [Install] bölümündeki WantedBy= belirler.</p>
+<div class="foot"><p>Modül 6 · systemd ve Servis Yönetimi</p><p>LPIC-1 · 101.3</p></div>
+<aside>enable bir “açılışta çalıştır” anahtarı değil, bir sembolik bağlantı işlemidir: [Install] bölümündeki WantedBy=multi-user.target satırı, enable sırasında /etc/systemd/system/multi-user.target.wants/ altına bağlantı oluşturur. Açılışta multi-user.target ulaşılmaya çalışılırken o dizindeki her şey de başlatılır. Bu yüzden [Install] bölümü olmayan bir unit “enable” edilemez (static görünür). Denetimde iki ayrı soru sorun: açılışta kalkıyor mu (is-enabled) ve şu an çalışıyor mu (is-active)? Sunucuda gereksiz servisleri kapatırken disable --now yeterlidir; başka bir servisin bağımlılık olarak çekmesini de engellemek istiyorsanız mask kullanın.</aside>
+</section>

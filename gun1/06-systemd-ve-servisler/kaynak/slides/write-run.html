@@ -1,0 +1,22 @@
+<section id="write-run">
+<div class="mark"></div>
+<p class="eyebrow">İlk servisimiz · devreye alma</p>
+<h2>Kur, doğrula, kır, izle</h2>
+<div class="term rise d1">
+<p><span class="pr">#</span> systemd-analyze verify /etc/systemd/system/siparis.service   <span class="c"># yazım ve yol hataları</span></p>
+<p><span class="pr">#</span> systemctl daemon-reload</p>
+<p><span class="pr">#</span> systemctl enable --now siparis</p>
+<p><span class="pr">#</span> curl -s localhost:8081/health                <span class="c"># {"durum": "ok"}</span></p>
+<p> </p>
+<p><span class="c"># çökme testi: süreci dışarıdan öldür, systemd geri getirsin</span></p>
+<p><span class="pr">#</span> systemctl kill -s KILL siparis</p>
+<p><span class="pr">#</span> systemctl show -p NRestarts,MainPID,ActiveState siparis</p>
+<p>NRestarts=1</p>
+<p>MainPID=4127                                  <span class="c"># yeni PID</span></p>
+<p>ActiveState=active</p>
+<p><span class="pr">#</span> journalctl -u siparis -n 20 --no-pager     <span class="c"># “Scheduled restart job” satırı</span></p>
+</div>
+<p class="lead rise d2" style="margin-top:28px;font-weight:600;">Bir servisi teslim etmeden önce mutlaka bir kez bilerek öldürün.</p>
+<div class="foot"><p>Modül 6 · systemd ve Servis Yönetimi</p><p>LPIC-2 · 202.1</p></div>
+<aside>systemd-analyze verify, unit dosyasındaki yazım hatalarını, bilinmeyen yönergeleri ve var olmayan ExecStart yollarını servis başlatılmadan önce yakalar. systemctl kill, servisin cgroup’undaki süreçlere sinyal gönderir; SIGKILL temiz olmayan bir çıkış sayıldığı için Restart=on-failure devreye girer. NRestarts, servisin bu açılıştan beri kaç kez yeniden başlatıldığını gösterir; izleme sistemlerine eklenecek en değerli tek sayıdır: sürekli artıyorsa servis “çalışıyor görünüp” aslında sürekli çöküyordur. Not: systemctl stop ile durdurulan servis Restart= ayarı ne olursa olsun yeniden başlatılmaz; systemd yöneticinin isteğini bilir.</aside>
+</section>

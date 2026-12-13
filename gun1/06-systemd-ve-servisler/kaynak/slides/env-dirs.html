@@ -1,0 +1,18 @@
+<section id="env-dirs">
+<div class="mark"></div>
+<p class="eyebrow">Unit dosyası yazma</p>
+<h2>Kim olarak, hangi ortamda, nereye yazarak?</h2>
+<table class="tight">
+<tr><th style="width:600px;">Yönerge</th><th style="width:500px;">Ne yapar</th><th>Not</th></tr>
+<tr><td class="m">User= · Group=</td><td>Belirli bir hesapla çalıştırır</td><td>useradd -r -s /usr/sbin/nologin</td></tr>
+<tr><td class="m">DynamicUser=yes</td><td>Her başlangıçta geçici kimlik</td><td>Hesap yönetimi gerekmez</td></tr>
+<tr><td class="m">Environment= · EnvironmentFile=</td><td>Ortam değişkenleri</td><td>Gizli değer için LoadCredential=</td></tr>
+<tr><td class="m">WorkingDirectory=</td><td>Çalışma dizini</td><td>Varsayılan: /</td></tr>
+<tr><td class="m">StateDirectory=</td><td>/var/lib/ad</td><td>Kalıcı veri, sahibi servis</td></tr>
+<tr><td class="m">LogsDirectory= · CacheDirectory=</td><td>/var/log/ad · /var/cache/ad</td><td>Dosyaya da log yazan uygulamalar</td></tr>
+<tr><td class="m">RuntimeDirectory=</td><td>/run/ad; servis durunca silinir</td><td>PID dosyası, soket</td></tr>
+<tr><td class="m">ExecStartPre= · ExecStopPost=</td><td>Öncesinde ve sonrasında komut</td><td>Başta “-”: hatası yok sayılır</td></tr>
+</table>
+<div class="foot"><p>Modül 6 · systemd ve Servis Yönetimi</p><p>LPIC-2 · 202.1</p></div>
+<aside>Root olarak çalışmak zorunda olmayan hiçbir servis root olarak çalışmamalı. User= ile ayrı bir sistem hesabı (useradd -r, giriş kabuğu nologin) klasik yöntemdir; DynamicUser=yes daha yeni ve daha az bakım isteyen yöntemdir. *Directory= ailesi, dizini oluşturma, sahipliğini ayarlama ve izinleri doğru tutma işini systemd’ye bırakır; ExecStartPre=mkdir … chown … gibi satırlara gerek kalmaz. Gizli bilgiler için Environment= kullanmayın: systemctl show -p Environment ile herkes okuyabilir. LoadCredential=parola:/etc/siparis/parola satırı dosyayı servise özel, yalnızca onun okuyabildiği bir dizine ($CREDENTIALS_DIRECTORY) koyar. Başta “-” öneki EnvironmentFile= ve Exec*= satırlarında “bu başarısız olursa önemli değil” demektir.</aside>
+</section>

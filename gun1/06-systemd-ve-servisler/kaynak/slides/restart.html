@@ -1,0 +1,19 @@
+<section id="restart">
+<div class="mark"></div>
+<p class="eyebrow">Unit dosyası yazma</p>
+<h2>Çökünce ne olsun? Restart= ve sınırlar</h2>
+<table class="tight">
+<tr><th style="width:360px;">Restart=</th><th>Temiz çıkış (0)</th><th>Hata kodu (≠ 0)</th><th>Sinyal · zaman aşımı · watchdog</th></tr>
+<tr><td class="m">no (varsayılan)</td><td>Hayır</td><td>Hayır</td><td>Hayır</td></tr>
+<tr><td class="m">on-failure</td><td>Hayır</td><td class="k">Evet</td><td class="k">Evet</td></tr>
+<tr><td class="m">on-abnormal</td><td>Hayır</td><td>Hayır</td><td class="k">Evet</td></tr>
+<tr><td class="m">always</td><td class="k">Evet</td><td class="k">Evet</td><td class="k">Evet</td></tr>
+</table>
+<div class="grid3" style="margin-top:36px;gap:28px;">
+<div class="card blue rise d1" style="padding:24px 32px;"><p class="tag">RestartSec=5</p><p>Yeniden denemeden önce bekleme. Varsayılan 100 ms; veritabanı gibi bağımlılıklara nefes aldırın.</p></div>
+<div class="card red rise d2" style="padding:24px 32px;"><p class="tag">StartLimitBurst= · IntervalSec=</p><p>Varsayılan: 10 saniyede 5 başlatma. Aşılırsa “start-limit-hit” ve servis failed kalır.</p></div>
+<div class="card rise d3" style="padding:24px 32px;"><p class="tag">reset-failed</p><p>Asıl hatayı journal’da bulup düzelttikten sonra: systemctl reset-failed siparis</p></div>
+</div>
+<div class="foot"><p>Modül 6 · systemd ve Servis Yönetimi</p><p>LPIC-2 · 202.1</p></div>
+<aside>Uzun süre çalışan servisler için on-failure çoğu zaman doğru seçimdir; always, bilerek ve 0 koduyla çıkan bir programı da sonsuza kadar yeniden başlatır. StartLimitIntervalSec= ve StartLimitBurst= [Service] değil [Unit] bölümüne yazılır; yanlış bölüme yazılırsa sessizce yok sayılır (systemd-analyze verify uyarır). start-limit-hit gördüğünüzde sorun sınır değil, servisin sürekli çökmesidir: önce journalctl -u ile asıl hatayı bulun. Sınırı kaldırmak (StartLimitIntervalSec=0) bazen gerekir ama bozuk bir servisin sistemi sonsuz döngüde meşgul etmesine yol açabilir. Restart= değerlerinin tam tablosu man systemd.service içinde.</aside>
+</section>

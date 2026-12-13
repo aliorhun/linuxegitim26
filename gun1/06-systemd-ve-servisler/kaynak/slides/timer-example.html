@@ -1,0 +1,40 @@
+<section id="timer-example" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Örnek: gece yedeği</p>
+<h2>İki dosya, bir zamanlanmış iş</h2>
+<div class="grid2" style="gap:32px;">
+<div class="col" style="gap:12px;">
+<p class="tag rise d1">/etc/systemd/system/yedek.service</p>
+<div class="term s rise d1">
+<p><span class="pr">[Unit]</span></p>
+<p>Description=Gece yedeği</p>
+<p><span class="pr">[Service]</span></p>
+<p>Type=oneshot</p>
+<p>ExecStart=/usr/local/bin/yedek.sh</p>
+<p>Nice=10</p>
+<p>IOSchedulingClass=idle</p>
+<p>OnFailure=bildir@%n.service</p>
+</div>
+</div>
+<div class="col" style="gap:12px;">
+<p class="tag rise d2">/etc/systemd/system/yedek.timer</p>
+<div class="term s rise d2">
+<p><span class="pr">[Unit]</span></p>
+<p>Description=Gece yedeği zamanlayıcısı</p>
+<p><span class="pr">[Timer]</span></p>
+<p>OnCalendar=*-*-* 02:30</p>
+<p>Persistent=true</p>
+<p>RandomizedDelaySec=15min</p>
+<p><span class="pr">[Install]</span></p>
+<p>WantedBy=timers.target</p>
+</div>
+</div>
+</div>
+<div class="term rise d3" style="margin-top:28px;">
+<p><span class="pr">#</span> systemctl enable --now yedek.timer        <span class="c"># servisi değil, timer’ı etkinleştirin</span></p>
+<p><span class="pr">#</span> systemctl start yedek.service            <span class="c"># elle bir kez dene</span></p>
+<p><span class="pr">#</span> journalctl -u yedek.service --since today</p>
+</div>
+<div class="foot"><p>Modül 6 · systemd ve Servis Yönetimi</p><p>LPIC-1 · 107.2</p></div>
+<aside>Kural: timer ile servis aynı adı taşır (yedek.timer → yedek.service); farklı bir adla eşlemek için [Timer] içinde Unit= yazılır. Servis dosyasında [Install] bölümü yoktur, çünkü servisi açılışta değil timer başlatacak; etkinleştirdiğimiz şey timer’dır. Bunun güzel bir yan etkisi: yedeği test etmek için gece 02.30’u beklemeden systemctl start yedek.service yazabilirsiniz, sonuç journalctl -u ile tam olarak görünür. Type=oneshot, iş bitene kadar servisin “activating” durumunda kalmasını sağlar; iş sürerken timer tekrar tetiklenirse ikinci bir kopya başlamaz. Nice= ve IOSchedulingClass=idle yedeğin üretim yükünü ezmemesini, OnFailure= ise başarısız yedeğin fark edilmesini sağlar: sessizce başarısız olan yedek, hiç olmayan yedekten daha tehlikelidir.</aside>
+</section>

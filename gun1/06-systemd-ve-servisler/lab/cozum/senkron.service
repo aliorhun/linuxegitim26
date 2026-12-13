@@ -1,0 +1,14 @@
+# /etc/systemd/system/senkron.service — Görev 6
+# Merkez erişilemezse çalıştırma "atlandı" olur, servis failed durumuna düşmez.
+# Denemek için: systemctl edit senkron →
+#   [Service]
+#   Environment=MERKEZ_URL=http://127.0.0.1:8081/health
+[Unit]
+Description=Merkeze rapor gönder
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecCondition=/opt/lab6/erisim-var-mi
+ExecStart=/opt/lab6/gonder

@@ -1,0 +1,30 @@
+<section id="limits">
+<div class="mark"></div>
+<p class="eyebrow">Servis olmanın ücretsiz kazancı</p>
+<h2>Kaynak sınırları ve yalıtım</h2>
+<div class="row" style="gap:40px;">
+<table class="tight" style="width:900px;">
+<tr><th style="width:420px;">Yönerge</th><th>Etkisi</th></tr>
+<tr><td class="m">MemoryMax=512M</td><td>Aşınca yalnızca bu servis OOM olur</td></tr>
+<tr><td class="m">CPUQuota=50%</td><td>Tek çekirdeğin en çok yarısı</td></tr>
+<tr><td class="m">TasksMax=64</td><td>Süreç ve iş parçacığı sınırı</td></tr>
+<tr><td class="m">Nice=10 · IOSchedulingClass=idle</td><td>Modül 5’teki nice ve ionice, kalıcı</td></tr>
+<tr><td class="m">NoNewPrivileges=yes</td><td>SUID ile yetki yükseltme yok</td></tr>
+<tr><td class="m">ProtectSystem=strict</td><td>Tüm dosya sistemi salt okunur</td></tr>
+<tr><td class="m">ReadWritePaths=/srv/veri</td><td>Yazılabilir istisna</td></tr>
+<tr><td class="m">ProtectHome=yes · PrivateTmp=yes</td><td>/home görünmez; özel /tmp</td></tr>
+</table>
+<div class="term rise d2" style="flex:1;">
+<p><span class="pr">$</span> systemd-analyze security</p>
+<p><span class="c">UNIT            EXPOSURE PREDICATE</span></p>
+<p>cups.service         9.6 UNSAFE</p>
+<p>siparis.service      2.1 OK</p>
+<p>sshd.service         9.6 UNSAFE</p>
+<p> </p>
+<p><span class="pr">$</span> systemd-analyze security siparis</p>
+<p><span class="c"># her yönerge için ✓ / ✗ ve kısa açıklama</span></p>
+</div>
+</div>
+<div class="foot"><p>Modül 6 · systemd ve Servis Yönetimi</p><p>LPIC-2 · 202.1 · 200.1</p></div>
+<aside>Bu yönergeler cgroup ve namespace özelliklerini tek satırla kullanmamızı sağlar. MemoryMax= aşıldığında çekirdek OOM killer’ı yalnızca o servisin cgroup’u içinde çalıştırır; makinedeki diğer servisler etkilenmez. Modül 5’te nice ve ionice ile elle yaptığımız önceliklendirme burada Nice= ve IOSchedulingClass= ile kalıcı hale gelir. systemd-analyze security her servis için 0 (iyi) ile 10 (açık) arasında bir maruziyet puanı verir; ekrandaki değerler örnektir ve sürüme göre değişir. sshd gibi servislerin yüksek puan alması normaldir, çünkü işleri gereği geniş yetki isterler; puan bir yapılacaklar listesidir, sınav notu değil. DynamicUser=yes, ProtectSystem=strict, PrivateTmp ve NoNewPrivileges gibi birçok korumayı kendiliğinden açar; siparis servisinin düşük puanının nedeni budur. Sıkılaştırmanın ayrıntısı Modül 10’da.</aside>
+</section>

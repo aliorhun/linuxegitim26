@@ -1,0 +1,38 @@
+<section id="net-example" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Örnek: merkeze rapor gönderen şube sunucusu</p>
+<h2>Ağ olaylarına göre iki ayrı yol</h2>
+<div class="grid2" style="gap:32px;">
+<div class="col" style="gap:12px;">
+<p class="tag rise d1">senkron.service · senkron.timer ile her 15 dk</p>
+<div class="term s rise d1">
+<p><span class="pr">[Unit]</span></p>
+<p>Description=Merkeze rapor gönder</p>
+<p>After=network-online.target</p>
+<p><span class="pr">[Service]</span></p>
+<p>Type=oneshot</p>
+<p>ExecCondition=/opt/rapor/erisim-var-mi</p>
+<p>ExecStart=/opt/rapor/gonder</p>
+<p><span class="c"># erisim-var-mi: curl -fs -m 3 merkez/saglik</span></p>
+<p><span class="c"># 0 → gönder · 1 → atla, failed olmaz</span></p>
+</div>
+</div>
+<div class="col" style="gap:12px;">
+<p class="tag rise d2">/etc/NetworkManager/dispatcher.d/50-rapor</p>
+<div class="term s rise d2">
+<p>#!/bin/sh</p>
+<p><span class="c"># $1 = arayüz · $2 = olay</span></p>
+<p>case "$2" in</p>
+<p>  up)</p>
+<p>    systemctl start senkron.timer ;;</p>
+<p>  down)</p>
+<p>    systemctl stop senkron.timer</p>
+<p>    systemctl start yerel-kuyruk.service ;;</p>
+<p>esac</p>
+</div>
+</div>
+</div>
+<p class="lead rise d3" style="margin-top:32px;">Dispatcher olaylara tepki verir; ExecCondition her çalıştırmada son kontrolü yapar. Arayüz “up” olsa da merkez erişilemez olabilir.</p>
+<div class="foot"><p>Modül 6 · systemd ve Servis Yönetimi</p><p>LPIC-2 · 202.1</p></div>
+<aside>Senaryo: şubedeki bir sunucu raporlarını merkeze gönderiyor, ancak hat zaman zaman kopuyor. İki katmanlı çözüm: (1) NetworkManager dispatcher, arayüz ayağa kalkınca senkron zamanlayıcısını başlatır, düşünce durdurur ve yerel kuyruk servisini başlatır; böylece çevrimdışıyken raporlar diske yazılır. (2) senkron.service her çalıştırmada ExecCondition ile merkezin gerçekten erişilebilir olduğunu kontrol eder; erişim yoksa çalıştırma “atlandı” olarak kaydedilir, servis failed durumuna düşmez ve gereksiz alarm üretmez. erisim-var-mi betiği tek satırdır: exec curl -fs -m 3 -o /dev/null https://merkez.ornek.local/saglik — curl başarısız olursa sıfırdan farklı (1–254 arası) bir kodla çıkar. Bu örneğin bir benzeri laboratuvarın 6. görevi. Dispatcher betiği chmod 755 ve sahibi root olmalı, aksi halde NetworkManager çalıştırmaz.</aside>
+</section>

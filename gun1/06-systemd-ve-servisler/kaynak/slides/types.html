@@ -1,0 +1,18 @@
+<section id="types">
+<div class="mark"></div>
+<p class="eyebrow">Unit dosyası yazma</p>
+<h2>Type=: servis ne zaman “hazır”?</h2>
+<table class="tight">
+<tr><th style="width:280px;">Type=</th><th style="width:640px;">Hazır sayılma anı</th><th>Ne için</th></tr>
+<tr><td class="m">simple</td><td>Süreç oluşturulduğu an (varsayılan)</td><td>Hatalı ExecStart bile “başladı” görünür</td></tr>
+<tr><td class="m">exec</td><td>İkili dosya başarıyla çalıştırılınca</td><td>Yeni servisler için önerilen</td></tr>
+<tr><td class="m">forking</td><td>Ebeveyn süreç çıkınca; PIDFile= ile</td><td>Kendini arka plana atan eski daemon’lar, nginx</td></tr>
+<tr><td class="m">oneshot</td><td>Süreç işini bitirip çıkınca</td><td>Yedek, temizlik; RemainAfterExit=yes ile “active” kalır</td></tr>
+<tr><td class="m">notify</td><td>Uygulama sd_notify ile READY=1 gönderince</td><td>systemd uyumlu uygulamalar; en doğru “hazır” bilgisi</td></tr>
+<tr><td class="m">notify-reload</td><td>notify + reload’un bittiğini de bildirir</td><td>systemd 253 ve sonrası</td></tr>
+<tr><td class="m">dbus</td><td>Uygulama D-Bus adını alınca</td><td>Sistem ve masaüstü servisleri</td></tr>
+</table>
+<p class="lead rise d2" style="margin-top:28px;font-weight:600;">Yanlış Type= en sık iki belirtiyi verir: “start operation timed out” ya da sonraki servisin erken başlaması.</p>
+<div class="foot"><p>Modül 6 · systemd ve Servis Yönetimi</p><p>LPIC-2 · 202.1</p></div>
+<aside>Type= sorusu şudur: systemd, After= ile bu servise bağlı olan diğer servisleri ne zaman başlatabilir? simple ile süreç oluşturulur oluşturulmaz “başladı” denir; ExecStart’taki dosya yoksa bile servis bir an “active” görünür, sonra düşer. exec, ikilinin gerçekten çalıştırılmasını bekler ve bu hatayı başlatma anında yakalar (status=203/EXEC); kendi yazdığınız servisler için bunu seçin. forking, kendini arka plana atan (fork edip ebeveyni çıkan) geleneksel daemon’lar içindir; bu durumda systemd ana süreci PIDFile= ile bulur. Yanlışlıkla forking yazılmış bir ön plan uygulaması zaman aşımına düşer; tersine, forking yapan bir daemon’a simple yazılırsa systemd ebeveynin çıkışını servisin bitişi sanar. oneshot yedek ve temizlik betikleri içindir; timer’larla birlikte sık kullanacağız.</aside>
+</section>

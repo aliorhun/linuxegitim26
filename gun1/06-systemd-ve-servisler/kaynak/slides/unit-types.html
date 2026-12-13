@@ -1,0 +1,21 @@
+<section id="unit-types">
+<div class="mark"></div>
+<p class="eyebrow">systemd’nin dili</p>
+<h2>Her şey bir unit</h2>
+<div class="grid4">
+<div class="card red rise d1 sm"><p class="tag">.service</p><p>Bir süreç veya komut: sshd, nginx, yedek işi</p></div>
+<div class="card blue rise d1 sm"><p class="tag">.timer</p><p>Bir servisi zamanında tetikler; cron’un karşılığı</p></div>
+<div class="card rise d1 sm"><p class="tag">.socket</p><p>Portu systemd açar, ilk bağlantıda servisi başlatır</p></div>
+<div class="card rise d1 sm"><p class="tag">.path</p><p>Bir dosya veya dizin değişince servisi tetikler</p></div>
+<div class="card rise d2 sm"><p class="tag">.target</p><p>Unit grubu ve eşitleme noktası: multi-user, network-online</p></div>
+<div class="card rise d2 sm"><p class="tag">.mount · .automount</p><p>Bağlama noktaları; fstab’dan otomatik üretilir</p></div>
+<div class="card rise d2 sm"><p class="tag">.slice</p><p>Kaynak grubu: system.slice, user.slice</p></div>
+<div class="card rise d2 sm"><p class="tag">.scope</p><p>systemd’nin başlatmadığı süreç grubu: oturumlar, container’lar</p></div>
+</div>
+<div class="term rise d3" style="margin-top:36px;">
+<p><span class="pr">$</span> systemctl list-units --type=service --state=running     <span class="c"># şu an çalışan servisler</span></p>
+<p><span class="pr">$</span> systemctl -t help                                    <span class="c"># tüm unit türleri</span></p>
+</div>
+<div class="foot"><p>Modül 6 · systemd ve Servis Yönetimi</p><p>LPIC-1 · 101.3 · LPIC-2 · 202.1</p></div>
+<aside>Bu modülde ağırlıkla .service ve .timer ile çalışacağız; .target’ları Modül 2’de açılış sırası konusunda gördük. .socket etkinleştirme (systemd’nin portu açıp ilk bağlantıda servisi başlatması) cups ve sshd gibi bazı servislerde kullanılır. .path birimi bir dizine dosya düştüğünde işlem yapmak için pratiktir: örneğin /srv/gelen dizinine dosya geldiğinde işleme servisini çalıştırmak. .scope önemli bir ayrım: systemd’nin başlatmadığı ama izlediği süreç gruplarıdır. SSH oturumlarınız (session-N.scope) ve Docker container’ları (docker-ID.scope) böyle görünür. Önceki slayttaki “session-” araması da bu yüzden işe yarıyor.</aside>
+</section>

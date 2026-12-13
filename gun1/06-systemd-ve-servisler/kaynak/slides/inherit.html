@@ -1,0 +1,21 @@
+<section id="inherit">
+<div class="mark"></div>
+<p class="eyebrow">Var olan bir servisi izlemek</p>
+<h2>Devraldığınız bir servisi tanımak</h2>
+<div class="term rise d1">
+<p><span class="pr">$</span> systemctl cat raporcu                    <span class="c"># unit + tüm drop-in’ler, yollarıyla</span></p>
+<p><span class="pr">$</span> systemctl show raporcu -p FragmentPath,DropInPaths,User,ExecStart,Restart</p>
+<p><span class="pr">$</span> systemd-delta | grep raporcu             <span class="c"># paket dosyası gölgelenmiş mi?</span></p>
+<p><span class="pr">$</span> systemctl list-dependencies --reverse raporcu   <span class="c"># bu servise kim bağlı?</span></p>
+<p> </p>
+<p><span class="c"># sağlık göstergeleri: izleme sistemine bağlanacak değerler</span></p>
+<p><span class="pr">$</span> systemctl show raporcu -p ActiveState,SubState,NRestarts,ExecMainStatus</p>
+<p><span class="pr">$</span> systemctl show raporcu -p ActiveEnterTimestamp,MemoryCurrent,TasksCurrent</p>
+<p><span class="pr">$</span> journalctl -u raporcu --since -7d -p warning   <span class="c"># son haftanın uyarıları</span></p>
+<p><span class="pr">$</span> systemd-cgtop                            <span class="c"># servis bazında canlı CPU ve bellek</span></p>
+<p><span class="pr">$</span> systemctl list-units --failed            <span class="c"># makinede başka ne bozuk?</span></p>
+</div>
+<p class="lead rise d2" style="margin-top:28px;font-weight:600;">NRestarts sürekli artıyorsa servis “çalışıyor” görünür ama aslında sürekli çöküyordur.</p>
+<div class="foot"><p>Modül 6 · systemd ve Servis Yönetimi</p><p>LPIC-1 · 101.3 · LPIC-2 · 200.1</p></div>
+<aside>Senaryo: başka bir ekibin yazdığı “raporcu” servisini devraldınız. İlk on dakikada cevaplanacak sorular: Tanım nerede ve kim değiştirmiş (cat, show -p FragmentPath,DropInPaths, systemd-delta)? Kim olarak ve hangi komutla çalışıyor (User, ExecStart)? Çökünce ne oluyor (Restart)? Bu servise başka neler bağlı, durdurursam ne kırılır (list-dependencies --reverse)? Sonra sağlık göstergeleri: ActiveState/SubState anlık durum, NRestarts yeniden başlatma sayısı, ExecMainStatus son çıkış kodu, ActiveEnterTimestamp son başlama zamanı. systemctl show -p ile alınan değerler “Ad=Değer” biçimindedir, bu yüzden izleme betiklerine (Zabbix, Prometheus node_exporter’ın systemd toplayıcısı vb.) doğrudan bağlanabilir. Performans tarafının ayrıntısı Modül 12’de.</aside>
+</section>

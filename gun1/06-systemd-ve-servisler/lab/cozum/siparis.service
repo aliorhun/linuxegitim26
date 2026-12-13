@@ -1,0 +1,17 @@
+# /etc/systemd/system/siparis.service — Görev 2
+[Unit]
+Description=Sipariş API (eğitim örneği)
+After=network.target
+
+[Service]
+Type=exec
+DynamicUser=yes
+StateDirectory=siparis
+Environment=PORT=8081
+EnvironmentFile=-/etc/siparis/siparis.env
+ExecStart=/usr/bin/python3 /opt/lab6/siparis.py
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,16 @@
+<section id="net-modes">
+<div class="mark"></div>
+<p class="eyebrow">Ağa duyarlı servisler</p>
+<h2>Ağ varken ve yokken farklı davranmak</h2>
+<table class="tight">
+<tr><th style="width:420px;">İhtiyaç</th><th style="width:720px;">Araç</th><th>Sonuç</th></tr>
+<tr><td class="k">Ağ gelmeden başlama</td><td class="m">Wants= + After=network-online.target</td><td>Açılışta bekler</td></tr>
+<tr><td class="k">Ağ yoksa bu çalıştırmayı atla</td><td class="m">ExecCondition=/yol/erisim-var-mi</td><td>Çıkış 1–254: atlandı, hata değil</td></tr>
+<tr><td class="k">Ağ yoksa başka iş yap</td><td class="m">İkinci servis veya betik içinde dal</td><td>Çevrimdışı: yerel kuyruğa yaz</td></tr>
+<tr><td class="k">Ağ gelince ve gidince tetikle</td><td class="m">NetworkManager dispatcher (up/down)</td><td>systemctl start/stop çağrılır</td></tr>
+<tr><td class="k">Bağlantı koptu, sonra dene</td><td class="m">Restart=on-failure + RestartSec=30</td><td>Sonsuz döngüyü systemd yönetir</td></tr>
+<tr><td class="k">Belirli bir arayüze bağlı kal</td><td class="m">BindsTo= + After=sys-subsystem-net-devices-eth1.device</td><td>Arayüz giderse servis durur</td></tr>
+</table>
+<div class="foot"><p>Modül 6 · systemd ve Servis Yönetimi</p><p>LPIC-2 · 202.1</p></div>
+<aside>Bu tablo “ağ açık mı kapalı mı?” sorusunun systemd tarafındaki araçlarıdır. ExecCondition= (systemd 243 ve sonrası) ExecStart’tan önce çalışır: 0 dönerse servis devam eder, 1–254 arası dönerse servis hata vermeden “atlandı” olarak işaretlenir, 255 veya sinyalle biterse servis başarısız sayılır. Bu, timer ile çalışan senkron işleri için idealdir: ağ yoksa her 15 dakikada bir “failed” alarmı üretmek yerine sessizce atlar. NetworkManager dispatcher betikleri /etc/NetworkManager/dispatcher.d/ altına konur, arayüz adı ve olay (up, down) argüman olarak gelir; root’a ait ve başkalarınca yazılamaz olmalıdırlar ve NetworkManager-dispatcher.service etkin olmalıdır. systemd-networkd kullanan sistemlerde aynı işi networkd-dispatcher yapar. Son satırdaki .device birimi udev tarafından her ağ arayüzü için otomatik oluşturulur. Restart= ile yeniden deneme, uygulamanın içine yazılmış “while true; sleep” döngüsünden her zaman daha iyidir: log, sayaç ve sınır ücretsiz gelir.</aside>
+</section>

@@ -1,0 +1,21 @@
+<section id="status-read" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Var olan bir servisi izlemek</p>
+<h2>status çıktısını okumak</h2>
+<div class="term rise d1">
+<p><span class="pr">●</span> siparis.service - Sipariş API (eğitim örneği)</p>
+<p>     Loaded: loaded (/etc/systemd/system/siparis.service; <span class="pr">enabled</span>; preset: disabled)</p>
+<p>    Drop-In: /etc/systemd/system/siparis.service.d</p>
+<p>             └─<span class="pr">limits.conf</span></p>
+<p>     Active: active (running) since Sun 2026-12-13 09:12:04 +03; <span class="pr">2h 10min ago</span></p>
+<p>   Main PID: 4127 (python3)</p>
+<p>      Tasks: 3 (limit: 64)</p>
+<p>     Memory: 38.2M (max: 512.0M available: 473.8M)</p>
+<p>        CPU: 1.204s</p>
+<p>     CGroup: /system.slice/siparis.service</p>
+<p>             └─4127 /usr/bin/python3 /opt/siparis/app.py</p>
+</div>
+<p class="lead rise d2" style="margin-top:28px;">Okuma sırası: <b>Loaded</b> nereden geliyor, açılışta mı? → <b>Drop-In</b> biri değiştirmiş mi? → <b>Active</b> ne zamandır ayakta? → <b>Tasks / Memory</b> sınıra yakın mı? → altındaki son log satırları.</p>
+<div class="foot"><p>Modül 6 · systemd ve Servis Yönetimi</p><p>LPIC-1 · 101.3 · LPIC-2 · 200.1</p></div>
+<aside>systemctl status en çok çalıştırılan ama en az okunan komuttur. Satır satır: Loaded satırı unit dosyasının yolunu (paket mi, /etc mi?), açılışta etkin olup olmadığını ve dağıtımın varsayılan önerisini (preset) gösterir. Drop-In satırı varsa biri ayarları değiştirmiştir; systemctl cat ile içeriğine bakın. Active satırındaki “since” zamanı önemli bir ipucudur: servis bir aydır çalışması gerekirken 5 dakika önce başlamışsa yakın zamanda çökmüş veya yeniden başlatılmıştır. Memory satırındaki max ve available değerleri MemoryMax= tanımlıysa görünür. CGroup ağacı servise ait tüm süreçleri gösterir; beklenmedik bir çocuk süreç (ör. bir sh -c) dikkat çekmelidir. Çıktının altında journal’dan son 10 satır gelir; sürüme göre biçim biraz değişebilir.</aside>
+</section>

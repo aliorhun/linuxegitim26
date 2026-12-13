@@ -1,0 +1,31 @@
+<section id="container-systemd" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Katman kararı</p>
+<h2>Container da sonunda bir süreçtir</h2>
+<div class="row" style="gap:40px;">
+<div class="col" style="width:700px;gap:20px;">
+<div class="card rise d1" style="padding:22px 28px;"><p class="tag">Docker</p><p>dockerd bir systemd servisidir; container’ın yeniden başlatma politikası (--restart) ise Docker’dadır. İkisini birden yönetmeyin.</p></div>
+<div class="card rise d2" style="padding:22px 28px;"><p class="tag">Süreçler hâlâ host’ta</p><p>ps, ss -tlnp ve systemd-cgls ile görülür: docker-&lt;id&gt;.scope.</p></div>
+<div class="card rise d3" style="padding:22px 28px;"><p class="tag">Podman Quadlet</p><p>.container dosyası bir systemd servisine dönüşür; Podman 4.4’ten beri, RHEL 10’da destekli.</p></div>
+</div>
+<div class="term s rise d2" style="flex:1;">
+<p><span class="c"># /etc/containers/systemd/siparis.container</span></p>
+<p><span class="pr">[Unit]</span></p>
+<p>Description=Sipariş API (container)</p>
+<p><span class="pr">[Container]</span></p>
+<p>Image=registry.ornek.local/siparis:1.4</p>
+<p>PublishPort=8081:8081</p>
+<p>AutoUpdate=registry</p>
+<p><span class="pr">[Service]</span></p>
+<p>Restart=on-failure</p>
+<p>TimeoutStartSec=900</p>
+<p><span class="pr">[Install]</span></p>
+<p>WantedBy=multi-user.target</p>
+<p> </p>
+<p><span class="pr">#</span> systemctl daemon-reload</p>
+<p><span class="pr">#</span> systemctl start siparis</p>
+</div>
+</div>
+<div class="foot"><p>Modül 6 · systemd ve Servis Yönetimi</p><p>LPIC-3 · 305 (farkındalık)</p></div>
+<aside>Container seçmek systemd bilgisini gereksiz kılmaz. Docker’da container’ları dockerd yönetir, dockerd’yi ise systemd: Docker kapanırsa ya da açılışta başlamazsa tüm container’lar da gider. Docker container’ı için ayrıca bir systemd servisi yazıp içinde docker run çalıştırmak ve aynı anda --restart=always kullanmak iki yöneticinin aynı şeyi kontrol etmesi demektir; birini seçin. Container süreçleri ayrı bir makinede değil, host çekirdeğinde çalışır: Modül 5’teki ps, ss -tlnp, /proc araçlarıyla görünürler. Podman Quadlet ise iki dünyayı birleştirir: [Container] bölümü podman run seçeneklerini tanımlar, diğer bölümler bildiğimiz systemd yönergeleridir. daemon-reload sırasında Podman’ın üreticisi bu dosyadan siparis.service oluşturur; sonra journalctl -u siparis, Restart=, OnFailure=, timer ile tetikleme gibi bu modülde gördüğümüz her şey container için de geçerlidir. TimeoutStartSec=900, imaj çekmenin varsayılan 90 saniyelik başlatma süresini aşabileceği için önerilir. AutoUpdate=registry, podman-auto-update.timer ile imajın yeni sürümünü otomatik çeker.</aside>
+</section>

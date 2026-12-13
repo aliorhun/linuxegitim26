@@ -1,0 +1,31 @@
+<section id="write-unit" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">/etc/systemd/system/siparis.service</p>
+<h2>Unit dosyamız</h2>
+<div class="row" style="gap:40px;">
+<div class="term s rise d1" style="width:880px;">
+<p><span class="pr">[Unit]</span></p>
+<p>Description=Sipariş API (eğitim örneği)</p>
+<p>After=network.target</p>
+<p><span class="pr">[Service]</span></p>
+<p>Type=exec</p>
+<p>DynamicUser=yes</p>
+<p>StateDirectory=siparis</p>
+<p>Environment=PORT=8081</p>
+<p>EnvironmentFile=-/etc/siparis/siparis.env</p>
+<p>ExecStart=/usr/bin/python3 /opt/siparis/app.py</p>
+<p>Restart=on-failure</p>
+<p>RestartSec=3</p>
+<p><span class="pr">[Install]</span></p>
+<p>WantedBy=multi-user.target</p>
+</div>
+<div class="col" style="flex:1;gap:16px;">
+<div class="card sm rise d2"><p class="tag">DynamicUser=yes</p><p>Geçici kullanıcı; /usr ve /etc salt okunur.</p></div>
+<div class="card sm rise d2"><p class="tag">StateDirectory=</p><p>/var/lib/siparis oluşturulur, servise ait olur.</p></div>
+<div class="card sm rise d3"><p class="tag">EnvironmentFile=-</p><p>Baştaki “-”: dosya yoksa hata verme.</p></div>
+<div class="card sm rise d3"><p class="tag">Restart= · RestartSec=</p><p>Hatayla çıkarsa 3 saniye sonra yeniden başlat.</p></div>
+</div>
+</div>
+<div class="foot"><p>Modül 6 · systemd ve Servis Yönetimi</p><p>LPIC-2 · 202.1</p></div>
+<aside>Bu dosya bir sürecin servis olması için yeterli olan en küçük ama sağlıklı tanımdır. After=network.target yeterli, çünkü bu uygulama yalnızca bir port dinliyor, dışarıdaki bir sunucuya bağlanmıyor; dışarıya bağlanan servislerde network-online.target gerekir (ağ bölümünde). ExecStart= tam yol ister; systemd PATH aramasına güvenmeyin. EnvironmentFile ile port, veritabanı adresi gibi değişkenleri unit dosyasının dışında tutarız; böylece aynı unit farklı ortamlarda farklı ayarla çalışır. Parola ve anahtar gibi gizli değerleri Environment= ile yazmayın: systemctl show ile her kullanıcı okuyabilir; bunun için LoadCredential= kullanılır. Dosyayı kaydettikten sonra daemon-reload şarttır.</aside>
+</section>

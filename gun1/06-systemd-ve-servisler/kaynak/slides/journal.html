@@ -1,0 +1,19 @@
+<section id="journal">
+<div class="mark"></div>
+<p class="eyebrow">journalctl ile log okuma</p>
+<h2>Logları dosya değil, sorgu olarak düşünün</h2>
+<table class="tight">
+<tr><th style="width:820px;">Komut</th><th>Ne verir</th></tr>
+<tr><td class="m">journalctl -u siparis -f</td><td>Bir servisi canlı izle</td></tr>
+<tr><td class="m">-b · -b -1 · --list-boots</td><td>Bu açılış · önceki açılış · açılış listesi</td></tr>
+<tr><td class="m">-p err · -p warning..err</td><td>Öncelik süzgeci (0 emerg … 7 debug)</td></tr>
+<tr><td class="m">--since "09:00" --until "10:00" · --since -1h</td><td>Zaman aralığı</td></tr>
+<tr><td class="m">-k</td><td>Çekirdek mesajları (dmesg karşılığı)</td></tr>
+<tr><td class="m">_PID=4127 · _UID=1001 · _COMM=sshd</td><td>Alan süzgeci; journalctl -N tüm alanları listeler</td></tr>
+<tr><td class="m">-g 'timeout|refused'</td><td>Mesaj içinde düzenli ifade araması</td></tr>
+<tr><td class="m">-o cat · -o short-iso · -o json-pretty</td><td>Çıktı biçimi</td></tr>
+<tr><td class="m">-xe · -n 50 --no-pager</td><td>Son satırlar, açıklamalarıyla</td></tr>
+</table>
+<div class="foot"><p>Modül 6 · systemd ve Servis Yönetimi</p><p>LPIC-1 · 108.2</p></div>
+<aside>journald her log satırını alanlarıyla saklar: hangi servis (_SYSTEMD_UNIT), hangi süreç (_PID), hangi kullanıcı (_UID), hangi açılış (_BOOT_ID), öncelik. Bu yüzden grep ile dosya taramak yerine sorgu yazarız. Süzgeçler birleştirilebilir: journalctl -u siparis -b -1 -p err, “önceki açılışta siparis servisinin hataları” demektir; sunucu gece kendiliğinden yeniden başladıysa ilk bakılacak sorgu budur. -o json-pretty çıktısı, logları başka bir sisteme aktarırken veya alan adlarını öğrenirken işe yarar. -x, bazı mesajlara açıklama metni ekler; -e sona atlar. LPIC-1 108.2 sınavında journalctl, journald.conf, logger ve systemd-cat sorulur; rsyslog ile birlikte çalışma da bu hedefin parçasıdır.</aside>
+</section>

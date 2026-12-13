@@ -1,0 +1,21 @@
+<section id="fstab" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Kalıcı bağlama</p>
+<h2>/etc/fstab</h2>
+<div class="term s rise d1">
+<p><span class="c"># &lt;aygıt&gt;                     &lt;nokta&gt;       &lt;tür&gt;   &lt;seçenekler&gt;                          &lt;dump&gt; &lt;fsck&gt;</span></p>
+<p>UUID=3f2e…                     /boot         xfs     defaults                               0 0</p>
+<p>/dev/mapper/vg0-var            /var          xfs     defaults,nodev                         0 0</p>
+<p>UUID=a1b2…                     /mnt/veri     ext4    defaults,noatime,nofail                0 2</p>
+<p>/swapfile                      none          swap    defaults                               0 0</p>
+<p>tmpfs                          /tmp          tmpfs   defaults,nosuid,nodev,size=2G          0 0</p>
+<p>nfs.ornek.local:/srv/ortak     /mnt/ortak    nfs4    _netdev,nofail,x-systemd.automount     0 0</p>
+<p> </p>
+<p><span class="pr">#</span> findmnt --verify            <span class="c"># yazım, aygıt ve tür denetimi</span></p>
+<p><span class="pr">#</span> systemctl daemon-reload     <span class="c"># systemd fstab’tan .mount birimleri üretir</span></p>
+<p><span class="pr">#</span> mount -a                    <span class="c"># bağlı olmayanları bağla: açılışın provası</span></p>
+</div>
+<p class="lead rise d2" style="margin-top:28px;font-weight:600;">Hatalı bir satır açılışı acil kurtarma kipine düşürür. Veri ve ağ diskleri için nofail; kaydetmeden önce findmnt --verify.</p>
+<div class="foot"><p>Modül 8 · Disk ve Dosya Sistemleri</p><p>LPIC-1 · 104.3 · LPIC-2 · 203.1</p></div>
+<aside>fstab’ın altı alanı: aygıt (UUID tercih edilir; LVM birimleri /dev/mapper adlarıyla kalıcıdır), bağlama noktası, tür, seçenekler, dump (artık kullanılmaz, 0) ve fsck sırası (kök için 1, diğer ext4’ler için 2, XFS ve ağ diskleri için 0). Modern sistemlerde fstab doğrudan okunmaz: systemd-fstab-generator her satırdan bir .mount birimi üretir (Modül 6); bu yüzden dosyayı değiştirdikten sonra systemctl daemon-reload gerekir, aksi hâlde systemd eski hâli kullanır ve uyarı verir. Seçenekler: nofail, aygıt yoksa açılışın beklemeden devam etmesini sağlar (ama mount-hide slaytındaki tuzağı hatırlayın); _netdev ağın gelmesini bekletir; x-systemd.automount, dizine ilk erişildiğinde bağlar ve ağ diskinin açılışı yavaşlatmasını önler. mount -a, fstab’taki tüm satırları bağlamayı dener: yeniden başlatmadan önce yapılan prova budur. Hatalı satırla yeniden başlatılan bir sunucu “emergency mode”a düşer; konsol erişimi gerekir (Modül 2, açılış sorunları). Uzak sunucuda fstab değiştirirken ikinci bir oturum açık tutun.</aside>
+</section>

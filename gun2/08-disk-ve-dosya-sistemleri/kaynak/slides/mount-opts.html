@@ -1,0 +1,22 @@
+<section id="mount-opts">
+<div class="mark"></div>
+<p class="eyebrow">Bağlama (mount) · seçenekler</p>
+<h2>Seçenekler, bind mount ve umount</h2>
+<table class="tight">
+<tr><th style="width:480px;">Seçenek</th><th>Etkisi</th></tr>
+<tr><td class="m">ro · rw</td><td>Salt okunur · yazılabilir</td></tr>
+<tr><td class="m">noexec</td><td>Buradan program çalıştırılamaz: /tmp, /var/tmp, /dev/shm</td></tr>
+<tr><td class="m">nosuid · nodev</td><td>SUID bitleri ve aygıt dosyaları yok sayılır</td></tr>
+<tr><td class="m">noatime</td><td>Okumada erişim zamanı yazılmaz: daha az yazma</td></tr>
+<tr><td class="m">uid= · gid= · umask=</td><td>İzin kavramı olmayan vfat ve exFAT’a sahip atar</td></tr>
+<tr><td class="m">nofail · _netdev</td><td>Yoksa açılışı durdurma · ağı bekle</td></tr>
+</table>
+<div class="term s rise d2" style="margin-top:32px;">
+<p><span class="pr">#</span> mount -o remount,ro /mnt/veri              <span class="c"># bağlıyken seçenek değiştir</span></p>
+<p><span class="pr">#</span> mount --bind /srv/site /var/www/html       <span class="c"># aynı dizine ikinci bir kapı</span></p>
+<p><span class="pr">#</span> umount /mnt/veri   →   target is busy</p>
+<p><span class="pr">#</span> fuser -vm /mnt/veri · lsof +f -- /mnt/veri   <span class="c"># kim kullanıyor? (Modül 5)</span></p>
+</div>
+<div class="foot"><p>Modül 8 · Disk ve Dosya Sistemleri</p><p>LPIC-1 · 104.3 · LPIC-2 · 203.1</p></div>
+<aside>Bağlama seçenekleri güvenlik ve performansın en ucuz araçlarıdır. Modül 2’de CIS ölçütlerinde gördüğümüz nodev, nosuid ve noexec burada uygulanır: /tmp’ye indirilen bir programın çalıştırılamaması saldırı zincirinin bir halkasını kırar (tek başına yeterli değildir, betikler bash ile çalıştırılabilir). noatime her okumada disk yazmasını önler; flaş ortamlarda ve yoğun okunan dizinlerde faydalıdır (çoğu dağıtımın varsayılanı zaten relatime’dır). vfat ve exFAT’ta dosya izni olmadığından tüm dosyalar bağlama anında verilen uid, gid ve umask’i taşır. bind mount bir dosya sistemini değil, var olan bir dizini başka bir noktaya bağlar: iki yol aynı içeriğe çıkar, biri silindiğinde diğerinden de silinir. Docker’daki “bind mount” tam olarak budur (modülün sonunda). umount “target is busy” diyorsa o dosya sisteminde açık dosyası veya çalışma dizini olan bir süreç vardır: fuser veya lsof ile bulunur. umount -l (lazy) bağlantıyı ağaçtan hemen ayırır ama süreçler kullanmaya devam eder; sorunu gizlediği için son çaredir.</aside>
+</section>

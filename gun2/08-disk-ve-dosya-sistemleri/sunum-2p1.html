@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Linux Eğitimi 2.1 - Disk ve Dosya Sistemleri</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{
+  --navy:#0B1F3A;
+  --navy2:#15305A;
+  --ink:#0B1F3A;
+  --light:#F5F6F8;
+  --light2:#E8EDF4;
+  --card:#FCFCFD;
+  --red:#C8102E;
+  --red-l:#FF5C6A;
+  --blue:#1F5FAD;
+  --body:#3E4C5F;
+  --body-d:#B8C5D6;
+  --muted:#5D6B80;
+  --line:#D5DCE6;
+  --term:#0A1628;
+  --code:#E6EDF5;
+  --cmt:#8FA3BC;
+}
+
+section{padding:128px 128px 160px;background:var(--light);color:var(--ink);font-family:'Inter',Arial,sans-serif;display:flex;flex-direction:column;}
+section.dark{background:var(--navy);color:var(--light);}
+section.accent{background:var(--red);color:var(--light);}
+
+h1{font-family:'Space Grotesk',Arial,sans-serif;font-weight:700;font-size:96px;line-height:1.05;margin:0;color:var(--light);}
+h2{font-family:'Space Grotesk',Arial,sans-serif;font-weight:700;font-size:64px;line-height:1.1;margin:0 0 40px;color:var(--navy);}
+section.dark h2,section.accent h2{color:var(--light);}
+h3{font-family:'Space Grotesk',Arial,sans-serif;font-weight:700;font-size:30px;line-height:1.25;margin:0 0 12px;color:var(--navy);}
+section.dark h3,section.accent h3{color:var(--light);}
+p{margin:0;font-size:24px;line-height:1.45;color:var(--body);}
+section.dark p{color:var(--body-d);}
+section.accent p{color:var(--light);}
+
+.eyebrow{font-size:24px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--red);margin:0 0 16px;}
+section.dark .eyebrow{color:var(--red-l);}
+section.accent .eyebrow{color:var(--light);}
+.lead{font-size:30px;line-height:1.45;color:var(--body);}
+section.dark .lead{color:var(--body-d);}
+section.accent .lead{color:var(--light);}
+
+.mark{position:absolute;left:0;top:128px;width:16px;height:104px;background:var(--red);}
+section.dark .mark{background:var(--red-l);}
+
+.foot{position:absolute;left:128px;bottom:64px;width:1664px;display:flex;justify-content:space-between;align-items:center;}
+.foot p{font-size:24px;color:var(--muted);}
+section.dark .foot p{color:var(--cmt);}
+section.accent .foot p{color:var(--light);}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:32px;}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:32px;}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;}
+.row{display:flex;gap:32px;}
+.col{display:flex;flex-direction:column;gap:20px;}
+.card{background:var(--card);border-top:6px solid var(--navy);padding:32px;}
+.card.red{border-top-color:var(--red);}
+.card.blue{border-top-color:var(--blue);}
+section.dark .card{background:var(--navy2);border-top-color:var(--red-l);}
+.tag{font-family:'JetBrains Mono',monospace;font-size:24px;font-weight:600;color:var(--blue);margin:0 0 8px;}
+section.dark .tag{color:var(--red-l);}
+.chip{display:inline-block;border:2px solid var(--cmt);padding:8px 20px;border-radius:40px;}
+.chip p{font-size:24px;color:var(--code);}
+
+table{border-collapse:collapse;width:100%;}
+th{background:var(--navy);color:var(--light);font-family:'Inter',Arial,sans-serif;font-weight:600;font-size:24px;text-align:left;padding:14px 20px;}
+td{font-size:24px;line-height:1.35;color:var(--body);padding:12px 20px;border-bottom:2px solid var(--line);vertical-align:top;}
+td.m{font-family:'JetBrains Mono',monospace;color:var(--navy);font-weight:600;}
+td.k{font-weight:700;color:var(--navy);}
+
+.term{background:var(--term);padding:28px 36px;border-radius:12px;border-left:6px solid var(--red);}
+.term p{font-family:'JetBrains Mono',monospace;font-size:24px;line-height:1.55;color:var(--code);}
+section.dark .term p,section.accent .term p{color:var(--code);}
+.term .c{color:var(--cmt);}
+.term .pr{color:var(--red-l);}
+.mono{font-family:'JetBrains Mono',monospace;}
+
+.big{font-family:'Space Grotesk',Arial,sans-serif;font-weight:700;font-size:96px;line-height:1;margin:0 0 12px;color:var(--light);}
+.bigd{font-family:'Space Grotesk',Arial,sans-serif;font-weight:700;font-size:96px;line-height:1;margin:0 0 12px;color:var(--red);}
+
+.lay{display:flex;align-items:center;gap:40px;padding:18px 32px;}
+.lay h3{width:400px;margin:0;}
+.lay.u{background:var(--light2);}
+.lay.sc{background:var(--red);padding:12px 32px;}
+.lay.sc h3,.lay.sc p{color:var(--light);}
+.lay.k{background:var(--navy);}
+.lay.k h3{color:var(--light);}
+.lay.k p{color:var(--body-d);}
+.lay.hw{background:var(--term);}
+.lay.hw h3{color:var(--light);}
+.lay.hw p{color:var(--body-d);}
+
+.q{display:flex;gap:24px;align-items:flex-start;padding:16px 0;border-bottom:2px solid var(--line);}
+.qn{font-family:'Space Grotesk',Arial,sans-serif;font-weight:700;font-size:40px;line-height:1;color:var(--red);width:64px;}
+
+@keyframes rise{from{opacity:0;transform:translateY(24px);}to{opacity:1;transform:none;}}
+.rise{animation:rise 0.5s ease-out both;}
+.d1{animation-delay:0.1s;}
+.d2{animation-delay:0.2s;}
+.d3{animation-delay:0.3s;}
+.d4{animation-delay:0.4s;}
+.d5{animation-delay:0.5s;}
+.d6{animation-delay:0.6s;}
+
+table.tight td{padding:9px 20px;}
+table.tight th{padding:12px 20px;}
+
+.term.s p{font-size:22px;line-height:1.5;}
+.card.sm{padding:20px 24px;}
+.card.sm p{font-size:24px;}
+.term .k{color:#7FB3F0;}
+.term p{white-space:pre-wrap;}
+section.dark table.tight td{color:var(--body-d);border-color:#2A4470;}
+section.dark table.tight td.k{color:var(--light);}
+section.dark table.tight td.m{color:var(--code);}
+
+
+html,body{margin:0;height:100%;background:#05101F;overflow:hidden;}
+.stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center center;}
+.stage section{position:absolute;inset:0;width:1920px;height:1080px;box-sizing:border-box;overflow:hidden;display:none !important;}
+.stage section.active{display:flex !important;}
+.stage section aside{display:none;}
+x-shape{display:block;flex:none;}
+x-shape[kind="arrow-right"]{clip-path:polygon(0 30%,62% 30%,62% 0,100% 50%,62% 100%,62% 70%,0 70%);}
+.ui{position:fixed;right:16px;bottom:12px;font:14px Inter,Arial,sans-serif;color:#8FA3BC;z-index:10;user-select:none;}
+.notes{position:fixed;left:0;right:0;bottom:0;max-height:38%;overflow:auto;background:rgba(10,22,40,.96);color:#E6EDF5;
+  font:18px/1.5 Inter,Arial,sans-serif;padding:20px 28px;white-space:pre-line;display:none;z-index:9;border-top:3px solid #C8102E;}
+.notes.on{display:block;}
+@page{size:1920px 1080px;margin:0;}
+@media print{
+  html,body{overflow:visible;height:auto;background:none;}
+  .stage{position:static;transform:none !important;width:auto;height:auto;}
+  .stage section{position:relative;display:flex !important;page-break-after:always;break-after:page;}
+  .ui,.notes{display:none !important;}
+  *{animation:none !important;}
+}
+
+</style>
+</head>
+<body>
+<div class="stage">
+<section id="cover" class="dark" style="justify-content:center;">
+<div class="mark" style="top:330px;height:300px;"></div>
+<p class="eyebrow rise">Orta–İleri Seviye Linux Eğitimi · 2. Gün · Modül 8</p>
+<h1 class="rise d1">Disk ve Dosya Sistemleri</h1>
+<p class="lead rise d2" style="margin-top:32px;width:1440px;">HDD’den microSD’ye diskler ve sanal diskler; bölümleme ve dosya sistemleri; bağlamanın kök dizinle ilişkisi ve fstab; LVM’nin yetenekleri; swap; ağ üzerinden depolama ve Docker volume kavramı</p>
+<div class="row rise d3" style="margin-top:64px;gap:20px;">
+<div class="chip"><p>LPIC-1 · 102.1 · 104.1–104.3</p></div>
+<div class="chip"><p>LPIC-2 · 203 · 204</p></div>
+</div>
+<div class="foot"><p>Linux Eğitimi · Gün 2: Depolama, Ağ, Güvenlik ve Otomasyon</p><p>Modül 8 / 13</p></div>
+<aside>2. günün ilk modülü. Ana soru: “Bir dosyayı /var/log/syslog diye açtığımda, bu baytlar fiziksel olarak hangi diskin neresinde duruyor ve oraya nasıl gidiliyor?” Fiziksel diskten başlayıp bölüm, dosya sistemi ve bağlama katmanlarına çıkıyoruz. Modülün pedagojik merkezi bağlama (mount): tek dizin ağacı fikri, bağlamanın bir dizini nasıl “kapattığı” ve bir yolun hangi diske düştüğünün nasıl bulunduğu. Ardından LVM’nin esnekliği, swap ve diskin ağdan ya da container’dan geldiği durumlar. Modül 2’deki ayrı bölüm (/var, /home) ve CIS bağlama seçenekleri konusu burada uygulamaya dönüşüyor.</aside>
+</section>
+
+<section id="lpic">
+<div class="mark"></div>
+<p class="eyebrow">Sertifikasyon eşleşmesi</p>
+<h2>Bu modülün LPIC karşılıkları</h2>
+<table class="tight">
+<tr><th>Bu modülde</th><th>LPIC hedefi</th><th>Derinlik</th></tr>
+<tr><td class="k">Disk türleri, aygıt adları, kalıcı adlar</td><td class="m">LPIC-1 102.1 · LPIC-2 204.2</td><td>Uygulamalı</td></tr>
+<tr><td class="k">lsblk, blkid, GPT, parted</td><td class="m">LPIC-1 104.1</td><td>Derin</td></tr>
+<tr><td class="k">Sanal diskler, loop aygıtı</td><td class="m">LPIC-1 102.6</td><td>Farkındalık</td></tr>
+<tr><td class="k">Dosya sistemleri: mkfs, fsck, df</td><td class="m">LPIC-1 104.1 · 104.2 · LPIC-2 203.2</td><td>Derin</td></tr>
+<tr><td class="k">mount ve /etc/fstab</td><td class="m">LPIC-1 104.3 · LPIC-2 203.1</td><td>Derin</td></tr>
+<tr><td class="k">LVM: oluşturma, genişletme, anlık görüntü</td><td class="m">LPIC-1 102.1 · LPIC-2 204.3</td><td>Derin</td></tr>
+<tr><td class="k">Swap yönetimi</td><td class="m">LPIC-1 102.1 · LPIC-2 203.1</td><td>Uygulamalı</td></tr>
+<tr><td class="k">Ağ depolama: NFS, SMB, iSCSI</td><td class="m">LPIC-2 204.2 · 209.1 · 209.2</td><td>Farkındalık</td></tr>
+<tr><td class="k">Docker volume</td><td class="m">LPIC-3 305</td><td>Farkındalık</td></tr>
+</table>
+<div class="foot"><p>Modül 8 · Disk ve Dosya Sistemleri</p><p>LPIC-1: 101 sınavı · LPIC-2: 201 ve 202 sınavları</p></div>
+<aside>LPIC-1 101 sınavının disk tarafı: 102.1 disk düzeni tasarımı (ayrı bölümler, LVM ve swap farkındalığı), 104.1 bölüm ve dosya sistemi oluşturma, 104.2 dosya sistemi bütünlüğü (df, du, fsck, tune2fs, xfs araçları), 104.3 bağlama ve fstab. LPIC-2’de 203 dosya sistemi ve aygıt yönetimi, 204 ileri depolama (RAID, aygıt erişimi, LVM) konularıdır; NFS ve Samba sunucusu 209’da (Modül 4’te Samba paylaşımlarına girdik). 102.6, Linux’un sanallaştırma konuğu olarak çalışmasıdır. Docker volume LPIC-3 305’in konusudur, burada yalnızca kavram düzeyinde. RAID (mdadm) bu modülde ayrıntılı işlenmiyor; LVM’nin RAID yeteneği üzerinden değiniyoruz.</aside>
+</section>
+
+<section id="layers">
+<div class="mark"></div>
+<p class="eyebrow">Büyük resim</p>
+<h2>Diskten dosyaya katmanlar</h2>
+<div class="col" style="gap:10px;">
+<div class="lay sc rise d1"><h3 style="width:460px;">6 · Bağlama noktası</h3><p><span class="mono">/var</span> — dosya sistemi tek dizin ağacına eklenir: <span class="mono">/var/log/syslog</span></p></div>
+<div class="lay sc rise d1"><h3 style="width:460px;">5 · Dosya sistemi</h3><p>ext4, XFS, Btrfs — baytları dosyaya, dizine, izne çevirir</p></div>
+<div class="lay k rise d2"><h3 style="width:460px;">4 · LVM · RAID · şifreleme</h3><p>İsteğe bağlı ara katman: <span class="mono">/dev/mapper/vg0-var</span></p></div>
+<div class="lay u rise d2"><h3 style="width:460px;">3 · Bölüm tablosu ve bölüm</h3><p>GPT veya MBR: <span class="mono">/dev/nvme0n1p3</span></p></div>
+<div class="lay u rise d3"><h3 style="width:460px;">2 · Blok aygıt</h3><p>Çekirdeğin sunduğu uzun bir bayt dizisi: <span class="mono">/dev/nvme0n1</span></p></div>
+<div class="lay hw rise d3"><h3 style="width:460px;">1 · Fiziksel ortam</h3><p>NVMe SSD, SATA HDD, microSD, sanal disk, ağ diski</p></div>
+</div>
+<div class="foot"><p>Modül 8 · Disk ve Dosya Sistemleri</p><p>LPIC-1 · 102.1 · 104.1</p></div>
+<aside>Modülün haritası bu slayt. Aşağıdan yukarı okuyun: fiziksel ortam ne olursa olsun (dönen plaka, flaş bellek, bir dosyanın içindeki sanal disk, ağdaki bir SAN), çekirdek onu bir blok aygıta, yani numaralı bloklardan oluşan uzun bir bayt dizisine çevirir. Bölüm tablosu bu diziyi parçalara ayırır. İsteğe bağlı ara katman (LVM, RAID, LUKS şifreleme) bölümleri birleştirir, bölerek veya şifreleyerek yeni blok aygıtları üretir. Dosya sistemi bayt dizisini dosya ve dizin yapısına çevirir. En üstte bağlama, o dosya sistemini tek dizin ağacının bir noktasına yerleştirir. Sorun giderirken de bu sırayla düşünün: lsblk alttaki dört katmanı, findmnt ve df üstteki iki katmanı gösterir. Katmanlar birbirinden bağımsızdır: aynı ext4 bir NVMe bölümünde, bir LVM biriminde ya da bir dosyanın içinde durabilir.</aside>
+</section>
+
+<section id="media">
+<div class="mark"></div>
+<p class="eyebrow">Fiziksel ortam</p>
+<h2>HDD, SSD, NVMe, eMMC, microSD</h2>
+<table class="tight">
+<tr><th style="width:300px;">Tür</th><th style="width:420px;">Linux’ta adı</th><th style="width:460px;">Tipik yer</th><th>Dikkat</th></tr>
+<tr><td class="k">HDD (SATA, SAS)</td><td class="m">/dev/sda</td><td>Arşiv, yedek, büyük kapasite</td><td>Rastgele erişim yavaş</td></tr>
+<tr><td class="k">SATA SSD</td><td class="m">/dev/sda</td><td>Genel sunucu ve masaüstü</td><td>TRIM: fstrim.timer</td></tr>
+<tr><td class="k">NVMe SSD (PCIe)</td><td class="m">/dev/nvme0n1p1</td><td>Modern sunucu, dizüstü, bulut</td><td>n1 ad alanı, p1 bölüm</td></tr>
+<tr><td class="k">eMMC</td><td class="m">/dev/mmcblk0p1</td><td>Gömülü kart, ince istemci</td><td>Lehimli; yazma ömrü sınırlı</td></tr>
+<tr><td class="k">microSD</td><td class="m">/dev/mmcblk0p1</td><td>Raspberry Pi, IoT, kamera</td><td>Yazma ömrü; log’u RAM’e al</td></tr>
+<tr><td class="k">USB bellek</td><td class="m">/dev/sdb</td><td>Kurulum, taşıma</td><td>Çıkarmadan önce umount</td></tr>
+</table>
+<div class="term rise d2" style="margin-top:32px;">
+<p><span class="pr">$</span> lsblk -d -o NAME,SIZE,ROTA,TRAN,MODEL      <span class="c"># ROTA=1 dönen disk · TRAN: sata, nvme, usb, mmc</span></p>
+</div>
+<div class="foot"><p>Modül 8 · Disk ve Dosya Sistemleri</p><p>LPIC-1 · 102.1 · LPIC-2 · 204.2</p></div>
+<aside>Aygıt adı ortamın türünü ve bağlantı yolunu ele verir. sd harfi SCSI alt sisteminden gelir; SATA, SAS ve USB diskler hepsi sdX olarak görünür. NVMe diskler PCIe üzerinden doğrudan bağlanır ve kendi adlandırmasını kullanır: nvme0 denetleyici, n1 ad alanı (namespace), p1 bölüm. SD kart ve eMMC mmcblk olarak görünür; bir microSD kartı USB okuyucuyla takarsanız sdb olarak görünür. Dönen diskte (HDD) sıralı okuma iyidir ama rastgele erişimde kafa hareketi yüzünden yavaştır; SSD ve NVMe’de bu fark yoktur ama silinen blokların bildirilmesi (TRIM) gerekir: çoğu dağıtımda fstrim.timer haftalık çalışır. microSD ve eMMC gibi ortamların yazma ömrü kısıtlıdır: Raspberry Pi gibi cihazlarda log’ları tmpfs’e almak, swap’ı kapatmak veya zram kullanmak kartın ömrünü uzatır. lsblk’nin ROTA sütunu dönen disk mi değil mi, TRAN sütunu bağlantı türünü gösterir.</aside>
+</section>
+
+<section id="where" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Çeşitli Linux sistemlerinde disk</p>
+<h2>Hangi sistemde hangi disk?</h2>
+<div class="grid3" style="gap:28px;">
+<div class="card rise d1" style="padding:24px 32px;"><p class="tag">Fiziksel sunucu</p><p>NVMe veya SAS SSD. RAID kartı tek disk gösterir; SAN’dan gelen disk: <span class="mono">/dev/mapper/mpatha</span></p></div>
+<div class="card rise d1" style="padding:24px 32px;"><p class="tag">KVM · Proxmox · OpenStack</p><p>virtio diskler: <span class="mono">/dev/vda</span>; virtio-scsi ile <span class="mono">/dev/sda</span></p></div>
+<div class="card rise d2" style="padding:24px 32px;"><p class="tag">VMware · Hyper-V</p><p>Sanal SCSI denetleyici: <span class="mono">/dev/sda</span>, <span class="mono">/dev/sdb</span></p></div>
+<div class="card rise d2" style="padding:24px 32px;"><p class="tag">Bulut</p><p>AWS Nitro’da EBS diskleri NVMe görünür: <span class="mono">/dev/nvme1n1</span>. Geçici diskler kapatınca silinir.</p></div>
+<div class="card rise d3" style="padding:24px 32px;"><p class="tag">Raspberry Pi · gömülü</p><p>microSD veya eMMC: <span class="mono">/dev/mmcblk0</span>; USB SSD’den önyükleme de olur.</p></div>
+<div class="card rise d3" style="padding:24px 32px;"><p class="tag">Container</p><p>Kendi diski yoktur: imaj katmanları (overlay) ve volume’lar.</p></div>
+</div>
+<div class="foot"><p>Modül 8 · Disk ve Dosya Sistemleri</p><p>LPIC-1 · 102.1 · 102.6 · LPIC-2 · 204.2</p></div>
+<aside>Aynı Linux, çalıştığı yere göre diskleri farklı adlarla görür ve bu, kurulum betiklerinin ve fstab’ın taşınabilirliğini doğrudan etkiler. Fiziksel sunucularda donanım RAID kartı arkasındaki diskleri gizleyip tek bir mantıksal disk sunar; SAN’dan gelen diskler birden çok yoldan (multipath) bağlandığı için /dev/mapper altında birleştirilmiş bir adla görünür. KVM tabanlı sanallaştırmada virtio-blk diskleri vda, vdb diye adlandırılır. Bulutta adlar sağlayıcının altyapısına bağlıdır: AWS’nin Nitro tabanlı örneklerinde EBS diskleri NVMe aygıtı olarak görünür ve konsoldaki /dev/sdf adı içeride nvme1n1 olabilir. Örnek deposu (instance store) gibi geçici diskler, örnek durdurulunca içeriğini kaybeder; kalıcı veri asla oraya yazılmamalıdır. Container’ların kendi blok aygıtı yoktur; dosya sistemi imaj katmanlarının üst üste bindirilmesidir, kalıcı veri volume ile tutulur (modülün sonunda).</aside>
+</section>
+
+<section id="naming">
+<div class="mark"></div>
+<p class="eyebrow">Kalıcı adlar</p>
+<h2>sdb bugün sdb, yarın sdc olabilir</h2>
+<table class="tight">
+<tr><th style="width:440px;">Ad</th><th style="width:340px;">Neye bağlı</th><th style="width:420px;">Ne zaman değişir</th><th>Nerede kullanılır</th></tr>
+<tr><td class="m">/dev/sdb</td><td>Keşif sırası</td><td>Her açılışta değişebilir</td><td>Yalnızca o anki iş</td></tr>
+<tr><td class="m">UUID= · by-uuid</td><td>Dosya sistemi</td><td>mkfs yeniden yapılınca</td><td>fstab (önerilen)</td></tr>
+<tr><td class="m">PARTUUID= · by-partuuid</td><td>GPT bölümü</td><td>Bölüm yeniden oluşunca</td><td>Önyükleme, ham bölüm</td></tr>
+<tr><td class="m">LABEL= · by-label</td><td>Etiket</td><td>Elle değiştirilince</td><td>Okunaklı ama çakışabilir</td></tr>
+<tr><td class="m">by-id</td><td>Model ve seri no</td><td>Disk değişince</td><td>RAID, izleme, iSCSI</td></tr>
+<tr><td class="m">by-path</td><td>Yuva ve port</td><td>Kablo yer değişince</td><td>Yuvaya bağlı işler</td></tr>
+</table>
+<div class="term rise d2" style="margin-top:32px;">
+<p><span class="pr">$</span> ls -l /dev/disk/by-uuid/ /dev/disk/by-id/      <span class="c"># udev’in oluşturduğu kalıcı bağlantılar</span></p>
+</div>
+<div class="foot"><p>Modül 8 · Disk ve Dosya Sistemleri</p><p>LPIC-1 · 104.3 · LPIC-2 · 203.1</p></div>
+<aside>sdX ve vdX adları çekirdeğin diskleri keşfetme sırasına göre verilir; denetleyiciler paralel başladığı için bu sıra açılıştan açılışa değişebilir, yeni bir disk eklemek de sırayı kaydırabilir. fstab’a /dev/sdb1 yazmak, bir gün yanlış diskin yanlış dizine bağlanması ya da sistemin açılmaması demektir. udev her disk ve bölüm için /dev/disk altında kalıcı sembolik bağlantılar oluşturur. UUID dosya sistemine aittir: mkfs onu üretir, aynı dosya sistemi hangi diske taşınırsa taşınsın aynı kalır; bu yüzden fstab için en doğru seçimdir. Bir dikkat noktası: bir diski dd ile klonlamak veya bir LVM anlık görüntüsü almak aynı UUID’nin iki kopyasını oluşturur; XFS bu durumda bağlamayı reddeder (nouuid seçeneği gerekir). LABEL okunaklıdır ama iki diskte aynı etiket olabilir. by-id, diskin model ve seri numarasını taşıdığı için arızalı diski fiziksel olarak bulmakta işe yarar.</aside>
+</section>
+
+<section id="inspect" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">lsblk · blkid · findmnt</p>
+<h2>Bir sunucunun disk düzenini okumak</h2>
+<div class="term s rise d1">
+<p><span class="pr">$</span> lsblk -f</p>
+<p><span class="c">NAME            FSTYPE       LABEL  UUID        FSAVAIL  FSUSE%  MOUNTPOINTS</span></p>
+<p>nvme0n1</p>
+<p>├─nvme0n1p1     vfat         EFI    7A1C-…        590M      2%  /boot/efi</p>
+<p>├─nvme0n1p2     xfs          boot   3f2e…         780M     24%  /boot</p>
+<p>└─nvme0n1p3     LVM2_member         Kq9d…</p>
+<p>  ├─vg0-root    xfs                 a81b…        31.2G     38%  /</p>
+<p>  ├─vg0-var     xfs                 c4d0…        12.0G     40%  /var</p>
+<p>  └─vg0-swap    swap                5c0e…                       [SWAP]</p>
+<p> </p>
+<p><span class="pr">$</span> blkid /dev/nvme0n1p2</p>
+<p>/dev/nvme0n1p2: LABEL="boot" UUID="3f2e…" TYPE="xfs" PARTUUID="9b1c…"</p>
+<p><span class="pr">$</span> findmnt --real          <span class="c"># bağlı dosya sistemleri, ağaç hâlinde</span></p>
+<p><span class="pr">$</span> df -hT                  <span class="c"># doluluk ve tür · df -i: inode doluluğu</span></p>
+</div>
+<div class="foot"><p>Modül 8 · Disk ve Dosya Sistemleri</p><p>LPIC-1 · 104.1 · 104.2 · 104.3</p></div>
+<aside>lsblk, önceki slayttaki katmanları ağaç olarak gösterir: disk, bölümler, LVM üyesi bölümün içindeki mantıksal birimler ve her birinin dosya sistemi ile bağlandığı yer. Bu örnek tipik bir RHEL kurulumudur: EFI bölümü (vfat), ayrı /boot (XFS) ve geri kalanı LVM. blkid bir aygıtın dosya sistemi imzasını doğrudan okur; fstab’a yazılacak UUID buradan alınır. findmnt bağlı dosya sistemlerini kaynakları ve seçenekleriyle gösterir; --real sanal dosya sistemlerini (proc, sysfs, cgroup) eler. df -hT doluluğu ve türü, df -i ise inode doluluğunu gösterir: çok sayıda küçük dosya üreten bir uygulama, disk alanı boşken inode bittiği için “No space left on device” hatası verebilir. Örnek çıktıdaki UUID’ler kısaltılmıştır.</aside>
+</section>
+
+<section id="ptable">
+<div class="mark"></div>
+<p class="eyebrow">Bölümleme</p>
+<h2>MBR ve GPT</h2>
+<table class="tight">
+<tr><th style="width:400px;">Özellik</th><th style="width:600px;">MBR (msdos)</th><th>GPT</th></tr>
+<tr><td class="k">En büyük disk</td><td>2 TiB</td><td>Pratikte sınırsız</td></tr>
+<tr><td class="k">Bölüm sayısı</td><td>4 birincil (+ genişletilmiş, mantıksal)</td><td>Varsayılan 128</td></tr>
+<tr><td class="k">Yedek başlık</td><td>Yok</td><td>Diskin sonunda yedek, CRC denetimi</td></tr>
+<tr><td class="k">Önyükleme</td><td>BIOS (Legacy)</td><td>UEFI: ESP bölümü · BIOS: bios_grub</td></tr>
+<tr><td class="k">Bölüm kimliği</td><td>1 baytlık tür kodu</td><td>Tür GUID’i ve PARTUUID</td></tr>
+<tr><td class="k">Araçlar</td><td class="m">fdisk · sfdisk</td><td class="m">parted · gdisk · sgdisk · fdisk</td></tr>
+</table>
+<p class="lead rise d2" style="margin-top:32px;font-weight:600;">Yeni kurulumda GPT. MBR eski BIOS’lu makinelerde ve bazı gömülü kart imajlarında kalır.</p>
+<div class="foot"><p>Modül 8 · Disk ve Dosya Sistemleri</p><p>LPIC-1 · 102.1 · 104.1</p></div>
+<aside>MBR, diskin ilk 512 baytına sığan eski bölüm tablosudur: 32 bit adresleme yüzünden 2 TiB’den büyük diskleri kullanamaz ve dört birincil bölümle sınırlıdır; daha fazlası için bir bölüm “genişletilmiş” yapılıp içine mantıksal bölümler açılır. GPT, UEFI standardının parçasıdır: 64 bit adresleme, varsayılan 128 bölüm, her bölüm için benzersiz kimlik ve diskin sonunda yedek başlık sunar; başlık bozulursa yedekten onarılabilir. UEFI önyüklemesi için bir EFI sistem bölümü (ESP, vfat) gerekir; Modül 2’de önyükleme zincirinde gördük. GPT’li bir diski BIOS modunda önyüklemek için küçük bir bios_grub bölümü kullanılır. Raspberry Pi gibi kartların hazır imajları hâlâ çoğunlukla MBR ile gelir. fdisk artık GPT’yi de destekler; betiklerde sfdisk ve sgdisk, etkileşimli işte parted ve gdisk yaygındır.</aside>
+</section>
+
+<section id="parted" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">parted ile bölümlemek</p>
+<h2>Boş bir diski bölümlemek</h2>
+<div class="term s rise d1">
+<p><span class="pr">#</span> lsblk -f /dev/vdb                <span class="c"># önce: doğru disk mi, gerçekten boş mu?</span></p>
+<p><span class="pr">#</span> parted -s /dev/vdb mklabel gpt</p>
+<p><span class="pr">#</span> parted -s -a optimal /dev/vdb mkpart veri ext4 1MiB 4GiB</p>
+<p><span class="pr">#</span> parted -s -a optimal /dev/vdb mkpart lvm 4GiB 100%</p>
+<p><span class="pr">#</span> parted -s /dev/vdb set 2 lvm on</p>
+<p><span class="pr">#</span> parted /dev/vdb unit GiB print</p>
+<p><span class="c">Number  Start    End      Size     File system  Name  Flags</span></p>
+<p><span class="c"> 1      0.00GiB  4.00GiB  4.00GiB               veri</span></p>
+<p><span class="c"> 2      4.00GiB  20.0GiB  16.0GiB               lvm   lvm</span></p>
+<p><span class="pr">#</span> partprobe /dev/vdb &amp;&amp; lsblk /dev/vdb</p>
+<p> </p>
+<p><span class="c"># bulutta disk büyütüldü: son bölümü diskin sonuna kadar uzat</span></p>
+<p><span class="pr">#</span> growpart /dev/vda 3</p>
+</div>
+<div class="foot"><p>Modül 8 · Disk ve Dosya Sistemleri</p><p>LPIC-1 · 104.1</p></div>
+<aside>parted’ın -s (script) kipi soru sormaz; bu yüzden ilk satır hayati önemde: lsblk -f ile hedef diskin doğru disk olduğunu ve üzerinde dosya sistemi ya da bağlı bir şey olmadığını görün. mklabel yeni bir bölüm tablosu yazar, diskteki tüm bölümleri yok eder. Bölümlerin 1 MiB’den başlaması hizalama içindir: SSD ve gelişmiş biçimli (4K) disklerde yanlış hizalama performansı düşürür; -a optimal bunu denetler. GPT’de mkpart’ın ilk argümanı bölüm adıdır; ext4 sözcüğü yalnızca bir ipucudur, dosya sistemini oluşturmaz (o iş mkfs’in). lvm bayrağı bölümün LVM için ayrıldığını belirtir. partprobe çekirdeğe yeni tabloyu okutur. growpart (cloud-guest-utils veya cloud-utils-growpart paketi), bulutta veya sanal makinede disk büyütüldükten sonra son bölümü genişletir; ardından dosya sistemi veya LVM büyütülür (LVM bölümünde).</aside>
+</section>
+
+<section id="vdisk">
+<div class="mark"></div>
+<p class="eyebrow">Sanal disk yapıları</p>
+<h2>Bir dosyanın içindeki disk</h2>
+<table class="tight">
+<tr><th style="width:360px;">Biçim</th><th style="width:520px;">Kullanan</th><th>Özellik</th></tr>
+<tr><td class="m">raw · .img</td><td>KVM, dd, her yerde</td><td>En basit ve hızlı; seyrek dosya olarak ince</td></tr>
+<tr><td class="m">qcow2</td><td>KVM, Proxmox, OpenStack</td><td>İnce, anlık görüntü, sıkıştırma, şifreleme</td></tr>
+<tr><td class="m">VMDK</td><td>VMware</td><td>İnce (thin) veya kalın (thick)</td></tr>
+<tr><td class="m">VHD · VHDX</td><td>Hyper-V, Azure</td><td>Azure’a yükleme sabit boyutlu VHD ister</td></tr>
+<tr><td class="m">VDI</td><td>VirtualBox</td><td>Masaüstü sanallaştırma</td></tr>
+<tr><td class="m">Bulut blok disk</td><td>EBS, Azure Managed Disk, Ceph RBD</td><td>Ağdan gelen blok aygıt; anlık görüntü API ile</td></tr>
+</table>
+<p class="lead rise d2" style="margin-top:32px;font-weight:600;">İnce disk 100 GB görünür ama yazılan kadar yer kaplar. Havuz dolarsa üzerindeki tüm sanal makineler durur.</p>
+<div class="foot"><p>Modül 8 · Disk ve Dosya Sistemleri</p><p>LPIC-1 · 102.6</p></div>
+<aside>Sanal makinenin gördüğü disk, hipervizör tarafında çoğunlukla bir dosyadır. Konuk işletim sistemi bunu bilmez: onun için /dev/vda sıradan bir blok aygıttır, üzerinde bölüm tablosu, LVM ve dosya sistemi olur. Biçimin seçimi hipervizör tarafını etkiler: raw en hızlı ve en basit olandır; qcow2 (QEMU copy-on-write) ince ayırma, anlık görüntü zinciri ve sıkıştırma sunar. İnce ayırmada sanal disk ilk başta neredeyse hiç yer kaplamaz, konuk yazdıkça büyür. Bu, aynı depolama havuzunda fiziksel kapasiteden fazla sanal disk dağıtmayı (aşırı tahsis) mümkün kılar; havuzun dolması ise üzerindeki tüm sanal makinelerin yazamaz hâle gelmesi demektir, bu yüzden havuz doluluğu izlenmelidir. Konuk tarafında fstrim çalıştırmak (discard destekleniyorsa) silinen alanı hipervizöre geri verir. Bulut diskleri ise dosya değil, ağ üzerinden sunulan blok aygıtlardır; ağ depolama bölümünde iSCSI ve Ceph ile aynı aileye girerler.</aside>
+</section>
+
+<section id="vdisk-cmd" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Sanal disk yapıları · pratik</p>
+<h2>Dosyayı disk gibi kullanmak</h2>
+<div class="term s rise d1">
+<p><span class="c"># hipervizör tarafı: qemu-img</span></p>
+<p><span class="pr">$</span> qemu-img create -f qcow2 veri.qcow2 20G</p>
+<p><span class="pr">$</span> qemu-img info veri.qcow2                       <span class="c"># virtual size: 20 GiB · disk size: ~200 KiB</span></p>
+<p><span class="pr">$</span> qemu-img convert -f vmdk -O qcow2 eski.vmdk yeni.qcow2   <span class="c"># VMware → KVM</span></p>
+<p><span class="pr">$</span> qemu-img resize veri.qcow2 +10G</p>
+<p> </p>
+<p><span class="c"># Linux içinde: bir dosyayı blok aygıta çevir (loop)</span></p>
+<p><span class="pr">$</span> truncate -s 1G disk.img                        <span class="c"># seyrek dosya: henüz yer kaplamaz</span></p>
+<p><span class="pr">#</span> losetup -fP --show disk.img                   <span class="c"># → /dev/loop0</span></p>
+<p><span class="pr">#</span> lsblk /dev/loop0 · losetup -l · losetup -d /dev/loop0</p>
+<p> </p>
+<p><span class="c"># ISO dosyasını doğrudan bağla</span></p>
+<p><span class="pr">#</span> mount -o loop,ro rhel-10.iso /mnt/iso</p>
+</div>
+<div class="foot"><p>Modül 8 · Disk ve Dosya Sistemleri</p><p>LPIC-1 · 102.6 · 104.1</p></div>
+<aside>qemu-img, KVM ve Proxmox dünyasının sanal disk aracıdır: oluşturur, bilgi verir, biçimler arasında dönüştürür ve boyut değiştirir. info çıktısındaki iki boyut ince ayırmayı gösterir: sanal boyut 20 GiB, diskte kapladığı yer birkaç yüz KiB. Dönüştürme, VMware’den KVM’e geçişlerin ilk adımıdır. resize yalnızca kabı büyütür; konuk içinde bölüm, LVM ve dosya sistemi ayrıca büyütülmelidir (parted slaytındaki growpart ve LVM bölümü). loop aygıtı Linux’un kendi içindeki sanal disktir: bir dosyayı blok aygıt gibi sunar. -f ilk boş loop aygıtını seçer, -P içindeki bölümleri de tarar (/dev/loop0p1), --show adını yazar. Bu modülün laboratuvarı tam olarak bunu kullanır: gerçek diske dokunmadan bölümleme, mkfs, mount ve LVM alıştırması yapılır. ISO dosyalarını bağlamak da aynı mekanizmadır; mount -o loop arka planda losetup yapar. Snap paketlerinin lsblk çıktısında loop olarak görünmesinin nedeni de budur: her snap bir squashfs dosyasıdır.</aside>
+</section>
+
+<section id="fstypes">
+<div class="mark"></div>
+<p class="eyebrow">Dosya sistemleri</p>
+<h2>Hangi dosya sistemi, nerede?</h2>
+<table class="tight">
+<tr><th style="width:300px;">Dosya sistemi</th><th style="width:420px;">Nerede</th><th style="width:440px;">Güçlü yanı</th><th>Dikkat</th></tr>
+<tr><td class="m">ext4</td><td>Debian, Ubuntu, Pardus</td><td>Olgun, her araç tanır</td><td>Yalnızca çevrimdışı küçülür</td></tr>
+<tr><td class="m">XFS</td><td>RHEL, Rocky, Oracle</td><td>Büyük dosya, paralel G/Ç</td><td>Küçültülemez</td></tr>
+<tr><td class="m">Btrfs</td><td>SUSE kökü, Fedora</td><td>Anlık görüntü, sıkıştırma</td><td>RHEL desteklemez</td></tr>
+<tr><td class="m">ZFS</td><td>Ubuntu, Proxmox, TrueNAS</td><td>Havuz, sağlama toplamı</td><td>Çekirdek dışı modül</td></tr>
+<tr><td class="m">vfat (FAT32)</td><td>EFI bölümü, eski USB</td><td>Her sistem okur</td><td>4 GiB dosya sınırı, izin yok</td></tr>
+<tr><td class="m">exFAT</td><td>SDXC microSD, USB</td><td>Büyük dosya, çok platform</td><td>İzin ve sahiplik yok</td></tr>
+<tr><td class="m">NTFS (ntfs3)</td><td>Windows diskleri</td><td>Çekirdekte okuma ve yazma</td><td>Linux sunucu için değil</td></tr>
+<tr><td class="m">tmpfs</td><td class="m">/tmp · /run · /dev/shm</td><td>Bellekte, çok hızlı</td><td>Yeniden başlatınca silinir</td></tr>
+<tr><td class="m">bcachefs</td><td>—</td><td>—</td><td>Çekirdekten çıkarıldı, dış modül</td></tr>
+</table>
+<div class="foot"><p>Modül 8 · Disk ve Dosya Sistemleri</p><p>LPIC-1 · 104.1 · LPIC-2 · 203.2</p></div>
+<aside>Dosya sistemi seçimi çoğunlukla dağıtımın varsayılanıyla gelir: Debian ve Ubuntu ext4, RHEL ailesi XFS kullanır; SUSE kök dosya sistemi için Btrfs, diğer kullanımlar için XFS önerir; Fedora masaüstünde Btrfs varsayılandır. ext4 en olgun ve en çok araç desteği olan seçenektir, bağlı değilken küçültülebilir. XFS büyük dosyalar ve paralel yazma yüklerinde güçlüdür ama hiçbir şekilde küçültülemez; bu, LVM planlamasını etkiler. Btrfs anlık görüntü, alt birim ve sıkıştırma sunar; SUSE bunu güncelleme öncesi otomatik anlık görüntü (snapper) için kullanır; RHEL Btrfs’i desteklemez. ZFS lisans uyumsuzluğu nedeniyle ana çekirdekte değildir, ayrı modül olarak gelir. vfat EFI bölümü için zorunludur; exFAT SDXC kartların ve büyük USB belleklerin varsayılanıdır; ikisinde de Linux izin ve sahiplik kavramı yoktur, bağlarken uid=, gid=, umask= ile verilir. Güncel not: bcachefs 6.17’de “dışarıda bakılan” olarak işaretlendi ve 6.18 ile çekirdekten tamamen çıkarıldı; artık DKMS modülü olarak dağıtılıyor. Üretim için çekirdek içi dosya sistemlerinin neden önemli olduğuna iyi bir örnek.</aside>
+</section>
+
+<section id="mkfs">
+<div class="mark"></div>
+<p class="eyebrow">Dosya sistemi oluşturma</p>
+<h2>mkfs ve ayar araçları</h2>
+<div class="term s rise d1">
+<p><span class="pr">#</span> lsblk -f /dev/vdb1 ; wipefs /dev/vdb1        <span class="c"># boş mu? eski imza var mı?</span></p>
+<p><span class="pr">#</span> mkfs.ext4 -L veri /dev/vdb1</p>
+<p><span class="pr">#</span> mkfs.xfs -L arsiv /dev/vg0/arsiv</p>
+<p><span class="pr">#</span> mkfs.btrfs -L havuz /dev/vdc /dev/vdd       <span class="c"># iki disk, tek dosya sistemi</span></p>
+<p><span class="pr">#</span> mkfs.vfat -F 32 -n USB /dev/sdb1</p>
+<p><span class="pr">#</span> mkfs.exfat -L KART /dev/mmcblk0p1</p>
+<p> </p>
+<p><span class="pr">#</span> tune2fs -l /dev/vdb1 | grep -E 'Inode count|Reserved block count'</p>
+<p><span class="pr">#</span> tune2fs -m 1 /dev/vdb1                      <span class="c"># root’a ayrılan %5 → %1 (büyük veri diski)</span></p>
+<p><span class="pr">#</span> e2label /dev/vdb1 yeniad · xfs_admin -L yeniad /dev/vg0/arsiv</p>
+<p><span class="pr">#</span> xfs_info /mnt/arsiv</p>
+</div>
+<p class="lead rise d2" style="margin-top:28px;font-weight:600;">mkfs geri alınmaz. Önce lsblk -f, sonra mkfs; aygıt adını iki kez okuyun.</p>
+<div class="foot"><p>Modül 8 · Disk ve Dosya Sistemleri</p><p>LPIC-1 · 104.1 · 104.2 · LPIC-2 · 203.2</p></div>
+<aside>mkfs.TÜR biçimindeki komutlar (mkfs -t TÜR ile aynı) blok aygıtın üzerine boş bir dosya sistemi yazar ve öncekini erişilemez kılar. Hedef olarak bir bölüm, bir LVM mantıksal birimi veya (bölümlemeden) tüm disk verilebilir. -L etiket verir, mkfs ayrıca yeni bir UUID üretir. Bazı seçenekler yalnızca oluştururken verilebilir: ext4’te inode sayısı (-i, -N) sonradan değişmez; çok sayıda küçük dosya tutacak bir disk için (ör. posta kuyruğu, önbellek) baştan düşünülmelidir. ext4 varsayılan olarak blokların %5’ini root için ayırır; bu, sistem diskinin tamamen dolmasını önler, ancak 4 TB’lık bir veri diskinde 200 GB demektir: tune2fs -m 1 ile azaltılabilir. wipefs, diskteki dosya sistemi, RAID ve LVM imzalarını listeler; -a ile siler. Eski bir LVM veya RAID imzası taşıyan bir diski yeniden kullanmadan önce gereklidir, ama mkfs kadar geri dönüşsüzdür. Sanal makinelerde diskler aynı boyutta olduğu için vdb ile vdc’yi karıştırmak kolaydır; by-id veya lsblk -o NAME,SIZE,SERIAL ile doğrulayın.</aside>
+</section>
+
+<section id="fsck">
+<div class="mark"></div>
+<p class="eyebrow">Dosya sistemi bakımı</p>
+<h2>Doluluk, bütünlük, sağlık</h2>
+<table class="tight">
+<tr><th style="width:440px;">Soru</th><th style="width:720px;">Komut</th><th>Not</th></tr>
+<tr><td class="k">Hangi disk dolu?</td><td class="m">df -hT</td><td>Dosya sistemi bazında</td></tr>
+<tr><td class="k">Nerede şişti?</td><td class="m">du -xh --max-depth=1 / | sort -h</td><td>-x: diğer diske geçme</td></tr>
+<tr><td class="k">Yer var, “No space left”</td><td class="m">df -i</td><td>inode bitmiş</td></tr>
+<tr><td class="k">df dolu, du boş</td><td class="m">lsof +L1</td><td>Silinmiş ama açık (Modül 5)</td></tr>
+<tr><td class="k">ext4 denetimi</td><td class="m">umount · e2fsck -f /dev/vdb1</td><td>Bağlıyken çalıştırmayın</td></tr>
+<tr><td class="k">XFS onarımı</td><td class="m">umount · xfs_repair /dev/vg0/arsiv</td><td>Açılışta fsck yapılmaz</td></tr>
+<tr><td class="k">Btrfs bütünlüğü</td><td class="m">btrfs scrub start /mnt/havuz</td><td>Bağlıyken çalışır</td></tr>
+<tr><td class="k">SSD silinen blokları</td><td class="m">fstrim -av · fstrim.timer</td><td>Haftalık</td></tr>
+<tr><td class="k">Disk sağlığı</td><td class="m">smartctl -a /dev/sda · nvme smart-log</td><td>Arızadan önce uyarı</td></tr>
+</table>
+<div class="foot"><p>Modül 8 · Disk ve Dosya Sistemleri</p><p>LPIC-1 · 104.2 · LPIC-2 · 203.2</p></div>
+<aside>LPIC-1 104.2 bu tabloyu ister. du’nun -x seçeneği önemlidir: olmazsa kökten başlayan tarama /proc, ağ diskleri ve diğer bağlı dosya sistemlerine de girer ve yanıltıcı sonuç verir. “Yer var ama No space left on device” hatasının iki klasik nedeni vardır: inode tükenmesi (df -i) ve silinmiş ama bir süreç tarafından açık tutulan dosya (lsof +L1; Modül 5’te ayrıntılı). e2fsck bağlı bir dosya sisteminde çalıştırılırsa onu bozabilir; kök dosya sistemi için kurtarma moduna veya canlı imaja geçilir. XFS açılışta denetim yapmaz (fsck.xfs boş bir betiktir), tutarlılığı günlüğüyle sağlar; sorun varsa bağlantısı kesilip xfs_repair çalıştırılır. Btrfs scrub tüm verinin sağlama toplamlarını arka planda doğrular. smartctl (smartmontools) ve nvme-cli disklerin kendi sağlık sayaçlarını okur: yeniden eşlenen sektörler veya NVMe’de “percentage used” değerinin artması diskin değişim zamanının yaklaştığını gösterir. İzleme (Modül 12) bu değerleri toplar.</aside>
+</section>
+
+<section id="mount-tree">
+<div class="mark"></div>
+<p class="eyebrow">Bağlama (mount) · temel fikir</p>
+<h2>Tek ağaç: diski bir dizine takmak</h2>
+<div class="row" style="gap:28px;align-items:center;">
+<div class="col" style="flex:1;gap:12px;">
+<p class="tag rise d1">Kök dosya sistemi · /dev/vda2</p>
+<div class="term s rise d1">
+<p>/</p>
+<p>├─ etc/   home/   usr/</p>
+<p>├─ var/</p>
+<p>└─ mnt/</p>
+<p>   └─ veri/     <span class="pr">← boş dizin</span></p>
+</div>
+</div>
+<div class="col rise d2" style="width:300px;gap:12px;align-items:center;">
+<x-shape kind="arrow-right" style="background:#C8102E;width:200px;height:64px;"></x-shape>
+<p class="mono" style="font-size:24px;text-align:center;">mount /dev/vdb1<br>/mnt/veri</p>
+</div>
+<div class="col" style="flex:1;gap:12px;">
+<p class="tag rise d3">/dev/vdb1 · kendi kökü olan ağaç</p>
+<div class="term s rise d3">
+<p>/              <span class="pr">← vdb1’in kökü</span></p>
+<p>├─ raporlar/</p>
+<p>│  └─ ocak.pdf</p>
+<p>└─ yedek/</p>
+<p> </p>
+</div>
+</div>
+</div>
+<div class="term rise d4" style="margin-top:36px;">
+<p><span class="pr">/mnt/veri</span>/raporlar/ocak.pdf   =   bağlama noktası   +   vdb1 içindeki <span class="pr">/raporlar/ocak.pdf</span></p>
+</div>
+<p class="lead rise d4" style="margin-top:24px;">Windows’ta her disk ayrı bir harftir (C:, D:). Linux’ta tek bir ağaç vardır; diskler bu ağacın dallarına takılır.</p>
+<div class="foot"><p>Modül 8 · Disk ve Dosya Sistemleri</p><p>LPIC-1 · 104.3</p></div>
+<aside>Bu slayt modülün pedagojik merkezidir; acele etmeyin. Her dosya sisteminin kendi kökü (/) vardır: vdb1’i başka bir makineye takıp içine bakarsanız en üstte raporlar ve yedek dizinlerini görürsünüz. mount, bu kökü mevcut ağaçtaki bir dizinin yerine “takar”. Takılan dizine bağlama noktası denir; bağlamadan sonra o dizine girmek, vdb1’in köküne girmek demektir. Bu yüzden bir yolun iki parçası vardır: bağlama noktasına kadar olan kısım (/mnt/veri) hangi dosya sistemine gidileceğini, kalan kısım (/raporlar/ocak.pdf) o dosya sisteminin içindeki yolu belirler. Kök dizinin kendisi de böyle bağlanmıştır: açılışta çekirdek kök dosya sistemini / noktasına bağlar, diğerleri onun dizinlerine takılır. Windows benzetmesi: Linux’ta D: sürücüsü yoktur; onun yerine D:’nin içeriği /mnt/veri gibi bir dizinde görünür. Katılımcılara sorun: “Aynı diski hem /mnt/veri’ye hem /srv/veri’ye bağlarsam ne olur?” (İki kapıdan aynı odaya girilir; bind mount slaytında.)</aside>
+</section>
+
+<section id="mount-hide" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Bağlama (mount) · öncesi ve sonrası</p>
+<h2>Bağlama noktası bir kapıdır</h2>
+<div class="term s rise d1">
+<p><span class="pr">#</span> mkdir -p /mnt/veri &amp;&amp; touch /mnt/veri/BURADAYIM</p>
+<p><span class="pr">#</span> ls /mnt/veri</p>
+<p>BURADAYIM</p>
+<p><span class="pr">#</span> mount /dev/vdb1 /mnt/veri</p>
+<p><span class="pr">#</span> ls /mnt/veri</p>
+<p>lost+found  raporlar  yedek        <span class="c"># BURADAYIM silinmedi, örtüldü</span></p>
+<p><span class="pr">#</span> umount /mnt/veri &amp;&amp; ls /mnt/veri</p>
+<p>BURADAYIM                         <span class="c"># kapı kalktı, eski içerik geri geldi</span></p>
+<p> </p>
+<p><span class="c"># sahadaki karşılığı: bağlama başarısız olursa veri köke yazılır</span></p>
+<p><span class="pr">#</span> df -h /yedek</p>
+<p>/dev/vda2   30G   30G   0   100%   /          <span class="c"># beklenen: /dev/mapper/vg0-yedek</span></p>
+<p><span class="pr">#</span> mountpoint -q /yedek || { echo "yedek diski bağlı değil"; exit 1; }</p>
+</div>
+<p class="lead rise d2" style="margin-top:28px;font-weight:600;">Yedek ve log betikleri yazmadan önce hedefin gerçekten bağlı olduğunu denetleyin.</p>
+<div class="foot"><p>Modül 8 · Disk ve Dosya Sistemleri</p><p>LPIC-1 · 104.3</p></div>
+<aside>Bağlama noktası olarak kullanılan dizin boş olmak zorunda değildir; içinde dosya varsa bağlama süresince görünmez olur ama silinmez. Bağlantı kaldırılınca geri gelir. Bu davranışın sahada iki sonucu vardır. Birincisi “kayıp yer” gizemi: bir disk bağlıyken altındaki dizinde kalmış eski dosyalar df’te yer kaplar ama ls ile görünmez; bind mount ile kökü başka bir yere bağlayıp (mount --bind / /mnt/kok) altına bakılarak bulunur. İkincisi daha tehlikelidir: /yedek diski açılışta bağlanamazsa (arızalı disk, hatalı fstab satırı, nofail seçeneği), /yedek sıradan bir dizin olarak kalır ve gece yedek betiği tüm yedeği kök dosya sistemine yazar; kök dolar ve sunucu durur. Çözüm, betiğin başında mountpoint -q ile denetlemek veya systemd unit’inde RequiresMountsFor=/yedek kullanmaktır (Modül 6). lost+found, ext4’ün fsck sırasında sahipsiz kalan veri parçalarını koyduğu dizindir; her ext4 dosya sisteminin kökünde bulunur.</aside>
+</section>
+
+<section id="path-resolve">
+<div class="mark"></div>
+<p class="eyebrow">Bağlama (mount) · yol çözümleme</p>
+<h2>Bir yol hangi diske düşer?</h2>
+<table class="tight">
+<tr><th style="width:500px;">İstenen yol</th><th style="width:300px;">Eşleşen nokta</th><th style="width:360px;">Disk</th><th>Disk içindeki yol</th></tr>
+<tr><td class="m">/etc/fstab</td><td class="m">/</td><td class="m">vg0-root</td><td class="m">/etc/fstab</td></tr>
+<tr><td class="m">/var/lib/pgsql/data</td><td class="m">/var</td><td class="m">vg0-var</td><td class="m">/lib/pgsql/data</td></tr>
+<tr><td class="m">/var/log/messages</td><td class="m">/var/log</td><td class="m">vg0-log</td><td class="m">/messages</td></tr>
+<tr><td class="m">/mnt/veri/raporlar/ocak.pdf</td><td class="m">/mnt/veri</td><td class="m">vdb1</td><td class="m">/raporlar/ocak.pdf</td></tr>
+<tr><td class="m">/mnt/verim/not.txt</td><td class="m">/</td><td class="m">vg0-root</td><td class="m">/mnt/verim/not.txt</td></tr>
+</table>
+<div class="term rise d2" style="margin-top:32px;">
+<p><span class="pr">$</span> findmnt -T /var/log/messages          <span class="c"># bu yol hangi bağlama noktasında?</span></p>
+<p><span class="pr">$</span> df -h /var/log/messages               <span class="c"># o dosya sisteminin doluluğu</span></p>
+<p><span class="pr">$</span> stat -c '%m' /var/lib/pgsql/data      <span class="c"># → /var</span></p>
+</div>
+<p class="lead rise d3" style="margin-top:24px;font-weight:600;">En uzun eşleşen bağlama noktası kazanır; /mnt/verim, /mnt/veri’ye düşmez.</p>
+<div class="foot"><p>Modül 8 · Disk ve Dosya Sistemleri</p><p>LPIC-1 · 104.3</p></div>
+<aside>Çekirdek bir yolu açarken soldan sağa yürür ve her dizin adında “burası bir bağlama noktası mı?” diye bakar; bağlama noktasıysa yolculuk o dosya sisteminin kökünden devam eder. Sonuçta yolun düştüğü yer, yolun başıyla eşleşen en uzun bağlama noktasıdır. Örnekte /var ve /var/log ayrı dosya sistemleridir: /var/lib altındaki veritabanı vg0-var’a, /var/log altındaki loglar vg0-log’a yazılır. Bu, Modül 2’de konuştuğumuz “log’lar /var’ı, /var kökü doldurmasın” tasarımının nasıl çalıştığını gösterir. Son satır bir tuzaktır: eşleşme karakter karakter değil dizin adı adım adım yapılır, bu yüzden /mnt/verim ile /mnt/veri arasında ilişki yoktur. Pratik araçlar: findmnt -T bir yolun hangi bağlama noktasında olduğunu, df bir yolun bulunduğu dosya sisteminin doluluğunu, stat -c %m bağlama noktasının kendisini verir. “Disk dolu” uyarısı geldiğinde önce df ile hangi dosya sistemi olduğunu, sonra du -x ile o dosya sisteminin içinde nerenin büyüdüğünü bulun.</aside>
+</section>
+
+<section id="mount-opts">
+<div class="mark"></div>
+<p class="eyebrow">Bağlama (mount) · seçenekler</p>
+<h2>Seçenekler, bind mount ve umount</h2>
+<table class="tight">
+<tr><th style="width:480px;">Seçenek</th><th>Etkisi</th></tr>
+<tr><td class="m">ro · rw</td><td>Salt okunur · yazılabilir</td></tr>
+<tr><td class="m">noexec</td><td>Buradan program çalıştırılamaz: /tmp, /var/tmp, /dev/shm</td></tr>
+<tr><td class="m">nosuid · nodev</td><td>SUID bitleri ve aygıt dosyaları yok sayılır</td></tr>
+<tr><td class="m">noatime</td><td>Okumada erişim zamanı yazılmaz: daha az yazma</td></tr>
+<tr><td class="m">uid= · gid= · umask=</td><td>İzin kavramı olmayan vfat ve exFAT’a sahip atar</td></tr>
+<tr><td class="m">nofail · _netdev</td><td>Yoksa açılışı durdurma · ağı bekle</td></tr>
+</table>
+<div class="term s rise d2" style="margin-top:32px;">
+<p><span class="pr">#</span> mount -o remount,ro /mnt/veri              <span class="c"># bağlıyken seçenek değiştir</span></p>
+<p><span class="pr">#</span> mount --bind /srv/site /var/www/html       <span class="c"># aynı dizine ikinci bir kapı</span></p>
+<p><span class="pr">#</span> umount /mnt/veri   →   target is busy</p>
+<p><span class="pr">#</span> fuser -vm /mnt/veri · lsof +f -- /mnt/veri   <span class="c"># kim kullanıyor? (Modül 5)</span></p>
+</div>
+<div class="foot"><p>Modül 8 · Disk ve Dosya Sistemleri</p><p>LPIC-1 · 104.3 · LPIC-2 · 203.1</p></div>
+<aside>Bağlama seçenekleri güvenlik ve performansın en ucuz araçlarıdır. Modül 2’de CIS ölçütlerinde gördüğümüz nodev, nosuid ve noexec burada uygulanır: /tmp’ye indirilen bir programın çalıştırılamaması saldırı zincirinin bir halkasını kırar (tek başına yeterli değildir, betikler bash ile çalıştırılabilir). noatime her okumada disk yazmasını önler; flaş ortamlarda ve yoğun okunan dizinlerde faydalıdır (çoğu dağıtımın varsayılanı zaten relatime’dır). vfat ve exFAT’ta dosya izni olmadığından tüm dosyalar bağlama anında verilen uid, gid ve umask’i taşır. bind mount bir dosya sistemini değil, var olan bir dizini başka bir noktaya bağlar: iki yol aynı içeriğe çıkar, biri silindiğinde diğerinden de silinir. Docker’daki “bind mount” tam olarak budur (modülün sonunda). umount “target is busy” diyorsa o dosya sisteminde açık dosyası veya çalışma dizini olan bir süreç vardır: fuser veya lsof ile bulunur. umount -l (lazy) bağlantıyı ağaçtan hemen ayırır ama süreçler kullanmaya devam eder; sorunu gizlediği için son çaredir.</aside>
+</section>
+
+<section id="fstab" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Kalıcı bağlama</p>
+<h2>/etc/fstab</h2>
+<div class="term s rise d1">
+<p><span class="c"># &lt;aygıt&gt;                     &lt;nokta&gt;       &lt;tür&gt;   &lt;seçenekler&gt;                          &lt;dump&gt; &lt;fsck&gt;</span></p>
+<p>UUID=3f2e…                     /boot         xfs     defaults                               0 0</p>
+<p>/dev/mapper/vg0-var            /var          xfs     defaults,nodev                         0 0</p>
+<p>UUID=a1b2…                     /mnt/veri     ext4    defaults,noatime,nofail                0 2</p>
+<p>/swapfile                      none          swap    defaults                               0 0</p>
+<p>tmpfs                          /tmp          tmpfs   defaults,nosuid,nodev,size=2G          0 0</p>
+<p>nfs.ornek.local:/srv/ortak     /mnt/ortak    nfs4    _netdev,nofail,x-systemd.automount     0 0</p>
+<p> </p>
+<p><span class="pr">#</span> findmnt --verify            <span class="c"># yazım, aygıt ve tür denetimi</span></p>
+<p><span class="pr">#</span> systemctl daemon-reload     <span class="c"># systemd fstab’tan .mount birimleri üretir</span></p>
+<p><span class="pr">#</span> mount -a                    <span class="c"># bağlı olmayanları bağla: açılışın provası</span></p>
+</div>
+<p class="lead rise d2" style="margin-top:28px;font-weight:600;">Hatalı bir satır açılışı acil kurtarma kipine düşürür. Veri ve ağ diskleri için nofail; kaydetmeden önce findmnt --verify.</p>
+<div class="foot"><p>Modül 8 · Disk ve Dosya Sistemleri</p><p>LPIC-1 · 104.3 · LPIC-2 · 203.1</p></div>
+<aside>fstab’ın altı alanı: aygıt (UUID tercih edilir; LVM birimleri /dev/mapper adlarıyla kalıcıdır), bağlama noktası, tür, seçenekler, dump (artık kullanılmaz, 0) ve fsck sırası (kök için 1, diğer ext4’ler için 2, XFS ve ağ diskleri için 0). Modern sistemlerde fstab doğrudan okunmaz: systemd-fstab-generator her satırdan bir .mount birimi üretir (Modül 6); bu yüzden dosyayı değiştirdikten sonra systemctl daemon-reload gerekir, aksi hâlde systemd eski hâli kullanır ve uyarı verir. Seçenekler: nofail, aygıt yoksa açılışın beklemeden devam etmesini sağlar (ama mount-hide slaytındaki tuzağı hatırlayın); _netdev ağın gelmesini bekletir; x-systemd.automount, dizine ilk erişildiğinde bağlar ve ağ diskinin açılışı yavaşlatmasını önler. mount -a, fstab’taki tüm satırları bağlamayı dener: yeniden başlatmadan önce yapılan prova budur. Hatalı satırla yeniden başlatılan bir sunucu “emergency mode”a düşer; konsol erişimi gerekir (Modül 2, açılış sorunları). Uzak sunucuda fstab değiştirirken ikinci bir oturum açık tutun.</aside>
+</section>
+
+<section id="lvm-concept">
+<div class="mark"></div>
+<p class="eyebrow">LVM · mantıksal birim yönetimi</p>
+<h2>Diskler havuza, birimler havuzdan</h2>
+<div class="grid3" style="gap:28px;">
+<div class="card blue rise d1" style="padding:22px 28px;"><p class="tag">PV · fiziksel birim</p><p>LVM’e verilen disk veya bölüm: <span class="mono">/dev/vdb2</span>, <span class="mono">/dev/vdc</span></p></div>
+<div class="card blue rise d1" style="padding:22px 28px;"><p class="tag">VG · birim grubu</p><p>PV’lerin birleştiği havuz: <span class="mono">vg_veri</span></p></div>
+<div class="card red rise d2" style="padding:22px 28px;"><p class="tag">LV · mantıksal birim</p><p>Havuzdan kesilen “bölüm”: <span class="mono">/dev/vg_veri/arsiv</span></p></div>
+</div>
+<p class="tag rise d2" style="margin-top:36px;">LVM ile neler yapılabilir?</p>
+<div class="grid4" style="margin-top:12px;">
+<div class="card sm rise d2"><p class="tag">Çevrimiçi büyütme</p><p>lvextend -r: durdurmadan</p></div>
+<div class="card sm rise d2"><p class="tag">Havuza disk ekleme</p><p>vgextend: yeni disk, eski birimler</p></div>
+<div class="card sm rise d3"><p class="tag">Anlık görüntü</p><p>lvcreate -s: geri dönüş noktası</p></div>
+<div class="card sm rise d3"><p class="tag">İnce ayırma</p><p>thin pool: kapasiteden büyük birimler</p></div>
+<div class="card sm rise d4"><p class="tag">Kesintisiz taşıma</p><p>pvmove: eski diskten yeniye</p></div>
+<div class="card sm rise d4"><p class="tag">Ayna ve RAID</p><p>--type raid1 · raid5</p></div>
+<div class="card sm rise d5"><p class="tag">SSD önbellek</p><p>lvmcache: HDD birimini hızlandır</p></div>
+<div class="card sm rise d5"><p class="tag">Tekilleştirme</p><p>VDO (RHEL): sıkıştırma</p></div>
+</div>
+<div class="foot"><p>Modül 8 · Disk ve Dosya Sistemleri</p><p>LPIC-1 · 102.1 · LPIC-2 · 204.3</p></div>
+<aside>LVM, bölümlerin katılığını ortadan kaldıran ara katmandır. Klasik bölümlemede /var’a 20 GB verdiyseniz o 20 GB diskin belirli bir yerine sabitlenmiştir; büyütmek için arkasındaki boş alanın bitişik olması gerekir. LVM’de diskler (PV) bir havuzda (VG) toplanır, birimler (LV) bu havuzdan kesilir; birim fiziksel olarak birden fazla diske yayılabilir ve sonradan büyütülebilir. Alt sıradaki yetenekler LVM’i kurumsal sunucuların varsayılanı yapar: dosya sistemiyle birlikte çevrimiçi büyütme, havuza yeni disk ekleme, güncelleme öncesi anlık görüntü alıp sorun çıkarsa geri dönme, arızalanmak üzere olan bir diskteki veriyi sistem çalışırken yeni diske taşıma (pvmove), RAID ve ayna (mdadm yerine LVM’in kendi RAID’i), yavaş bir HDD birimini SSD ile önbellekleme ve RHEL’de VDO ile tekilleştirme. İnce ayırma, sanal disk slaytındaki aşırı tahsis riskini LVM içinde taşır: havuzun doluluğu izlenmelidir. RHEL kurulumları varsayılan olarak LVM kullanır; Ubuntu Server kurulum sihirbazı da LVM önerir.</aside>
+</section>
+
+<section id="lvm-create" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">LVM · oluşturma</p>
+<h2>İki diskten bir havuz, havuzdan iki birim</h2>
+<div class="term s rise d1">
+<p><span class="pr">#</span> pvcreate /dev/vdb2 /dev/vdc                    <span class="c"># 16 GiB + 8 GiB</span></p>
+<p><span class="pr">#</span> vgcreate vg_veri /dev/vdb2 /dev/vdc</p>
+<p><span class="pr">#</span> lvcreate -n arsiv -L 10G vg_veri</p>
+<p><span class="pr">#</span> lvcreate -n log -l 50%FREE vg_veri              <span class="c"># kalanın yarısı</span></p>
+<p><span class="pr">#</span> mkfs.xfs /dev/vg_veri/arsiv &amp;&amp; mkfs.ext4 /dev/vg_veri/log</p>
+<p><span class="pr">#</span> mkdir -p /srv/arsiv &amp;&amp; mount /dev/vg_veri/arsiv /srv/arsiv</p>
+<p> </p>
+<p><span class="pr">#</span> vgs</p>
+<p><span class="c">  VG       #PV  #LV  VSize    VFree</span></p>
+<p>  vg_veri    2    2  23.99g   7.00g</p>
+<p><span class="pr">#</span> lvs -o +devices                                 <span class="c"># birim hangi diskte duruyor?</span></p>
+<p><span class="pr">#</span> lsblk /dev/vdb /dev/vdc                         <span class="c"># disk → PV → LV ağacı</span></p>
+</div>
+<p class="lead rise d2" style="margin-top:28px;">Havuzda boş yer bırakın: büyütme ve anlık görüntü için hazır yer olur.</p>
+<div class="foot"><p>Modül 8 · Disk ve Dosya Sistemleri</p><p>LPIC-1 · 102.1 · LPIC-2 · 204.3</p></div>
+<aside>Sıra her zaman aynıdır: pvcreate diski veya bölümü LVM’e tanıtır (başına LVM başlığı yazar), vgcreate PV’leri bir havuzda birleştirir, lvcreate havuzdan birim keser. -L mutlak boyut (10G), -l uzantı sayısı veya yüzde (50%FREE, 100%VG) alır. Birim oluşturulduktan sonra sıradan bir blok aygıttır: /dev/vg_veri/arsiv veya /dev/mapper/vg_veri-arsiv adıyla erişilir, üzerine mkfs yapılır ve bağlanır. Bu adlar kalıcıdır, fstab’ta doğrudan kullanılabilir. pvs, vgs, lvs kısa özet; pvdisplay, vgdisplay, lvdisplay ayrıntılı çıktı verir. lvs -o +devices, bir birimin hangi fiziksel disklere yayıldığını gösterir; bir disk arızalandığında hangi birimlerin etkileneceğini bilmek için önemlidir. İyi uygulama: tüm havuzu baştan dağıtmayın; boş bırakılan alan, ihtiyaç olan birime dakikalar içinde verilebilir ve anlık görüntüler için gerekir. Örnekteki boyutlar laboratuvar diskleriyle uyumludur.</aside>
+</section>
+
+<section id="lvm-extend">
+<div class="mark"></div>
+<p class="eyebrow">LVM · genişletme</p>
+<h2>Servisi durdurmadan büyütmek</h2>
+<div class="term s rise d1">
+<p><span class="c"># senaryo: /srv/arsiv %95 dolu</span></p>
+<p><span class="pr">#</span> vgs vg_veri                                     <span class="c"># havuzda boş yer var mı?</span></p>
+<p><span class="pr">#</span> lvextend -r -L +5G /dev/vg_veri/arsiv            <span class="c"># -r: dosya sistemini de büyüt</span></p>
+<p><span class="pr">#</span> df -h /srv/arsiv</p>
+<p> </p>
+<p><span class="c"># havuz bitti: yeni disk ekle</span></p>
+<p><span class="pr">#</span> pvcreate /dev/vdd &amp;&amp; vgextend vg_veri /dev/vdd</p>
+<p><span class="pr">#</span> lvextend -r -l +100%FREE /dev/vg_veri/arsiv</p>
+<p> </p>
+<p><span class="c"># -r olmadan yapıldıysa: dosya sistemini ayrıca büyüt</span></p>
+<p><span class="pr">#</span> xfs_growfs /srv/arsiv           <span class="c"># XFS: bağlama noktası verilir</span></p>
+<p><span class="pr">#</span> resize2fs /dev/vg_veri/log       <span class="c"># ext4: aygıt verilir</span></p>
+</div>
+<p class="lead rise d2" style="margin-top:28px;font-weight:600;">Büyütmek çevrimiçi ve güvenlidir. Küçültmek XFS’te imkânsız, ext4’te yalnızca çevrimdışı ve riskli: önce yedek.</p>
+<div class="foot"><p>Modül 8 · Disk ve Dosya Sistemleri</p><p>LPIC-1 · 102.1 · LPIC-2 · 204.3</p></div>
+<aside>LVM’in en çok kullanılan yeteneği budur ve sunucu yöneticisinin hayatını kurtarır. lvextend birimi büyütür; -r (--resizefs) ardından dosya sistemini de büyütür. -r unutulursa birim büyür ama df eski boyutu gösterir; o zaman dosya sistemi elle büyütülür: XFS için xfs_growfs bağlama noktasıyla, ext4 için resize2fs aygıt adıyla. İkisi de bağlıyken çalışır, servis durmaz. Havuzda yer yoksa yeni bir disk eklenir (sanal makinede bir disk eklemek veya mevcut diski büyütüp growpart + pvresize yapmak). Ters yön çok farklıdır: XFS hiçbir koşulda küçültülemez, bu yüzden XFS’te birimleri başta küçük tutup ihtiyaç oldukça büyütmek doğru stratejidir. ext4 küçültülebilir ama yalnızca bağlı değilken (lvreduce -r önce fsck ve resize2fs yapar); hatalı sıra veri kaybettirir. Bu yüzden “küçültme” işlemlerinden önce mutlaka yedek ya da anlık görüntü alınır.</aside>
+</section>
+
+<section id="lvm-snap" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">LVM · anlık görüntü ve disk taşıma</p>
+<h2>Geri dönüş noktası ve kesintisiz disk değişimi</h2>
+<div class="term s rise d1">
+<p><span class="c"># güncelleme öncesi geri dönüş noktası</span></p>
+<p><span class="pr">#</span> lvcreate -s -L 2G -n arsiv_once /dev/vg_veri/arsiv</p>
+<p><span class="pr">#</span> lvs vg_veri                         <span class="c"># Data%: görüntü dolarsa (%100) geçersiz olur</span></p>
+<p><span class="pr">#</span> mount -o ro,nouuid /dev/vg_veri/arsiv_once /mnt/once   <span class="c"># XFS: aynı UUID</span></p>
+<p> </p>
+<p><span class="c"># sorun çıktı: eski hâle dön · sorun yok: görüntüyü sil</span></p>
+<p><span class="pr">#</span> umount /srv/arsiv &amp;&amp; lvconvert --merge /dev/vg_veri/arsiv_once</p>
+<p><span class="pr">#</span> lvremove /dev/vg_veri/arsiv_once</p>
+<p> </p>
+<p><span class="c"># arızalanmak üzere olan diski çalışırken değiştir</span></p>
+<p><span class="pr">#</span> pvcreate /dev/vde &amp;&amp; vgextend vg_veri /dev/vde</p>
+<p><span class="pr">#</span> pvmove /dev/vdc /dev/vde             <span class="c"># veri taşınırken servis çalışır</span></p>
+<p><span class="pr">#</span> vgreduce vg_veri /dev/vdc &amp;&amp; pvremove /dev/vdc</p>
+</div>
+<p class="lead rise d2" style="margin-top:28px;font-weight:600;">Anlık görüntü yedek değildir: aynı disklerde durur, disk giderse ikisi birlikte gider.</p>
+<div class="foot"><p>Modül 8 · Disk ve Dosya Sistemleri</p><p>LPIC-2 · 204.3</p></div>
+<aside>Klasik LVM anlık görüntüsü “yazarken kopyala” mantığıyla çalışır: oluşturulduğu anda neredeyse hiç yer kaplamaz; asıl birimde bir blok değiştikçe o bloğun eski hâli görüntüye kopyalanır. Bu yüzden görüntüye verilen alan (-L 2G) beklenen değişiklik miktarını karşılamalıdır; dolarsa görüntü geçersiz olur. lvs çıktısındaki Data% sütunu izlenir. Görüntü salt okunur bağlanıp içinden dosya kurtarılabilir veya tutarlı bir yedek alınabilir (veritabanı yedeklerinde yaygın yöntem); XFS aynı UUID’li iki dosya sistemini birlikte bağlamaz, nouuid gerekir. Güncelleme kötü giderse lvconvert --merge asıl birimi görüntü anındaki hâline döndürür; birim bağlıysa birleştirme bir sonraki etkinleştirmede yapılır. Görüntüler asıl birimin yazma performansını düşürür; iş bitince silinmelidir. pvmove, bir PV üzerindeki tüm verileri aynı havuzdaki başka bir PV’ye sistem çalışırken taşır: SMART uyarısı veren bir diski veya eski bir SAN LUN’unu kesintisiz değiştirmek için kullanılır.</aside>
+</section>
+
+<section id="swap">
+<div class="mark"></div>
+<p class="eyebrow">Swap yönetimi</p>
+<h2>Bellek taşınca nereye?</h2>
+<table class="tight">
+<tr><th style="width:420px;">Tür</th><th style="width:520px;">Ne zaman</th><th>Not</th></tr>
+<tr><td class="k">Swap bölümü veya LV</td><td>Klasik sunucu kurulumu</td><td>RHEL kurulumlarında yaygın</td></tr>
+<tr><td class="k">Swap dosyası</td><td>Sonradan ekleme, esnek boyut</td><td>Ubuntu’nun varsayılanı</td></tr>
+<tr><td class="k">zram</td><td>Bellekte sıkıştırılmış swap</td><td>Fedora varsayılanı; microSD’li cihazlar</td></tr>
+<tr><td class="k">zswap</td><td>Diske yazmadan önce sıkıştırılmış önbellek</td><td>Disk swap’ının önünde çalışır</td></tr>
+</table>
+<div class="term s rise d2" style="margin-top:32px;">
+<p><span class="pr">#</span> fallocate -l 2G /swapfile &amp;&amp; chmod 600 /swapfile</p>
+<p><span class="pr">#</span> mkswap /swapfile &amp;&amp; swapon /swapfile</p>
+<p><span class="pr">#</span> echo '/swapfile none swap defaults 0 0' &gt;&gt; /etc/fstab</p>
+<p><span class="pr">#</span> swapon --show ; free -h</p>
+<p><span class="pr">#</span> sysctl vm.swappiness                <span class="c"># varsayılan 60; veritabanı sunucularında düşürülür</span></p>
+</div>
+<div class="foot"><p>Modül 8 · Disk ve Dosya Sistemleri</p><p>LPIC-1 · 102.1 · 104.1 · LPIC-2 · 203.1</p></div>
+<aside>Swap, fiziksel bellek dolduğunda az kullanılan bellek sayfalarının diske yazıldığı alandır; hazırda bekletme (hibernate) için de gerekir. Swap’ın hiç olmaması, bellek baskısında OOM killer’ın hemen bir süreci öldürmesi demektir; çok swap kullanımı ise sistemin yavaşlaması (thrashing). Sunucularda küçük bir swap genellikle güvenlik payı olarak tutulur. Red Hat’in genel önerisi: 2 GB’a kadar bellekte belleğin iki katı, 2–8 GB’ta bellek kadar, daha büyük sistemlerde en az 4 GB; uygulama üreticisinin önerisi varsa o geçerlidir. Swap dosyası, bölüm gerektirmediği için sonradan eklemenin en kolay yoludur; izinleri 600 olmalıdır (içinde bellek içeriği vardır). Btrfs’te swap dosyası için btrfs filesystem mkswapfile kullanılır. zram belleğin bir kısmını sıkıştırılmış swap aygıtı olarak kullanır; diske yazmadığı için microSD gibi yazma ömrü kısıtlı ortamlarda idealdir. vm.swappiness, çekirdeğin bellek sayfalarını swap’a atma eğilimini ayarlar; kalıcı ayar /etc/sysctl.d altına yazılır. Bellek izleme Modül 12’de.</aside>
+</section>
+
+<section id="net-storage">
+<div class="mark"></div>
+<p class="eyebrow">Ağ üzerinden depolama</p>
+<h2>Dosya mı paylaşılıyor, blok mu?</h2>
+<table class="tight">
+<tr><th style="width:320px;">Tür</th><th style="width:300px;">Düzey</th><th style="width:480px;">Linux’ta ne görünür</th><th>Tipik kullanım</th></tr>
+<tr><td class="k">NFS</td><td>Dosya</td><td>Bir dizin: mount -t nfs4</td><td>Linux sunucular arası</td></tr>
+<tr><td class="k">SMB / CIFS</td><td>Dosya</td><td>Bir dizin: mount -t cifs</td><td>Windows, Samba (Modül 4)</td></tr>
+<tr><td class="k">iSCSI</td><td>Blok</td><td>Yeni bir disk: /dev/sdX</td><td>SAN, sanallaştırma</td></tr>
+<tr><td class="k">NVMe/TCP</td><td>Blok</td><td>Yeni bir disk: /dev/nvmeXnY</td><td>Yeni nesil SAN</td></tr>
+<tr><td class="k">Ceph RBD · CephFS</td><td>Blok · dosya</td><td>/dev/rbd0 · mount -t ceph</td><td>OpenStack, Kubernetes</td></tr>
+<tr><td class="k">SSHFS</td><td>Dosya (FUSE)</td><td>Bir dizin</td><td>Geçici, kişisel erişim</td></tr>
+<tr><td class="k">S3 (nesne)</td><td>HTTP API</td><td>Bağlanmaz; rclone mount ile FUSE</td><td>Yedek, arşiv</td></tr>
+</table>
+<p class="lead rise d2" style="margin-top:28px;font-weight:600;">Blok aygıtı aynı anda tek makine bağlar; dosya paylaşımını birçok makine birlikte kullanır.</p>
+<div class="foot"><p>Modül 8 · Disk ve Dosya Sistemleri</p><p>LPIC-2 · 204.2 · 209.1 · 209.2</p></div>
+<aside>Ağ depolamasında ilk soru düzeydir. Dosya düzeyinde (NFS, SMB) sunucu kendi dosya sistemini yönetir, istemciler dosya isteği gönderir; birçok istemci aynı paylaşımı aynı anda kullanabilir ve kilitlemeyi sunucu yönetir. Blok düzeyinde (iSCSI, NVMe/TCP, Fibre Channel, Ceph RBD) sunucu yalnızca ham bir disk sunar; istemci onu yerel disk gibi görür, üzerine kendi dosya sistemini kurar. İki makinenin aynı blok aygıtı aynı anda yazarak bağlaması dosya sistemini kısa sürede bozar; bunun için GFS2 veya OCFS2 gibi küme dosya sistemleri gerekir. Sanal makine diskleri ve veritabanları genellikle blok düzeyi kullanır; ortak belge alanları ve web içerikleri dosya düzeyi. Ceph her ikisini (ve nesne depolamayı) aynı kümeden sunabilir. S3 gibi nesne depolamalar bir dosya sistemi değildir; HTTP API ile erişilir. rclone mount veya s3fs ile FUSE üzerinden dizin gibi gösterilebilir ama POSIX davranışı (kilitler, yeniden adlandırma) beklenmemelidir. NFS ve Samba sunucusu LPIC-2 209’un konusudur.</aside>
+</section>
+
+<section id="net-mount" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Ağ üzerinden depolama · pratik</p>
+<h2>NFS, SMB ve iSCSI bağlamak</h2>
+<div class="term s rise d1">
+<p><span class="c"># NFS (paket: nfs-utils · nfs-common)</span></p>
+<p><span class="pr">#</span> mount -t nfs4 nfs.ornek.local:/srv/ortak /mnt/ortak</p>
+<p> </p>
+<p><span class="c"># SMB (paket: cifs-utils) · parola komut satırına değil, 600 izinli dosyaya</span></p>
+<p><span class="pr">#</span> cat /root/.smb-kimlik             <span class="c"># username=svc_yedek · password=…</span></p>
+<p><span class="pr">#</span> mount -t cifs //fs.ornek.local/arsiv /mnt/arsiv -o credentials=/root/.smb-kimlik,uid=1001</p>
+<p> </p>
+<p><span class="c"># iSCSI (paket: iscsi-initiator-utils · open-iscsi)</span></p>
+<p><span class="pr">#</span> iscsiadm -m discovery -t sendtargets -p 10.0.0.5</p>
+<p><span class="pr">#</span> iscsiadm -m node -T iqn.2026-12.local.ornek:depo1 -p 10.0.0.5 --login</p>
+<p><span class="pr">#</span> lsblk                             <span class="c"># yeni disk: /dev/sdb · sonrası bildiğimiz adımlar</span></p>
+</div>
+<p class="lead rise d2" style="margin-top:28px;font-weight:600;">fstab’ta ağ diskleri: _netdev, nofail ve x-systemd.automount; yoksa ağ gecikmesi açılışı kilitler.</p>
+<div class="foot"><p>Modül 8 · Disk ve Dosya Sistemleri</p><p>LPIC-2 · 204.2 · 209.1 · 209.2</p></div>
+<aside>Dosya düzeyindeki paylaşımlar bir dizine bağlanır: NFS için sunucu:yol, SMB için //sunucu/paylaşım biçimi kullanılır. SMB parolasını komut satırına yazmak onu ps çıktısında ve kabuk geçmişinde görünür kılar; credentials dosyası root’a ait ve 600 izinli olmalıdır. Windows paylaşımlarında Linux izni olmadığından dosyaların sahibi uid= ve gid= ile verilir; Kerberos ortamlarında (Modül 4’te etki alanına alınmış sunucu) sec=krb5 ile parolasız bağlanılır. iSCSI blok düzeyidir: discovery hedefleri listeler, login hedefe bağlanır ve sistemde yeni bir disk belirir; ondan sonra bölümleme, mkfs ve mount bu modülün başındaki gibidir. Üretimde iSCSI ve SAN diskleri genellikle iki ağ yolundan bağlanır ve multipath ile tek aygıtta birleştirilir (/dev/mapper/mpatha). fstab’ta ağ diskleri için _netdev ağın gelmesini bekletir, nofail erişilemezse açılışı durdurmaz, x-systemd.automount ise bağlamayı ilk erişime erteler; NFS sunucusu kapalıyken bile sunucu açılır.</aside>
+</section>
+
+<section id="docker-vol">
+<div class="mark"></div>
+<p class="eyebrow">Kavram düzeyinde</p>
+<h2>Docker’da veri nerede durur?</h2>
+<div class="grid2" style="gap:24px;">
+<div class="card red rise d1" style="padding:22px 32px;"><p class="tag">Container katmanı</p><p>Salt okunur imaj katmanları + üstte yazılabilir katman (overlay). Container silinince yazılanlar gider.</p></div>
+<div class="card blue rise d1" style="padding:22px 32px;"><p class="tag">Named volume</p><p><span class="mono">-v pgdata:/var/lib/postgresql/data</span> · Docker yönetir; host’ta /var/lib/docker/volumes altında.</p></div>
+<div class="card blue rise d2" style="padding:22px 32px;"><p class="tag">Bind mount</p><p><span class="mono">-v /srv/site:/usr/share/nginx/html:ro</span> · host dizini içeri; mount --bind’ın aynısı.</p></div>
+<div class="card rise d2" style="padding:22px 32px;"><p class="tag">tmpfs</p><p><span class="mono">--tmpfs /tmp</span> · bellekte, geçici; gizli ve hızlı veri için.</p></div>
+</div>
+<div class="term rise d3" style="margin-top:28px;">
+<p><span class="pr">$</span> docker volume ls · docker volume inspect pgdata</p>
+<p><span class="pr">$</span> findmnt -T /var/lib/docker        <span class="c"># volume’lar da sonunda bu modüldeki bir dosya sisteminde</span></p>
+</div>
+<div class="foot"><p>Modül 8 · Disk ve Dosya Sistemleri</p><p>LPIC-3 · 305 (farkındalık)</p></div>
+<aside>Bu slayt yalnızca kavram içindir; container’lar Modül 6’daki “servis mi container mı” tartışmasıyla bağlantılı. Bir container’ın dosya sistemi, imajın salt okunur katmanlarının üstüne eklenen ince bir yazılabilir katmandan oluşur (overlayfs). Container silindiğinde bu katman da silinir; bu yüzden veritabanı dosyaları gibi kalıcı veri container’ın içinde değil bir volume’da tutulmalıdır. Named volume’u Docker oluşturur ve yönetir; yedeklemesi ve taşınması Docker araçlarıyla yapılır. Bind mount, bu modülde gördüğümüz mount --bind ile aynı çekirdek mekanizmasıdır: host’taki bir dizin container içinde başka bir yolda görünür; :ro ile salt okunur verilebilir. SELinux etkin sistemlerde bind mount için :Z veya :z etiketi gerekebilir. tmpfs bellekte tutulur, container durunca kaybolur. Unutulmaması gereken nokta: /var/lib/docker de bir dosya sisteminin üzerindedir; imajlar ve volume’lar büyüdükçe /var dolabilir. Bu yüzden Docker çalışan sunucularda /var/lib/docker genellikle ayrı bir LVM biriminde tutulur.</aside>
+</section>
+
+<section id="troubleshoot">
+<div class="mark"></div>
+<p class="eyebrow">Sahada sorun giderme</p>
+<h2>Belirti, anlamı, çözüm</h2>
+<table class="tight">
+<tr><th style="width:520px;">Belirti</th><th style="width:480px;">Anlamı</th><th>Çözüm</th></tr>
+<tr><td class="m">wrong fs type, bad superblock</td><td>Tür yanlış veya araç eksik</td><td>blkid; cifs-utils, nfs-utils kur</td></tr>
+<tr><td class="m">target is busy</td><td>Açık dosya veya çalışma dizini</td><td class="m">fuser -vm · lsof +f --</td></tr>
+<tr><td class="k">Açılışta emergency mode</td><td>fstab’ta hatalı satır</td><td>Konsoldan düzelt; nofail ekle</td></tr>
+<tr><td class="m">duplicate UUID (XFS)</td><td>Klon veya anlık görüntü</td><td class="m">-o nouuid · xfs_admin -U generate</td></tr>
+<tr><td class="k">“No space left”, df’te yer var</td><td>inode bitti veya açık silinmiş dosya</td><td class="m">df -i · lsof +L1</td></tr>
+<tr><td class="k">lvextend sonrası df aynı</td><td>Dosya sistemi büyütülmedi</td><td class="m">xfs_growfs · resize2fs</td></tr>
+<tr><td class="k">Disk büyüdü, lsblk eski boyut</td><td>Çekirdek yeniden taramadı</td><td>Aygıtı yeniden tara; growpart</td></tr>
+<tr><td class="m">Read-only file system</td><td>Hata sonrası çekirdek ro’ya aldı</td><td>dmesg; fsck; disk sağlığı</td></tr>
+</table>
+<div class="foot"><p>Modül 8 · Disk ve Dosya Sistemleri</p><p>LPIC-1 · 104.2 · 104.3 · LPIC-2 · 203</p></div>
+<aside>Disk sorunlarında ilk bakılacak yerler: lsblk -f (katmanlar doğru mu), findmnt (ne nereye bağlı), df -hT ve df -i (doluluk), dmesg -T veya journalctl -k (çekirdek ne diyor). “wrong fs type” çoğunlukla ya yanlış -t verildiğini ya da o türün araç paketinin kurulu olmadığını gösterir. Emergency mode’da kök dosya sistemi salt okunur bağlıdır: mount -o remount,rw / ile yazılabilir yapıp fstab düzeltilir. Sanal makinede disk büyütüldüğünde çekirdek yeni boyutu hemen görmeyebilir: SCSI disklerde echo 1 &gt; /sys/class/block/sdb/device/rescan, ardından growpart ve LVM veya dosya sistemi büyütme yapılır. Çekirdek bir G/Ç hatası sonrası dosya sistemini salt okunura alırsa (errors=remount-ro), bu bir belirtidir, sorunun kendisi değildir: dmesg’te disk hataları, smartctl ile disk sağlığı ve dosya sistemi denetimi sırayla incelenir. Uygulama genellikle bu durumu “Read-only file system” yazma hatası olarak görür.</aside>
+</section>
+
+<section id="lab" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Uygulama · 60 dakika · önce: sudo bash lab/hazirla.sh</p>
+<h2>Laboratuvar: üç sanal diskle her katman</h2>
+<div class="grid2" style="gap:24px;">
+<div class="card rise d1" style="padding:22px 32px;"><p class="tag">Görev 1 · Keşif</p><p>hazirla.sh’ın oluşturduğu üç loop diski bul: boyut, tür, kalıcı adlar. Sistem diskinden ayırt et.</p></div>
+<div class="card rise d1" style="padding:22px 32px;"><p class="tag">Görev 2 · Bölümle ve biçimle</p><p>DISK1’e GPT: 1 GiB “veri” ve kalanı “lvm”. Veriye ext4, etiketi lab8veri.</p></div>
+<div class="card rise d2" style="padding:22px 32px;"><p class="tag">Görev 3 · Kapı deneyi</p><p>/mnt/lab8’deki BURADAYIM’ı gör, bağla, kaybolduğunu gör, ayır. findmnt -T ile yol çöz.</p></div>
+<div class="card rise d2" style="padding:22px 32px;"><p class="tag">Görev 4 · fstab</p><p>UUID ile satır ekle (nofail, sonuna # lab8). findmnt --verify, daemon-reload, mount -a.</p></div>
+<div class="card rise d3" style="padding:22px 32px;"><p class="tag">Görev 5 · LVM</p><p>DISK1p2 + DISK2 → vg_lab8; 1 GiB XFS birim. DISK3 ile büyüt, lvextend -r; anlık görüntüyle sildiğin dosyayı geri getir.</p></div>
+<div class="card rise d3" style="padding:22px 32px;"><p class="tag">Görev 6 · Swap</p><p>256 MiB swap dosyası oluştur, etkinleştir, swapon --show ile doğrula. Bitince: temizle.sh</p></div>
+</div>
+<div class="foot"><p>Modül 8 · Disk ve Dosya Sistemleri</p><p>LPIC-1 · 104.1–104.3 · LPIC-2 · 204.3</p></div>
+<aside>Laboratuvar gerçek disklere dokunmaz: hazirla.sh /var/lib/lab8 altında üç seyrek dosya (2 GiB, 1 GiB, 1 GiB) oluşturur ve onları loop aygıtı olarak bağlar; aygıt adları /run/lab8/aygitlar dosyasına yazılır (örneğin /dev/loop0, /dev/loop1, /dev/loop2). Bölümler /dev/loop0p1 ve /dev/loop0p2 olarak görünür. Tüm adımların örnek çözümü lab/cozum/cozum.sh betiğindedir; katılımcılar önce kendileri denemeli. Önemli noktalar: Görev 2’de parted’dan sonra partprobe; Görev 3’te bağlama sırasında BURADAYIM görünmez ama silinmez; Görev 4’te fstab satırının sonundaki # lab8 yorumu temizle.sh’ın satırı bulup silmesi içindir ve nofail şarttır, çünkü loop diskler yeniden başlatmada kaybolur; Görev 5’te snapshot merge için birimin bağlantısı kesilir, merge sonrası yeniden bağlanınca silinen dosya geri gelir. temizle.sh swap’ı kapatır, bağlantıları ayırır, LVM’i siler, loop aygıtlarını çözer ve fstab’taki lab8 satırlarını (yedek alarak) kaldırır. Betikleri yalnızca test sanal makinesinde çalıştırın.</aside>
+</section>
+
+<section id="quiz">
+<div class="mark"></div>
+<p class="eyebrow">Seviye kontrolü</p>
+<h2>Kendinizi yoklayın</h2>
+<div class="col" style="gap:0;">
+<div class="q rise d1"><p class="qn">1</p><p style="width:1576px;">/dev/nvme0n1p3 adının parçaları ne anlatır? Raspberry Pi’de microSD hangi adla görünür?</p></div>
+<div class="q rise d1"><p class="qn">2</p><p style="width:1576px;">fstab’a neden <b class="mono">/dev/sdb1</b> yerine <b class="mono">UUID=</b> yazılır?</p></div>
+<div class="q rise d2"><p class="qn">3</p><p style="width:1576px;">/mnt/veri içinde dosya varken oraya bir disk bağlarsanız dosyalara ne olur?</p></div>
+<div class="q rise d2"><p class="qn">4</p><p style="width:1576px;">/var ve /var/log ayrı birimlerse /var/log/nginx/access.log hangisine yazılır? Nasıl doğrularsınız?</p></div>
+<div class="q rise d3"><p class="qn">5</p><p style="width:1576px;">Gece yedeği /yedek’e yazıyor ama kök dosya sistemi doldu. Ne olmuş olabilir?</p></div>
+<div class="q rise d3"><p class="qn">6</p><p style="width:1576px;"><b class="mono">lvextend -L +5G</b> çalıştı ama df eski boyutu gösteriyor. Neden?</p></div>
+<div class="q rise d4"><p class="qn">7</p><p style="width:1576px;">XFS bir birimi küçültmeniz gerekiyor. Ne yaparsınız?</p></div>
+<div class="q rise d4"><p class="qn">8</p><p style="width:1576px;">iSCSI ile NFS arasındaki temel fark nedir? İki sunucu aynı iSCSI diskini bağlarsa ne olur?</p></div>
+<div class="q rise d5"><p class="qn">9</p><p style="width:1576px;">Docker’da bind mount ile named volume farkı nedir? Container silinince veriye ne olur?</p></div>
+</div>
+<div class="foot"><p>Modül 8 · Disk ve Dosya Sistemleri</p><p>LPIC-1 · 104.1–104.3 · LPIC-2 · 204.3</p></div>
+<aside>Cevaplar:
+1) nvme0: NVMe denetleyici, n1: ad alanı (namespace), p3: üçüncü bölüm. microSD kart Pi’de /dev/mmcblk0, bölümleri mmcblk0p1, mmcblk0p2; USB okuyucuyla takılırsa /dev/sdX.
+2) sdX adları keşif sırasına göre verilir, açılıştan açılışa veya disk eklenince değişebilir; UUID dosya sistemine aittir ve kalıcıdır.
+3) Silinmezler, bağlama süresince örtülürler; umount sonrası geri gelirler (veya mount --bind / ile altına bakılarak görülür).
+4) /var/log birimine (en uzun eşleşen bağlama noktası); dosya sistemi içindeki yolu /nginx/access.log’tur. findmnt -T /var/log/nginx/access.log veya df ile doğrulanır.
+5) /yedek diski bağlanamamış (arıza, fstab hatası, nofail ile sessizce atlanmış); /yedek sıradan bir dizin olarak kalmış ve yedek köke yazılmış. Çözüm: betikte mountpoint -q /yedek denetimi veya RequiresMountsFor=/yedek.
+6) Birim büyüdü ama dosya sistemi büyütülmedi. xfs_growfs /bağlama/noktası veya resize2fs /dev/vg/lv; ya da baştan lvextend -r.
+7) XFS küçültülemez. Yeni, küçük bir birim oluşturup veriyi taşımak (xfsdump/xfsrestore, rsync) ve eskisini silmek gerekir; bu yüzden XFS birimleri küçük başlatılıp büyütülür.
+8) NFS dosya düzeyidir, birçok istemci aynı anda kullanabilir; iSCSI blok düzeyidir, istemci kendi dosya sistemini kurar. İki sunucu aynı iSCSI diskini küme dosya sistemi (GFS2, OCFS2) olmadan birlikte yazarak bağlarsa dosya sistemi bozulur.
+9) Bind mount host’taki bir dizini container’a bağlar (mount --bind ile aynı mekanizma); named volume’u Docker oluşturur ve yönetir (/var/lib/docker/volumes). Container silinince ikisindeki veri de kalır; volume’da olmayan, container’ın yazılabilir katmanındaki veri ise gider.</aside>
+</section>
+
+<section id="next" class="dark" style="justify-content:center;">
+<div class="mark" style="top:330px;height:300px;"></div>
+<p class="eyebrow rise">Sıradaki modül · 2. Gün · Modül 9</p>
+<h1 class="rise d1">Ağ yönetimi</h1>
+<p class="lead rise d2" style="margin-top:32px;width:1300px;">İstemci–sunucu modeli, ip ve ss, DNS, statik ve dinamik adres, netplan ve nmcli, SSH anahtarları ve tünelleme, scp ve rsync.</p>
+<div class="row rise d3" style="margin-top:64px;gap:20px;">
+<div class="chip"><p>LPIC-1 · 109.1–109.4 · 110.3</p></div>
+<div class="chip"><p>LPIC-2 · 205</p></div>
+</div>
+<div class="foot"><p>Linux Eğitimi · Gün 2: Depolama, Ağ, Güvenlik ve Otomasyon</p><p>Modül 8 tamamlandı</p></div>
+<aside>Bu modülden sonrakine köprü: ağ diskleri (NFS, SMB, iSCSI) ağın kendisine bağımlıydı; _netdev ve network-online.target (Modül 6) bu bağımlılığı yönetiyordu. Sıradaki modülde ağın kendisine bakıyoruz: bir sunucunun adresini, ağ geçidini ve DNS’ini okumak ve yapılandırmak, servislere ss ile bakıp bağlantı kurmak, SSH ile güvenli erişim ve tüneller, dosyaları scp ve rsync ile taşımak.</aside>
+</section>
+
+</div>
+<div class="notes"></div>
+<div class="ui"></div>
+<script>
+const S=[...document.querySelectorAll('.stage section')];
+const stage=document.querySelector('.stage'), ui=document.querySelector('.ui'), notes=document.querySelector('.notes');
+let i=Math.max(0,Math.min(S.length-1,(parseInt(location.hash.slice(1))||1)-1));
+function fit(){const k=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform=`translate(-50%,-50%) scale(${k})`;}
+function show(n){
+  i=Math.max(0,Math.min(S.length-1,n));
+  S.forEach((s,k)=>s.classList.toggle('active',k===i));
+  history.replaceState(null,'','#'+(i+1));
+  ui.textContent=(i+1)+' / '+S.length+'   ←/→ gezin · N notlar · F tam ekran';
+  const a=S[i].querySelector('aside'); notes.textContent=a?a.textContent.trim():'';
+}
+addEventListener('resize',fit);
+addEventListener('keydown',e=>{
+  if(['ArrowRight','PageDown',' ','Enter'].includes(e.key)){show(i+1);e.preventDefault();}
+  else if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){show(i-1);e.preventDefault();}
+  else if(e.key==='Home')show(0); else if(e.key==='End')show(S.length-1);
+  else if(e.key==='n'||e.key==='N')notes.classList.toggle('on');
+  else if(e.key==='f'||e.key==='F'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();}
+});
+addEventListener('click',e=>{if(!notes.contains(e.target))show(e.clientX>innerWidth/2?i+1:i-1);});
+fit();show(i);
+</script>
+</body>
+</html>

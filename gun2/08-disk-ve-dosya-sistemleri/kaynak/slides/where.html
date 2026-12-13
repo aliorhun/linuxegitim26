@@ -1,0 +1,15 @@
+<section id="where" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Çeşitli Linux sistemlerinde disk</p>
+<h2>Hangi sistemde hangi disk?</h2>
+<div class="grid3" style="gap:28px;">
+<div class="card rise d1" style="padding:24px 32px;"><p class="tag">Fiziksel sunucu</p><p>NVMe veya SAS SSD. RAID kartı tek disk gösterir; SAN’dan gelen disk: <span class="mono">/dev/mapper/mpatha</span></p></div>
+<div class="card rise d1" style="padding:24px 32px;"><p class="tag">KVM · Proxmox · OpenStack</p><p>virtio diskler: <span class="mono">/dev/vda</span>; virtio-scsi ile <span class="mono">/dev/sda</span></p></div>
+<div class="card rise d2" style="padding:24px 32px;"><p class="tag">VMware · Hyper-V</p><p>Sanal SCSI denetleyici: <span class="mono">/dev/sda</span>, <span class="mono">/dev/sdb</span></p></div>
+<div class="card rise d2" style="padding:24px 32px;"><p class="tag">Bulut</p><p>AWS Nitro’da EBS diskleri NVMe görünür: <span class="mono">/dev/nvme1n1</span>. Geçici diskler kapatınca silinir.</p></div>
+<div class="card rise d3" style="padding:24px 32px;"><p class="tag">Raspberry Pi · gömülü</p><p>microSD veya eMMC: <span class="mono">/dev/mmcblk0</span>; USB SSD’den önyükleme de olur.</p></div>
+<div class="card rise d3" style="padding:24px 32px;"><p class="tag">Container</p><p>Kendi diski yoktur: imaj katmanları (overlay) ve volume’lar.</p></div>
+</div>
+<div class="foot"><p>Modül 8 · Disk ve Dosya Sistemleri</p><p>LPIC-1 · 102.1 · 102.6 · LPIC-2 · 204.2</p></div>
+<aside>Aynı Linux, çalıştığı yere göre diskleri farklı adlarla görür ve bu, kurulum betiklerinin ve fstab’ın taşınabilirliğini doğrudan etkiler. Fiziksel sunucularda donanım RAID kartı arkasındaki diskleri gizleyip tek bir mantıksal disk sunar; SAN’dan gelen diskler birden çok yoldan (multipath) bağlandığı için /dev/mapper altında birleştirilmiş bir adla görünür. KVM tabanlı sanallaştırmada virtio-blk diskleri vda, vdb diye adlandırılır. Bulutta adlar sağlayıcının altyapısına bağlıdır: AWS’nin Nitro tabanlı örneklerinde EBS diskleri NVMe aygıtı olarak görünür ve konsoldaki /dev/sdf adı içeride nvme1n1 olabilir. Örnek deposu (instance store) gibi geçici diskler, örnek durdurulunca içeriğini kaybeder; kalıcı veri asla oraya yazılmamalıdır. Container’ların kendi blok aygıtı yoktur; dosya sistemi imaj katmanlarının üst üste bindirilmesidir, kalıcı veri volume ile tutulur (modülün sonunda).</aside>
+</section>

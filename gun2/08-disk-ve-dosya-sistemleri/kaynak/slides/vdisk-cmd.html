@@ -1,0 +1,22 @@
+<section id="vdisk-cmd" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Sanal disk yapıları · pratik</p>
+<h2>Dosyayı disk gibi kullanmak</h2>
+<div class="term s rise d1">
+<p><span class="c"># hipervizör tarafı: qemu-img</span></p>
+<p><span class="pr">$</span> qemu-img create -f qcow2 veri.qcow2 20G</p>
+<p><span class="pr">$</span> qemu-img info veri.qcow2                       <span class="c"># virtual size: 20 GiB · disk size: ~200 KiB</span></p>
+<p><span class="pr">$</span> qemu-img convert -f vmdk -O qcow2 eski.vmdk yeni.qcow2   <span class="c"># VMware → KVM</span></p>
+<p><span class="pr">$</span> qemu-img resize veri.qcow2 +10G</p>
+<p> </p>
+<p><span class="c"># Linux içinde: bir dosyayı blok aygıta çevir (loop)</span></p>
+<p><span class="pr">$</span> truncate -s 1G disk.img                        <span class="c"># seyrek dosya: henüz yer kaplamaz</span></p>
+<p><span class="pr">#</span> losetup -fP --show disk.img                   <span class="c"># → /dev/loop0</span></p>
+<p><span class="pr">#</span> lsblk /dev/loop0 · losetup -l · losetup -d /dev/loop0</p>
+<p> </p>
+<p><span class="c"># ISO dosyasını doğrudan bağla</span></p>
+<p><span class="pr">#</span> mount -o loop,ro rhel-10.iso /mnt/iso</p>
+</div>
+<div class="foot"><p>Modül 8 · Disk ve Dosya Sistemleri</p><p>LPIC-1 · 102.6 · 104.1</p></div>
+<aside>qemu-img, KVM ve Proxmox dünyasının sanal disk aracıdır: oluşturur, bilgi verir, biçimler arasında dönüştürür ve boyut değiştirir. info çıktısındaki iki boyut ince ayırmayı gösterir: sanal boyut 20 GiB, diskte kapladığı yer birkaç yüz KiB. Dönüştürme, VMware’den KVM’e geçişlerin ilk adımıdır. resize yalnızca kabı büyütür; konuk içinde bölüm, LVM ve dosya sistemi ayrıca büyütülmelidir (parted slaytındaki growpart ve LVM bölümü). loop aygıtı Linux’un kendi içindeki sanal disktir: bir dosyayı blok aygıt gibi sunar. -f ilk boş loop aygıtını seçer, -P içindeki bölümleri de tarar (/dev/loop0p1), --show adını yazar. Bu modülün laboratuvarı tam olarak bunu kullanır: gerçek diske dokunmadan bölümleme, mkfs, mount ve LVM alıştırması yapılır. ISO dosyalarını bağlamak da aynı mekanizmadır; mount -o loop arka planda losetup yapar. Snap paketlerinin lsblk çıktısında loop olarak görünmesinin nedeni de budur: her snap bir squashfs dosyasıdır.</aside>
+</section>

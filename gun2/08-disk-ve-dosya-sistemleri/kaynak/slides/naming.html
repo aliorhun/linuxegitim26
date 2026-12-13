@@ -1,0 +1,19 @@
+<section id="naming">
+<div class="mark"></div>
+<p class="eyebrow">Kalıcı adlar</p>
+<h2>sdb bugün sdb, yarın sdc olabilir</h2>
+<table class="tight">
+<tr><th style="width:440px;">Ad</th><th style="width:340px;">Neye bağlı</th><th style="width:420px;">Ne zaman değişir</th><th>Nerede kullanılır</th></tr>
+<tr><td class="m">/dev/sdb</td><td>Keşif sırası</td><td>Her açılışta değişebilir</td><td>Yalnızca o anki iş</td></tr>
+<tr><td class="m">UUID= · by-uuid</td><td>Dosya sistemi</td><td>mkfs yeniden yapılınca</td><td>fstab (önerilen)</td></tr>
+<tr><td class="m">PARTUUID= · by-partuuid</td><td>GPT bölümü</td><td>Bölüm yeniden oluşunca</td><td>Önyükleme, ham bölüm</td></tr>
+<tr><td class="m">LABEL= · by-label</td><td>Etiket</td><td>Elle değiştirilince</td><td>Okunaklı ama çakışabilir</td></tr>
+<tr><td class="m">by-id</td><td>Model ve seri no</td><td>Disk değişince</td><td>RAID, izleme, iSCSI</td></tr>
+<tr><td class="m">by-path</td><td>Yuva ve port</td><td>Kablo yer değişince</td><td>Yuvaya bağlı işler</td></tr>
+</table>
+<div class="term rise d2" style="margin-top:32px;">
+<p><span class="pr">$</span> ls -l /dev/disk/by-uuid/ /dev/disk/by-id/      <span class="c"># udev’in oluşturduğu kalıcı bağlantılar</span></p>
+</div>
+<div class="foot"><p>Modül 8 · Disk ve Dosya Sistemleri</p><p>LPIC-1 · 104.3 · LPIC-2 · 203.1</p></div>
+<aside>sdX ve vdX adları çekirdeğin diskleri keşfetme sırasına göre verilir; denetleyiciler paralel başladığı için bu sıra açılıştan açılışa değişebilir, yeni bir disk eklemek de sırayı kaydırabilir. fstab’a /dev/sdb1 yazmak, bir gün yanlış diskin yanlış dizine bağlanması ya da sistemin açılmaması demektir. udev her disk ve bölüm için /dev/disk altında kalıcı sembolik bağlantılar oluşturur. UUID dosya sistemine aittir: mkfs onu üretir, aynı dosya sistemi hangi diske taşınırsa taşınsın aynı kalır; bu yüzden fstab için en doğru seçimdir. Bir dikkat noktası: bir diski dd ile klonlamak veya bir LVM anlık görüntüsü almak aynı UUID’nin iki kopyasını oluşturur; XFS bu durumda bağlamayı reddeder (nouuid seçeneği gerekir). LABEL okunaklıdır ama iki diskte aynı etiket olabilir. by-id, diskin model ve seri numarasını taşıdığı için arızalı diski fiziksel olarak bulmakta işe yarar.</aside>
+</section>

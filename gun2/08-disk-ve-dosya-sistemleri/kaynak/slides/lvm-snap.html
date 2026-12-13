@@ -1,0 +1,23 @@
+<section id="lvm-snap" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">LVM · anlık görüntü ve disk taşıma</p>
+<h2>Geri dönüş noktası ve kesintisiz disk değişimi</h2>
+<div class="term s rise d1">
+<p><span class="c"># güncelleme öncesi geri dönüş noktası</span></p>
+<p><span class="pr">#</span> lvcreate -s -L 2G -n arsiv_once /dev/vg_veri/arsiv</p>
+<p><span class="pr">#</span> lvs vg_veri                         <span class="c"># Data%: görüntü dolarsa (%100) geçersiz olur</span></p>
+<p><span class="pr">#</span> mount -o ro,nouuid /dev/vg_veri/arsiv_once /mnt/once   <span class="c"># XFS: aynı UUID</span></p>
+<p> </p>
+<p><span class="c"># sorun çıktı: eski hâle dön · sorun yok: görüntüyü sil</span></p>
+<p><span class="pr">#</span> umount /srv/arsiv &amp;&amp; lvconvert --merge /dev/vg_veri/arsiv_once</p>
+<p><span class="pr">#</span> lvremove /dev/vg_veri/arsiv_once</p>
+<p> </p>
+<p><span class="c"># arızalanmak üzere olan diski çalışırken değiştir</span></p>
+<p><span class="pr">#</span> pvcreate /dev/vde &amp;&amp; vgextend vg_veri /dev/vde</p>
+<p><span class="pr">#</span> pvmove /dev/vdc /dev/vde             <span class="c"># veri taşınırken servis çalışır</span></p>
+<p><span class="pr">#</span> vgreduce vg_veri /dev/vdc &amp;&amp; pvremove /dev/vdc</p>
+</div>
+<p class="lead rise d2" style="margin-top:28px;font-weight:600;">Anlık görüntü yedek değildir: aynı disklerde durur, disk giderse ikisi birlikte gider.</p>
+<div class="foot"><p>Modül 8 · Disk ve Dosya Sistemleri</p><p>LPIC-2 · 204.3</p></div>
+<aside>Klasik LVM anlık görüntüsü “yazarken kopyala” mantığıyla çalışır: oluşturulduğu anda neredeyse hiç yer kaplamaz; asıl birimde bir blok değiştikçe o bloğun eski hâli görüntüye kopyalanır. Bu yüzden görüntüye verilen alan (-L 2G) beklenen değişiklik miktarını karşılamalıdır; dolarsa görüntü geçersiz olur. lvs çıktısındaki Data% sütunu izlenir. Görüntü salt okunur bağlanıp içinden dosya kurtarılabilir veya tutarlı bir yedek alınabilir (veritabanı yedeklerinde yaygın yöntem); XFS aynı UUID’li iki dosya sistemini birlikte bağlamaz, nouuid gerekir. Güncelleme kötü giderse lvconvert --merge asıl birimi görüntü anındaki hâline döndürür; birim bağlıysa birleştirme bir sonraki etkinleştirmede yapılır. Görüntüler asıl birimin yazma performansını düşürür; iş bitince silinmelidir. pvmove, bir PV üzerindeki tüm verileri aynı havuzdaki başka bir PV’ye sistem çalışırken taşır: SMART uyarısı veren bir diski veya eski bir SAN LUN’unu kesintisiz değiştirmek için kullanılır.</aside>
+</section>

@@ -1,0 +1,21 @@
+<section id="swap">
+<div class="mark"></div>
+<p class="eyebrow">Swap yönetimi</p>
+<h2>Bellek taşınca nereye?</h2>
+<table class="tight">
+<tr><th style="width:420px;">Tür</th><th style="width:520px;">Ne zaman</th><th>Not</th></tr>
+<tr><td class="k">Swap bölümü veya LV</td><td>Klasik sunucu kurulumu</td><td>RHEL kurulumlarında yaygın</td></tr>
+<tr><td class="k">Swap dosyası</td><td>Sonradan ekleme, esnek boyut</td><td>Ubuntu’nun varsayılanı</td></tr>
+<tr><td class="k">zram</td><td>Bellekte sıkıştırılmış swap</td><td>Fedora varsayılanı; microSD’li cihazlar</td></tr>
+<tr><td class="k">zswap</td><td>Diske yazmadan önce sıkıştırılmış önbellek</td><td>Disk swap’ının önünde çalışır</td></tr>
+</table>
+<div class="term s rise d2" style="margin-top:32px;">
+<p><span class="pr">#</span> fallocate -l 2G /swapfile &amp;&amp; chmod 600 /swapfile</p>
+<p><span class="pr">#</span> mkswap /swapfile &amp;&amp; swapon /swapfile</p>
+<p><span class="pr">#</span> echo '/swapfile none swap defaults 0 0' &gt;&gt; /etc/fstab</p>
+<p><span class="pr">#</span> swapon --show ; free -h</p>
+<p><span class="pr">#</span> sysctl vm.swappiness                <span class="c"># varsayılan 60; veritabanı sunucularında düşürülür</span></p>
+</div>
+<div class="foot"><p>Modül 8 · Disk ve Dosya Sistemleri</p><p>LPIC-1 · 102.1 · 104.1 · LPIC-2 · 203.1</p></div>
+<aside>Swap, fiziksel bellek dolduğunda az kullanılan bellek sayfalarının diske yazıldığı alandır; hazırda bekletme (hibernate) için de gerekir. Swap’ın hiç olmaması, bellek baskısında OOM killer’ın hemen bir süreci öldürmesi demektir; çok swap kullanımı ise sistemin yavaşlaması (thrashing). Sunucularda küçük bir swap genellikle güvenlik payı olarak tutulur. Red Hat’in genel önerisi: 2 GB’a kadar bellekte belleğin iki katı, 2–8 GB’ta bellek kadar, daha büyük sistemlerde en az 4 GB; uygulama üreticisinin önerisi varsa o geçerlidir. Swap dosyası, bölüm gerektirmediği için sonradan eklemenin en kolay yoludur; izinleri 600 olmalıdır (içinde bellek içeriği vardır). Btrfs’te swap dosyası için btrfs filesystem mkswapfile kullanılır. zram belleğin bir kısmını sıkıştırılmış swap aygıtı olarak kullanır; diske yazmadığı için microSD gibi yazma ömrü kısıtlı ortamlarda idealdir. vm.swappiness, çekirdeğin bellek sayfalarını swap’a atma eğilimini ayarlar; kalıcı ayar /etc/sysctl.d altına yazılır. Bellek izleme Modül 12’de.</aside>
+</section>

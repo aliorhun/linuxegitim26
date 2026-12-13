@@ -1,0 +1,21 @@
+<section id="mkfs">
+<div class="mark"></div>
+<p class="eyebrow">Dosya sistemi oluşturma</p>
+<h2>mkfs ve ayar araçları</h2>
+<div class="term s rise d1">
+<p><span class="pr">#</span> lsblk -f /dev/vdb1 ; wipefs /dev/vdb1        <span class="c"># boş mu? eski imza var mı?</span></p>
+<p><span class="pr">#</span> mkfs.ext4 -L veri /dev/vdb1</p>
+<p><span class="pr">#</span> mkfs.xfs -L arsiv /dev/vg0/arsiv</p>
+<p><span class="pr">#</span> mkfs.btrfs -L havuz /dev/vdc /dev/vdd       <span class="c"># iki disk, tek dosya sistemi</span></p>
+<p><span class="pr">#</span> mkfs.vfat -F 32 -n USB /dev/sdb1</p>
+<p><span class="pr">#</span> mkfs.exfat -L KART /dev/mmcblk0p1</p>
+<p> </p>
+<p><span class="pr">#</span> tune2fs -l /dev/vdb1 | grep -E 'Inode count|Reserved block count'</p>
+<p><span class="pr">#</span> tune2fs -m 1 /dev/vdb1                      <span class="c"># root’a ayrılan %5 → %1 (büyük veri diski)</span></p>
+<p><span class="pr">#</span> e2label /dev/vdb1 yeniad · xfs_admin -L yeniad /dev/vg0/arsiv</p>
+<p><span class="pr">#</span> xfs_info /mnt/arsiv</p>
+</div>
+<p class="lead rise d2" style="margin-top:28px;font-weight:600;">mkfs geri alınmaz. Önce lsblk -f, sonra mkfs; aygıt adını iki kez okuyun.</p>
+<div class="foot"><p>Modül 8 · Disk ve Dosya Sistemleri</p><p>LPIC-1 · 104.1 · 104.2 · LPIC-2 · 203.2</p></div>
+<aside>mkfs.TÜR biçimindeki komutlar (mkfs -t TÜR ile aynı) blok aygıtın üzerine boş bir dosya sistemi yazar ve öncekini erişilemez kılar. Hedef olarak bir bölüm, bir LVM mantıksal birimi veya (bölümlemeden) tüm disk verilebilir. -L etiket verir, mkfs ayrıca yeni bir UUID üretir. Bazı seçenekler yalnızca oluştururken verilebilir: ext4’te inode sayısı (-i, -N) sonradan değişmez; çok sayıda küçük dosya tutacak bir disk için (ör. posta kuyruğu, önbellek) baştan düşünülmelidir. ext4 varsayılan olarak blokların %5’ini root için ayırır; bu, sistem diskinin tamamen dolmasını önler, ancak 4 TB’lık bir veri diskinde 200 GB demektir: tune2fs -m 1 ile azaltılabilir. wipefs, diskteki dosya sistemi, RAID ve LVM imzalarını listeler; -a ile siler. Eski bir LVM veya RAID imzası taşıyan bir diski yeniden kullanmadan önce gereklidir, ama mkfs kadar geri dönüşsüzdür. Sanal makinelerde diskler aynı boyutta olduğu için vdb ile vdc’yi karıştırmak kolaydır; by-id veya lsblk -o NAME,SIZE,SERIAL ile doğrulayın.</aside>
+</section>

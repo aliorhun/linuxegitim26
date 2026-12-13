@@ -1,0 +1,23 @@
+<section id="inspect" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">lsblk · blkid · findmnt</p>
+<h2>Bir sunucunun disk düzenini okumak</h2>
+<div class="term s rise d1">
+<p><span class="pr">$</span> lsblk -f</p>
+<p><span class="c">NAME            FSTYPE       LABEL  UUID        FSAVAIL  FSUSE%  MOUNTPOINTS</span></p>
+<p>nvme0n1</p>
+<p>├─nvme0n1p1     vfat         EFI    7A1C-…        590M      2%  /boot/efi</p>
+<p>├─nvme0n1p2     xfs          boot   3f2e…         780M     24%  /boot</p>
+<p>└─nvme0n1p3     LVM2_member         Kq9d…</p>
+<p>  ├─vg0-root    xfs                 a81b…        31.2G     38%  /</p>
+<p>  ├─vg0-var     xfs                 c4d0…        12.0G     40%  /var</p>
+<p>  └─vg0-swap    swap                5c0e…                       [SWAP]</p>
+<p> </p>
+<p><span class="pr">$</span> blkid /dev/nvme0n1p2</p>
+<p>/dev/nvme0n1p2: LABEL="boot" UUID="3f2e…" TYPE="xfs" PARTUUID="9b1c…"</p>
+<p><span class="pr">$</span> findmnt --real          <span class="c"># bağlı dosya sistemleri, ağaç hâlinde</span></p>
+<p><span class="pr">$</span> df -hT                  <span class="c"># doluluk ve tür · df -i: inode doluluğu</span></p>
+</div>
+<div class="foot"><p>Modül 8 · Disk ve Dosya Sistemleri</p><p>LPIC-1 · 104.1 · 104.2 · 104.3</p></div>
+<aside>lsblk, önceki slayttaki katmanları ağaç olarak gösterir: disk, bölümler, LVM üyesi bölümün içindeki mantıksal birimler ve her birinin dosya sistemi ile bağlandığı yer. Bu örnek tipik bir RHEL kurulumudur: EFI bölümü (vfat), ayrı /boot (XFS) ve geri kalanı LVM. blkid bir aygıtın dosya sistemi imzasını doğrudan okur; fstab’a yazılacak UUID buradan alınır. findmnt bağlı dosya sistemlerini kaynakları ve seçenekleriyle gösterir; --real sanal dosya sistemlerini (proc, sysfs, cgroup) eler. df -hT doluluğu ve türü, df -i ise inode doluluğunu gösterir: çok sayıda küçük dosya üreten bir uygulama, disk alanı boşken inode bittiği için “No space left on device” hatası verebilir. Örnek çıktıdaki UUID’ler kısaltılmıştır.</aside>
+</section>

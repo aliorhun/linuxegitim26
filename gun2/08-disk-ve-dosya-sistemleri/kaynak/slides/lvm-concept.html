@@ -1,0 +1,23 @@
+<section id="lvm-concept">
+<div class="mark"></div>
+<p class="eyebrow">LVM · mantıksal birim yönetimi</p>
+<h2>Diskler havuza, birimler havuzdan</h2>
+<div class="grid3" style="gap:28px;">
+<div class="card blue rise d1" style="padding:22px 28px;"><p class="tag">PV · fiziksel birim</p><p>LVM’e verilen disk veya bölüm: <span class="mono">/dev/vdb2</span>, <span class="mono">/dev/vdc</span></p></div>
+<div class="card blue rise d1" style="padding:22px 28px;"><p class="tag">VG · birim grubu</p><p>PV’lerin birleştiği havuz: <span class="mono">vg_veri</span></p></div>
+<div class="card red rise d2" style="padding:22px 28px;"><p class="tag">LV · mantıksal birim</p><p>Havuzdan kesilen “bölüm”: <span class="mono">/dev/vg_veri/arsiv</span></p></div>
+</div>
+<p class="tag rise d2" style="margin-top:36px;">LVM ile neler yapılabilir?</p>
+<div class="grid4" style="margin-top:12px;">
+<div class="card sm rise d2"><p class="tag">Çevrimiçi büyütme</p><p>lvextend -r: durdurmadan</p></div>
+<div class="card sm rise d2"><p class="tag">Havuza disk ekleme</p><p>vgextend: yeni disk, eski birimler</p></div>
+<div class="card sm rise d3"><p class="tag">Anlık görüntü</p><p>lvcreate -s: geri dönüş noktası</p></div>
+<div class="card sm rise d3"><p class="tag">İnce ayırma</p><p>thin pool: kapasiteden büyük birimler</p></div>
+<div class="card sm rise d4"><p class="tag">Kesintisiz taşıma</p><p>pvmove: eski diskten yeniye</p></div>
+<div class="card sm rise d4"><p class="tag">Ayna ve RAID</p><p>--type raid1 · raid5</p></div>
+<div class="card sm rise d5"><p class="tag">SSD önbellek</p><p>lvmcache: HDD birimini hızlandır</p></div>
+<div class="card sm rise d5"><p class="tag">Tekilleştirme</p><p>VDO (RHEL): sıkıştırma</p></div>
+</div>
+<div class="foot"><p>Modül 8 · Disk ve Dosya Sistemleri</p><p>LPIC-1 · 102.1 · LPIC-2 · 204.3</p></div>
+<aside>LVM, bölümlerin katılığını ortadan kaldıran ara katmandır. Klasik bölümlemede /var’a 20 GB verdiyseniz o 20 GB diskin belirli bir yerine sabitlenmiştir; büyütmek için arkasındaki boş alanın bitişik olması gerekir. LVM’de diskler (PV) bir havuzda (VG) toplanır, birimler (LV) bu havuzdan kesilir; birim fiziksel olarak birden fazla diske yayılabilir ve sonradan büyütülebilir. Alt sıradaki yetenekler LVM’i kurumsal sunucuların varsayılanı yapar: dosya sistemiyle birlikte çevrimiçi büyütme, havuza yeni disk ekleme, güncelleme öncesi anlık görüntü alıp sorun çıkarsa geri dönme, arızalanmak üzere olan bir diskteki veriyi sistem çalışırken yeni diske taşıma (pvmove), RAID ve ayna (mdadm yerine LVM’in kendi RAID’i), yavaş bir HDD birimini SSD ile önbellekleme ve RHEL’de VDO ile tekilleştirme. İnce ayırma, sanal disk slaytındaki aşırı tahsis riskini LVM içinde taşır: havuzun doluluğu izlenmelidir. RHEL kurulumları varsayılan olarak LVM kullanır; Ubuntu Server kurulum sihirbazı da LVM önerir.</aside>
+</section>

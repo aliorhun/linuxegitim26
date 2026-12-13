@@ -1,0 +1,17 @@
+<section id="ptable">
+<div class="mark"></div>
+<p class="eyebrow">Bölümleme</p>
+<h2>MBR ve GPT</h2>
+<table class="tight">
+<tr><th style="width:400px;">Özellik</th><th style="width:600px;">MBR (msdos)</th><th>GPT</th></tr>
+<tr><td class="k">En büyük disk</td><td>2 TiB</td><td>Pratikte sınırsız</td></tr>
+<tr><td class="k">Bölüm sayısı</td><td>4 birincil (+ genişletilmiş, mantıksal)</td><td>Varsayılan 128</td></tr>
+<tr><td class="k">Yedek başlık</td><td>Yok</td><td>Diskin sonunda yedek, CRC denetimi</td></tr>
+<tr><td class="k">Önyükleme</td><td>BIOS (Legacy)</td><td>UEFI: ESP bölümü · BIOS: bios_grub</td></tr>
+<tr><td class="k">Bölüm kimliği</td><td>1 baytlık tür kodu</td><td>Tür GUID’i ve PARTUUID</td></tr>
+<tr><td class="k">Araçlar</td><td class="m">fdisk · sfdisk</td><td class="m">parted · gdisk · sgdisk · fdisk</td></tr>
+</table>
+<p class="lead rise d2" style="margin-top:32px;font-weight:600;">Yeni kurulumda GPT. MBR eski BIOS’lu makinelerde ve bazı gömülü kart imajlarında kalır.</p>
+<div class="foot"><p>Modül 8 · Disk ve Dosya Sistemleri</p><p>LPIC-1 · 102.1 · 104.1</p></div>
+<aside>MBR, diskin ilk 512 baytına sığan eski bölüm tablosudur: 32 bit adresleme yüzünden 2 TiB’den büyük diskleri kullanamaz ve dört birincil bölümle sınırlıdır; daha fazlası için bir bölüm “genişletilmiş” yapılıp içine mantıksal bölümler açılır. GPT, UEFI standardının parçasıdır: 64 bit adresleme, varsayılan 128 bölüm, her bölüm için benzersiz kimlik ve diskin sonunda yedek başlık sunar; başlık bozulursa yedekten onarılabilir. UEFI önyüklemesi için bir EFI sistem bölümü (ESP, vfat) gerekir; Modül 2’de önyükleme zincirinde gördük. GPT’li bir diski BIOS modunda önyüklemek için küçük bir bios_grub bölümü kullanılır. Raspberry Pi gibi kartların hazır imajları hâlâ çoğunlukla MBR ile gelir. fdisk artık GPT’yi de destekler; betiklerde sfdisk ve sgdisk, etkileşimli işte parted ve gdisk yaygındır.</aside>
+</section>

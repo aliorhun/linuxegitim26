@@ -1,0 +1,18 @@
+<section id="troubleshoot">
+<div class="mark"></div>
+<p class="eyebrow">Sahada sorun giderme</p>
+<h2>Belirti, anlamı, çözüm</h2>
+<table class="tight">
+<tr><th style="width:520px;">Belirti</th><th style="width:480px;">Anlamı</th><th>Çözüm</th></tr>
+<tr><td class="m">wrong fs type, bad superblock</td><td>Tür yanlış veya araç eksik</td><td>blkid; cifs-utils, nfs-utils kur</td></tr>
+<tr><td class="m">target is busy</td><td>Açık dosya veya çalışma dizini</td><td class="m">fuser -vm · lsof +f --</td></tr>
+<tr><td class="k">Açılışta emergency mode</td><td>fstab’ta hatalı satır</td><td>Konsoldan düzelt; nofail ekle</td></tr>
+<tr><td class="m">duplicate UUID (XFS)</td><td>Klon veya anlık görüntü</td><td class="m">-o nouuid · xfs_admin -U generate</td></tr>
+<tr><td class="k">“No space left”, df’te yer var</td><td>inode bitti veya açık silinmiş dosya</td><td class="m">df -i · lsof +L1</td></tr>
+<tr><td class="k">lvextend sonrası df aynı</td><td>Dosya sistemi büyütülmedi</td><td class="m">xfs_growfs · resize2fs</td></tr>
+<tr><td class="k">Disk büyüdü, lsblk eski boyut</td><td>Çekirdek yeniden taramadı</td><td>Aygıtı yeniden tara; growpart</td></tr>
+<tr><td class="m">Read-only file system</td><td>Hata sonrası çekirdek ro’ya aldı</td><td>dmesg; fsck; disk sağlığı</td></tr>
+</table>
+<div class="foot"><p>Modül 8 · Disk ve Dosya Sistemleri</p><p>LPIC-1 · 104.2 · 104.3 · LPIC-2 · 203</p></div>
+<aside>Disk sorunlarında ilk bakılacak yerler: lsblk -f (katmanlar doğru mu), findmnt (ne nereye bağlı), df -hT ve df -i (doluluk), dmesg -T veya journalctl -k (çekirdek ne diyor). “wrong fs type” çoğunlukla ya yanlış -t verildiğini ya da o türün araç paketinin kurulu olmadığını gösterir. Emergency mode’da kök dosya sistemi salt okunur bağlıdır: mount -o remount,rw / ile yazılabilir yapıp fstab düzeltilir. Sanal makinede disk büyütüldüğünde çekirdek yeni boyutu hemen görmeyebilir: SCSI disklerde echo 1 &gt; /sys/class/block/sdb/device/rescan, ardından growpart ve LVM veya dosya sistemi büyütme yapılır. Çekirdek bir G/Ç hatası sonrası dosya sistemini salt okunura alırsa (errors=remount-ro), bu bir belirtidir, sorunun kendisi değildir: dmesg’te disk hataları, smartctl ile disk sağlığı ve dosya sistemi denetimi sırayla incelenir. Uygulama genellikle bu durumu “Read-only file system” yazma hatası olarak görür.</aside>
+</section>

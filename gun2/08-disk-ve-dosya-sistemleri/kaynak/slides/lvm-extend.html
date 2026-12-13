@@ -1,0 +1,22 @@
+<section id="lvm-extend">
+<div class="mark"></div>
+<p class="eyebrow">LVM · genişletme</p>
+<h2>Servisi durdurmadan büyütmek</h2>
+<div class="term s rise d1">
+<p><span class="c"># senaryo: /srv/arsiv %95 dolu</span></p>
+<p><span class="pr">#</span> vgs vg_veri                                     <span class="c"># havuzda boş yer var mı?</span></p>
+<p><span class="pr">#</span> lvextend -r -L +5G /dev/vg_veri/arsiv            <span class="c"># -r: dosya sistemini de büyüt</span></p>
+<p><span class="pr">#</span> df -h /srv/arsiv</p>
+<p> </p>
+<p><span class="c"># havuz bitti: yeni disk ekle</span></p>
+<p><span class="pr">#</span> pvcreate /dev/vdd &amp;&amp; vgextend vg_veri /dev/vdd</p>
+<p><span class="pr">#</span> lvextend -r -l +100%FREE /dev/vg_veri/arsiv</p>
+<p> </p>
+<p><span class="c"># -r olmadan yapıldıysa: dosya sistemini ayrıca büyüt</span></p>
+<p><span class="pr">#</span> xfs_growfs /srv/arsiv           <span class="c"># XFS: bağlama noktası verilir</span></p>
+<p><span class="pr">#</span> resize2fs /dev/vg_veri/log       <span class="c"># ext4: aygıt verilir</span></p>
+</div>
+<p class="lead rise d2" style="margin-top:28px;font-weight:600;">Büyütmek çevrimiçi ve güvenlidir. Küçültmek XFS’te imkânsız, ext4’te yalnızca çevrimdışı ve riskli: önce yedek.</p>
+<div class="foot"><p>Modül 8 · Disk ve Dosya Sistemleri</p><p>LPIC-1 · 102.1 · LPIC-2 · 204.3</p></div>
+<aside>LVM’in en çok kullanılan yeteneği budur ve sunucu yöneticisinin hayatını kurtarır. lvextend birimi büyütür; -r (--resizefs) ardından dosya sistemini de büyütür. -r unutulursa birim büyür ama df eski boyutu gösterir; o zaman dosya sistemi elle büyütülür: XFS için xfs_growfs bağlama noktasıyla, ext4 için resize2fs aygıt adıyla. İkisi de bağlıyken çalışır, servis durmaz. Havuzda yer yoksa yeni bir disk eklenir (sanal makinede bir disk eklemek veya mevcut diski büyütüp growpart + pvresize yapmak). Ters yön çok farklıdır: XFS hiçbir koşulda küçültülemez, bu yüzden XFS’te birimleri başta küçük tutup ihtiyaç oldukça büyütmek doğru stratejidir. ext4 küçültülebilir ama yalnızca bağlı değilken (lvreduce -r önce fsck ve resize2fs yapar); hatalı sıra veri kaybettirir. Bu yüzden “küçültme” işlemlerinden önce mutlaka yedek ya da anlık görüntü alınır.</aside>
+</section>

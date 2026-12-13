@@ -1,0 +1,19 @@
+<section id="fsck">
+<div class="mark"></div>
+<p class="eyebrow">Dosya sistemi bakımı</p>
+<h2>Doluluk, bütünlük, sağlık</h2>
+<table class="tight">
+<tr><th style="width:440px;">Soru</th><th style="width:720px;">Komut</th><th>Not</th></tr>
+<tr><td class="k">Hangi disk dolu?</td><td class="m">df -hT</td><td>Dosya sistemi bazında</td></tr>
+<tr><td class="k">Nerede şişti?</td><td class="m">du -xh --max-depth=1 / | sort -h</td><td>-x: diğer diske geçme</td></tr>
+<tr><td class="k">Yer var, “No space left”</td><td class="m">df -i</td><td>inode bitmiş</td></tr>
+<tr><td class="k">df dolu, du boş</td><td class="m">lsof +L1</td><td>Silinmiş ama açık (Modül 5)</td></tr>
+<tr><td class="k">ext4 denetimi</td><td class="m">umount · e2fsck -f /dev/vdb1</td><td>Bağlıyken çalıştırmayın</td></tr>
+<tr><td class="k">XFS onarımı</td><td class="m">umount · xfs_repair /dev/vg0/arsiv</td><td>Açılışta fsck yapılmaz</td></tr>
+<tr><td class="k">Btrfs bütünlüğü</td><td class="m">btrfs scrub start /mnt/havuz</td><td>Bağlıyken çalışır</td></tr>
+<tr><td class="k">SSD silinen blokları</td><td class="m">fstrim -av · fstrim.timer</td><td>Haftalık</td></tr>
+<tr><td class="k">Disk sağlığı</td><td class="m">smartctl -a /dev/sda · nvme smart-log</td><td>Arızadan önce uyarı</td></tr>
+</table>
+<div class="foot"><p>Modül 8 · Disk ve Dosya Sistemleri</p><p>LPIC-1 · 104.2 · LPIC-2 · 203.2</p></div>
+<aside>LPIC-1 104.2 bu tabloyu ister. du’nun -x seçeneği önemlidir: olmazsa kökten başlayan tarama /proc, ağ diskleri ve diğer bağlı dosya sistemlerine de girer ve yanıltıcı sonuç verir. “Yer var ama No space left on device” hatasının iki klasik nedeni vardır: inode tükenmesi (df -i) ve silinmiş ama bir süreç tarafından açık tutulan dosya (lsof +L1; Modül 5’te ayrıntılı). e2fsck bağlı bir dosya sisteminde çalıştırılırsa onu bozabilir; kök dosya sistemi için kurtarma moduna veya canlı imaja geçilir. XFS açılışta denetim yapmaz (fsck.xfs boş bir betiktir), tutarlılığı günlüğüyle sağlar; sorun varsa bağlantısı kesilip xfs_repair çalıştırılır. Btrfs scrub tüm verinin sağlama toplamlarını arka planda doğrular. smartctl (smartmontools) ve nvme-cli disklerin kendi sağlık sayaçlarını okur: yeniden eşlenen sektörler veya NVMe’de “percentage used” değerinin artması diskin değişim zamanının yaklaştığını gösterir. İzleme (Modül 12) bu değerleri toplar.</aside>
+</section>

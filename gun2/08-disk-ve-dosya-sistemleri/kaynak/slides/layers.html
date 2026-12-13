@@ -1,0 +1,15 @@
+<section id="layers">
+<div class="mark"></div>
+<p class="eyebrow">Büyük resim</p>
+<h2>Diskten dosyaya katmanlar</h2>
+<div class="col" style="gap:10px;">
+<div class="lay sc rise d1"><h3 style="width:460px;">6 · Bağlama noktası</h3><p><span class="mono">/var</span> — dosya sistemi tek dizin ağacına eklenir: <span class="mono">/var/log/syslog</span></p></div>
+<div class="lay sc rise d1"><h3 style="width:460px;">5 · Dosya sistemi</h3><p>ext4, XFS, Btrfs — baytları dosyaya, dizine, izne çevirir</p></div>
+<div class="lay k rise d2"><h3 style="width:460px;">4 · LVM · RAID · şifreleme</h3><p>İsteğe bağlı ara katman: <span class="mono">/dev/mapper/vg0-var</span></p></div>
+<div class="lay u rise d2"><h3 style="width:460px;">3 · Bölüm tablosu ve bölüm</h3><p>GPT veya MBR: <span class="mono">/dev/nvme0n1p3</span></p></div>
+<div class="lay u rise d3"><h3 style="width:460px;">2 · Blok aygıt</h3><p>Çekirdeğin sunduğu uzun bir bayt dizisi: <span class="mono">/dev/nvme0n1</span></p></div>
+<div class="lay hw rise d3"><h3 style="width:460px;">1 · Fiziksel ortam</h3><p>NVMe SSD, SATA HDD, microSD, sanal disk, ağ diski</p></div>
+</div>
+<div class="foot"><p>Modül 8 · Disk ve Dosya Sistemleri</p><p>LPIC-1 · 102.1 · 104.1</p></div>
+<aside>Modülün haritası bu slayt. Aşağıdan yukarı okuyun: fiziksel ortam ne olursa olsun (dönen plaka, flaş bellek, bir dosyanın içindeki sanal disk, ağdaki bir SAN), çekirdek onu bir blok aygıta, yani numaralı bloklardan oluşan uzun bir bayt dizisine çevirir. Bölüm tablosu bu diziyi parçalara ayırır. İsteğe bağlı ara katman (LVM, RAID, LUKS şifreleme) bölümleri birleştirir, bölerek veya şifreleyerek yeni blok aygıtları üretir. Dosya sistemi bayt dizisini dosya ve dizin yapısına çevirir. En üstte bağlama, o dosya sistemini tek dizin ağacının bir noktasına yerleştirir. Sorun giderirken de bu sırayla düşünün: lsblk alttaki dört katmanı, findmnt ve df üstteki iki katmanı gösterir. Katmanlar birbirinden bağımsızdır: aynı ext4 bir NVMe bölümünde, bir LVM biriminde ya da bir dosyanın içinde durabilir.</aside>
+</section>

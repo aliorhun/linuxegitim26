@@ -1,0 +1,37 @@
+<section id="mount-tree">
+<div class="mark"></div>
+<p class="eyebrow">Bağlama (mount) · temel fikir</p>
+<h2>Tek ağaç: diski bir dizine takmak</h2>
+<div class="row" style="gap:28px;align-items:center;">
+<div class="col" style="flex:1;gap:12px;">
+<p class="tag rise d1">Kök dosya sistemi · /dev/vda2</p>
+<div class="term s rise d1">
+<p>/</p>
+<p>├─ etc/   home/   usr/</p>
+<p>├─ var/</p>
+<p>└─ mnt/</p>
+<p>   └─ veri/     <span class="pr">← boş dizin</span></p>
+</div>
+</div>
+<div class="col rise d2" style="width:300px;gap:12px;align-items:center;">
+<x-shape kind="arrow-right" style="background:#C8102E;width:200px;height:64px;"></x-shape>
+<p class="mono" style="font-size:24px;text-align:center;">mount /dev/vdb1<br>/mnt/veri</p>
+</div>
+<div class="col" style="flex:1;gap:12px;">
+<p class="tag rise d3">/dev/vdb1 · kendi kökü olan ağaç</p>
+<div class="term s rise d3">
+<p>/              <span class="pr">← vdb1’in kökü</span></p>
+<p>├─ raporlar/</p>
+<p>│  └─ ocak.pdf</p>
+<p>└─ yedek/</p>
+<p> </p>
+</div>
+</div>
+</div>
+<div class="term rise d4" style="margin-top:36px;">
+<p><span class="pr">/mnt/veri</span>/raporlar/ocak.pdf   =   bağlama noktası   +   vdb1 içindeki <span class="pr">/raporlar/ocak.pdf</span></p>
+</div>
+<p class="lead rise d4" style="margin-top:24px;">Windows’ta her disk ayrı bir harftir (C:, D:). Linux’ta tek bir ağaç vardır; diskler bu ağacın dallarına takılır.</p>
+<div class="foot"><p>Modül 8 · Disk ve Dosya Sistemleri</p><p>LPIC-1 · 104.3</p></div>
+<aside>Bu slayt modülün pedagojik merkezidir; acele etmeyin. Her dosya sisteminin kendi kökü (/) vardır: vdb1’i başka bir makineye takıp içine bakarsanız en üstte raporlar ve yedek dizinlerini görürsünüz. mount, bu kökü mevcut ağaçtaki bir dizinin yerine “takar”. Takılan dizine bağlama noktası denir; bağlamadan sonra o dizine girmek, vdb1’in köküne girmek demektir. Bu yüzden bir yolun iki parçası vardır: bağlama noktasına kadar olan kısım (/mnt/veri) hangi dosya sistemine gidileceğini, kalan kısım (/raporlar/ocak.pdf) o dosya sisteminin içindeki yolu belirler. Kök dizinin kendisi de böyle bağlanmıştır: açılışta çekirdek kök dosya sistemini / noktasına bağlar, diğerleri onun dizinlerine takılır. Windows benzetmesi: Linux’ta D: sürücüsü yoktur; onun yerine D:’nin içeriği /mnt/veri gibi bir dizinde görünür. Katılımcılara sorun: “Aynı diski hem /mnt/veri’ye hem /srv/veri’ye bağlarsam ne olur?” (İki kapıdan aynı odaya girilir; bind mount slaytında.)</aside>
+</section>

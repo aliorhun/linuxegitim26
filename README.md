@@ -8,7 +8,7 @@ Linux’u temel düzeyde kullanmış; sunucu yönetimi, güvenlik ve otomasyon t
 
 ## Program ve LPIC eşleşmesi
 
-Modül 1–7 hazır; “Sunum” sütunundan PDF’e ve HTML sunuma doğrudan ulaşılabilir. Diğer modüllerdeki LPIC eşleşmeleri plandır; sunumlar hazırlandıkça netleşecek.
+Modül 1–8 hazır; “Sunum” sütunundan PDF’e ve HTML sunuma doğrudan ulaşılabilir. Diğer modüllerdeki LPIC eşleşmeleri plandır; sunumlar hazırlandıkça netleşecek.
 
 ### 1. Gün — Sistemi derinlemesine tanımak ve yönetmek
 
@@ -26,7 +26,7 @@ Modül 1–7 hazır; “Sunum” sütunundan PDF’e ve HTML sunuma doğrudan ul
 
 | # | Modül | Konular | LPIC | Sunum | Durum |
 |---|-------|---------|------|-------|-------|
-| 8 | Disk ve dosya sistemleri | `lsblk`/`blkid`/`parted`, `mkfs`, `mount` ve `/etc/fstab`, LVM, swap | LPIC-1 102.1 · 104.1–104.3 — LPIC-2 203 · 204.3 | — | Planlandı |
+| 8 | [Disk ve dosya sistemleri](gun2/08-disk-ve-dosya-sistemleri/) | Diskten dosyaya katmanlar, HDD/SSD/NVMe/eMMC/microSD ve sistemlerdeki karşılıkları, kalıcı adlar, `lsblk`/`blkid`, MBR–GPT, `parted`, sanal diskler (qcow2, VMDK, VHDX, loop), dosya sistemleri ve `mkfs`, bakım (`df`, `du`, `fsck`, `smartctl`), bağlama: tek ağaç, örtülen dizin, yol çözümleme, seçenekler, bind mount, `/etc/fstab`, LVM (yetenekler, oluşturma, genişletme, anlık görüntü, `pvmove`), swap ve zram, ağ depolama (NFS, SMB, iSCSI, Ceph), Docker volume kavramı | LPIC-1 102.1 · 104.1–104.3 — LPIC-2 203 · 204.3 | [PDF](pdf/sunum-2p1.pdf) · [HTML](gun2/08-disk-ve-dosya-sistemleri/sunum-2p1.html) | ✅ Hazır |
 | 9 | Ağ yönetimi | `ip`/`ss`, `dig`, netplan/nmcli, SSH anahtarları ve tünelleme, `scp`/`rsync` | LPIC-1 109.1–109.4 · 110.3 — LPIC-2 205 | — | Planlandı |
 | 10 | Güvenlik ve sıkılaştırma | ufw/firewalld, SSH sıkılaştırma, fail2ban, SELinux/AppArmor | LPIC-1 110.1–110.3 — LPIC-2 212 | — | Planlandı |
 | 11 | Bash ile otomasyon | Değişkenler, koşullar, döngüler, fonksiyonlar, `set -euo pipefail`, cron ve timer | LPIC-1 105.2 · 107.2 | — | Planlandı |
@@ -44,6 +44,7 @@ pdf/
   sunum-1p5.pdf                  # Gün 1 · Modül 5
   sunum-1p6.pdf                  # Gün 1 · Modül 6
   sunum-1p7.pdf                  # Gün 1 · Modül 7
+  sunum-2p1.pdf                  # Gün 2 · Modül 8
 gun1/
   01-linux-ve-hizli-tekrar/
     sunum-1p1.html               # tek dosyalık sunum (tarayıcıda açılır)
@@ -70,9 +71,14 @@ gun1/
     sunum-1p7.html
     kaynak/
     lab/                         # hazirla.sh · temizle.sh · cozum/: çevrimdışı indirme betikleri
+gun2/
+  08-disk-ve-dosya-sistemleri/
+    sunum-2p1.html
+    kaynak/
+    lab/                         # hazirla.sh: üç loop disk · temizle.sh · cozum/cozum.sh
 ```
 
-Dosya adlarındaki `1p1` gün ve modül numarasıdır: `1p1` = 1. Gün, Modül 1; `1p2` = 1. Gün, Modül 2.
+Dosya adlarındaki `1p1` gün ve modül numarasıdır: `1p1` = 1. Gün, Modül 1; `1p2` = 1. Gün, Modül 2; `2p1` = 2. Gün’ün ilk sunumu (Modül 8).
 
 ## Sunumu açmak
 

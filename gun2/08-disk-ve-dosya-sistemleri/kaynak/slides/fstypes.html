@@ -1,0 +1,19 @@
+<section id="fstypes">
+<div class="mark"></div>
+<p class="eyebrow">Dosya sistemleri</p>
+<h2>Hangi dosya sistemi, nerede?</h2>
+<table class="tight">
+<tr><th style="width:300px;">Dosya sistemi</th><th style="width:420px;">Nerede</th><th style="width:440px;">Güçlü yanı</th><th>Dikkat</th></tr>
+<tr><td class="m">ext4</td><td>Debian, Ubuntu, Pardus</td><td>Olgun, her araç tanır</td><td>Yalnızca çevrimdışı küçülür</td></tr>
+<tr><td class="m">XFS</td><td>RHEL, Rocky, Oracle</td><td>Büyük dosya, paralel G/Ç</td><td>Küçültülemez</td></tr>
+<tr><td class="m">Btrfs</td><td>SUSE kökü, Fedora</td><td>Anlık görüntü, sıkıştırma</td><td>RHEL desteklemez</td></tr>
+<tr><td class="m">ZFS</td><td>Ubuntu, Proxmox, TrueNAS</td><td>Havuz, sağlama toplamı</td><td>Çekirdek dışı modül</td></tr>
+<tr><td class="m">vfat (FAT32)</td><td>EFI bölümü, eski USB</td><td>Her sistem okur</td><td>4 GiB dosya sınırı, izin yok</td></tr>
+<tr><td class="m">exFAT</td><td>SDXC microSD, USB</td><td>Büyük dosya, çok platform</td><td>İzin ve sahiplik yok</td></tr>
+<tr><td class="m">NTFS (ntfs3)</td><td>Windows diskleri</td><td>Çekirdekte okuma ve yazma</td><td>Linux sunucu için değil</td></tr>
+<tr><td class="m">tmpfs</td><td class="m">/tmp · /run · /dev/shm</td><td>Bellekte, çok hızlı</td><td>Yeniden başlatınca silinir</td></tr>
+<tr><td class="m">bcachefs</td><td>—</td><td>—</td><td>Çekirdekten çıkarıldı, dış modül</td></tr>
+</table>
+<div class="foot"><p>Modül 8 · Disk ve Dosya Sistemleri</p><p>LPIC-1 · 104.1 · LPIC-2 · 203.2</p></div>
+<aside>Dosya sistemi seçimi çoğunlukla dağıtımın varsayılanıyla gelir: Debian ve Ubuntu ext4, RHEL ailesi XFS kullanır; SUSE kök dosya sistemi için Btrfs, diğer kullanımlar için XFS önerir; Fedora masaüstünde Btrfs varsayılandır. ext4 en olgun ve en çok araç desteği olan seçenektir, bağlı değilken küçültülebilir. XFS büyük dosyalar ve paralel yazma yüklerinde güçlüdür ama hiçbir şekilde küçültülemez; bu, LVM planlamasını etkiler. Btrfs anlık görüntü, alt birim ve sıkıştırma sunar; SUSE bunu güncelleme öncesi otomatik anlık görüntü (snapper) için kullanır; RHEL Btrfs’i desteklemez. ZFS lisans uyumsuzluğu nedeniyle ana çekirdekte değildir, ayrı modül olarak gelir. vfat EFI bölümü için zorunludur; exFAT SDXC kartların ve büyük USB belleklerin varsayılanıdır; ikisinde de Linux izin ve sahiplik kavramı yoktur, bağlarken uid=, gid=, umask= ile verilir. Güncel not: bcachefs 6.17’de “dışarıda bakılan” olarak işaretlendi ve 6.18 ile çekirdekten tamamen çıkarıldı; artık DKMS modülü olarak dağıtılıyor. Üretim için çekirdek içi dosya sistemlerinin neden önemli olduğuna iyi bir örnek.</aside>
+</section>

@@ -1,0 +1,21 @@
+<section id="path-resolve">
+<div class="mark"></div>
+<p class="eyebrow">Bağlama (mount) · yol çözümleme</p>
+<h2>Bir yol hangi diske düşer?</h2>
+<table class="tight">
+<tr><th style="width:500px;">İstenen yol</th><th style="width:300px;">Eşleşen nokta</th><th style="width:360px;">Disk</th><th>Disk içindeki yol</th></tr>
+<tr><td class="m">/etc/fstab</td><td class="m">/</td><td class="m">vg0-root</td><td class="m">/etc/fstab</td></tr>
+<tr><td class="m">/var/lib/pgsql/data</td><td class="m">/var</td><td class="m">vg0-var</td><td class="m">/lib/pgsql/data</td></tr>
+<tr><td class="m">/var/log/messages</td><td class="m">/var/log</td><td class="m">vg0-log</td><td class="m">/messages</td></tr>
+<tr><td class="m">/mnt/veri/raporlar/ocak.pdf</td><td class="m">/mnt/veri</td><td class="m">vdb1</td><td class="m">/raporlar/ocak.pdf</td></tr>
+<tr><td class="m">/mnt/verim/not.txt</td><td class="m">/</td><td class="m">vg0-root</td><td class="m">/mnt/verim/not.txt</td></tr>
+</table>
+<div class="term rise d2" style="margin-top:32px;">
+<p><span class="pr">$</span> findmnt -T /var/log/messages          <span class="c"># bu yol hangi bağlama noktasında?</span></p>
+<p><span class="pr">$</span> df -h /var/log/messages               <span class="c"># o dosya sisteminin doluluğu</span></p>
+<p><span class="pr">$</span> stat -c '%m' /var/lib/pgsql/data      <span class="c"># → /var</span></p>
+</div>
+<p class="lead rise d3" style="margin-top:24px;font-weight:600;">En uzun eşleşen bağlama noktası kazanır; /mnt/verim, /mnt/veri’ye düşmez.</p>
+<div class="foot"><p>Modül 8 · Disk ve Dosya Sistemleri</p><p>LPIC-1 · 104.3</p></div>
+<aside>Çekirdek bir yolu açarken soldan sağa yürür ve her dizin adında “burası bir bağlama noktası mı?” diye bakar; bağlama noktasıysa yolculuk o dosya sisteminin kökünden devam eder. Sonuçta yolun düştüğü yer, yolun başıyla eşleşen en uzun bağlama noktasıdır. Örnekte /var ve /var/log ayrı dosya sistemleridir: /var/lib altındaki veritabanı vg0-var’a, /var/log altındaki loglar vg0-log’a yazılır. Bu, Modül 2’de konuştuğumuz “log’lar /var’ı, /var kökü doldurmasın” tasarımının nasıl çalıştığını gösterir. Son satır bir tuzaktır: eşleşme karakter karakter değil dizin adı adım adım yapılır, bu yüzden /mnt/verim ile /mnt/veri arasında ilişki yoktur. Pratik araçlar: findmnt -T bir yolun hangi bağlama noktasında olduğunu, df bir yolun bulunduğu dosya sisteminin doluluğunu, stat -c %m bağlama noktasının kendisini verir. “Disk dolu” uyarısı geldiğinde önce df ile hangi dosya sistemi olduğunu, sonra du -x ile o dosya sisteminin içinde nerenin büyüdüğünü bulun.</aside>
+</section>

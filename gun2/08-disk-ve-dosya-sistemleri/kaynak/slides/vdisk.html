@@ -1,0 +1,17 @@
+<section id="vdisk">
+<div class="mark"></div>
+<p class="eyebrow">Sanal disk yapıları</p>
+<h2>Bir dosyanın içindeki disk</h2>
+<table class="tight">
+<tr><th style="width:360px;">Biçim</th><th style="width:520px;">Kullanan</th><th>Özellik</th></tr>
+<tr><td class="m">raw · .img</td><td>KVM, dd, her yerde</td><td>En basit ve hızlı; seyrek dosya olarak ince</td></tr>
+<tr><td class="m">qcow2</td><td>KVM, Proxmox, OpenStack</td><td>İnce, anlık görüntü, sıkıştırma, şifreleme</td></tr>
+<tr><td class="m">VMDK</td><td>VMware</td><td>İnce (thin) veya kalın (thick)</td></tr>
+<tr><td class="m">VHD · VHDX</td><td>Hyper-V, Azure</td><td>Azure’a yükleme sabit boyutlu VHD ister</td></tr>
+<tr><td class="m">VDI</td><td>VirtualBox</td><td>Masaüstü sanallaştırma</td></tr>
+<tr><td class="m">Bulut blok disk</td><td>EBS, Azure Managed Disk, Ceph RBD</td><td>Ağdan gelen blok aygıt; anlık görüntü API ile</td></tr>
+</table>
+<p class="lead rise d2" style="margin-top:32px;font-weight:600;">İnce disk 100 GB görünür ama yazılan kadar yer kaplar. Havuz dolarsa üzerindeki tüm sanal makineler durur.</p>
+<div class="foot"><p>Modül 8 · Disk ve Dosya Sistemleri</p><p>LPIC-1 · 102.6</p></div>
+<aside>Sanal makinenin gördüğü disk, hipervizör tarafında çoğunlukla bir dosyadır. Konuk işletim sistemi bunu bilmez: onun için /dev/vda sıradan bir blok aygıttır, üzerinde bölüm tablosu, LVM ve dosya sistemi olur. Biçimin seçimi hipervizör tarafını etkiler: raw en hızlı ve en basit olandır; qcow2 (QEMU copy-on-write) ince ayırma, anlık görüntü zinciri ve sıkıştırma sunar. İnce ayırmada sanal disk ilk başta neredeyse hiç yer kaplamaz, konuk yazdıkça büyür. Bu, aynı depolama havuzunda fiziksel kapasiteden fazla sanal disk dağıtmayı (aşırı tahsis) mümkün kılar; havuzun dolması ise üzerindeki tüm sanal makinelerin yazamaz hâle gelmesi demektir, bu yüzden havuz doluluğu izlenmelidir. Konuk tarafında fstrim çalıştırmak (discard destekleniyorsa) silinen alanı hipervizöre geri verir. Bulut diskleri ise dosya değil, ağ üzerinden sunulan blok aygıtlardır; ağ depolama bölümünde iSCSI ve Ceph ile aynı aileye girerler.</aside>
+</section>

@@ -1,0 +1,27 @@
+<section id="quiz">
+<div class="mark"></div>
+<p class="eyebrow">Seviye kontrolü</p>
+<h2>Kendinizi yoklayın</h2>
+<div class="col" style="gap:0;">
+<div class="q rise d1"><p class="qn">1</p><p style="width:1576px;">/dev/nvme0n1p3 adının parçaları ne anlatır? Raspberry Pi’de microSD hangi adla görünür?</p></div>
+<div class="q rise d1"><p class="qn">2</p><p style="width:1576px;">fstab’a neden <b class="mono">/dev/sdb1</b> yerine <b class="mono">UUID=</b> yazılır?</p></div>
+<div class="q rise d2"><p class="qn">3</p><p style="width:1576px;">/mnt/veri içinde dosya varken oraya bir disk bağlarsanız dosyalara ne olur?</p></div>
+<div class="q rise d2"><p class="qn">4</p><p style="width:1576px;">/var ve /var/log ayrı birimlerse /var/log/nginx/access.log hangisine yazılır? Nasıl doğrularsınız?</p></div>
+<div class="q rise d3"><p class="qn">5</p><p style="width:1576px;">Gece yedeği /yedek’e yazıyor ama kök dosya sistemi doldu. Ne olmuş olabilir?</p></div>
+<div class="q rise d3"><p class="qn">6</p><p style="width:1576px;"><b class="mono">lvextend -L +5G</b> çalıştı ama df eski boyutu gösteriyor. Neden?</p></div>
+<div class="q rise d4"><p class="qn">7</p><p style="width:1576px;">XFS bir birimi küçültmeniz gerekiyor. Ne yaparsınız?</p></div>
+<div class="q rise d4"><p class="qn">8</p><p style="width:1576px;">iSCSI ile NFS arasındaki temel fark nedir? İki sunucu aynı iSCSI diskini bağlarsa ne olur?</p></div>
+<div class="q rise d5"><p class="qn">9</p><p style="width:1576px;">Docker’da bind mount ile named volume farkı nedir? Container silinince veriye ne olur?</p></div>
+</div>
+<div class="foot"><p>Modül 8 · Disk ve Dosya Sistemleri</p><p>LPIC-1 · 104.1–104.3 · LPIC-2 · 204.3</p></div>
+<aside>Cevaplar:
+1) nvme0: NVMe denetleyici, n1: ad alanı (namespace), p3: üçüncü bölüm. microSD kart Pi’de /dev/mmcblk0, bölümleri mmcblk0p1, mmcblk0p2; USB okuyucuyla takılırsa /dev/sdX.
+2) sdX adları keşif sırasına göre verilir, açılıştan açılışa veya disk eklenince değişebilir; UUID dosya sistemine aittir ve kalıcıdır.
+3) Silinmezler, bağlama süresince örtülürler; umount sonrası geri gelirler (veya mount --bind / ile altına bakılarak görülür).
+4) /var/log birimine (en uzun eşleşen bağlama noktası); dosya sistemi içindeki yolu /nginx/access.log’tur. findmnt -T /var/log/nginx/access.log veya df ile doğrulanır.
+5) /yedek diski bağlanamamış (arıza, fstab hatası, nofail ile sessizce atlanmış); /yedek sıradan bir dizin olarak kalmış ve yedek köke yazılmış. Çözüm: betikte mountpoint -q /yedek denetimi veya RequiresMountsFor=/yedek.
+6) Birim büyüdü ama dosya sistemi büyütülmedi. xfs_growfs /bağlama/noktası veya resize2fs /dev/vg/lv; ya da baştan lvextend -r.
+7) XFS küçültülemez. Yeni, küçük bir birim oluşturup veriyi taşımak (xfsdump/xfsrestore, rsync) ve eskisini silmek gerekir; bu yüzden XFS birimleri küçük başlatılıp büyütülür.
+8) NFS dosya düzeyidir, birçok istemci aynı anda kullanabilir; iSCSI blok düzeyidir, istemci kendi dosya sistemini kurar. İki sunucu aynı iSCSI diskini küme dosya sistemi (GFS2, OCFS2) olmadan birlikte yazarak bağlarsa dosya sistemi bozulur.
+9) Bind mount host’taki bir dizini container’a bağlar (mount --bind ile aynı mekanizma); named volume’u Docker oluşturur ve yönetir (/var/lib/docker/volumes). Container silinince ikisindeki veri de kalır; volume’da olmayan, container’ın yazılabilir katmanındaki veri ise gider.</aside>
+</section>

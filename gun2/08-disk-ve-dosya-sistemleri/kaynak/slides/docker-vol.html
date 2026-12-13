@@ -1,0 +1,17 @@
+<section id="docker-vol">
+<div class="mark"></div>
+<p class="eyebrow">Kavram düzeyinde</p>
+<h2>Docker’da veri nerede durur?</h2>
+<div class="grid2" style="gap:24px;">
+<div class="card red rise d1" style="padding:22px 32px;"><p class="tag">Container katmanı</p><p>Salt okunur imaj katmanları + üstte yazılabilir katman (overlay). Container silinince yazılanlar gider.</p></div>
+<div class="card blue rise d1" style="padding:22px 32px;"><p class="tag">Named volume</p><p><span class="mono">-v pgdata:/var/lib/postgresql/data</span> · Docker yönetir; host’ta /var/lib/docker/volumes altında.</p></div>
+<div class="card blue rise d2" style="padding:22px 32px;"><p class="tag">Bind mount</p><p><span class="mono">-v /srv/site:/usr/share/nginx/html:ro</span> · host dizini içeri; mount --bind’ın aynısı.</p></div>
+<div class="card rise d2" style="padding:22px 32px;"><p class="tag">tmpfs</p><p><span class="mono">--tmpfs /tmp</span> · bellekte, geçici; gizli ve hızlı veri için.</p></div>
+</div>
+<div class="term rise d3" style="margin-top:28px;">
+<p><span class="pr">$</span> docker volume ls · docker volume inspect pgdata</p>
+<p><span class="pr">$</span> findmnt -T /var/lib/docker        <span class="c"># volume’lar da sonunda bu modüldeki bir dosya sisteminde</span></p>
+</div>
+<div class="foot"><p>Modül 8 · Disk ve Dosya Sistemleri</p><p>LPIC-3 · 305 (farkındalık)</p></div>
+<aside>Bu slayt yalnızca kavram içindir; container’lar Modül 6’daki “servis mi container mı” tartışmasıyla bağlantılı. Bir container’ın dosya sistemi, imajın salt okunur katmanlarının üstüne eklenen ince bir yazılabilir katmandan oluşur (overlayfs). Container silindiğinde bu katman da silinir; bu yüzden veritabanı dosyaları gibi kalıcı veri container’ın içinde değil bir volume’da tutulmalıdır. Named volume’u Docker oluşturur ve yönetir; yedeklemesi ve taşınması Docker araçlarıyla yapılır. Bind mount, bu modülde gördüğümüz mount --bind ile aynı çekirdek mekanizmasıdır: host’taki bir dizin container içinde başka bir yolda görünür; :ro ile salt okunur verilebilir. SELinux etkin sistemlerde bind mount için :Z veya :z etiketi gerekebilir. tmpfs bellekte tutulur, container durunca kaybolur. Unutulmaması gereken nokta: /var/lib/docker de bir dosya sisteminin üzerindedir; imajlar ve volume’lar büyüdükçe /var dolabilir. Bu yüzden Docker çalışan sunucularda /var/lib/docker genellikle ayrı bir LVM biriminde tutulur.</aside>
+</section>

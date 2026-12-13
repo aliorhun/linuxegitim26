@@ -1,0 +1,15 @@
+<section id="lab" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Uygulama · 60 dakika · önce: sudo bash lab/hazirla.sh</p>
+<h2>Laboratuvar: üç sanal diskle her katman</h2>
+<div class="grid2" style="gap:24px;">
+<div class="card rise d1" style="padding:22px 32px;"><p class="tag">Görev 1 · Keşif</p><p>hazirla.sh’ın oluşturduğu üç loop diski bul: boyut, tür, kalıcı adlar. Sistem diskinden ayırt et.</p></div>
+<div class="card rise d1" style="padding:22px 32px;"><p class="tag">Görev 2 · Bölümle ve biçimle</p><p>DISK1’e GPT: 1 GiB “veri” ve kalanı “lvm”. Veriye ext4, etiketi lab8veri.</p></div>
+<div class="card rise d2" style="padding:22px 32px;"><p class="tag">Görev 3 · Kapı deneyi</p><p>/mnt/lab8’deki BURADAYIM’ı gör, bağla, kaybolduğunu gör, ayır. findmnt -T ile yol çöz.</p></div>
+<div class="card rise d2" style="padding:22px 32px;"><p class="tag">Görev 4 · fstab</p><p>UUID ile satır ekle (nofail, sonuna # lab8). findmnt --verify, daemon-reload, mount -a.</p></div>
+<div class="card rise d3" style="padding:22px 32px;"><p class="tag">Görev 5 · LVM</p><p>DISK1p2 + DISK2 → vg_lab8; 1 GiB XFS birim. DISK3 ile büyüt, lvextend -r; anlık görüntüyle sildiğin dosyayı geri getir.</p></div>
+<div class="card rise d3" style="padding:22px 32px;"><p class="tag">Görev 6 · Swap</p><p>256 MiB swap dosyası oluştur, etkinleştir, swapon --show ile doğrula. Bitince: temizle.sh</p></div>
+</div>
+<div class="foot"><p>Modül 8 · Disk ve Dosya Sistemleri</p><p>LPIC-1 · 104.1–104.3 · LPIC-2 · 204.3</p></div>
+<aside>Laboratuvar gerçek disklere dokunmaz: hazirla.sh /var/lib/lab8 altında üç seyrek dosya (2 GiB, 1 GiB, 1 GiB) oluşturur ve onları loop aygıtı olarak bağlar; aygıt adları /run/lab8/aygitlar dosyasına yazılır (örneğin /dev/loop0, /dev/loop1, /dev/loop2). Bölümler /dev/loop0p1 ve /dev/loop0p2 olarak görünür. Tüm adımların örnek çözümü lab/cozum/cozum.sh betiğindedir; katılımcılar önce kendileri denemeli. Önemli noktalar: Görev 2’de parted’dan sonra partprobe; Görev 3’te bağlama sırasında BURADAYIM görünmez ama silinmez; Görev 4’te fstab satırının sonundaki # lab8 yorumu temizle.sh’ın satırı bulup silmesi içindir ve nofail şarttır, çünkü loop diskler yeniden başlatmada kaybolur; Görev 5’te snapshot merge için birimin bağlantısı kesilir, merge sonrası yeniden bağlanınca silinen dosya geri gelir. temizle.sh swap’ı kapatır, bağlantıları ayırır, LVM’i siler, loop aygıtlarını çözer ve fstab’taki lab8 satırlarını (yedek alarak) kaldırır. Betikleri yalnızca test sanal makinesinde çalıştırın.</aside>
+</section>

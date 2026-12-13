@@ -1,0 +1,23 @@
+<section id="mount-hide" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Bağlama (mount) · öncesi ve sonrası</p>
+<h2>Bağlama noktası bir kapıdır</h2>
+<div class="term s rise d1">
+<p><span class="pr">#</span> mkdir -p /mnt/veri &amp;&amp; touch /mnt/veri/BURADAYIM</p>
+<p><span class="pr">#</span> ls /mnt/veri</p>
+<p>BURADAYIM</p>
+<p><span class="pr">#</span> mount /dev/vdb1 /mnt/veri</p>
+<p><span class="pr">#</span> ls /mnt/veri</p>
+<p>lost+found  raporlar  yedek        <span class="c"># BURADAYIM silinmedi, örtüldü</span></p>
+<p><span class="pr">#</span> umount /mnt/veri &amp;&amp; ls /mnt/veri</p>
+<p>BURADAYIM                         <span class="c"># kapı kalktı, eski içerik geri geldi</span></p>
+<p> </p>
+<p><span class="c"># sahadaki karşılığı: bağlama başarısız olursa veri köke yazılır</span></p>
+<p><span class="pr">#</span> df -h /yedek</p>
+<p>/dev/vda2   30G   30G   0   100%   /          <span class="c"># beklenen: /dev/mapper/vg0-yedek</span></p>
+<p><span class="pr">#</span> mountpoint -q /yedek || { echo "yedek diski bağlı değil"; exit 1; }</p>
+</div>
+<p class="lead rise d2" style="margin-top:28px;font-weight:600;">Yedek ve log betikleri yazmadan önce hedefin gerçekten bağlı olduğunu denetleyin.</p>
+<div class="foot"><p>Modül 8 · Disk ve Dosya Sistemleri</p><p>LPIC-1 · 104.3</p></div>
+<aside>Bağlama noktası olarak kullanılan dizin boş olmak zorunda değildir; içinde dosya varsa bağlama süresince görünmez olur ama silinmez. Bağlantı kaldırılınca geri gelir. Bu davranışın sahada iki sonucu vardır. Birincisi “kayıp yer” gizemi: bir disk bağlıyken altındaki dizinde kalmış eski dosyalar df’te yer kaplar ama ls ile görünmez; bind mount ile kökü başka bir yere bağlayıp (mount --bind / /mnt/kok) altına bakılarak bulunur. İkincisi daha tehlikelidir: /yedek diski açılışta bağlanamazsa (arızalı disk, hatalı fstab satırı, nofail seçeneği), /yedek sıradan bir dizin olarak kalır ve gece yedek betiği tüm yedeği kök dosya sistemine yazar; kök dolar ve sunucu durur. Çözüm, betiğin başında mountpoint -q ile denetlemek veya systemd unit’inde RequiresMountsFor=/yedek kullanmaktır (Modül 6). lost+found, ext4’ün fsck sırasında sahipsiz kalan veri parçalarını koyduğu dizindir; her ext4 dosya sisteminin kökünde bulunur.</aside>
+</section>

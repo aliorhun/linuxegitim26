@@ -1,0 +1,22 @@
+<section id="lvm-create" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">LVM · oluşturma</p>
+<h2>İki diskten bir havuz, havuzdan iki birim</h2>
+<div class="term s rise d1">
+<p><span class="pr">#</span> pvcreate /dev/vdb2 /dev/vdc                    <span class="c"># 16 GiB + 8 GiB</span></p>
+<p><span class="pr">#</span> vgcreate vg_veri /dev/vdb2 /dev/vdc</p>
+<p><span class="pr">#</span> lvcreate -n arsiv -L 10G vg_veri</p>
+<p><span class="pr">#</span> lvcreate -n log -l 50%FREE vg_veri              <span class="c"># kalanın yarısı</span></p>
+<p><span class="pr">#</span> mkfs.xfs /dev/vg_veri/arsiv &amp;&amp; mkfs.ext4 /dev/vg_veri/log</p>
+<p><span class="pr">#</span> mkdir -p /srv/arsiv &amp;&amp; mount /dev/vg_veri/arsiv /srv/arsiv</p>
+<p> </p>
+<p><span class="pr">#</span> vgs</p>
+<p><span class="c">  VG       #PV  #LV  VSize    VFree</span></p>
+<p>  vg_veri    2    2  23.99g   7.00g</p>
+<p><span class="pr">#</span> lvs -o +devices                                 <span class="c"># birim hangi diskte duruyor?</span></p>
+<p><span class="pr">#</span> lsblk /dev/vdb /dev/vdc                         <span class="c"># disk → PV → LV ağacı</span></p>
+</div>
+<p class="lead rise d2" style="margin-top:28px;">Havuzda boş yer bırakın: büyütme ve anlık görüntü için hazır yer olur.</p>
+<div class="foot"><p>Modül 8 · Disk ve Dosya Sistemleri</p><p>LPIC-1 · 102.1 · LPIC-2 · 204.3</p></div>
+<aside>Sıra her zaman aynıdır: pvcreate diski veya bölümü LVM’e tanıtır (başına LVM başlığı yazar), vgcreate PV’leri bir havuzda birleştirir, lvcreate havuzdan birim keser. -L mutlak boyut (10G), -l uzantı sayısı veya yüzde (50%FREE, 100%VG) alır. Birim oluşturulduktan sonra sıradan bir blok aygıttır: /dev/vg_veri/arsiv veya /dev/mapper/vg_veri-arsiv adıyla erişilir, üzerine mkfs yapılır ve bağlanır. Bu adlar kalıcıdır, fstab’ta doğrudan kullanılabilir. pvs, vgs, lvs kısa özet; pvdisplay, vgdisplay, lvdisplay ayrıntılı çıktı verir. lvs -o +devices, bir birimin hangi fiziksel disklere yayıldığını gösterir; bir disk arızalandığında hangi birimlerin etkileneceğini bilmek için önemlidir. İyi uygulama: tüm havuzu baştan dağıtmayın; boş bırakılan alan, ihtiyaç olan birime dakikalar içinde verilebilir ve anlık görüntüler için gerekir. Örnekteki boyutlar laboratuvar diskleriyle uyumludur.</aside>
+</section>

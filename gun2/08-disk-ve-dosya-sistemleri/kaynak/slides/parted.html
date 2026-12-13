@@ -1,0 +1,22 @@
+<section id="parted" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">parted ile bölümlemek</p>
+<h2>Boş bir diski bölümlemek</h2>
+<div class="term s rise d1">
+<p><span class="pr">#</span> lsblk -f /dev/vdb                <span class="c"># önce: doğru disk mi, gerçekten boş mu?</span></p>
+<p><span class="pr">#</span> parted -s /dev/vdb mklabel gpt</p>
+<p><span class="pr">#</span> parted -s -a optimal /dev/vdb mkpart veri ext4 1MiB 4GiB</p>
+<p><span class="pr">#</span> parted -s -a optimal /dev/vdb mkpart lvm 4GiB 100%</p>
+<p><span class="pr">#</span> parted -s /dev/vdb set 2 lvm on</p>
+<p><span class="pr">#</span> parted /dev/vdb unit GiB print</p>
+<p><span class="c">Number  Start    End      Size     File system  Name  Flags</span></p>
+<p><span class="c"> 1      0.00GiB  4.00GiB  4.00GiB               veri</span></p>
+<p><span class="c"> 2      4.00GiB  20.0GiB  16.0GiB               lvm   lvm</span></p>
+<p><span class="pr">#</span> partprobe /dev/vdb &amp;&amp; lsblk /dev/vdb</p>
+<p> </p>
+<p><span class="c"># bulutta disk büyütüldü: son bölümü diskin sonuna kadar uzat</span></p>
+<p><span class="pr">#</span> growpart /dev/vda 3</p>
+</div>
+<div class="foot"><p>Modül 8 · Disk ve Dosya Sistemleri</p><p>LPIC-1 · 104.1</p></div>
+<aside>parted’ın -s (script) kipi soru sormaz; bu yüzden ilk satır hayati önemde: lsblk -f ile hedef diskin doğru disk olduğunu ve üzerinde dosya sistemi ya da bağlı bir şey olmadığını görün. mklabel yeni bir bölüm tablosu yazar, diskteki tüm bölümleri yok eder. Bölümlerin 1 MiB’den başlaması hizalama içindir: SSD ve gelişmiş biçimli (4K) disklerde yanlış hizalama performansı düşürür; -a optimal bunu denetler. GPT’de mkpart’ın ilk argümanı bölüm adıdır; ext4 sözcüğü yalnızca bir ipucudur, dosya sistemini oluşturmaz (o iş mkfs’in). lvm bayrağı bölümün LVM için ayrıldığını belirtir. partprobe çekirdeğe yeni tabloyu okutur. growpart (cloud-guest-utils veya cloud-utils-growpart paketi), bulutta veya sanal makinede disk büyütüldükten sonra son bölümü genişletir; ardından dosya sistemi veya LVM büyütülür (LVM bölümünde).</aside>
+</section>

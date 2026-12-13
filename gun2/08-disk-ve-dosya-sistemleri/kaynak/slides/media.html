@@ -1,0 +1,19 @@
+<section id="media">
+<div class="mark"></div>
+<p class="eyebrow">Fiziksel ortam</p>
+<h2>HDD, SSD, NVMe, eMMC, microSD</h2>
+<table class="tight">
+<tr><th style="width:300px;">Tür</th><th style="width:420px;">Linux’ta adı</th><th style="width:460px;">Tipik yer</th><th>Dikkat</th></tr>
+<tr><td class="k">HDD (SATA, SAS)</td><td class="m">/dev/sda</td><td>Arşiv, yedek, büyük kapasite</td><td>Rastgele erişim yavaş</td></tr>
+<tr><td class="k">SATA SSD</td><td class="m">/dev/sda</td><td>Genel sunucu ve masaüstü</td><td>TRIM: fstrim.timer</td></tr>
+<tr><td class="k">NVMe SSD (PCIe)</td><td class="m">/dev/nvme0n1p1</td><td>Modern sunucu, dizüstü, bulut</td><td>n1 ad alanı, p1 bölüm</td></tr>
+<tr><td class="k">eMMC</td><td class="m">/dev/mmcblk0p1</td><td>Gömülü kart, ince istemci</td><td>Lehimli; yazma ömrü sınırlı</td></tr>
+<tr><td class="k">microSD</td><td class="m">/dev/mmcblk0p1</td><td>Raspberry Pi, IoT, kamera</td><td>Yazma ömrü; log’u RAM’e al</td></tr>
+<tr><td class="k">USB bellek</td><td class="m">/dev/sdb</td><td>Kurulum, taşıma</td><td>Çıkarmadan önce umount</td></tr>
+</table>
+<div class="term rise d2" style="margin-top:32px;">
+<p><span class="pr">$</span> lsblk -d -o NAME,SIZE,ROTA,TRAN,MODEL      <span class="c"># ROTA=1 dönen disk · TRAN: sata, nvme, usb, mmc</span></p>
+</div>
+<div class="foot"><p>Modül 8 · Disk ve Dosya Sistemleri</p><p>LPIC-1 · 102.1 · LPIC-2 · 204.2</p></div>
+<aside>Aygıt adı ortamın türünü ve bağlantı yolunu ele verir. sd harfi SCSI alt sisteminden gelir; SATA, SAS ve USB diskler hepsi sdX olarak görünür. NVMe diskler PCIe üzerinden doğrudan bağlanır ve kendi adlandırmasını kullanır: nvme0 denetleyici, n1 ad alanı (namespace), p1 bölüm. SD kart ve eMMC mmcblk olarak görünür; bir microSD kartı USB okuyucuyla takarsanız sdb olarak görünür. Dönen diskte (HDD) sıralı okuma iyidir ama rastgele erişimde kafa hareketi yüzünden yavaştır; SSD ve NVMe’de bu fark yoktur ama silinen blokların bildirilmesi (TRIM) gerekir: çoğu dağıtımda fstrim.timer haftalık çalışır. microSD ve eMMC gibi ortamların yazma ömrü kısıtlıdır: Raspberry Pi gibi cihazlarda log’ları tmpfs’e almak, swap’ı kapatmak veya zram kullanmak kartın ömrünü uzatır. lsblk’nin ROTA sütunu dönen disk mi değil mi, TRAN sütunu bağlantı türünü gösterir.</aside>
+</section>

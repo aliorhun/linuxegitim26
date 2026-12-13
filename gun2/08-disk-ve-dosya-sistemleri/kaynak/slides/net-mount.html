@@ -1,0 +1,21 @@
+<section id="net-mount" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Ağ üzerinden depolama · pratik</p>
+<h2>NFS, SMB ve iSCSI bağlamak</h2>
+<div class="term s rise d1">
+<p><span class="c"># NFS (paket: nfs-utils · nfs-common)</span></p>
+<p><span class="pr">#</span> mount -t nfs4 nfs.ornek.local:/srv/ortak /mnt/ortak</p>
+<p> </p>
+<p><span class="c"># SMB (paket: cifs-utils) · parola komut satırına değil, 600 izinli dosyaya</span></p>
+<p><span class="pr">#</span> cat /root/.smb-kimlik             <span class="c"># username=svc_yedek · password=…</span></p>
+<p><span class="pr">#</span> mount -t cifs //fs.ornek.local/arsiv /mnt/arsiv -o credentials=/root/.smb-kimlik,uid=1001</p>
+<p> </p>
+<p><span class="c"># iSCSI (paket: iscsi-initiator-utils · open-iscsi)</span></p>
+<p><span class="pr">#</span> iscsiadm -m discovery -t sendtargets -p 10.0.0.5</p>
+<p><span class="pr">#</span> iscsiadm -m node -T iqn.2026-12.local.ornek:depo1 -p 10.0.0.5 --login</p>
+<p><span class="pr">#</span> lsblk                             <span class="c"># yeni disk: /dev/sdb · sonrası bildiğimiz adımlar</span></p>
+</div>
+<p class="lead rise d2" style="margin-top:28px;font-weight:600;">fstab’ta ağ diskleri: _netdev, nofail ve x-systemd.automount; yoksa ağ gecikmesi açılışı kilitler.</p>
+<div class="foot"><p>Modül 8 · Disk ve Dosya Sistemleri</p><p>LPIC-2 · 204.2 · 209.1 · 209.2</p></div>
+<aside>Dosya düzeyindeki paylaşımlar bir dizine bağlanır: NFS için sunucu:yol, SMB için //sunucu/paylaşım biçimi kullanılır. SMB parolasını komut satırına yazmak onu ps çıktısında ve kabuk geçmişinde görünür kılar; credentials dosyası root’a ait ve 600 izinli olmalıdır. Windows paylaşımlarında Linux izni olmadığından dosyaların sahibi uid= ve gid= ile verilir; Kerberos ortamlarında (Modül 4’te etki alanına alınmış sunucu) sec=krb5 ile parolasız bağlanılır. iSCSI blok düzeyidir: discovery hedefleri listeler, login hedefe bağlanır ve sistemde yeni bir disk belirir; ondan sonra bölümleme, mkfs ve mount bu modülün başındaki gibidir. Üretimde iSCSI ve SAN diskleri genellikle iki ağ yolundan bağlanır ve multipath ile tek aygıtta birleştirilir (/dev/mapper/mpatha). fstab’ta ağ diskleri için _netdev ağın gelmesini bekletir, nofail erişilemezse açılışı durdurmaz, x-systemd.automount ise bağlamayı ilk erişime erteler; NFS sunucusu kapalıyken bile sunucu açılır.</aside>
+</section>

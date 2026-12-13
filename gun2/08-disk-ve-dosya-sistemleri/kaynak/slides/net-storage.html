@@ -1,0 +1,18 @@
+<section id="net-storage">
+<div class="mark"></div>
+<p class="eyebrow">Ağ üzerinden depolama</p>
+<h2>Dosya mı paylaşılıyor, blok mu?</h2>
+<table class="tight">
+<tr><th style="width:320px;">Tür</th><th style="width:300px;">Düzey</th><th style="width:480px;">Linux’ta ne görünür</th><th>Tipik kullanım</th></tr>
+<tr><td class="k">NFS</td><td>Dosya</td><td>Bir dizin: mount -t nfs4</td><td>Linux sunucular arası</td></tr>
+<tr><td class="k">SMB / CIFS</td><td>Dosya</td><td>Bir dizin: mount -t cifs</td><td>Windows, Samba (Modül 4)</td></tr>
+<tr><td class="k">iSCSI</td><td>Blok</td><td>Yeni bir disk: /dev/sdX</td><td>SAN, sanallaştırma</td></tr>
+<tr><td class="k">NVMe/TCP</td><td>Blok</td><td>Yeni bir disk: /dev/nvmeXnY</td><td>Yeni nesil SAN</td></tr>
+<tr><td class="k">Ceph RBD · CephFS</td><td>Blok · dosya</td><td>/dev/rbd0 · mount -t ceph</td><td>OpenStack, Kubernetes</td></tr>
+<tr><td class="k">SSHFS</td><td>Dosya (FUSE)</td><td>Bir dizin</td><td>Geçici, kişisel erişim</td></tr>
+<tr><td class="k">S3 (nesne)</td><td>HTTP API</td><td>Bağlanmaz; rclone mount ile FUSE</td><td>Yedek, arşiv</td></tr>
+</table>
+<p class="lead rise d2" style="margin-top:28px;font-weight:600;">Blok aygıtı aynı anda tek makine bağlar; dosya paylaşımını birçok makine birlikte kullanır.</p>
+<div class="foot"><p>Modül 8 · Disk ve Dosya Sistemleri</p><p>LPIC-2 · 204.2 · 209.1 · 209.2</p></div>
+<aside>Ağ depolamasında ilk soru düzeydir. Dosya düzeyinde (NFS, SMB) sunucu kendi dosya sistemini yönetir, istemciler dosya isteği gönderir; birçok istemci aynı paylaşımı aynı anda kullanabilir ve kilitlemeyi sunucu yönetir. Blok düzeyinde (iSCSI, NVMe/TCP, Fibre Channel, Ceph RBD) sunucu yalnızca ham bir disk sunar; istemci onu yerel disk gibi görür, üzerine kendi dosya sistemini kurar. İki makinenin aynı blok aygıtı aynı anda yazarak bağlaması dosya sistemini kısa sürede bozar; bunun için GFS2 veya OCFS2 gibi küme dosya sistemleri gerekir. Sanal makine diskleri ve veritabanları genellikle blok düzeyi kullanır; ortak belge alanları ve web içerikleri dosya düzeyi. Ceph her ikisini (ve nesne depolamayı) aynı kümeden sunabilir. S3 gibi nesne depolamalar bir dosya sistemi değildir; HTTP API ile erişilir. rclone mount veya s3fs ile FUSE üzerinden dizin gibi gösterilebilir ama POSIX davranışı (kilitler, yeniden adlandırma) beklenmemelidir. NFS ve Samba sunucusu LPIC-2 209’un konusudur.</aside>
+</section>

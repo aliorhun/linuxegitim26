@@ -1,0 +1,20 @@
+<section id="checklist" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">“Sistem yavaş” · ilk 60 saniye</p>
+<h2>Sırayla on komut</h2>
+<table class="tight">
+<tr><th style="width:80px;">#</th><th style="width:560px;">Komut</th><th>Aradığın</th></tr>
+<tr><td class="m">1</td><td class="m">uptime</td><td>Yük, CPU sayısına göre? Artıyor mu, azalıyor mu?</td></tr>
+<tr><td class="m">2</td><td class="m">journalctl -k -p warning -S -1h</td><td>OOM killer, G/Ç hatası, donanım uyarısı</td></tr>
+<tr><td class="m">3</td><td class="m">vmstat -w 1 5</td><td>r, b, si/so, wa: hangi kaynak?</td></tr>
+<tr><td class="m">4</td><td class="m">mpstat -P ALL 1 3</td><td>Tek çekirdeğe yığılma, st</td></tr>
+<tr><td class="m">5</td><td class="m">pidstat 1 3</td><td>CPU yiyen süreç</td></tr>
+<tr><td class="m">6</td><td class="m">iostat -xz 1 3</td><td>await, aqu-sz, %util</td></tr>
+<tr><td class="m">7</td><td class="m">free -h</td><td>available, swap</td></tr>
+<tr><td class="m">8</td><td class="m">df -h · df -i</td><td>Dolu dosya sistemi ya da inode</td></tr>
+<tr><td class="m">9</td><td class="m">sar -n DEV 1 3 · ss -s</td><td>Ağ doluluğu, bağlantı durumları</td></tr>
+<tr><td class="m">10</td><td class="m">top</td><td>Genel tablo, beklenmeyen süreç</td></tr>
+</table>
+<div class="foot"><p>Modül 12 · İzleme ve Performans</p><p>LPIC-2 · 200.1</p></div>
+<aside>Bu liste Brendan Gregg’in “Linux performans analizi 60 saniyede” yaklaşımından uyarlandı ve USE yönteminin pratiğe dökülmüş halidir. Amaç bir dakika içinde sorunun hangi kaynakta olduğunu daraltmaktır; ayrıntılı inceleme sonra gelir. uptime yükün yönünü söyler: 1 dakikalık değer 15 dakikalıktan çok yüksekse sorun şu an büyüyor, düşükse geçmiş olabilir ve sar’a bakmak gerekir. Çekirdek logları çoğu zaman sorunu doğrudan söyler: OOM killer, disk G/Ç hataları, ağ kartı bağlantı kopmaları. vmstat ilk ayrımı yapar: r yüksekse CPU, b ve wa yüksekse disk, si/so varsa bellek. mpstat tek bir çekirdeğin dolu olup olmadığını ve sanal makinede steal’i gösterir. pidstat CPU kullanan süreçleri zamana yayılmış olarak verir. iostat diskin gecikmesini ve kuyruğunu gösterir. free bellek durumunu, df dolu bir dosya sistemini veya bitmiş inode’ları yakalar; dolu bir /var log yazamayan servisleri durdurur ve tuhaf belirtiler üretir. sar ve ss ağ tarafını, top da genel tabloyu ve listede beklenmeyen bir süreci gösterir. mpstat, pidstat, iostat ve sar sysstat paketindedir; acil durumda kurulu olmalarını beklemeyin, sunucu kurulum standardına ekleyin.</aside>
+</section>

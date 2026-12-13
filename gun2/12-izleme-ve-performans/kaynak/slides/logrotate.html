@@ -1,0 +1,38 @@
+<section id="logrotate">
+<div class="mark"></div>
+<p class="eyebrow">logrotate</p>
+<h2>Logları silme, döndür</h2>
+<div class="grid2" style="gap:24px;align-items:start;">
+<div class="term s rise d1">
+<p><span class="c"># /etc/logrotate.d/uygulama</span></p>
+<p>/var/log/uygulama/*.log {</p>
+<p>    daily</p>
+<p>    rotate 14</p>
+<p>    maxsize 200M</p>
+<p>    compress</p>
+<p>    delaycompress</p>
+<p>    missingok</p>
+<p>    notifempty</p>
+<p>    create 0640 app adm</p>
+<p>    sharedscripts</p>
+<p>    postrotate</p>
+<p>      systemctl kill -s HUP app.service || true</p>
+<p>    endscript</p>
+<p>}</p>
+</div>
+<div class="col" style="gap:14px;">
+<div class="term s rise d2">
+<p><span class="pr">#</span> logrotate -d /etc/logrotate.d/uygulama</p>
+<p><span class="c">#   kuru çalıştırma: ne yapacağını anlatır</span></p>
+<p><span class="pr">#</span> logrotate -f /etc/logrotate.d/uygulama</p>
+<p><span class="pr">$</span> systemctl list-timers logrotate.timer</p>
+<p><span class="pr">$</span> ls /var/log/uygulama/</p>
+<p>app.log  app.log.1  app.log.2.gz ...</p>
+</div>
+<div class="card sm rise d3"><p class="tag">create + postrotate</p><p>Dosya taşınır, uygulamaya “yeniden aç” sinyali (HUP) gider. Doğru yol.</p></div>
+<div class="card sm red rise d3"><p class="tag">copytruncate</p><p>Sinyal desteklemeyen uygulama için: kopyala, sonra boşalt. Arada satır kaybolabilir.</p></div>
+</div>
+</div>
+<div class="foot"><p>Modül 12 · İzleme ve Performans</p><p>LPIC-1 · 108.2</p></div>
+<aside>logrotate, kendi dosyasına yazan uygulamaların loglarını düzenli olarak döndürür: mevcut dosyayı app.log.1 yapar, eskileri bir kaydırır, sıkıştırır ve belirtilen sayıdan eskisini siler. Böylece önceki vakadaki “büyüyen logu rm ile silme” sorununa hiç gelinmez. Yapılandırma /etc/logrotate.conf ve /etc/logrotate.d altındaki dosyalardır; paketler kendi dosyalarını buraya koyar (nginx, rsyslog, apt). Seçenekler: daily, weekly gibi sıklık; rotate kaç eski dosya tutulacağı; maxsize sıklıktan bağımsız olarak boyut aşılınca döndürme (logrotate bu boyutu ancak çalıştığında görür); compress ve delaycompress sıkıştırma (delaycompress bir önceki dosyayı sıkıştırmadan bırakır, uygulama hâlâ ona yazıyor olabilir); missingok dosya yoksa hata verme; notifempty boşsa döndürme; create yeni dosyayı izin ve sahiplikle oluşturma. postrotate betiği döndürmeden sonra çalışır: uygulamaya HUP sinyali veya nginx için nginx -s reopen gönderilerek log dosyasını yeniden açması sağlanır; sharedscripts betiğin her dosya için değil bir kez çalışmasını sağlar. Uygulama sinyalle dosyayı yeniden açamıyorsa copytruncate kullanılır: dosya kopyalanır ve orijinali sıfırlanır; kopyalama ile sıfırlama arasında yazılan satırlar kaybolabilir. Modern dağıtımlarda logrotate günlük bir systemd timer ile çalışır (eskilerde cron.daily). -d hiçbir şey değiştirmeden ne yapacağını anlatır; yeni bir yapılandırmayı mutlaka önce böyle deneyin. Hangi dosyanın en son ne zaman döndürüldüğü durum dosyasında (/var/lib/logrotate/ altında) tutulur.</aside>
+</section>

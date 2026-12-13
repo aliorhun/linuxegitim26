@@ -8,7 +8,7 @@ Linux’u temel düzeyde kullanmış; sunucu yönetimi, güvenlik ve otomasyon t
 
 ## Program ve LPIC eşleşmesi
 
-Modül 1–11 hazır; “Sunum” sütunundan PDF’e ve HTML sunuma doğrudan ulaşılabilir. Diğer modüllerdeki LPIC eşleşmeleri plandır; sunumlar hazırlandıkça netleşecek.
+Modül 1–12 hazır; “Sunum” sütunundan PDF’e ve HTML sunuma doğrudan ulaşılabilir. Diğer modüllerdeki LPIC eşleşmeleri plandır; sunumlar hazırlandıkça netleşecek.
 
 ### 1. Gün — Sistemi derinlemesine tanımak ve yönetmek
 
@@ -30,7 +30,7 @@ Modül 1–11 hazır; “Sunum” sütunundan PDF’e ve HTML sunuma doğrudan u
 | 9 | [Ağ yönetimi](gun2/09-ag-yonetimi/) | İstemci–sunucu modeli, katmanlar, bakır–fiber–Wi-Fi, arayüz adları, adresleme ve CIDR, `ip` (adres, rota, komşu), bir isteğin yolculuğu, `ss` ile dinleyen servisler ve `nc`/`curl`/`openssl` ile iletişim, DNS zinciri ve `dig`/`getent`, statik–dinamik adres, netplan ve nmcli (iki yönlü entegrasyon, RHEL 10 keyfile), bond/VLAN/köprü, SSH: bağlantı adımları, `sshd_config` (root erişimi, anahtar–parola), anahtarlar, `~/.ssh/config` ve ProxyJump, tünelleme (-L/-R/-D/-J), `scp`/`rsync`/`sftp` | LPIC-1 109.1–109.4 · 110.3 — LPIC-2 205 · 212.3 | [PDF](pdf/sunum-2p2.pdf) · [HTML](gun2/09-ag-yonetimi/sunum-2p2.html) | ✅ Hazır |
 | 10 | [Güvenlik ve sıkılaştırma](gun2/10-guvenlik-ve-sikilastirma/) | Katmanlı savunma, netfilter ve nftables (ufw → iptables-nft, firewalld), ufw ve firewalld (bölge, runtime–permanent), arka planda kural kümesi ve dışarıdan test, Docker ve güvenlik duvarı, servis sıkılaştırma (dinleme adresi, systemd yalıtımı), SSH sıkılaştırma (sshd -T, crypto-policies, MFA), fail2ban (filter, jail, action; `backend = systemd`), DAC–MAC, SELinux (bağlam, AVC, `semanage`/`restorecon`/boolean) ve AppArmor (profil, complain/enforce), TLS kavramları, sertifika kaynakları ve kısalan ömürler, `openssl`, nginx ile HTTPS, kimlik doğrulama türleri, basic auth ve mTLS, sysctl ve modül kara listesi, SUID envanteri, auditd ve AIDE, CIS/STIG/OpenSCAP/Lynis, paket ve ağ güvenliği | LPIC-1 110.1–110.3 — LPIC-2 212 · 208.2 · 208.4 — LPIC-3 303 (giriş) | [PDF](pdf/sunum-2p3.pdf) · [HTML](gun2/10-guvenlik-ve-sikilastirma/sunum-2p3.html) | ✅ Hazır |
 | 11 | [Bash ile otomasyon](gun2/11-bash-ile-otomasyon/) | Ne zaman Bash, betik anatomisi ve shebang, değişkenler ve `export`, tırnaklama, parametreler (`$1`, `$#`, `"$@"`, `shift`), parametre genişletme (`:-`, `:?`, `##`, `%`), komut yerine koyma ve aritmetik, `[[ ]]` testleri, `if`/`case`, `for`/`until`, `while read` ve CSV, fonksiyonlar ve `local`, exit code’lar, `set -euo pipefail` ve tuzakları, `trap` ve `mktemp`, sistem mühendisinin betik şablonu (`logger`, `flock`), `bash -x` ve ShellCheck, cron (`/etc/cron.d`, beş tuzak), systemd timer (`OnCalendar`, `Persistent`, `OnFailure`), cron–timer karşılaştırması, disk ve sertifika kontrolü | LPIC-1 105.1 · 105.2 · 107.2 | [PDF](pdf/sunum-2p4.pdf) · [HTML](gun2/11-bash-ile-otomasyon/sunum-2p4.html) | ✅ Hazır |
-| 12 | İzleme ve performans | `vmstat`/`iostat`/`free`, `df`/`du`, `lsof`, log analizi | LPIC-2 200.1 · 200.2 | — | Planlandı |
+| 12 | [İzleme ve performans](gun2/12-izleme-ve-performans/) | USE yöntemi, /proc ve /sys (araçların okuduğu yer, PSI), bağlı donanım (`lscpu`, `lspci -k`, `lsusb -t`, `dmidecode`, udev ile tak-çıkar), yük ortalaması ve D durumu, CPU zaman dökümü, `vmstat`, `free` ve available, `iostat -x`, `df`/`du` ve inode, silinmiş ama açık dosya, `lsof`/`fuser`, ağ sayaçları ve bağlantı durumları, `sar` ile geçmiş veri, izleme sistemleri, log yapısı (journald, rsyslog, logrotate), `/var/log` haritası ve öncelikler, `journalctl` sorguları, merkezi log, log analizi boru hatları, 60 saniyelik kontrol listesi | LPIC-2 200.1 · 200.2 — LPIC-1 101.1 · 108.2 | [PDF](pdf/sunum-2p5.pdf) · [HTML](gun2/12-izleme-ve-performans/sunum-2p5.html) | ✅ Hazır |
 | 13 | Sorun giderme senaryoları | Disk doldu, servis başlamıyor, SSH bağlanmıyor, sistem açılmıyor | LPIC-2 202.3 · 205.2 | — | Planlandı |
 
 ## Dizin yapısı
@@ -48,6 +48,7 @@ pdf/
   sunum-2p2.pdf                  # Gün 2 · Modül 9
   sunum-2p3.pdf                  # Gün 2 · Modül 10
   sunum-2p4.pdf                  # Gün 2 · Modül 11
+  sunum-2p5.pdf                  # Gün 2 · Modül 12
 gun1/
   01-linux-ve-hizli-tekrar/
     sunum-1p1.html               # tek dosyalık sunum (tarayıcıda açılır)
@@ -91,6 +92,10 @@ gun2/
     sunum-2p4.html
     kaynak/
     lab/                         # hazirla.sh: veri, günlük, CSV, sertifika · temizle.sh · cozum/: betikler, cron, timer
+  12-izleme-ve-performans/
+    sunum-2p5.html
+    kaynak/
+    lab/                         # hazirla.sh: yük süreçleri ve log verisi · temizle.sh · cozum/cozum.sh
 ```
 
 Dosya adlarındaki `1p1` gün ve modül numarasıdır: `1p1` = 1. Gün, Modül 1; `1p2` = 1. Gün, Modül 2; `2p1` = 2. Gün’ün ilk sunumu (Modül 8).

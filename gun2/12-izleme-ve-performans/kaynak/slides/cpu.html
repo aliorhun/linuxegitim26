@@ -1,0 +1,23 @@
+<section id="cpu">
+<div class="mark"></div>
+<p class="eyebrow">CPU</p>
+<h2>Zaman nereye gidiyor?</h2>
+<div class="term s rise d1">
+<p><span class="pr">$</span> top        <span class="c"># 1: çekirdek başına · P: CPU’ya göre · M: belleğe göre · H: iş parçacıkları</span></p>
+<p>%Cpu(s): 62.1 us, 14.3 sy,  0.0 ni, 12.0 id, 10.8 wa,  0.0 hi,  0.8 si,  0.0 st</p>
+<p><span class="pr">$</span> mpstat -P ALL 1 1            <span class="c"># sysstat: tek çekirdeğe yığılma var mı?</span></p>
+<p><span class="pr">$</span> pidstat -u 1 3               <span class="c"># süreç başına CPU, zamanla</span></p>
+<p><span class="pr">$</span> ps -eo pid,comm,%cpu,%mem --sort=-%cpu | head -5</p>
+</div>
+<table class="tight rise d2" style="margin-top:28px;">
+<tr><th style="width:160px;">Alan</th><th style="width:600px;">Anlamı</th><th>Yüksekse</th></tr>
+<tr><td class="m">us</td><td>Kullanıcı alanı kodu</td><td>Uygulamanın kendisi: profilleme</td></tr>
+<tr><td class="m">sy</td><td>Çekirdek: sistem çağrıları</td><td>Çok küçük G/Ç, çok bağlam değişimi</td></tr>
+<tr><td class="m">wa</td><td>CPU boşta, G/Ç bekleniyor</td><td>Disk darboğazı: iostat’a geç</td></tr>
+<tr><td class="m">st</td><td>Hipervizörün çaldığı süre</td><td>Sanal makinede komşu gürültüsü</td></tr>
+<tr><td class="m">hi · si</td><td>Donanım · yazılım kesmeleri</td><td>Yoğun ağ trafiği</td></tr>
+<tr><td class="m">ni</td><td>nice’lanmış süreçler (Modül 5)</td><td>Düşük öncelikli işler</td></tr>
+</table>
+<div class="foot"><p>Modül 12 · İzleme ve Performans</p><p>LPIC-2 · 200.1</p></div>
+<aside>CPU kullanımı tek bir sayı değil, zamanın nereye harcandığının dökümüdür ve bu döküm sorunun türünü söyler. us yüksekse uygulamanın kendi kodu çalışıyordur; çözüm uygulama tarafındadır (profil, sorgu iyileştirme, ölçekleme). sy yüksekse çekirdekte çok zaman harcanıyordur: çok sayıda küçük okuma-yazma, aşırı bağlam değişimi veya kilit çekişmesi. wa, CPU’nun boşta olduğu ama bekleyen G/Ç’nin bulunduğu zamandır; yüksek wa bir disk darboğazına işarettir ve iostat’a geçilir. st (steal) sanal makinelerde hipervizörün CPU’yu başka bir sanal makineye verdiği süredir; sürekli birkaç yüzdenin üzerindeyse sorun sizin makinenizde değil, fiziksel sunucudaki komşulardadır. hi ve si kesmelerdir; yoğun ağ trafiğinde si artar. top’ta 1 tuşu çekirdekleri ayrı gösterir: toplam %12 görünen kullanım, 8 çekirdekten birinin %100 dolu olması olabilir; tek iş parçacıklı bir uygulama ne kadar CPU eklenirse eklensin hızlanmaz. mpstat ve pidstat sysstat paketindedir; pidstat süreç başına kullanımı zaman içinde gösterir ve kısa süreli tepeleri yakalamada top’tan iyidir.</aside>
+</section>

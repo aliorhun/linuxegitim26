@@ -1,0 +1,19 @@
+<section id="troubleshoot">
+<div class="mark"></div>
+<p class="eyebrow">Sahada sorun giderme</p>
+<h2>Belirti, olası neden, ilk komut</h2>
+<table class="tight">
+<tr><th style="width:560px;">Belirti</th><th style="width:560px;">Olası neden</th><th>İlk komut</th></tr>
+<tr><td class="k">Yük yüksek, CPU boşta</td><td>G/Ç bekleyen süreçler (D)</td><td class="m">vmstat b · iostat -x</td></tr>
+<tr><td class="k">Sanal makine yavaş, us düşük</td><td>Hipervizör CPU’yu veriyor (steal)</td><td class="m">top st · mpstat</td></tr>
+<tr><td class="k">Servis gece kendiliğinden durdu</td><td>OOM killer</td><td class="m">journalctl -k -g oom</td></tr>
+<tr><td class="k">“free” çok az görünüyor</td><td>Normal: disk önbelleği</td><td class="m">free → available</td></tr>
+<tr><td class="m">No space left, df %40</td><td>inode bitti</td><td class="m">df -i</td></tr>
+<tr><td class="k">Sildim, yer açılmadı</td><td>Açık tutulan silinmiş dosya</td><td class="m">lsof +L1</td></tr>
+<tr><td class="m">umount: target is busy</td><td>Dizinde açık dosya ya da cwd</td><td class="m">fuser -vm · lsof +D</td></tr>
+<tr><td class="m">Too many open files</td><td>Dosya tanımlayıcı sınırı</td><td class="m">/proc/PID/limits</td></tr>
+<tr><td class="k">Önceki açılışın logu yok</td><td>Journal kalıcı değil</td><td class="m">Storage=persistent</td></tr>
+</table>
+<div class="foot"><p>Modül 12 · İzleme ve Performans</p><p>LPIC-2 · 200.1 · LPIC-1 · 108.2</p></div>
+<aside>Bu modülün sahadaki en sık vakaları ve ilk adımları. Yük yüksek ama CPU boştaysa süreçler G/Ç bekliyordur; Linux’un yük ortalaması D durumunu da saydığı için bu durum şaşırtıcı görünür. Sanal makinede kullanıcı CPU’su düşükken sistem yavaşsa steal değerine bakın; çözüm sanallaştırma katmanındadır. Gece kendiliğinden duran servislerin önemli bir kısmı OOM killer kurbanıdır ve çekirdek logunda açıkça yazar; systemctl status da “oom-kill” sonucunu gösterir. “free az” şikâyeti çoğunlukla yanlış alarmdır, available’a bakılır. df yer gösterirken yazma hatası alınıyorsa inode tükenmiştir. Silinen büyük dosyanın yerinin açılmaması açık tutulan dosya vakasıdır. umount edilemeyen bir bağlama noktasında ya bir süreç oradan dosya açmıştır ya da bir kabuğun çalışma dizini oradadır; fuser -vm ikisini de gösterir. “Too many open files” hatası bir sürecin dosya tanımlayıcı sınırına ulaştığını gösterir; systemd servislerinde LimitNOFILE ile artırılır, ama önce sızıntı olup olmadığına (sürekli artan fd sayısı) bakılmalıdır. Son satır sık yaşanan bir hayal kırıklığıdır: sunucu çöktükten sonra journalctl -b -1 boş gelir, çünkü journal yalnızca /run altında, yani bellekte tutuluyordur; kalıcı yapılmalıdır.</aside>
+</section>

@@ -1,0 +1,21 @@
+<section id="log-analysis" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Log analizi · web erişim logu</p>
+<h2>Beş komutluk boru hattı</h2>
+<div class="term s rise d1">
+<p><span class="c"># 10.0.0.7 - - [13/Dec/2026:10:15:32 +0300] "GET /api/siparis HTTP/1.1" 503 162 "-" "curl/8.5.0"</span></p>
+<p><span class="c">#  $1                $4                     $6   $7                       $9  $10</span></p>
+<p> </p>
+<p><span class="pr">$</span> awk '{print $1}' access.log | sort | uniq -c | sort -rn | head -5          <span class="c"># en çok istek yapan IP’ler</span></p>
+<p><span class="pr">$</span> awk '{print $9}' access.log | sort | uniq -c | sort -rn                    <span class="c"># durum kodu dağılımı</span></p>
+<p><span class="pr">$</span> awk '$9 ~ /^5/ {print $7}' access.log | sort | uniq -c | sort -rn | head  <span class="c"># 5xx veren adresler</span></p>
+<p><span class="pr">$</span> awk '{print substr($4,14,2)}' access.log | sort | uniq -c                 <span class="c"># saat başına istek</span></p>
+<p><span class="pr">$</span> awk '$4 &gt;= "[13/Dec/2026:10:00" &amp;&amp; $4 &lt; "[13/Dec/2026:10:30"' access.log | wc -l   <span class="c"># zaman aralığı</span></p>
+<p><span class="pr">$</span> awk '{s+=$10} END {printf "%.1f MB\n", s/1048576}' access.log             <span class="c"># toplam trafik</span></p>
+<p> </p>
+<p><span class="pr">$</span> zcat -f access.log* | awk '$9==404 {print $7}' | sort | uniq -c | sort -rn | head -3   <span class="c"># döndürülenler dahil</span></p>
+</div>
+<p class="lead rise d2" style="margin-top:28px;">Kalıp hep aynı: <b>süz</b> (grep, awk koşulu) → <b>alanı seç</b> (awk) → <b>say</b> (sort | uniq -c) → <b>sırala</b> (sort -rn) → <b>kes</b> (head).</p>
+<div class="foot"><p>Modül 12 · İzleme ve Performans</p><p>LPIC-1 · 103.2 · 103.7 · 108.2</p></div>
+<aside>Log analizinde çoğu soru aynı beş adımlı kalıpla cevaplanır ve Modül 3’te gördüğümüz araçlar burada asıl işlerini görür. Web sunucusunun erişim logu (nginx ve Apache’nin combined biçimi) boşlukla ayrılmış alanlardan oluşur: $1 istemci adresi, $4 zaman damgası, $6 ve $7 metot ve adres, $9 HTTP durum kodu, $10 yanıt boyutu. awk '{print $1}' yalnızca IP’leri çıkarır; sort aynıları yan yana getirir; uniq -c sayar; sort -rn sayıya göre büyükten küçüğe sıralar; head ilk birkaçını alır. Bu kalıpla en çok istek yapan istemciler (bir tarayıcı veya saldırı), durum kodu dağılımı (5xx oranı arttı mı), hangi adreslerin hata verdiği, saat başına istek yoğunluğu bulunur. substr($4,14,2) zaman damgasından saati keser. Aynı gün içinde zaman damgaları metin olarak sıralanabildiği için awk’ta >= ve < ile zaman aralığı süzülebilir. END bloğu toplamları hesaplar. Döndürülmüş ve sıkıştırılmış loglar için zcat -f (veya zgrep) kullanılır; -f sıkıştırılmamış dosyaları da olduğu gibi verir. Laboratuvarda bu komutların her biri bilinen cevabı olan bir log üzerinde çalıştırılacak.</aside>
+</section>

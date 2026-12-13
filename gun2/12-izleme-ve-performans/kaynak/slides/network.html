@@ -1,0 +1,37 @@
+<section id="network" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Ağ · Modül 9’un performans yüzü</p>
+<h2>Trafik, hata, bağlantı</h2>
+<div class="grid2" style="gap:24px;align-items:start;">
+<div class="term s rise d1">
+<p><span class="pr">$</span> ip -s link show enp1s0</p>
+<p>RX:  bytes  packets errors dropped</p>
+<p>  9.8G      8.1M      0     412</p>
+<p>TX:  bytes  packets errors dropped</p>
+<p>  2.2G      3.0M      0       0</p>
+<p> </p>
+<p><span class="pr">$</span> sar -n DEV 1 3 | grep enp1s0</p>
+<p>... rxkB/s 84210.5  txkB/s 2102.4  %ifutil 69.0</p>
+<p> </p>
+<p><span class="pr">#</span> ethtool enp1s0 | grep -E 'Speed|Duplex'</p>
+<p>Speed: 100Mb/s     <span class="c"># 1G bekliyordun!</span></p>
+</div>
+<div class="term s rise d2">
+<p><span class="pr">$</span> ss -s</p>
+<p>TCP: 2840 (estab 412, closed 2301,</p>
+<p>      timewait 2290)</p>
+<p> </p>
+<p><span class="c"># durumlara göre say</span></p>
+<p><span class="pr">$</span> ss -tan | awk 'NR&gt;1{print $1}' \</p>
+<p>    | sort | uniq -c | sort -rn</p>
+<p>   2290 TIME-WAIT</p>
+<p>    412 ESTAB</p>
+<p>     37 SYN-RECV  <span class="c"># çok ise: SYN seli?</span></p>
+<p> </p>
+<p><span class="pr">$</span> nstat -az | grep -i retrans</p>
+</div>
+</div>
+<p class="lead rise d3" style="margin-top:24px;">Artan <span class="mono">dropped</span>, <span class="mono">errors</span> ve TCP yeniden iletimleri; bant genişliği kadar önemli.</p>
+<div class="foot"><p>Modül 12 · İzleme ve Performans</p><p>LPIC-2 · 200.1</p></div>
+<aside>Ağ tarafında USE soruları: kullanım (arayüzün bant genişliğinin ne kadarı dolu), doygunluk (düşen paketler, kuyruklar) ve hatalar. ip -s link arayüzün birikimli sayaçlarını verir; errors kablo, SFP veya sürücü sorunlarına, dropped çoğunlukla arabelleklerin taşmasına işaret eder. Sayaçlar birikimlidir: bir kez bakmak yerine birkaç saniye arayla iki kez bakıp artışı görün. sar -n DEV (sysstat) saniyedeki trafiği ve %ifutil ile arayüz doluluğunu gösterir. ethtool bağlantı hızını ve çift yönlülüğü verir; 1 Gb beklenen bir bağlantının 100 Mb’de anlaşmış olması (kötü kablo, otomatik anlaşma sorunu) sahada sanıldığından sık görülür. ss -s soket özetini verir. Bağlantı durumlarını saymak uygulama davranışını gösterir: çok sayıda TIME-WAIT, kısa ömürlü çok sayıda bağlantı açan bir istemciyi (bağlantı havuzu yok); çok sayıda SYN-RECV, yanıtlanmayan bağlantı denemelerini veya bir SYN seli saldırısını (Modül 10’daki syncookies); çok sayıda CLOSE-WAIT ise bağlantıyı kapatmayı unutan bir uygulamayı gösterir. nstat TCP yeniden iletim sayaçlarını verir; artan yeniden iletimler yoldaki paket kaybını gösterir. Ayrıntılı ağ sorun giderme Modül 13’te.</aside>
+</section>

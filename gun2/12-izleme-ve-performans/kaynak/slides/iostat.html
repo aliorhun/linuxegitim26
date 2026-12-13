@@ -1,0 +1,22 @@
+<section id="iostat" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Disk G/Ç · iostat</p>
+<h2>iostat -xz 1: disk ne kadar zorlanıyor?</h2>
+<div class="term s rise d1">
+<p><span class="pr">$</span> iostat -xz 1        <span class="c"># sysstat · -x ayrıntılı · -z boşta olanı gizle · seçili sütunlar:</span></p>
+<p>Device     r/s     w/s   rkB/s    wkB/s  r_await  w_await  aqu-sz  %util</p>
+<p>nvme0n1   12.0   840.0    96.0  98304.0     0.21     3.80    3.21   58.4</p>
+<p>sda      110.0    48.0  7040.0   3072.0    38.50    95.20   11.40   99.8   <span class="c"># dönen disk, kuyruk ve bekleme yüksek</span></p>
+<p><span class="pr">#</span> iotop -oPa                         <span class="c"># hangi süreç yazıyor? (iotop / iotop-c paketi)</span></p>
+<p><span class="pr">$</span> pidstat -d 1                       <span class="c"># süreç başına okuma/yazma kB/s</span></p>
+</div>
+<table class="tight rise d2" style="margin-top:28px;">
+<tr><th style="width:300px;">Sütun</th><th style="width:640px;">Anlamı</th><th>Yorum</th></tr>
+<tr><td class="m">r/s · w/s</td><td>Saniyedeki okuma · yazma isteği (IOPS)</td><td>Diskin sınırıyla karşılaştır</td></tr>
+<tr><td class="m">r_await · w_await</td><td>İstek başına ortalama süre (ms), kuyruk dahil</td><td>SSD &lt; 1–2 ms · HDD &lt; 10–20 ms</td></tr>
+<tr><td class="m">aqu-sz</td><td>Ortalama kuyruk uzunluğu</td><td>Doygunluk göstergesi</td></tr>
+<tr><td class="m">%util</td><td>Diskin meşgul olduğu zaman</td><td>HDD’de %100 dolu; SSD/NVMe’de yanıltıcı</td></tr>
+</table>
+<div class="foot"><p>Modül 12 · İzleme ve Performans</p><p>LPIC-2 · 200.1</p></div>
+<aside>vmstat veya top’ta wa yüksekse sıradaki araç iostat’tır (sysstat paketi). -x genişletilmiş istatistikleri, -z hiç G/Ç yapmamış aygıtları gizler, 1 her saniye yeni rapor verir; ilk rapor açılıştan beri ortalamadır. Gerçek çıktıda çok daha fazla sütun vardır; burada en önemlileri seçildi. r/s ve w/s saniyedeki istek sayısıdır (IOPS); rkB/s ve wkB/s aktarılan veri miktarıdır. Az sayıda büyük istek ile çok sayıda küçük istek aynı kB/s’yi çok farklı yük olarak gösterir. r_await ve w_await bir isteğin kuyrukta bekleme dahil ortalama tamamlanma süresidir; kullanıcının hissettiği gecikme budur. SSD ve NVMe’de 1–2 ms’nin, dönen diskte 10–20 ms’nin sürekli üzerine çıkması sorun işaretidir. aqu-sz ortalama kuyruk uzunluğudur ve doygunluğu gösterir. %util diskin en az bir istekle meşgul olduğu zaman yüzdesidir: tek kafalı dönen diskte %100 gerçekten doluluktur, ama paralel çok istek işleyebilen SSD, NVMe ve RAID dizilerinde %100 util diskin tam kapasitede olduğu anlamına gelmez; bu aygıtlarda await ve aqu-sz’ye bakın. Örnekte sda dönen bir disk ve tamamen doymuş; NVMe ise yoğun yazmaya rağmen rahat. Hangi sürecin G/Ç yaptığını iotop veya pidstat -d gösterir.</aside>
+</section>

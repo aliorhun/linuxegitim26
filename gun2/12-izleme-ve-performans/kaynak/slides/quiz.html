@@ -1,0 +1,27 @@
+<section id="quiz">
+<div class="mark"></div>
+<p class="eyebrow">Seviye kontrolü</p>
+<h2>Kendinizi yoklayın</h2>
+<div class="col" style="gap:0;">
+<div class="q rise d1"><p class="qn">1</p><p style="width:1576px;">free, vmstat ve iostat bilgiyi nereden okur? Araç yokken aynı bilgiye nasıl ulaşırsınız?</p></div>
+<div class="q rise d1"><p class="qn">2</p><p style="width:1576px;">Ağ kartının hangi çekirdek sürücüsünü kullandığını hangi komutla görürsünüz?</p></div>
+<div class="q rise d2"><p class="qn">3</p><p style="width:1576px;">4 çekirdekli makinede load average 6.0; CPU %80 boşta. Ne düşünürsünüz?</p></div>
+<div class="q rise d2"><p class="qn">4</p><p style="width:1576px;"><b class="mono">free</b> 300 MB, <b class="mono">available</b> 9 GB. Bellek sorunu var mı?</p></div>
+<div class="q rise d3"><p class="qn">5</p><p style="width:1576px;">vmstat’ta hangi sütunlar CPU, disk ve bellek darboğazını ayrı ayrı gösterir?</p></div>
+<div class="q rise d3"><p class="qn">6</p><p style="width:1576px;">NVMe diskte iostat %util 100 gösteriyor. Disk doymuş mudur?</p></div>
+<div class="q rise d4"><p class="qn">7</p><p style="width:1576px;">df %99 dolu, du toplamı çok daha az. Neden, nasıl çözülür?</p></div>
+<div class="q rise d4"><p class="qn">8</p><p style="width:1576px;">Debian 12’de /var/log/syslog yok. Loglar nerede, nasıl kalıcı olur?</p></div>
+<div class="q rise d5"><p class="qn">9</p><p style="width:1576px;">Erişim logunda en çok 5xx veren adresi bulan boru hattını yazın.</p></div>
+</div>
+<div class="foot"><p>Modül 12 · İzleme ve Performans</p><p>LPIC-2 · 200.1 · LPIC-1 · 101.1 · 108.2</p></div>
+<aside>Cevaplar:
+1) /proc altındaki dosyalardan: free /proc/meminfo, vmstat /proc/stat ve /proc/vmstat, iostat /proc/diskstats. Araç yoksa bu dosyalar doğrudan okunur; birikimli sayaçlarda iki okuma arasındaki fark alınır.
+2) lspci -k (“Kernel driver in use” satırı). Aygıt varsa ama sürücü satırı yoksa sürücü yüklenmemiştir.
+3) Linux yükü D durumundaki (G/Ç bekleyen) süreçleri de sayar. CPU boşken yüksek yük büyük ihtimalle disk veya NFS beklemesidir: vmstat b ve wa, iostat -x, ps ile D durumundakiler.
+4) Yok. Boş bellek disk önbelleği olarak kullanılıyor; available, swap’a düşmeden kullanılabilir belleği gösterir ve 9 GB rahat bir durumdur. Sorun işareti si/so’nun sürekli sıfırdan büyük olmasıdır.
+5) CPU: r (kuyruk) ve us/sy; disk: b, bi/bo ve wa; bellek: si/so (ve düşen free/cache).
+6) Gerekmez. %util en az bir isteğin işlendiği zaman yüzdesidir; paralel istek işleyen SSD/NVMe’de %100 tam kapasite demek değildir. await ve aqu-sz’ye bakılır.
+7) Silinmiş ama hâlâ açık tutulan dosya: ad silinmiş, blok serbest kalmamış. lsof +L1 ile bulunur; süreç yeniden başlatılır ya da : > /proc/PID/fd/N ile dosya boşaltılır. Kalıcı çözüm logrotate.
+8) Debian 12’de varsayılan olarak rsyslog kurulu değildir; loglar journal’dadır (journalctl). /var/log/journal dizini oluşturularak ya da journald.conf’ta Storage=persistent ile kalıcı yapılır. Metin dosyası isteniyorsa rsyslog kurulur.
+9) awk '$9 ~ /^5/ {print $7}' access.log | sort | uniq -c | sort -rn | head -1</aside>
+</section>

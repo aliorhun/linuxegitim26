@@ -1,0 +1,36 @@
+<section id="disk-space">
+<div class="mark"></div>
+<p class="eyebrow">Disk alanı · df ve du</p>
+<h2>Dolu olan ne, yer kaplayan kim?</h2>
+<div class="grid2" style="gap:24px;align-items:start;">
+<div class="term s rise d1">
+<p><span class="c"># df: dosya sistemi açısından</span></p>
+<p><span class="pr">$</span> df -hT -x tmpfs -x devtmpfs</p>
+<p>Filesystem  Type  Size Used Avail Use% Mounted on</p>
+<p>/dev/sda2   ext4   40G  38G  0.2G  99% /</p>
+<p>/dev/sdb1   xfs   200G  61G  139G  31% /srv</p>
+<p> </p>
+<p><span class="c"># yer var ama "No space left"? inode</span></p>
+<p><span class="pr">$</span> df -i /var</p>
+<p>Filesystem  Inodes  IUsed IFree IUse%</p>
+<p>/dev/sda2   2.6M    2.6M     0  100%</p>
+</div>
+<div class="term s rise d2">
+<p><span class="c"># du: dosyalar açısından</span></p>
+<p><span class="pr">#</span> du -xh --max-depth=1 / 2&gt;/dev/null \</p>
+<p>     | sort -h | tail -4</p>
+<p>2.1G  /usr</p>
+<p>4.0G  /home</p>
+<p>31G   /var</p>
+<p>38G   /</p>
+<p><span class="pr">#</span> du -xhd1 /var | sort -h | tail -3</p>
+<p> </p>
+<p><span class="c"># büyük dosyalar</span></p>
+<p><span class="pr">#</span> find / -xdev -size +1G -exec ls -lh {} +</p>
+<p><span class="pr">#</span> ncdu -x /          <span class="c"># etkileşimli</span></p>
+</div>
+</div>
+<p class="lead rise d3" style="margin-top:24px;"><span class="mono">-x</span>: başka dosya sistemine geçme. Önce <span class="mono">df</span> hangi bölüm, sonra <span class="mono">du</span> ile o bölümde aşağı in.</p>
+<div class="foot"><p>Modül 12 · İzleme ve Performans</p><p>LPIC-1 · 104.2 · LPIC-2 · 200.1</p></div>
+<aside>df dosya sistemi düzeyinde bakar: hangi bölüm ne kadar dolu. -h okunur birimler, -T dosya sistemi türü verir; tmpfs ve devtmpfs gibi sanal dosya sistemlerini dışlamak çıktıyı sadeleştirir. du ise dosyaları gezerek gerçek kullanımı toplar. Doğru sıra: önce df ile dolu bölümü bul, sonra du ile o bölümün içinde katman katman aşağı in. -x başka bir dosya sistemine geçmeyi engeller; aksi halde / altında du /proc, /sys ve bağlı ağ paylaşımlarını da tarar ve yanıltır. --max-depth=1 (kısaca -d1) yalnızca bir alt düzeyi toplar; sort -h insan okunur boyutları doğru sıralar. Sahada en sık suçlular /var/log altındaki dönmeyen günlükler, /var/lib/docker, eski çekirdekler ve unutulmuş yedek veya döküm dosyalarıdır. Disk dolu değilken “No space left on device” hatası alınıyorsa sorun inode’dur: her dosya bir inode kullanır ve milyonlarca küçük dosya (oturum dosyaları, posta kuyruğu, önbellek) inode tablosunu doldurabilir; df -i bunu gösterir. ext4’te inode sayısı oluştururken sabitlenir; XFS dinamik ayırır. ncdu etkileşimli bir du arayüzüdür ve büyük dizinlerde gezinmeyi kolaylaştırır. ext4’te köke ayrılan %5 alan da df’nin Avail ve Size arasındaki farkı açıklar (tune2fs -m).</aside>
+</section>

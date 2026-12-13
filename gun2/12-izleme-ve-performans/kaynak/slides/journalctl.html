@@ -1,0 +1,37 @@
+<section id="journalctl">
+<div class="mark"></div>
+<p class="eyebrow">journald · journalctl</p>
+<h2>Journal’ı sorgulamak</h2>
+<div class="grid2" style="gap:24px;align-items:start;">
+<div class="term s rise d1">
+<p><span class="pr">$</span> journalctl -u nginx -S today -p warning</p>
+<p><span class="pr">$</span> journalctl -b -1 -p err      <span class="c"># önceki açılış</span></p>
+<p><span class="pr">$</span> journalctl --list-boots | tail -3</p>
+<p><span class="pr">$</span> journalctl -k -S '1 hour ago'  <span class="c"># çekirdek</span></p>
+<p><span class="pr">$</span> journalctl -f -u app -u nginx</p>
+<p><span class="pr">$</span> journalctl _UID=1001 _COMM=sshd</p>
+<p><span class="pr">$</span> journalctl -t yedekle.sh -n 20</p>
+<p><span class="pr">$</span> journalctl -g 'timeout|refused' -S -2h</p>
+<p><span class="pr">$</span> journalctl -u app -o json-pretty -n 1</p>
+<p><span class="pr">$</span> journalctl -u app -o cat --no-pager \</p>
+<p>    | grep -c ERROR</p>
+</div>
+<div class="term s rise d2">
+<p><span class="c"># kalıcılık ve boyut</span></p>
+<p><span class="pr">$</span> journalctl --disk-usage</p>
+<p>Archived and active journals take up 1.2G</p>
+<p> </p>
+<p><span class="c"># /etc/systemd/journald.conf.d/10.conf</span></p>
+<p>[Journal]</p>
+<p>Storage=persistent</p>
+<p>SystemMaxUse=2G</p>
+<p>MaxRetentionSec=1month</p>
+<p> </p>
+<p><span class="pr">#</span> systemctl restart systemd-journald</p>
+<p><span class="pr">#</span> journalctl --vacuum-size=500M</p>
+<p><span class="pr">#</span> journalctl --verify</p>
+</div>
+</div>
+<div class="foot"><p>Modül 12 · İzleme ve Performans</p><p>LPIC-1 · 108.2</p></div>
+<aside>journalctl’ın gücü yapısal filtrelerindedir; grep’e gerek kalmadan çoğu soruyu cevaplar. -u birime göre, -S ve -U zaman aralığına göre (today, yesterday, '1 hour ago', -2h, ya da tarih), -p önceliğe göre süzer. -b bu açılışı, -b -1 bir önceki açılışı gösterir; “sunucu gece yeniden başladı, öncesinde ne oldu?” sorusu için çok değerlidir, ama yalnızca journal kalıcıysa çalışır. -k çekirdek mesajlarıdır (dmesg’in kalıcı karşılığı). -f canlı izler; birden çok -u birleştirilebilir. _UID, _COMM, _PID gibi alanlar doğrudan eşleştirilebilir; -o json-pretty bir kaydın tüm alanlarını gösterir ve hangi alanla süzebileceğinizi öğretir. -t syslog tanımlayıcısına (logger -t) göre süzer. -g mesaj içinde düzenli ifade arar. -o cat yalnızca mesaj metnini verir; klasik metin araçlarına aktarmak için idealdir. Kalıcılık: Storage=auto varsayılanında /var/log/journal dizini varsa journal kalıcıdır, yoksa yalnızca /run altında bellektedir ve yeniden başlatmada kaybolur; Storage=persistent dizini kendisi oluşturur. SystemMaxUse journal’ın diskte kaplayacağı en büyük alandır (varsayılan dosya sisteminin %10’u, en çok 4 GB); MaxRetentionSec süre sınırı koyar. Ayarlar ana dosyayı değiştirmek yerine journald.conf.d altına konur. --vacuum-size ve --vacuum-time eski kayıtları elle temizler; disk dolduğunda hızlı bir yer açma yoludur.</aside>
+</section>

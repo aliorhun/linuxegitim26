@@ -1,0 +1,20 @@
+<section id="log-arch">
+<div class="mark"></div>
+<p class="eyebrow">Log yapısı</p>
+<h2>Bir log satırının yolculuğu</h2>
+<div class="row" style="gap:16px;align-items:stretch;margin-top:8px;">
+<div class="card sm rise d1" style="flex:1;"><p class="tag">Kaynaklar</p><p>Çekirdek (<span class="mono">printk</span>) · servis stdout/stderr · <span class="mono">syslog()</span> · <span class="mono">logger</span></p></div>
+<div class="card sm blue rise d2" style="flex:1;"><p class="tag">systemd-journald</p><p>Hepsini toplar, meta veri ekler (birim, PID, öncelik). İkili depo.</p></div>
+<div class="card sm rise d3" style="flex:1;"><p class="tag">rsyslog</p><p>Journal’dan okur, kurala göre metin dosyalarına ve uzak sunucuya yazar.</p></div>
+<div class="card sm red rise d4" style="flex:1;"><p class="tag">logrotate</p><p>Metin dosyalarını döndürür, sıkıştırır, siler.</p></div>
+</div>
+<table class="tight rise d5" style="margin-top:28px;">
+<tr><th style="width:420px;">Uygulamanın kendi logu</th><th style="width:560px;">Nerede?</th><th>Kim döndürür?</th></tr>
+<tr><td class="k">systemd servisi, stdout’a yazar</td><td class="m">journalctl -u servis</td><td>journald (boyut sınırı)</td></tr>
+<tr><td class="k">syslog’a yazan servis (sshd, cron)</td><td class="m">journal + /var/log/…</td><td>journald + logrotate</td></tr>
+<tr><td class="k">Kendi dosyasına yazan (nginx, java)</td><td class="m">/var/log/nginx/access.log</td><td>logrotate</td></tr>
+<tr><td class="k">Container</td><td class="m">docker logs · journald sürücüsü</td><td>Docker log sürücüsü</td></tr>
+</table>
+<div class="foot"><p>Modül 12 · İzleme ve Performans</p><p>LPIC-1 · 108.2</p></div>
+<aside>Modern Linux’ta loglama iki katmanlıdır ve bu ilişkiyi bilmek “log nerede?” sorusunu çözer. Kaynaklar: çekirdek mesajları, systemd servislerinin standart çıktısı ve hatası (ayrıca bir dosyaya yazmasına gerek yoktur), syslog() kütüphane çağrısı ve logger komutu (Modül 11). systemd-journald hepsini toplar ve her satıra birim adı, PID, kullanıcı, öncelik, açılış kimliği gibi alanlar ekleyerek ikili bir depoda saklar; bu yüzden journalctl ile çok güçlü filtreleme yapılabilir. rsyslog geleneksel syslog servisidir: journal’dan (veya /dev/log soketinden) okur ve kurallara göre metin dosyalarına (/var/log/syslog, messages, auth.log, secure) ve uzak log sunucusuna yazar. Dağıtıma göre durum farklıdır: RHEL ailesi ve Ubuntu rsyslog ile gelir; Debian 12 ve sonrası varsayılan olarak rsyslog kurmaz, yalnızca journal vardır (Modül 10’daki fail2ban notu). logrotate metin dosyalarını döndürür; journal ise kendi boyut sınırlarını uygular. Tablodaki ayrım pratikte önemli: bir uygulama loguna bakmadan önce onun nereye yazdığını bilmek gerekir. nginx veya Java uygulamaları gibi kendi dosyasına yazanlar journal’da değil kendi dizinlerindedir; container logları Docker’ın log sürücüsüne gider.</aside>
+</section>

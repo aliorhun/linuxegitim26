@@ -1,0 +1,34 @@
+<section id="proc" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">/proc · çekirdeğe açılan pencere</p>
+<h2>Dosya gibi görünen canlı veri</h2>
+<div class="grid2" style="gap:24px;align-items:start;">
+<div class="term s rise d1">
+<p><span class="pr">$</span> cat /proc/loadavg</p>
+<p>2.14 1.80 1.52 3/412 98213</p>
+<p><span class="pr">$</span> grep -E 'MemTotal|MemAvailable' /proc/meminfo</p>
+<p>MemTotal:  16303960 kB</p>
+<p>MemAvailable: 9821044 kB</p>
+<p><span class="pr">$</span> grep -c ^processor /proc/cpuinfo</p>
+<p>8</p>
+<p><span class="pr">$</span> cat /proc/pressure/io</p>
+<p>some avg10=12.40 avg60=8.02 ...</p>
+<p><span class="pr">$</span> ls -l /proc/$$/fd | head -3</p>
+<p><span class="pr">$</span> cat /proc/sys/vm/swappiness</p>
+<p>60</p>
+</div>
+<table class="tight rise d2">
+<tr><th style="width:400px;">Dosya</th><th>İçerik</th></tr>
+<tr><td class="m">/proc/cpuinfo · stat</td><td>CPU’lar · CPU zaman sayaçları</td></tr>
+<tr><td class="m">/proc/meminfo · vmstat</td><td>Bellek · sayfa ve swap sayaçları</td></tr>
+<tr><td class="m">/proc/loadavg</td><td>Yük ortalamaları</td></tr>
+<tr><td class="m">/proc/diskstats</td><td>Disk G/Ç sayaçları</td></tr>
+<tr><td class="m">/proc/net/dev</td><td>Arayüz trafiği</td></tr>
+<tr><td class="m">/proc/pressure/*</td><td>Bekleme baskısı (PSI)</td></tr>
+<tr><td class="m">/proc/&lt;PID&gt;/</td><td>status, io, fd, limits</td></tr>
+<tr><td class="m">/proc/sys/</td><td>Ayarlanabilir: sysctl</td></tr>
+</table>
+</div>
+<div class="foot"><p>Modül 12 · İzleme ve Performans</p><p>LPIC-1 · 101.1 · LPIC-2 · 200.1</p></div>
+<aside>/proc diskte yer kaplayan bir dizin değil, çekirdeğin bellekteki durumunu dosya gibi sunan sanal bir dosya sistemidir (procfs). Bir dosyayı her okuduğunuzda içerik o an üretilir. Bu modülün anahtar fikri: top, free, vmstat, iostat, uptime gibi araçların neredeyse hepsi buradaki dosyaları okuyup biçimlendirir. loadavg ilk üç sayıyı (1, 5 ve 15 dakikalık yük ortalaması), çalışan/toplam görev sayısını ve son PID’i verir. meminfo’daki MemAvailable, yeni uygulamaların swap’a düşmeden kullanabileceği bellek tahminidir; free’nin available sütunu buradan gelir. stat ve diskstats birikimli sayaçlardır: araçlar iki okuma arasındaki farkı alarak saniye başına değer hesaplar; bu yüzden vmstat ve iostat’in ilk satırı açılıştan beri ortalamadır. pressure altındaki PSI (Pressure Stall Information), çekirdek 4.20’den beri süreçlerin CPU, bellek veya G/Ç için ne kadar süre beklediğini doğrudan yüzde olarak verir; doygunluğun en net ölçüsüdür (bazı RHEL çekirdeklerinde psi=1 açılış parametresi gerekebilir). Her süreç için /proc/PID dizini vardır: status bellek ve durum, io okunan ve yazılan bayt, fd açık dosyalar, limits ulimit değerleri. /proc/sys altındaki dosyalar yazılabilir; Modül 10’daki sysctl ayarları bunlardır.</aside>
+</section>

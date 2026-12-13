@@ -1,0 +1,29 @@
+<section id="deleted-open" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Klasik vaka · df ile du anlaşamıyor</p>
+<h2>Sildim ama yer açılmadı</h2>
+<div class="grid2" style="gap:24px;align-items:start;">
+<div class="term s rise d1">
+<p><span class="pr">#</span> df -h /var</p>
+<p>/dev/sda3  50G  49G  1G  98% /var</p>
+<p><span class="pr">#</span> du -sxh /var</p>
+<p>12G     /var          <span class="c"># 37G nerede?</span></p>
+<p> </p>
+<p><span class="pr">#</span> lsof +L1</p>
+<p>COMMAND  PID  USER FD SIZE/OFF   NLINK NAME</p>
+<p>java    2210  app  3w 39614300160  0  /var/log/app/app.log (deleted)</p>
+<p> </p>
+<p><span class="c"># çözüm 1: servisi yeniden başlat</span></p>
+<p><span class="pr">#</span> systemctl restart app</p>
+<p><span class="c"># çözüm 2: kesintisiz, dosyayı boşalt</span></p>
+<p><span class="pr">#</span> : &gt; /proc/2210/fd/3</p>
+</div>
+<div class="col" style="gap:14px;">
+<div class="card sm rise d2"><p class="tag">Neden?</p><p>Dosya adı silindi ama açık tutan süreç var: inode yaşıyor, blok serbest kalmıyor.</p></div>
+<div class="card sm rise d2"><p class="tag">Nasıl olur?</p><p>Büyüyen log <span class="mono">rm</span> ile silindi; uygulama yazmaya devam ediyor.</p></div>
+<div class="card sm red rise d3"><p class="tag">Doğrusu</p><p>Logu silme: <span class="mono">logrotate</span> ya da <span class="mono">truncate -s 0</span></p></div>
+</div>
+</div>
+<div class="foot"><p>Modül 12 · İzleme ve Performans</p><p>LPIC-2 · 200.1</p></div>
+<aside>Sahada çok sık karşılaşılan bir vaka: disk dolu uyarısı geldi, biri büyük bir log dosyasını rm ile sildi ama df hâlâ dolu gösteriyor; üstelik du toplamı df’nin gösterdiğinden çok az. Nedeni Linux’ta dosya silmenin aslında dizinden adı kaldırmak olmasıdır. Bir dosyanın blokları ancak hiçbir ad (bağlantı sayısı 0) ve hiçbir açık dosya tanımlayıcısı kalmadığında serbest bırakılır. Uygulama dosyayı açık tuttuğu sürece inode yaşar, uygulama yazmaya devam eder ve alan tükenmeye devam eder. du dosya adlarını gezdiği için bu dosyayı görmez; df ise dosya sisteminin gerçek doluluğunu gösterir. Fark tam olarak budur. lsof +L1, bağlantı sayısı 1’den az olan, yani silinmiş ama açık dosyaları listeler; çıktıda (deleted) ibaresi görülür. İki çözüm var: süreci yeniden başlatmak dosya tanımlayıcısını kapatır ve alan anında serbest kalır; kesinti istenmiyorsa /proc/PID/fd/N üzerinden dosyayı sıfır boyuta indirmek de alanı açar (uygulama aynı tanımlayıcıya yazmaya devam eder). Kalıcı çözüm log dosyalarını rm ile silmemek, logrotate kullanmaktır; birazdan logrotate’in copytruncate ve postrotate seçeneklerini göreceğiz. Laboratuvardaki Görev 4 tam olarak bu senaryodur.</aside>
+</section>

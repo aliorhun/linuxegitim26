@@ -1,0 +1,15 @@
+<section id="monitoring" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Tek sunucudan filoya</p>
+<h2>Sürekli izleme sistemleri</h2>
+<div class="grid2" style="gap:20px;">
+<div class="card rise d1" style="padding:24px 30px;"><p class="tag">Metrik · çekme</p><p><b>Prometheus</b> + <span class="mono">node_exporter</span> + <b>Grafana</b>: zaman serisi, sorgu dili, panolar, Alertmanager ile alarm.</p></div>
+<div class="card rise d1" style="padding:24px 30px;"><p class="tag">Ajanlı · hepsi bir arada</p><p><b>Zabbix</b>: ajan, şablon, tetikleyici, harita. Kurumsal ağlarda yaygın.</p></div>
+<div class="card rise d2" style="padding:24px 30px;"><p class="tag">Kontrol tabanlı</p><p><b>Nagios</b> · <b>Icinga</b>: “çalışıyor mu?” kontrolleri, exit code ile durum (0 OK, 1 WARN, 2 CRIT).</p></div>
+<div class="card rise d2" style="padding:24px 30px;"><p class="tag">Log merkezi</p><p><b>Loki</b>, <b>Graylog</b>, <b>ELK/OpenSearch</b>: tüm sunucuların loglarını tek yerde ara.</p></div>
+</div>
+<div class="lay sc rise d3" style="margin-top:28px;"><h3 style="width:440px;">İyi alarm</h3><p>Kullanıcıyı etkileyen belirtiye kurulur, eyleme dönüştürülebilir, eşiği eğilimle belirlenir</p></div>
+<div class="lay hw rise d3" style="margin-top:10px;"><h3 style="width:440px;">Kötü alarm</h3><p>“CPU %90” her gece yedekte çalar · kimse bakmaz · gerçek sorun gürültüde kaybolur</p></div>
+<div class="foot"><p>Modül 12 · İzleme ve Performans</p><p>LPIC-2 · 200.2</p></div>
+<aside>Bu modüldeki araçlar tek bir sunucuya oturup bakmak içindir; onlarca veya yüzlerce sunucuda sürekli izleme için merkezi sistemler kullanılır. Bunların hepsi aynı kaynaklardan beslenir: /proc ve /sys’ten okunan sayaçlar ve loglar. Prometheus, sunuculardaki node_exporter gibi ihracatçılardan metrikleri düzenli olarak çeker, zaman serisi veritabanında saklar; Grafana panoları ve Alertmanager alarmları sağlar; bulut ve container dünyasında standart hale geldi. Zabbix ajan tabanlı, şablonlarla gelen, kurumsal ağlarda çok yaygın bir hepsi bir arada çözümdür. Nagios ve onun çatalı Icinga kontrol tabanlıdır: bir eklenti çalışır, exit code’u durumu belirler (0 OK, 1 WARNING, 2 CRITICAL, 3 UNKNOWN). Modül 11’de yazdığımız kontrol.sh küçük değişiklikle bir Nagios eklentisine dönüşebilir; exit code’un önemi burada da karşımıza çıkıyor. LPIC-2 200.2 collectd, MRTG ve Cacti gibi eski araçları da anar. Loglar için Loki, Graylog veya Elasticsearch/OpenSearch tabanlı yığınlar kullanılır; rsyslog’un uzak sunucuya gönderme özelliği bunların temelidir. Araçtan bağımsız en önemli konu alarm tasarımıdır: her alarm birinin bir şey yapmasını gerektirmeli. Sürekli çalan anlamsız alarmlar ekibi alarmlara karşı duyarsızlaştırır ve gerçek sorun gözden kaçar.</aside>
+</section>

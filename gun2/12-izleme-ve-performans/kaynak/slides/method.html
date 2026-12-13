@@ -1,0 +1,20 @@
+<section id="method">
+<div class="mark"></div>
+<p class="eyebrow">Yöntem</p>
+<h2>Her kaynak için üç soru: USE</h2>
+<div class="grid3" style="gap:20px;">
+<div class="card rise d1" style="padding:24px 30px;"><p class="tag">U · Kullanım</p><p>Kaynak zamanın ne kadarında meşgul?</p><p class="mono" style="font-size:24px;margin-top:10px;">%us+%sy · %util · used</p></div>
+<div class="card blue rise d2" style="padding:24px 30px;"><p class="tag">S · Doygunluk</p><p>Kuyrukta bekleyen iş var mı?</p><p class="mono" style="font-size:24px;margin-top:10px;">r · load · aqu-sz · si/so</p></div>
+<div class="card red rise d3" style="padding:24px 30px;"><p class="tag">E · Hata</p><p>Hata sayacı artıyor mu?</p><p class="mono" style="font-size:24px;margin-top:10px;">dmesg · ip -s link · OOM</p></div>
+</div>
+<table class="tight rise d4" style="margin-top:28px;">
+<tr><th style="width:300px;">Kaynak</th><th style="width:460px;">Kullanım</th><th style="width:460px;">Doygunluk</th><th>Hata</th></tr>
+<tr><td class="k">CPU</td><td class="m">vmstat us sy · top</td><td class="m">vmstat r · uptime</td><td class="m">dmesg (MCE)</td></tr>
+<tr><td class="k">Bellek</td><td class="m">free available</td><td class="m">vmstat si so</td><td class="m">dmesg | grep -i oom</td></tr>
+<tr><td class="k">Disk G/Ç</td><td class="m">iostat %util</td><td class="m">iostat aqu-sz · vmstat b</td><td class="m">dmesg · smartctl</td></tr>
+<tr><td class="k">Disk alanı</td><td class="m">df -h · df -i</td><td>—</td><td class="m">No space left</td></tr>
+<tr><td class="k">Ağ</td><td class="m">sar -n DEV</td><td class="m">ss -s · drops</td><td class="m">ip -s link errors</td></tr>
+</table>
+<div class="foot"><p>Modül 12 · İzleme ve Performans</p><p>LPIC-2 · 200.1</p></div>
+<aside>Performans sorunlarında en sık hata, rastgele araç çalıştırıp tanıdık bir sayı aramaktır. USE yöntemi (Brendan Gregg’in önerdiği) bunun yerine her kaynak için aynı üç soruyu sistematik olarak sorar. Kullanım (Utilization): kaynak zamanın ne kadarında meşguldü? Doygunluk (Saturation): kaynağın yetişemediği, kuyrukta bekleyen iş var mı? Hata (Errors): hata sayaçları artıyor mu? Önemli nokta: %100 kullanım tek başına sorun değildir; asıl yavaşlık doygunlukla, yani beklemeyle başlar. Bir CPU %100 meşgul olabilir ama kuyrukta kimse yoksa her şey yolundadır; kuyrukta 20 iş bekliyorsa kullanıcılar yavaşlık hisseder. Tablo bu modülde göreceğimiz araçların hangi soruya cevap verdiğini özetliyor; her satırı ilgili slaytta açacağız. Kaynak listesi bilinçli olarak sade tutuldu; gerçek sistemde bunlara dosya tanımlayıcı sınırları, bağlantı tablosu gibi yazılımsal kaynaklar da eklenir. Sonda bu yöntemi 60 saniyelik bir kontrol listesine dönüştüreceğiz.</aside>
+</section>

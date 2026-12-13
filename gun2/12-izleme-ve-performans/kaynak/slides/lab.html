@@ -1,0 +1,23 @@
+<section id="lab" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Uygulama · 75 dakika · önce: sudo bash lab/hazirla.sh</p>
+<h2>Laboratuvar: sistemi kim yoruyor?</h2>
+<div class="grid2" style="gap:24px;">
+<div class="card rise d1" style="padding:22px 32px;"><p class="tag">Görev 1 · Envanter</p><p>CPU, PCI aygıtları ve sürücüleri, USB ağacı, diskler (SSD mi?), üretici. Sanal makinede ne görüyorsun?</p></div>
+<div class="card rise d1" style="padding:22px 32px;"><p class="tag">Görev 2 · Yük ve CPU</p><p>uptime ve nproc, vmstat 1 5, top: CPU’yu yiyen süreci bul. PSI ne diyor?</p></div>
+<div class="card rise d2" style="padding:22px 32px;"><p class="tag">Görev 3 · Bellek ve G/Ç</p><p>available ne kadar? En çok bellek tutan süreç? iostat ile diske yazanı ve hızını bul.</p></div>
+<div class="card rise d2" style="padding:22px 32px;"><p class="tag">Görev 4 · df ≠ du</p><p>/var/tmp/lab12 boş görünüyor ama 300 MB nerede? Bul ve süreci durdurmadan geri kazan.</p></div>
+<div class="card rise d3" style="padding:22px 32px;"><p class="tag">Görev 5 · lsof</p><p>9123’ü kim dinliyor? O süreç hangi dosyaya log yazıyor? ss ile karşılaştır.</p></div>
+<div class="card rise d3" style="padding:22px 32px;"><p class="tag">Görev 6 · Log analizi</p><p>En çok istek yapan IP, 5xx veren adres, en yoğun saat, hata patlaması dakikası. Bitince: temizle.sh</p></div>
+</div>
+<div class="foot"><p>Modül 12 · İzleme ve Performans</p><p>LPIC-2 · 200.1 · LPIC-1 · 101.1 · 108.2</p></div>
+<aside>Laboratuvar betikleri depoda gun2/12-izleme-ve-performans/lab altındadır; YALNIZCA test sanal makinesinde çalıştırın. hazirla.sh eksikse sysstat, lsof, pciutils, usbutils ve psmisc paketlerini kurar ve beş yük süreci başlatır: lab12-hesap (bir çekirdeği doldurur), lab12-bellek (yaklaşık 300 MB, küçük makinede belleğin onda biri), lab12-yazici (sürekli 64 MB yazıp siler), lab12-kayit (300 MB’lık bir dosyayı silip açık tutar), lab12-servis (127.0.0.1:9123’te web servisi). Ayrıca /srv/lab12/loglar altına belirlenimli bir erişim logu (iki gün, biri .gz), bir uygulama logu ve journal’a lab12-uygulama etiketli kayıtlar yazar. Bu süreçler makineyi bilerek yorar; bitince mutlaka temizle.sh çalıştırın.
+
+Görev 1: lscpu, lspci -k, lsusb -t, lsblk -d -o NAME,SIZE,ROTA,MODEL, sudo dmidecode -t system, grep -c ^processor /proc/cpuinfo. Sanal makinede Virtio aygıtları ve QEMU/KVM görülür. Hipervizörden USB aktarımı yapabiliyorsanız udevadm monitor ve dmesg -wT ile takma anını izleyin.
+Görev 2: lab12-hesap tek bir çekirdeği %100 kullanır; 2 çekirdekli makinede vmstat us yaklaşık %50 gösterir, top’ta 1 tuşuyla çekirdeğin biri dolu görünür.
+Görev 3: ps -eo pid,comm,rss --sort=-rss; iostat -xz 1 3 içinde w/s ve wkB/s; pidstat -d 1 ya da iotop ile lab12-yazici.
+Görev 4: df ile du farkı; lsof +L1 ile (deleted) satırı; : > /proc/PID/fd/3 ile alan geri kazanılır, df ile doğrulanır.
+Görev 5: lsof -nP -i :9123, ss -ltnp, lsof -p PID (3w /srv/lab12/loglar/servis.log).
+Görev 6: log analizi slaytındaki boru hatları. Beklenen cevaplar: en çok istek 10.0.0.7, en çok 5xx /api/odeme, en yoğun saat 10, uygulama logunda hata patlaması 10:42; journal’da 25 err kaydı. Kesin sayıları cozum/cozum.sh çıktısıyla karşılaştırın.
+Örnek çözüm: cozum/cozum.sh (yalnızca okur; Görev 4’te silinmiş dosyayı boşaltır).</aside>
+</section>

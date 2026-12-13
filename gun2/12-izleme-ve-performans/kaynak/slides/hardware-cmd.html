@@ -1,0 +1,38 @@
+<section id="hardware-cmd">
+<div class="mark"></div>
+<p class="eyebrow">Donanım · uygulamada</p>
+<h2>Sürücü, ağaç ve tak-çıkar anı</h2>
+<div class="grid2" style="gap:24px;align-items:start;">
+<div class="term s rise d1">
+<p><span class="pr">$</span> lspci -k | grep -A3 -i ethernet</p>
+<p>01:00.0 Ethernet controller: Intel I210</p>
+<p>  Kernel driver in use: igb</p>
+<p>  Kernel modules: igb</p>
+<p> </p>
+<p><span class="pr">$</span> lsusb -t</p>
+<p>/:  Bus 02.Port 1: Dev 1, 10000M</p>
+<p>    |__ Port 2: Dev 3, Mass Storage, 5000M</p>
+<p>/:  Bus 01.Port 1: Dev 1, 480M</p>
+<p>    |__ Port 4: Dev 2, Keyboard, 12M</p>
+<p> </p>
+<p><span class="pr">#</span> dmidecode -t system | grep -E 'Manu|Prod|Serial'</p>
+</div>
+<div class="term s rise d2">
+<p><span class="c"># USB bellek takılınca ne olur?</span></p>
+<p><span class="pr">#</span> udevadm monitor --kernel --udev</p>
+<p>KERNEL[812.4] add /devices/.../usb2/2-2</p>
+<p>UDEV  [812.5] add /devices/.../block/sdb</p>
+<p> </p>
+<p><span class="pr">#</span> dmesg -wT</p>
+<p>usb 2-2: new SuperSpeed USB device</p>
+<p>sd 6:0:0:0: [sdb] 60088320 512-byte</p>
+<p>  logical blocks: (30.8 GB/28.7 GiB)</p>
+<p> sdb: sdb1</p>
+<p> </p>
+<p><span class="pr">#</span> udevadm info /dev/sdb | grep ID_MODEL</p>
+</div>
+</div>
+<p class="lead rise d3" style="margin-top:24px;">Akış: çekirdek aygıtı görür → /sys’e ekler → udev kuralları çalışır → /dev’de dosya belirir.</p>
+<div class="foot"><p>Modül 12 · İzleme ve Performans</p><p>LPIC-1 · 101.1</p></div>
+<aside>Sol tarafta iki pratik soru: ağ kartı hangi sürücüyle çalışıyor ve USB aygıtları hangi hızda bağlı? lspci -k çıktısındaki “Kernel driver in use” satırı yoksa aygıt görülmüş ama sürücüsü yüklenmemiştir; lsmod ve modprobe ile devam edilir. lsusb -t her bağlantının hızını verir: 480M USB 2, 5000M USB 3.0, 10000M USB 3.1 Gen 2’dir; harici diskin 480M’de bağlı olduğunu görmek yavaş yedeğin nedenini açıklar. Sağ tarafta bir USB belleğin takılma anını canlı izliyoruz. udevadm monitor çekirdek olaylarını (KERNEL) ve udev’in işlediği olayları (UDEV) gösterir; dmesg -wT çekirdek mesajlarını okunur zamanla canlı akıtır. Aygıt takıldığında çekirdek onu tanır ve /sys’e ekler, udev kurallarını işletir (izinler, kalıcı adlar, /dev/disk/by-id bağlantıları), sonunda /dev/sdb oluşur. udevadm info aygıtın udev özniteliklerini gösterir; kendi udev kuralınızı yazarken eşleştireceğiniz değerler buradan alınır. Sanal makinede USB aktarımını hipervizörden yaparak bu akışı laboratuvarda deneyebilirsiniz; Modül 10’da kapattığımız usb-storage modülü yüklü değilse disk hiç görünmez, bu da kuralın çalıştığının kanıtıdır.</aside>
+</section>

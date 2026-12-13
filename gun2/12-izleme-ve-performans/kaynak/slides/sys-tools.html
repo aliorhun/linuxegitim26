@@ -1,0 +1,34 @@
+<section id="sys-tools">
+<div class="mark"></div>
+<p class="eyebrow">/sys ve araçların kaynağı</p>
+<h2>Araçlar nereden okuyor?</h2>
+<div class="grid2" style="gap:24px;align-items:start;">
+<table class="tight rise d1">
+<tr><th style="width:260px;">Araç</th><th>Okuduğu yer</th></tr>
+<tr><td class="m">uptime</td><td class="m">/proc/loadavg</td></tr>
+<tr><td class="m">free</td><td class="m">/proc/meminfo</td></tr>
+<tr><td class="m">vmstat</td><td class="m">/proc/stat · /proc/vmstat</td></tr>
+<tr><td class="m">iostat</td><td class="m">/proc/diskstats</td></tr>
+<tr><td class="m">top · ps</td><td class="m">/proc/&lt;PID&gt;/stat</td></tr>
+<tr><td class="m">lsof</td><td class="m">/proc/&lt;PID&gt;/fd</td></tr>
+<tr><td class="m">lspci · lsusb</td><td class="m">/sys/bus/pci · /sys/bus/usb</td></tr>
+<tr><td class="m">lsblk</td><td class="m">/sys/block · /sys/class/block</td></tr>
+</table>
+<div class="term s rise d2">
+<p><span class="c"># /sys: aygıt ağacı (sysfs)</span></p>
+<p><span class="pr">$</span> ls /sys/class/net</p>
+<p>enp1s0  lo</p>
+<p><span class="pr">$</span> cat /sys/class/net/enp1s0/speed</p>
+<p>1000</p>
+<p><span class="pr">$</span> cat /sys/class/net/enp1s0/statistics/rx_errors</p>
+<p>0</p>
+<p><span class="pr">$</span> cat /sys/block/nvme0n1/queue/rotational</p>
+<p>0                  <span class="c"># SSD</span></p>
+<p><span class="pr">$</span> cat /sys/block/sda/queue/scheduler</p>
+<p>none [mq-deadline] bfq</p>
+</div>
+</div>
+<p class="lead rise d3" style="margin-top:24px;">Bir aracın sütununu anlamıyorsanız kaynağını okuyun: kılavuz sayfası hangi dosyadan geldiğini yazar.</p>
+<div class="foot"><p>Modül 12 · İzleme ve Performans</p><p>LPIC-1 · 101.1</p></div>
+<aside>/proc süreçlere ve genel çekirdek sayaçlarına odaklanırken /sys (sysfs) aygıt ağacını sunar: her ağ kartı, disk, PCI ve USB aygıtı, sensör bir dizin olarak görünür ve öznitelikleri tek değerli dosyalardır. Bu yapı betik yazmayı çok kolaylaştırır: ağ kartının hızı, hata sayacı, diskin dönen disk mi SSD mi olduğu, G/Ç zamanlayıcısı, sıcaklık tek bir cat ile okunur. rotational 0 SSD veya NVMe, 1 dönen disk demektir; sanal makinede bu değer hipervizöre bağlıdır. scheduler dosyasında köşeli parantez içindeki etkin G/Ç zamanlayıcısıdır; NVMe’de genellikle none, SATA’da mq-deadline görülür. Tablo bu modülde kullanacağımız araçların kaynaklarını gösteriyor. Bunu bilmek iki açıdan değerlidir: bir aracın yanlış veya şaşırtıcı bir değer gösterdiğinde kaynağa bakarak doğrulayabilirsiniz, ve araç kurulu olmayan minimal bir sistemde (container, kurtarma ortamı) aynı bilgiye doğrudan dosyadan ulaşabilirsiniz. Laboratuvarda sysstat kurulu değilse iostat yerine /proc/diskstats’ı iki kez okuyup farkı hesaplayabilirsiniz.</aside>
+</section>

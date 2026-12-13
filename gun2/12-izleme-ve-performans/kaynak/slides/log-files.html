@@ -1,0 +1,29 @@
+<section id="log-files" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">/var/log haritası · öncelikler</p>
+<h2>Hangi dosyada ne var?</h2>
+<div class="grid2" style="gap:24px;align-items:start;">
+<table class="tight rise d1">
+<tr><th style="width:250px;">İçerik</th><th style="width:270px;">Debian · Ubuntu</th><th>RHEL ailesi</th></tr>
+<tr><td class="k">Genel</td><td class="m">syslog</td><td class="m">messages</td></tr>
+<tr><td class="k">Kimlik, sudo</td><td class="m">auth.log</td><td class="m">secure</td></tr>
+<tr><td class="k">Çekirdek</td><td class="m">kern.log</td><td class="m">journalctl -k</td></tr>
+<tr><td class="k">Paketler</td><td class="m">dpkg.log · apt/</td><td class="m">dnf.log</td></tr>
+<tr><td class="k">cron</td><td class="m">syslog</td><td class="m">cron</td></tr>
+<tr><td class="k">Girişler</td><td class="m">wtmp · btmp</td><td class="m">wtmp · btmp</td></tr>
+<tr><td class="k">Denetim</td><td class="m">audit/audit.log</td><td class="m">audit/audit.log</td></tr>
+</table>
+<table class="tight rise d2">
+<tr><th style="width:120px;">No</th><th style="width:200px;">Öncelik</th><th>Örnek</th></tr>
+<tr><td class="m">0</td><td class="m">emerg</td><td>Sistem kullanılamaz</td></tr>
+<tr><td class="m">1 · 2</td><td class="m">alert · crit</td><td>Disk arızası</td></tr>
+<tr><td class="m">3</td><td class="m">err</td><td>Servis başlamadı</td></tr>
+<tr><td class="m">4</td><td class="m">warning</td><td>Disk %90</td></tr>
+<tr><td class="m">5 · 6</td><td class="m">notice · info</td><td>Giriş yapıldı</td></tr>
+<tr><td class="m">7</td><td class="m">debug</td><td>Ayrıntılı iz</td></tr>
+</table>
+</div>
+<p class="lead rise d3" style="margin-top:24px;">Kaynak türü (facility): <span class="mono">kern auth authpriv cron daemon mail user local0–7</span> · ikili girişler: <span class="mono">last</span>, <span class="mono">lastb</span></p>
+<div class="foot"><p>Modül 12 · İzleme ve Performans</p><p>LPIC-1 · 108.2</p></div>
+<aside>rsyslog kullanan sistemlerde /var/log altındaki dosyaların adları dağıtım ailesine göre değişir; LPIC sınavında da sorulur. Genel sistem mesajları Debian ailesinde syslog, RHEL’de messages dosyasındadır. Kimlik doğrulama ve sudo kayıtları auth.log veya secure dosyasındadır; Modül 10’daki fail2ban bunları okur. RHEL’de çekirdek mesajları messages içinde ve journalctl -k ile görülür. Paket işlemleri dpkg.log ve apt/history.log ya da dnf.log’dadır; “bu paket ne zaman güncellendi” sorusunun cevabı buradadır. wtmp başarılı, btmp başarısız girişleri ikili olarak tutar ve last, lastb ile okunur. Her syslog mesajının bir kaynak türü (facility) ve önceliği (severity) vardır; rsyslog kuralları bu ikisine göre yönlendirme yapar ve journalctl -p önceliğe göre süzer. Öncelikler 0 (emerg) ile 7 (debug) arasındadır; journalctl -p err, err ve daha ciddi olanları (0–3) gösterir. local0–local7 kendi uygulamalarınıza ayrılmış kaynak türleridir; logger -p local3.info ile kullanılır. Debian 12 ve sonrasında rsyslog kurulu değilse bu dosyaların çoğu yoktur ve aynı bilgi journal’dadır.</aside>
+</section>

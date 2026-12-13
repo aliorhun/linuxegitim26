@@ -1,0 +1,22 @@
+<section id="vmstat" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">vmstat · tek satırda sistem</p>
+<h2>vmstat 1: saniye saniye özet</h2>
+<div class="term s rise d1">
+<p><span class="pr">$</span> vmstat -w 1 4</p>
+<p>procs ----------memory---------- ---swap-- -----io---- -system-- -----cpu-----</p>
+<p> r  b   swpd    free  buff   cache   si   so    bi     bo    in    cs us sy id wa st</p>
+<p> 1  0      0  812340  9120 5120480    0    0    12     40   210   380  3  1 96  0  0  <span class="c"># ilk satır: açılıştan beri</span></p>
+<p> 9  0      0  806112  9120 5121020    0    0     0     36  4180  9120 88 10  2  0  0  <span class="c"># r &gt; çekirdek: CPU</span></p>
+<p> 1  6      0  790004  9124 5121880    0    0 48210  61200  2910  4870 12  6 30 52  0  <span class="c"># b ve wa: disk</span></p>
+<p> 2  1 412880   31204   812  180220 9120 15340  9300  15480  1800  2900  8  9 40 43  0  <span class="c"># si/so: bellek yetmiyor</span></p>
+</div>
+<div class="grid4" style="gap:16px;margin-top:28px;">
+<div class="card sm rise d2"><p class="tag">r · b</p><p>CPU kuyruğu · G/Ç bekleyen (D)</p></div>
+<div class="card sm rise d2"><p class="tag">si · so</p><p>Swap’tan giriş · çıkış: sürekli &gt; 0 kötü</p></div>
+<div class="card sm rise d3"><p class="tag">bi · bo</p><p>Diskten okunan · yazılan blok/sn</p></div>
+<div class="card sm rise d3"><p class="tag">in · cs</p><p>Kesme · bağlam değişimi /sn</p></div>
+</div>
+<div class="foot"><p>Modül 12 · İzleme ve Performans</p><p>LPIC-2 · 200.1</p></div>
+<aside>vmstat tek satırda CPU, bellek, swap ve G/Ç’yi birlikte gösterdiği için ilk bakılacak araçtır. vmstat 1 her saniye bir satır yazar; -w geniş biçimde sütunları hizalı tutar. İlk satır açılıştan beri ortalamadır ve genellikle göz ardı edilir. Örnekteki dört satır dört farklı durumu gösteriyor. İkinci satırda r (çalışmak için CPU bekleyen süreç sayısı) 9; 8 çekirdekli bir makinede bu CPU doygunluğudur, us de %88. Üçüncü satırda b (kesintisiz G/Ç bekleyen süreç) 6, bi ve bo yüksek, wa %52: darboğaz disktir. Dördüncü satırda si ve so (saniyede swap’tan okunan ve swap’a yazılan bellek) sürekli yüksek, free ve cache çökmüş: bellek yetmiyor ve sistem swap’ta debeleniyor (thrashing); bu durumda wa da yükselir çünkü swap da bir disk işlemidir. swpd’nin sıfırdan büyük olması tek başına sorun değildir; uzun süre önce swap’a atılmış kullanılmayan sayfalar orada durabilir. Asıl işaret si ve so’nun sürekli sıfırdan büyük olmasıdır. cs (bağlam değişimi) çok yüksekse çok sayıda iş parçacığının birbirini kesmesi söz konusudur. procps-ng 4 sürümleri sona gu (guest) sütunu da ekler. vmstat -d disk, -s bellek istatistiklerinin özetini verir.</aside>
+</section>

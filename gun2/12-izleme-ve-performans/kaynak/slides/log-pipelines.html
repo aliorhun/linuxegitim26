@@ -1,0 +1,23 @@
+<section id="log-pipelines">
+<div class="mark"></div>
+<p class="eyebrow">Log analizi · sistem logları</p>
+<h2>Günlük işlerde işe yarayan sorgular</h2>
+<div class="term s rise d1">
+<p><span class="c"># bugün en sık tekrar eden hatalar</span></p>
+<p><span class="pr">$</span> journalctl -p err -S today -o cat | sort | uniq -c | sort -rn | head</p>
+<p><span class="c"># SSH’ta en çok başarısız deneme yapan adresler</span></p>
+<p><span class="pr">$</span> journalctl -u ssh -S today | grep 'Failed password' | awk '{print $(NF-3)}' | sort | uniq -c | sort -rn | head</p>
+<p><span class="c"># hangi servisler bugün hata verdi?</span></p>
+<p><span class="pr">$</span> journalctl -p err -S today -o json | jq -r '._SYSTEMD_UNIT // .SYSLOG_IDENTIFIER' | sort | uniq -c | sort -rn</p>
+<p><span class="c"># dakika başına hata: ani artış ne zaman başladı?</span></p>
+<p><span class="pr">$</span> grep ' ERROR ' app.log | cut -c1-16 | uniq -c | tail</p>
+<p><span class="c"># sudo ile kim ne çalıştırdı?</span></p>
+<p><span class="pr">$</span> journalctl _COMM=sudo -S -7d | grep COMMAND</p>
+<p><span class="c"># OOM, disk ve donanım hataları</span></p>
+<p><span class="pr">$</span> journalctl -k -p warning -S -1d | grep -Ei 'oom|i/o error|ext4|xfs|nvme|mce'</p>
+<p><span class="c"># kim yeniden başlattı, ne zaman?</span></p>
+<p><span class="pr">$</span> last -x reboot shutdown | head -4</p>
+</div>
+<div class="foot"><p>Modül 12 · İzleme ve Performans</p><p>LPIC-1 · 108.2</p></div>
+<aside>Sistem loglarında da aynı kalıp geçerlidir; journalctl’ın süzme seçenekleriyle başlayıp -o cat ile metin araçlarına aktarırız. İlk sorgu günün en sık tekrar eden hata mesajlarını sayar; çoğu zaman bir sorun binlerce aynı satır üretir ve bu sorgu onu hemen öne çıkarır. İkincisi SSH’a kaba kuvvet denemelerini kaynak adrese göre sayar (Debian ailesinde birim adı ssh, RHEL’de sshd); Failed password satırında adres sondan dördüncü alandır. Üçüncüsü JSON çıktısını jq ile işleyerek hata üreten birimleri listeler; jq ayrı bir pakettir. Dördüncüsü bir uygulama logunda zaman damgasının dakika kısmına kadar keserek dakika başına hata sayar; uniq -c ardışık aynı satırları saydığı için, zaman sıralı loglarda sort gerekmez. Hataların hangi dakikada patladığını görmek, o dakikada ne değiştiğini (dağıtım, yedek, cron işi) sorgulamanın başlangıcıdır. Beşincisi sudo ile çalıştırılan komutları listeler; sudo her komutu COMMAND= ile loglar (Modül 4). Altıncısı çekirdek loglarında bellek, disk ve donanım hatalarını arar; performans sorunlarının bir kısmı aslında arızalanan bir diskin yeniden denemeleridir. Sonuncusu wtmp’den yeniden başlatma ve kapanma kayıtlarını okur.</aside>
+</section>

@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Linux Eğitimi 2.5 - İzleme ve Performans</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{
+  --navy:#0B1F3A;
+  --navy2:#15305A;
+  --ink:#0B1F3A;
+  --light:#F5F6F8;
+  --light2:#E8EDF4;
+  --card:#FCFCFD;
+  --red:#C8102E;
+  --red-l:#FF5C6A;
+  --blue:#1F5FAD;
+  --body:#3E4C5F;
+  --body-d:#B8C5D6;
+  --muted:#5D6B80;
+  --line:#D5DCE6;
+  --term:#0A1628;
+  --code:#E6EDF5;
+  --cmt:#8FA3BC;
+}
+
+section{padding:128px 128px 160px;background:var(--light);color:var(--ink);font-family:'Inter',Arial,sans-serif;display:flex;flex-direction:column;}
+section.dark{background:var(--navy);color:var(--light);}
+section.accent{background:var(--red);color:var(--light);}
+
+h1{font-family:'Space Grotesk',Arial,sans-serif;font-weight:700;font-size:96px;line-height:1.05;margin:0;color:var(--light);}
+h2{font-family:'Space Grotesk',Arial,sans-serif;font-weight:700;font-size:64px;line-height:1.1;margin:0 0 40px;color:var(--navy);}
+section.dark h2,section.accent h2{color:var(--light);}
+h3{font-family:'Space Grotesk',Arial,sans-serif;font-weight:700;font-size:30px;line-height:1.25;margin:0 0 12px;color:var(--navy);}
+section.dark h3,section.accent h3{color:var(--light);}
+p{margin:0;font-size:24px;line-height:1.45;color:var(--body);}
+section.dark p{color:var(--body-d);}
+section.accent p{color:var(--light);}
+
+.eyebrow{font-size:24px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--red);margin:0 0 16px;}
+section.dark .eyebrow{color:var(--red-l);}
+section.accent .eyebrow{color:var(--light);}
+.lead{font-size:30px;line-height:1.45;color:var(--body);}
+section.dark .lead{color:var(--body-d);}
+section.accent .lead{color:var(--light);}
+
+.mark{position:absolute;left:0;top:128px;width:16px;height:104px;background:var(--red);}
+section.dark .mark{background:var(--red-l);}
+
+.foot{position:absolute;left:128px;bottom:64px;width:1664px;display:flex;justify-content:space-between;align-items:center;}
+.foot p{font-size:24px;color:var(--muted);}
+section.dark .foot p{color:var(--cmt);}
+section.accent .foot p{color:var(--light);}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:32px;}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:32px;}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;}
+.row{display:flex;gap:32px;}
+.col{display:flex;flex-direction:column;gap:20px;}
+.card{background:var(--card);border-top:6px solid var(--navy);padding:32px;}
+.card.red{border-top-color:var(--red);}
+.card.blue{border-top-color:var(--blue);}
+section.dark .card{background:var(--navy2);border-top-color:var(--red-l);}
+.tag{font-family:'JetBrains Mono',monospace;font-size:24px;font-weight:600;color:var(--blue);margin:0 0 8px;}
+section.dark .tag{color:var(--red-l);}
+.chip{display:inline-block;border:2px solid var(--cmt);padding:8px 20px;border-radius:40px;}
+.chip p{font-size:24px;color:var(--code);}
+
+table{border-collapse:collapse;width:100%;}
+th{background:var(--navy);color:var(--light);font-family:'Inter',Arial,sans-serif;font-weight:600;font-size:24px;text-align:left;padding:14px 20px;}
+td{font-size:24px;line-height:1.35;color:var(--body);padding:12px 20px;border-bottom:2px solid var(--line);vertical-align:top;}
+td.m{font-family:'JetBrains Mono',monospace;color:var(--navy);font-weight:600;}
+td.k{font-weight:700;color:var(--navy);}
+
+.term{background:var(--term);padding:28px 36px;border-radius:12px;border-left:6px solid var(--red);}
+.term p{font-family:'JetBrains Mono',monospace;font-size:24px;line-height:1.55;color:var(--code);}
+section.dark .term p,section.accent .term p{color:var(--code);}
+.term .c{color:var(--cmt);}
+.term .pr{color:var(--red-l);}
+.mono{font-family:'JetBrains Mono',monospace;}
+
+.big{font-family:'Space Grotesk',Arial,sans-serif;font-weight:700;font-size:96px;line-height:1;margin:0 0 12px;color:var(--light);}
+.bigd{font-family:'Space Grotesk',Arial,sans-serif;font-weight:700;font-size:96px;line-height:1;margin:0 0 12px;color:var(--red);}
+
+.lay{display:flex;align-items:center;gap:40px;padding:18px 32px;}
+.lay h3{width:400px;margin:0;}
+.lay.u{background:var(--light2);}
+.lay.sc{background:var(--red);padding:12px 32px;}
+.lay.sc h3,.lay.sc p{color:var(--light);}
+.lay.k{background:var(--navy);}
+.lay.k h3{color:var(--light);}
+.lay.k p{color:var(--body-d);}
+.lay.hw{background:var(--term);}
+.lay.hw h3{color:var(--light);}
+.lay.hw p{color:var(--body-d);}
+
+.q{display:flex;gap:24px;align-items:flex-start;padding:16px 0;border-bottom:2px solid var(--line);}
+.qn{font-family:'Space Grotesk',Arial,sans-serif;font-weight:700;font-size:40px;line-height:1;color:var(--red);width:64px;}
+
+@keyframes rise{from{opacity:0;transform:translateY(24px);}to{opacity:1;transform:none;}}
+.rise{animation:rise 0.5s ease-out both;}
+.d1{animation-delay:0.1s;}
+.d2{animation-delay:0.2s;}
+.d3{animation-delay:0.3s;}
+.d4{animation-delay:0.4s;}
+.d5{animation-delay:0.5s;}
+.d6{animation-delay:0.6s;}
+
+table.tight td{padding:9px 20px;}
+table.tight th{padding:12px 20px;}
+
+.term.s p{font-size:22px;line-height:1.5;}
+.card.sm{padding:20px 24px;}
+.card.sm p{font-size:24px;}
+.term .k{color:#7FB3F0;}
+.term p{white-space:pre-wrap;}
+section.dark table.tight td{color:var(--body-d);border-color:#2A4470;}
+section.dark table.tight td.k{color:var(--light);}
+section.dark table.tight td.m{color:var(--code);}
+
+
+html,body{margin:0;height:100%;background:#05101F;overflow:hidden;}
+.stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center center;}
+.stage section{position:absolute;inset:0;width:1920px;height:1080px;box-sizing:border-box;overflow:hidden;display:none !important;}
+.stage section.active{display:flex !important;}
+.stage section aside{display:none;}
+x-shape{display:block;flex:none;}
+x-shape[kind="arrow-right"]{clip-path:polygon(0 30%,62% 30%,62% 0,100% 50%,62% 100%,62% 70%,0 70%);}
+.ui{position:fixed;right:16px;bottom:12px;font:14px Inter,Arial,sans-serif;color:#8FA3BC;z-index:10;user-select:none;}
+.notes{position:fixed;left:0;right:0;bottom:0;max-height:38%;overflow:auto;background:rgba(10,22,40,.96);color:#E6EDF5;
+  font:18px/1.5 Inter,Arial,sans-serif;padding:20px 28px;white-space:pre-line;display:none;z-index:9;border-top:3px solid #C8102E;}
+.notes.on{display:block;}
+@page{size:1920px 1080px;margin:0;}
+@media print{
+  html,body{overflow:visible;height:auto;background:none;}
+  .stage{position:static;transform:none !important;width:auto;height:auto;}
+  .stage section{position:relative;display:flex !important;page-break-after:always;break-after:page;}
+  .ui,.notes{display:none !important;}
+  *{animation:none !important;}
+}
+
+</style>
+</head>
+<body>
+<div class="stage">
+<section id="cover" class="dark" style="justify-content:center;">
+<div class="mark" style="top:330px;height:300px;"></div>
+<p class="eyebrow rise">Orta–İleri Seviye Linux Eğitimi · 2. Gün · Modül 12</p>
+<h1 class="rise d1">İzleme ve Performans</h1>
+<p class="lead rise d2" style="margin-top:32px;width:1440px;">/proc ve /sys: araçların bilgiyi okuduğu yer; PCI, USB ve bağlı donanım; <span class="mono">vmstat</span>, <span class="mono">iostat</span>, <span class="mono">free</span>, <span class="mono">df</span>, <span class="mono">du</span>, <span class="mono">lsof</span> ile darboğaz bulma; journald, rsyslog ve logrotate ile log yapısı; pratik log analizi</p>
+<div class="row rise d3" style="margin-top:64px;gap:20px;">
+<div class="chip"><p>LPIC-2 · 200.1 · 200.2</p></div>
+<div class="chip"><p>LPIC-1 · 101.1 · 108.2</p></div>
+</div>
+<div class="foot"><p>Linux Eğitimi · Gün 2: Depolama, Ağ, Güvenlik ve Otomasyon</p><p>Modül 12 / 13</p></div>
+<aside>Bu modülün sorusu: “Sistem yavaş” şikâyeti geldiğinde hangi kaynağın tükendiğini nasıl, ne kadar sürede buluruz? Önce araçların bilgiyi nereden aldığını görüyoruz: neredeyse hepsi /proc ve /sys altındaki dosyaları okuyup biçimlendirir. Bu mantık oturunca bir aracın sütunlarını ezberlemek gerekmez. Sonra bilgisayara bağlı donanımı (PCI kartları, USB aygıtları, diskler, sensörler) inceliyoruz. Ardından kaynak kaynak ilerliyoruz: yük ve CPU, bellek, disk G/Ç, disk alanı, açık dosyalar ve ağ. Son bölüm logların yapısıdır: journald, rsyslog ve logrotate’in birbiriyle ilişkisi ve günlük işlerde işe yarayan log analizi kalıpları. Modülün sonunda bir 60 saniyelik kontrol listesi ve laboratuvarda gerçek bir yük senaryosu var: CPU, disk G/Ç, bellek, silinmiş ama açık dosya ve log analizi.</aside>
+</section>
+
+<section id="lpic">
+<div class="mark"></div>
+<p class="eyebrow">Sertifikasyon eşleşmesi</p>
+<h2>Bu modülün LPIC karşılıkları</h2>
+<table class="tight">
+<tr><th>Bu modülde</th><th>LPIC hedefi</th><th>Derinlik</th></tr>
+<tr><td class="k">/proc ve /sys, <span class="mono">lspci</span>, <span class="mono">lsusb</span>, udev</td><td class="m">LPIC-1 101.1</td><td>Uygulamalı</td></tr>
+<tr><td class="k">Kaynak kullanımı: <span class="mono">vmstat</span>, <span class="mono">iostat</span>, <span class="mono">free</span>, <span class="mono">lsof</span>, <span class="mono">sar</span></td><td class="m">LPIC-2 200.1</td><td>Derin</td></tr>
+<tr><td class="k">Disk alanı: <span class="mono">df</span>, <span class="mono">du</span>, inode</td><td class="m">LPIC-1 104.2 · LPIC-2 200.1</td><td>Derin</td></tr>
+<tr><td class="k">Kapasite planlama, eğilim, izleme araçları</td><td class="m">LPIC-2 200.2</td><td>Farkındalık</td></tr>
+<tr><td class="k">journald, rsyslog, logrotate, <span class="mono">logger</span></td><td class="m">LPIC-1 108.2</td><td>Derin</td></tr>
+<tr><td class="k">Log analizi: <span class="mono">grep</span>, <span class="mono">awk</span>, <span class="mono">sort | uniq -c</span></td><td class="m">LPIC-1 103.2 · 103.7</td><td>Uygulamalı</td></tr>
+<tr><td class="k">USE yöntemi, 60 saniyelik kontrol listesi</td><td class="m">LPIC dışı · saha pratiği</td><td>Uygulamalı</td></tr>
+</table>
+<div class="foot"><p>Modül 12 · İzleme ve Performans</p><p>LPIC-1: 101, 102 · LPIC-2: 201 sınavı</p></div>
+<aside>LPIC-2 200.1 kaynak kullanımını ölçmek ve sorunları gidermektir: CPU, bellek, disk G/Ç ve ağ için iostat, vmstat, sar, top, lsof, free, uptime gibi araçlar; engellenmiş süreçler ve swap kullanımı. 200.2 gelecekteki kaynak ihtiyacını tahmin etmektir: eğilimleri izlemek ve collectd, Nagios, Icinga, Cacti gibi izleme araçlarını tanımak. LPIC-1 101.1 donanımı tanımak ve yapılandırmaktır: /proc, /sys, /dev, udev, lspci, lsusb, modüller. 104.2 dosya sistemi bütünlüğü kapsamında df ve du’yu içerir. 108.2 sistem günlüğüdür: rsyslog, journald, logrotate ve logger. Log analizinde kullandığımız grep, awk, sort ve uniq, LPIC-1 103 metin işleme hedeflerindendir ve Modül 3’te gördük.</aside>
+</section>
+
+<section id="method">
+<div class="mark"></div>
+<p class="eyebrow">Yöntem</p>
+<h2>Her kaynak için üç soru: USE</h2>
+<div class="grid3" style="gap:20px;">
+<div class="card rise d1" style="padding:24px 30px;"><p class="tag">U · Kullanım</p><p>Kaynak zamanın ne kadarında meşgul?</p><p class="mono" style="font-size:24px;margin-top:10px;">%us+%sy · %util · used</p></div>
+<div class="card blue rise d2" style="padding:24px 30px;"><p class="tag">S · Doygunluk</p><p>Kuyrukta bekleyen iş var mı?</p><p class="mono" style="font-size:24px;margin-top:10px;">r · load · aqu-sz · si/so</p></div>
+<div class="card red rise d3" style="padding:24px 30px;"><p class="tag">E · Hata</p><p>Hata sayacı artıyor mu?</p><p class="mono" style="font-size:24px;margin-top:10px;">dmesg · ip -s link · OOM</p></div>
+</div>
+<table class="tight rise d4" style="margin-top:28px;">
+<tr><th style="width:300px;">Kaynak</th><th style="width:460px;">Kullanım</th><th style="width:460px;">Doygunluk</th><th>Hata</th></tr>
+<tr><td class="k">CPU</td><td class="m">vmstat us sy · top</td><td class="m">vmstat r · uptime</td><td class="m">dmesg (MCE)</td></tr>
+<tr><td class="k">Bellek</td><td class="m">free available</td><td class="m">vmstat si so</td><td class="m">dmesg | grep -i oom</td></tr>
+<tr><td class="k">Disk G/Ç</td><td class="m">iostat %util</td><td class="m">iostat aqu-sz · vmstat b</td><td class="m">dmesg · smartctl</td></tr>
+<tr><td class="k">Disk alanı</td><td class="m">df -h · df -i</td><td>—</td><td class="m">No space left</td></tr>
+<tr><td class="k">Ağ</td><td class="m">sar -n DEV</td><td class="m">ss -s · drops</td><td class="m">ip -s link errors</td></tr>
+</table>
+<div class="foot"><p>Modül 12 · İzleme ve Performans</p><p>LPIC-2 · 200.1</p></div>
+<aside>Performans sorunlarında en sık hata, rastgele araç çalıştırıp tanıdık bir sayı aramaktır. USE yöntemi (Brendan Gregg’in önerdiği) bunun yerine her kaynak için aynı üç soruyu sistematik olarak sorar. Kullanım (Utilization): kaynak zamanın ne kadarında meşguldü? Doygunluk (Saturation): kaynağın yetişemediği, kuyrukta bekleyen iş var mı? Hata (Errors): hata sayaçları artıyor mu? Önemli nokta: %100 kullanım tek başına sorun değildir; asıl yavaşlık doygunlukla, yani beklemeyle başlar. Bir CPU %100 meşgul olabilir ama kuyrukta kimse yoksa her şey yolundadır; kuyrukta 20 iş bekliyorsa kullanıcılar yavaşlık hisseder. Tablo bu modülde göreceğimiz araçların hangi soruya cevap verdiğini özetliyor; her satırı ilgili slaytta açacağız. Kaynak listesi bilinçli olarak sade tutuldu; gerçek sistemde bunlara dosya tanımlayıcı sınırları, bağlantı tablosu gibi yazılımsal kaynaklar da eklenir. Sonda bu yöntemi 60 saniyelik bir kontrol listesine dönüştüreceğiz.</aside>
+</section>
+
+<section id="proc" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">/proc · çekirdeğe açılan pencere</p>
+<h2>Dosya gibi görünen canlı veri</h2>
+<div class="grid2" style="gap:24px;align-items:start;">
+<div class="term s rise d1">
+<p><span class="pr">$</span> cat /proc/loadavg</p>
+<p>2.14 1.80 1.52 3/412 98213</p>
+<p><span class="pr">$</span> grep -E 'MemTotal|MemAvailable' /proc/meminfo</p>
+<p>MemTotal:  16303960 kB</p>
+<p>MemAvailable: 9821044 kB</p>
+<p><span class="pr">$</span> grep -c ^processor /proc/cpuinfo</p>
+<p>8</p>
+<p><span class="pr">$</span> cat /proc/pressure/io</p>
+<p>some avg10=12.40 avg60=8.02 ...</p>
+<p><span class="pr">$</span> ls -l /proc/$$/fd | head -3</p>
+<p><span class="pr">$</span> cat /proc/sys/vm/swappiness</p>
+<p>60</p>
+</div>
+<table class="tight rise d2">
+<tr><th style="width:400px;">Dosya</th><th>İçerik</th></tr>
+<tr><td class="m">/proc/cpuinfo · stat</td><td>CPU’lar · CPU zaman sayaçları</td></tr>
+<tr><td class="m">/proc/meminfo · vmstat</td><td>Bellek · sayfa ve swap sayaçları</td></tr>
+<tr><td class="m">/proc/loadavg</td><td>Yük ortalamaları</td></tr>
+<tr><td class="m">/proc/diskstats</td><td>Disk G/Ç sayaçları</td></tr>
+<tr><td class="m">/proc/net/dev</td><td>Arayüz trafiği</td></tr>
+<tr><td class="m">/proc/pressure/*</td><td>Bekleme baskısı (PSI)</td></tr>
+<tr><td class="m">/proc/&lt;PID&gt;/</td><td>status, io, fd, limits</td></tr>
+<tr><td class="m">/proc/sys/</td><td>Ayarlanabilir: sysctl</td></tr>
+</table>
+</div>
+<div class="foot"><p>Modül 12 · İzleme ve Performans</p><p>LPIC-1 · 101.1 · LPIC-2 · 200.1</p></div>
+<aside>/proc diskte yer kaplayan bir dizin değil, çekirdeğin bellekteki durumunu dosya gibi sunan sanal bir dosya sistemidir (procfs). Bir dosyayı her okuduğunuzda içerik o an üretilir. Bu modülün anahtar fikri: top, free, vmstat, iostat, uptime gibi araçların neredeyse hepsi buradaki dosyaları okuyup biçimlendirir. loadavg ilk üç sayıyı (1, 5 ve 15 dakikalık yük ortalaması), çalışan/toplam görev sayısını ve son PID’i verir. meminfo’daki MemAvailable, yeni uygulamaların swap’a düşmeden kullanabileceği bellek tahminidir; free’nin available sütunu buradan gelir. stat ve diskstats birikimli sayaçlardır: araçlar iki okuma arasındaki farkı alarak saniye başına değer hesaplar; bu yüzden vmstat ve iostat’in ilk satırı açılıştan beri ortalamadır. pressure altındaki PSI (Pressure Stall Information), çekirdek 4.20’den beri süreçlerin CPU, bellek veya G/Ç için ne kadar süre beklediğini doğrudan yüzde olarak verir; doygunluğun en net ölçüsüdür (bazı RHEL çekirdeklerinde psi=1 açılış parametresi gerekebilir). Her süreç için /proc/PID dizini vardır: status bellek ve durum, io okunan ve yazılan bayt, fd açık dosyalar, limits ulimit değerleri. /proc/sys altındaki dosyalar yazılabilir; Modül 10’daki sysctl ayarları bunlardır.</aside>
+</section>
+
+<section id="sys-tools">
+<div class="mark"></div>
+<p class="eyebrow">/sys ve araçların kaynağı</p>
+<h2>Araçlar nereden okuyor?</h2>
+<div class="grid2" style="gap:24px;align-items:start;">
+<table class="tight rise d1">
+<tr><th style="width:260px;">Araç</th><th>Okuduğu yer</th></tr>
+<tr><td class="m">uptime</td><td class="m">/proc/loadavg</td></tr>
+<tr><td class="m">free</td><td class="m">/proc/meminfo</td></tr>
+<tr><td class="m">vmstat</td><td class="m">/proc/stat · /proc/vmstat</td></tr>
+<tr><td class="m">iostat</td><td class="m">/proc/diskstats</td></tr>
+<tr><td class="m">top · ps</td><td class="m">/proc/&lt;PID&gt;/stat</td></tr>
+<tr><td class="m">lsof</td><td class="m">/proc/&lt;PID&gt;/fd</td></tr>
+<tr><td class="m">lspci · lsusb</td><td class="m">/sys/bus/pci · /sys/bus/usb</td></tr>
+<tr><td class="m">lsblk</td><td class="m">/sys/block · /sys/class/block</td></tr>
+</table>
+<div class="term s rise d2">
+<p><span class="c"># /sys: aygıt ağacı (sysfs)</span></p>
+<p><span class="pr">$</span> ls /sys/class/net</p>
+<p>enp1s0  lo</p>
+<p><span class="pr">$</span> cat /sys/class/net/enp1s0/speed</p>
+<p>1000</p>
+<p><span class="pr">$</span> cat /sys/class/net/enp1s0/statistics/rx_errors</p>
+<p>0</p>
+<p><span class="pr">$</span> cat /sys/block/nvme0n1/queue/rotational</p>
+<p>0                  <span class="c"># SSD</span></p>
+<p><span class="pr">$</span> cat /sys/block/sda/queue/scheduler</p>
+<p>none [mq-deadline] bfq</p>
+</div>
+</div>
+<p class="lead rise d3" style="margin-top:24px;">Bir aracın sütununu anlamıyorsanız kaynağını okuyun: kılavuz sayfası hangi dosyadan geldiğini yazar.</p>
+<div class="foot"><p>Modül 12 · İzleme ve Performans</p><p>LPIC-1 · 101.1</p></div>
+<aside>/proc süreçlere ve genel çekirdek sayaçlarına odaklanırken /sys (sysfs) aygıt ağacını sunar: her ağ kartı, disk, PCI ve USB aygıtı, sensör bir dizin olarak görünür ve öznitelikleri tek değerli dosyalardır. Bu yapı betik yazmayı çok kolaylaştırır: ağ kartının hızı, hata sayacı, diskin dönen disk mi SSD mi olduğu, G/Ç zamanlayıcısı, sıcaklık tek bir cat ile okunur. rotational 0 SSD veya NVMe, 1 dönen disk demektir; sanal makinede bu değer hipervizöre bağlıdır. scheduler dosyasında köşeli parantez içindeki etkin G/Ç zamanlayıcısıdır; NVMe’de genellikle none, SATA’da mq-deadline görülür. Tablo bu modülde kullanacağımız araçların kaynaklarını gösteriyor. Bunu bilmek iki açıdan değerlidir: bir aracın yanlış veya şaşırtıcı bir değer gösterdiğinde kaynağa bakarak doğrulayabilirsiniz, ve araç kurulu olmayan minimal bir sistemde (container, kurtarma ortamı) aynı bilgiye doğrudan dosyadan ulaşabilirsiniz. Laboratuvarda sysstat kurulu değilse iostat yerine /proc/diskstats’ı iki kez okuyup farkı hesaplayabilirsiniz.</aside>
+</section>
+
+<section id="hardware" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Bağlı donanım</p>
+<h2>Bu makinede ne var?</h2>
+<table class="tight">
+<tr><th style="width:380px;">Komut</th><th style="width:600px;">Ne gösterir?</th><th>Kullanışlı seçenek</th></tr>
+<tr><td class="m">lscpu</td><td>CPU modeli, çekirdek, soket, NUMA, sanallaştırma</td><td class="m">lscpu -e</td></tr>
+<tr><td class="m">lspci</td><td>PCI/PCIe: ağ, depolama, GPU, RAID kartı</td><td class="m">-k sürücü · -nn kimlik</td></tr>
+<tr><td class="m">lsusb</td><td>USB aygıtları ve hub ağacı</td><td class="m">-t ağaç · -v ayrıntı</td></tr>
+<tr><td class="m">lsblk</td><td>Diskler, bölümler, bağlama noktaları</td><td class="m">-f · -o +MODEL,ROTA</td></tr>
+<tr><td class="m">dmidecode</td><td>BIOS’tan: üretici, seri no, bellek yuvaları</td><td class="m">-t system · -t memory</td></tr>
+<tr><td class="m">lshw</td><td>Tüm donanım özeti</td><td class="m">-short · -class network</td></tr>
+<tr><td class="m">sensors</td><td>Sıcaklık, fan, voltaj (lm-sensors)</td><td class="m">sensors-detect</td></tr>
+<tr><td class="m">smartctl</td><td>Disk sağlığı (smartmontools)</td><td class="m">-a /dev/sda · -H</td></tr>
+</table>
+<p class="lead rise d2" style="margin-top:24px;">Paketler: <span class="mono">pciutils</span>, <span class="mono">usbutils</span>, <span class="mono">dmidecode</span>, <span class="mono">lshw</span>, <span class="mono">lm-sensors</span>, <span class="mono">smartmontools</span>.</p>
+<div class="foot"><p>Modül 12 · İzleme ve Performans</p><p>LPIC-1 · 101.1</p></div>
+<aside>Bir sunucuyu devraldığınızda veya bir performans sorununu incelerken ilk sorulardan biri “bu makinede ne var?” olur. lscpu işlemci modelini, çekirdek ve iş parçacığı sayısını, soket ve NUMA düğümlerini, sanallaştırma bilgisini verir; NUMA, bellek yoğun uygulamalarda performansı doğrudan etkiler. lspci PCI ve PCIe veri yolundaki aygıtları listeler; -k her aygıtın hangi çekirdek sürücüsünü kullandığını gösterir ve “ağ kartı neden görünmüyor” sorusunun ilk cevabıdır (sürücü yüklenmemiş olabilir). lsusb USB aygıtlarını, -t hub ağacını ve hızlarını gösterir; USB 2 portuna takılmış hızlı bir disk yavaşlığın nedeni olabilir. lsblk diskleri ve bölümleri ağaç halinde verir; ROTA sütunu SSD veya HDD ayrımını yapar. dmidecode BIOS’taki DMI tablolarından üretici, model, seri numarası ve bellek yuvalarını okur; envanter ve garanti işlemlerinde kullanılır, root ister. Sanal makinede bu bilgiler hipervizörü (QEMU, VMware) gösterir. lshw hepsinin özetidir. sensors donanım sıcaklıklarını, smartctl diskin SMART sağlık bilgisini (yeniden ayrılmış sektörler, NVMe aşınma yüzdesi) verir; disk arızası çoğu zaman performans düşüşüyle haber verir. Minimal sunucularda bu paketlerin bir kısmı kurulu gelmez.</aside>
+</section>
+
+<section id="hardware-cmd">
+<div class="mark"></div>
+<p class="eyebrow">Donanım · uygulamada</p>
+<h2>Sürücü, ağaç ve tak-çıkar anı</h2>
+<div class="grid2" style="gap:24px;align-items:start;">
+<div class="term s rise d1">
+<p><span class="pr">$</span> lspci -k | grep -A3 -i ethernet</p>
+<p>01:00.0 Ethernet controller: Intel I210</p>
+<p>  Kernel driver in use: igb</p>
+<p>  Kernel modules: igb</p>
+<p> </p>
+<p><span class="pr">$</span> lsusb -t</p>
+<p>/:  Bus 02.Port 1: Dev 1, 10000M</p>
+<p>    |__ Port 2: Dev 3, Mass Storage, 5000M</p>
+<p>/:  Bus 01.Port 1: Dev 1, 480M</p>
+<p>    |__ Port 4: Dev 2, Keyboard, 12M</p>
+<p> </p>
+<p><span class="pr">#</span> dmidecode -t system | grep -E 'Manu|Prod|Serial'</p>
+</div>
+<div class="term s rise d2">
+<p><span class="c"># USB bellek takılınca ne olur?</span></p>
+<p><span class="pr">#</span> udevadm monitor --kernel --udev</p>
+<p>KERNEL[812.4] add /devices/.../usb2/2-2</p>
+<p>UDEV  [812.5] add /devices/.../block/sdb</p>
+<p> </p>
+<p><span class="pr">#</span> dmesg -wT</p>
+<p>usb 2-2: new SuperSpeed USB device</p>
+<p>sd 6:0:0:0: [sdb] 60088320 512-byte</p>
+<p>  logical blocks: (30.8 GB/28.7 GiB)</p>
+<p> sdb: sdb1</p>
+<p> </p>
+<p><span class="pr">#</span> udevadm info /dev/sdb | grep ID_MODEL</p>
+</div>
+</div>
+<p class="lead rise d3" style="margin-top:24px;">Akış: çekirdek aygıtı görür → /sys’e ekler → udev kuralları çalışır → /dev’de dosya belirir.</p>
+<div class="foot"><p>Modül 12 · İzleme ve Performans</p><p>LPIC-1 · 101.1</p></div>
+<aside>Sol tarafta iki pratik soru: ağ kartı hangi sürücüyle çalışıyor ve USB aygıtları hangi hızda bağlı? lspci -k çıktısındaki “Kernel driver in use” satırı yoksa aygıt görülmüş ama sürücüsü yüklenmemiştir; lsmod ve modprobe ile devam edilir. lsusb -t her bağlantının hızını verir: 480M USB 2, 5000M USB 3.0, 10000M USB 3.1 Gen 2’dir; harici diskin 480M’de bağlı olduğunu görmek yavaş yedeğin nedenini açıklar. Sağ tarafta bir USB belleğin takılma anını canlı izliyoruz. udevadm monitor çekirdek olaylarını (KERNEL) ve udev’in işlediği olayları (UDEV) gösterir; dmesg -wT çekirdek mesajlarını okunur zamanla canlı akıtır. Aygıt takıldığında çekirdek onu tanır ve /sys’e ekler, udev kurallarını işletir (izinler, kalıcı adlar, /dev/disk/by-id bağlantıları), sonunda /dev/sdb oluşur. udevadm info aygıtın udev özniteliklerini gösterir; kendi udev kuralınızı yazarken eşleştireceğiniz değerler buradan alınır. Sanal makinede USB aktarımını hipervizörden yaparak bu akışı laboratuvarda deneyebilirsiniz; Modül 10’da kapattığımız usb-storage modülü yüklü değilse disk hiç görünmez, bu da kuralın çalıştığının kanıtıdır.</aside>
+</section>
+
+<section id="load" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Yük ortalaması</p>
+<h2>load average neyi sayar?</h2>
+<div class="grid2" style="gap:24px;align-items:start;">
+<div class="term s rise d1">
+<p><span class="pr">$</span> uptime</p>
+<p> 10:42:07 up 41 days,  3 users,</p>
+<p> load average: 7.85, 4.10, 2.02</p>
+<p><span class="c">#               1 dk  5 dk  15 dk</span></p>
+<p> </p>
+<p><span class="pr">$</span> nproc</p>
+<p>8</p>
+<p> </p>
+<p><span class="c"># yük ↑ ama CPU boşta? → D durumu</span></p>
+<p><span class="pr">$</span> ps -eo state,pid,comm | awk '$1=="D"'</p>
+<p>D  4121 rsync</p>
+<p> </p>
+<p><span class="pr">$</span> cat /proc/pressure/cpu</p>
+<p>some avg10=31.20 avg60=18.75 avg300=6.10</p>
+</div>
+<div class="col" style="gap:14px;">
+<div class="card sm rise d2"><p class="tag">Ne sayılır?</p><p>Çalışan + CPU bekleyen (R) + kesintisiz G/Ç bekleyen (D) süreçler</p></div>
+<div class="card sm rise d2"><p class="tag">Nasıl okunur?</p><p>CPU sayısıyla karşılaştır: 8 çekirdekte 8 ≈ tam dolu</p></div>
+<div class="card sm blue rise d3"><p class="tag">Daha net ölçü</p><p>PSI <span class="mono">some avg10</span>: son 10 sn’de bekleme yüzdesi</p></div>
+</div>
+</div>
+<div class="foot"><p>Modül 12 · İzleme ve Performans</p><p>LPIC-2 · 200.1</p></div>
+<aside>Yük ortalaması en çok bakılan ama en çok yanlış anlaşılan sayıdır. Linux’ta çalışmakta olan, CPU için sırada bekleyen (R durumu) ve kesintisiz uykuda, çoğunlukla disk veya NFS G/Ç’si bekleyen (D durumu) süreçlerin sayısının üstel ortalamasıdır. Üç değer 1, 5 ve 15 dakikalık ortalamalardır; aralarındaki ilişki eğilimi gösterir: örnekte 1 dakikalık değer 15 dakikalığın neredeyse dört katı, yani yük hızla artıyor. Tek başına anlamı yoktur, CPU sayısıyla karşılaştırılır: 8 çekirdekli makinede 7.85 neredeyse tam doluluk, 2 çekirdekli makinede ciddi bir kuyruk demektir. Linux’a özgü önemli nokta D durumudur: yük yüksek ama top CPU’yu boşta gösteriyorsa, süreçler büyük ihtimalle disk veya ağ dosya sistemi bekliyordur; sorun CPU değil G/Ç’dir. ps ile D durumundaki süreçler listelenir; vmstat’in b sütunu da aynı sayıyı verir. PSI daha doğrudan bir ölçüdür: /proc/pressure/cpu’daki some değeri, son 10, 60 ve 300 saniyede en az bir sürecin CPU beklediği zamanın yüzdesidir; memory ve io dosyaları aynı şeyi bellek ve G/Ç için verir. Yük ortalaması bir “kuyruk uzunluğu”, PSI bir “bekleme süresi” ölçüsüdür.</aside>
+</section>
+
+<section id="cpu">
+<div class="mark"></div>
+<p class="eyebrow">CPU</p>
+<h2>Zaman nereye gidiyor?</h2>
+<div class="term s rise d1">
+<p><span class="pr">$</span> top        <span class="c"># 1: çekirdek başına · P: CPU’ya göre · M: belleğe göre · H: iş parçacıkları</span></p>
+<p>%Cpu(s): 62.1 us, 14.3 sy,  0.0 ni, 12.0 id, 10.8 wa,  0.0 hi,  0.8 si,  0.0 st</p>
+<p><span class="pr">$</span> mpstat -P ALL 1 1            <span class="c"># sysstat: tek çekirdeğe yığılma var mı?</span></p>
+<p><span class="pr">$</span> pidstat -u 1 3               <span class="c"># süreç başına CPU, zamanla</span></p>
+<p><span class="pr">$</span> ps -eo pid,comm,%cpu,%mem --sort=-%cpu | head -5</p>
+</div>
+<table class="tight rise d2" style="margin-top:28px;">
+<tr><th style="width:160px;">Alan</th><th style="width:600px;">Anlamı</th><th>Yüksekse</th></tr>
+<tr><td class="m">us</td><td>Kullanıcı alanı kodu</td><td>Uygulamanın kendisi: profilleme</td></tr>
+<tr><td class="m">sy</td><td>Çekirdek: sistem çağrıları</td><td>Çok küçük G/Ç, çok bağlam değişimi</td></tr>
+<tr><td class="m">wa</td><td>CPU boşta, G/Ç bekleniyor</td><td>Disk darboğazı: iostat’a geç</td></tr>
+<tr><td class="m">st</td><td>Hipervizörün çaldığı süre</td><td>Sanal makinede komşu gürültüsü</td></tr>
+<tr><td class="m">hi · si</td><td>Donanım · yazılım kesmeleri</td><td>Yoğun ağ trafiği</td></tr>
+<tr><td class="m">ni</td><td>nice’lanmış süreçler (Modül 5)</td><td>Düşük öncelikli işler</td></tr>
+</table>
+<div class="foot"><p>Modül 12 · İzleme ve Performans</p><p>LPIC-2 · 200.1</p></div>
+<aside>CPU kullanımı tek bir sayı değil, zamanın nereye harcandığının dökümüdür ve bu döküm sorunun türünü söyler. us yüksekse uygulamanın kendi kodu çalışıyordur; çözüm uygulama tarafındadır (profil, sorgu iyileştirme, ölçekleme). sy yüksekse çekirdekte çok zaman harcanıyordur: çok sayıda küçük okuma-yazma, aşırı bağlam değişimi veya kilit çekişmesi. wa, CPU’nun boşta olduğu ama bekleyen G/Ç’nin bulunduğu zamandır; yüksek wa bir disk darboğazına işarettir ve iostat’a geçilir. st (steal) sanal makinelerde hipervizörün CPU’yu başka bir sanal makineye verdiği süredir; sürekli birkaç yüzdenin üzerindeyse sorun sizin makinenizde değil, fiziksel sunucudaki komşulardadır. hi ve si kesmelerdir; yoğun ağ trafiğinde si artar. top’ta 1 tuşu çekirdekleri ayrı gösterir: toplam %12 görünen kullanım, 8 çekirdekten birinin %100 dolu olması olabilir; tek iş parçacıklı bir uygulama ne kadar CPU eklenirse eklensin hızlanmaz. mpstat ve pidstat sysstat paketindedir; pidstat süreç başına kullanımı zaman içinde gösterir ve kısa süreli tepeleri yakalamada top’tan iyidir.</aside>
+</section>
+
+<section id="vmstat" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">vmstat · tek satırda sistem</p>
+<h2>vmstat 1: saniye saniye özet</h2>
+<div class="term s rise d1">
+<p><span class="pr">$</span> vmstat -w 1 4</p>
+<p>procs ----------memory---------- ---swap-- -----io---- -system-- -----cpu-----</p>
+<p> r  b   swpd    free  buff   cache   si   so    bi     bo    in    cs us sy id wa st</p>
+<p> 1  0      0  812340  9120 5120480    0    0    12     40   210   380  3  1 96  0  0  <span class="c"># ilk satır: açılıştan beri</span></p>
+<p> 9  0      0  806112  9120 5121020    0    0     0     36  4180  9120 88 10  2  0  0  <span class="c"># r &gt; çekirdek: CPU</span></p>
+<p> 1  6      0  790004  9124 5121880    0    0 48210  61200  2910  4870 12  6 30 52  0  <span class="c"># b ve wa: disk</span></p>
+<p> 2  1 412880   31204   812  180220 9120 15340  9300  15480  1800  2900  8  9 40 43  0  <span class="c"># si/so: bellek yetmiyor</span></p>
+</div>
+<div class="grid4" style="gap:16px;margin-top:28px;">
+<div class="card sm rise d2"><p class="tag">r · b</p><p>CPU kuyruğu · G/Ç bekleyen (D)</p></div>
+<div class="card sm rise d2"><p class="tag">si · so</p><p>Swap’tan giriş · çıkış: sürekli &gt; 0 kötü</p></div>
+<div class="card sm rise d3"><p class="tag">bi · bo</p><p>Diskten okunan · yazılan blok/sn</p></div>
+<div class="card sm rise d3"><p class="tag">in · cs</p><p>Kesme · bağlam değişimi /sn</p></div>
+</div>
+<div class="foot"><p>Modül 12 · İzleme ve Performans</p><p>LPIC-2 · 200.1</p></div>
+<aside>vmstat tek satırda CPU, bellek, swap ve G/Ç’yi birlikte gösterdiği için ilk bakılacak araçtır. vmstat 1 her saniye bir satır yazar; -w geniş biçimde sütunları hizalı tutar. İlk satır açılıştan beri ortalamadır ve genellikle göz ardı edilir. Örnekteki dört satır dört farklı durumu gösteriyor. İkinci satırda r (çalışmak için CPU bekleyen süreç sayısı) 9; 8 çekirdekli bir makinede bu CPU doygunluğudur, us de %88. Üçüncü satırda b (kesintisiz G/Ç bekleyen süreç) 6, bi ve bo yüksek, wa %52: darboğaz disktir. Dördüncü satırda si ve so (saniyede swap’tan okunan ve swap’a yazılan bellek) sürekli yüksek, free ve cache çökmüş: bellek yetmiyor ve sistem swap’ta debeleniyor (thrashing); bu durumda wa da yükselir çünkü swap da bir disk işlemidir. swpd’nin sıfırdan büyük olması tek başına sorun değildir; uzun süre önce swap’a atılmış kullanılmayan sayfalar orada durabilir. Asıl işaret si ve so’nun sürekli sıfırdan büyük olmasıdır. cs (bağlam değişimi) çok yüksekse çok sayıda iş parçacığının birbirini kesmesi söz konusudur. procps-ng 4 sürümleri sona gu (guest) sütunu da ekler. vmstat -d disk, -s bellek istatistiklerinin özetini verir.</aside>
+</section>
+
+<section id="memory">
+<div class="mark"></div>
+<p class="eyebrow">Bellek · free</p>
+<h2>“free” az ama sorun yok: available’a bak</h2>
+<div class="term s rise d1">
+<p><span class="pr">$</span> free -h</p>
+<p>               total        used        free      shared  buff/cache   available</p>
+<p>Mem:            15Gi       5.1Gi       420Mi       310Mi        10Gi       9.6Gi</p>
+<p>Swap:          4.0Gi       128Mi       3.9Gi</p>
+<p><span class="pr">$</span> ps -eo pid,comm,rss --sort=-rss | head -4          <span class="c"># en çok bellek (RSS, KiB)</span></p>
+<p><span class="pr">#</span> journalctl -k -g 'Out of memory|oom-kill' -S -1d    <span class="c"># OOM killer ne zaman, kimi öldürdü?</span></p>
+</div>
+<div class="grid3" style="gap:20px;margin-top:28px;">
+<div class="card rise d2" style="padding:22px 28px;"><p class="tag">buff/cache</p><p>Disk önbelleği. Boşta bellek israftır; gerekince anında geri verilir.</p></div>
+<div class="card blue rise d2" style="padding:22px 28px;"><p class="tag">available</p><p>Swap’a düşmeden yeni işlere verilebilecek bellek. Asıl ölçü bu.</p></div>
+<div class="card red rise d3" style="padding:22px 28px;"><p class="tag">Swap</p><p>Kullanılan swap değil, <span class="mono">si/so</span> hareketi sorun. Bitince OOM killer.</p></div>
+</div>
+<div class="foot"><p>Modül 12 · İzleme ve Performans</p><p>LPIC-2 · 200.1</p></div>
+<aside>free çıktısı yeni başlayanları en çok yanıltan çıktıdır: 15 GB’lık makinede free sütunu 420 MB gösterir ve “bellek bitmiş” sanılır. Linux boşta duran belleği disk önbelleği (page cache) ve tampon olarak kullanır, çünkü boş bellek hiçbir işe yaramaz; bir uygulama bellek istediğinde önbellek anında boşaltılır. Bu yüzden bakılacak sütun available’dır: swap’a düşmeden yeni işlere verilebilecek bellek tahmini. Örnekte 9.6 GB available var; sistem rahat. used, uygulamaların gerçekten kullandığı bellektir. shared çoğunlukla tmpfs (/dev/shm, /run) içeriğidir. Swap’ta biraz veri olması normaldir: çekirdek uzun süredir dokunulmayan sayfaları swap’a atıp yeri önbelleğe verir. Sorun, vmstat’ta si ve so’nun sürekli sıfırdan büyük olmasıdır. Bellek ve swap tamamen bittiğinde çekirdeğin OOM killer’ı bir süreci (genellikle en çok bellek kullananı) öldürür; bu olay çekirdek günlüğüne yazılır ve “servis gece kendiliğinden durmuş” şikâyetlerinin sık nedenidir. ps ile RSS’e göre sıralama en çok gerçek bellek kullanan süreçleri gösterir. Bir sürecin ayrıntılı bellek dökümü /proc/PID/status (VmRSS, VmSwap) ve smem aracıyla görülür. systemd servislerinde MemoryMax ile sınır konabilir (Modül 6).</aside>
+</section>
+
+<section id="iostat" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Disk G/Ç · iostat</p>
+<h2>iostat -xz 1: disk ne kadar zorlanıyor?</h2>
+<div class="term s rise d1">
+<p><span class="pr">$</span> iostat -xz 1        <span class="c"># sysstat · -x ayrıntılı · -z boşta olanı gizle · seçili sütunlar:</span></p>
+<p>Device     r/s     w/s   rkB/s    wkB/s  r_await  w_await  aqu-sz  %util</p>
+<p>nvme0n1   12.0   840.0    96.0  98304.0     0.21     3.80    3.21   58.4</p>
+<p>sda      110.0    48.0  7040.0   3072.0    38.50    95.20   11.40   99.8   <span class="c"># dönen disk, kuyruk ve bekleme yüksek</span></p>
+<p><span class="pr">#</span> iotop -oPa                         <span class="c"># hangi süreç yazıyor? (iotop / iotop-c paketi)</span></p>
+<p><span class="pr">$</span> pidstat -d 1                       <span class="c"># süreç başına okuma/yazma kB/s</span></p>
+</div>
+<table class="tight rise d2" style="margin-top:28px;">
+<tr><th style="width:300px;">Sütun</th><th style="width:640px;">Anlamı</th><th>Yorum</th></tr>
+<tr><td class="m">r/s · w/s</td><td>Saniyedeki okuma · yazma isteği (IOPS)</td><td>Diskin sınırıyla karşılaştır</td></tr>
+<tr><td class="m">r_await · w_await</td><td>İstek başına ortalama süre (ms), kuyruk dahil</td><td>SSD &lt; 1–2 ms · HDD &lt; 10–20 ms</td></tr>
+<tr><td class="m">aqu-sz</td><td>Ortalama kuyruk uzunluğu</td><td>Doygunluk göstergesi</td></tr>
+<tr><td class="m">%util</td><td>Diskin meşgul olduğu zaman</td><td>HDD’de %100 dolu; SSD/NVMe’de yanıltıcı</td></tr>
+</table>
+<div class="foot"><p>Modül 12 · İzleme ve Performans</p><p>LPIC-2 · 200.1</p></div>
+<aside>vmstat veya top’ta wa yüksekse sıradaki araç iostat’tır (sysstat paketi). -x genişletilmiş istatistikleri, -z hiç G/Ç yapmamış aygıtları gizler, 1 her saniye yeni rapor verir; ilk rapor açılıştan beri ortalamadır. Gerçek çıktıda çok daha fazla sütun vardır; burada en önemlileri seçildi. r/s ve w/s saniyedeki istek sayısıdır (IOPS); rkB/s ve wkB/s aktarılan veri miktarıdır. Az sayıda büyük istek ile çok sayıda küçük istek aynı kB/s’yi çok farklı yük olarak gösterir. r_await ve w_await bir isteğin kuyrukta bekleme dahil ortalama tamamlanma süresidir; kullanıcının hissettiği gecikme budur. SSD ve NVMe’de 1–2 ms’nin, dönen diskte 10–20 ms’nin sürekli üzerine çıkması sorun işaretidir. aqu-sz ortalama kuyruk uzunluğudur ve doygunluğu gösterir. %util diskin en az bir istekle meşgul olduğu zaman yüzdesidir: tek kafalı dönen diskte %100 gerçekten doluluktur, ama paralel çok istek işleyebilen SSD, NVMe ve RAID dizilerinde %100 util diskin tam kapasitede olduğu anlamına gelmez; bu aygıtlarda await ve aqu-sz’ye bakın. Örnekte sda dönen bir disk ve tamamen doymuş; NVMe ise yoğun yazmaya rağmen rahat. Hangi sürecin G/Ç yaptığını iotop veya pidstat -d gösterir.</aside>
+</section>
+
+<section id="disk-space">
+<div class="mark"></div>
+<p class="eyebrow">Disk alanı · df ve du</p>
+<h2>Dolu olan ne, yer kaplayan kim?</h2>
+<div class="grid2" style="gap:24px;align-items:start;">
+<div class="term s rise d1">
+<p><span class="c"># df: dosya sistemi açısından</span></p>
+<p><span class="pr">$</span> df -hT -x tmpfs -x devtmpfs</p>
+<p>Filesystem  Type  Size Used Avail Use% Mounted on</p>
+<p>/dev/sda2   ext4   40G  38G  0.2G  99% /</p>
+<p>/dev/sdb1   xfs   200G  61G  139G  31% /srv</p>
+<p> </p>
+<p><span class="c"># yer var ama "No space left"? inode</span></p>
+<p><span class="pr">$</span> df -i /var</p>
+<p>Filesystem  Inodes  IUsed IFree IUse%</p>
+<p>/dev/sda2   2.6M    2.6M     0  100%</p>
+</div>
+<div class="term s rise d2">
+<p><span class="c"># du: dosyalar açısından</span></p>
+<p><span class="pr">#</span> du -xh --max-depth=1 / 2&gt;/dev/null \</p>
+<p>     | sort -h | tail -4</p>
+<p>2.1G  /usr</p>
+<p>4.0G  /home</p>
+<p>31G   /var</p>
+<p>38G   /</p>
+<p><span class="pr">#</span> du -xhd1 /var | sort -h | tail -3</p>
+<p> </p>
+<p><span class="c"># büyük dosyalar</span></p>
+<p><span class="pr">#</span> find / -xdev -size +1G -exec ls -lh {} +</p>
+<p><span class="pr">#</span> ncdu -x /          <span class="c"># etkileşimli</span></p>
+</div>
+</div>
+<p class="lead rise d3" style="margin-top:24px;"><span class="mono">-x</span>: başka dosya sistemine geçme. Önce <span class="mono">df</span> hangi bölüm, sonra <span class="mono">du</span> ile o bölümde aşağı in.</p>
+<div class="foot"><p>Modül 12 · İzleme ve Performans</p><p>LPIC-1 · 104.2 · LPIC-2 · 200.1</p></div>
+<aside>df dosya sistemi düzeyinde bakar: hangi bölüm ne kadar dolu. -h okunur birimler, -T dosya sistemi türü verir; tmpfs ve devtmpfs gibi sanal dosya sistemlerini dışlamak çıktıyı sadeleştirir. du ise dosyaları gezerek gerçek kullanımı toplar. Doğru sıra: önce df ile dolu bölümü bul, sonra du ile o bölümün içinde katman katman aşağı in. -x başka bir dosya sistemine geçmeyi engeller; aksi halde / altında du /proc, /sys ve bağlı ağ paylaşımlarını da tarar ve yanıltır. --max-depth=1 (kısaca -d1) yalnızca bir alt düzeyi toplar; sort -h insan okunur boyutları doğru sıralar. Sahada en sık suçlular /var/log altındaki dönmeyen günlükler, /var/lib/docker, eski çekirdekler ve unutulmuş yedek veya döküm dosyalarıdır. Disk dolu değilken “No space left on device” hatası alınıyorsa sorun inode’dur: her dosya bir inode kullanır ve milyonlarca küçük dosya (oturum dosyaları, posta kuyruğu, önbellek) inode tablosunu doldurabilir; df -i bunu gösterir. ext4’te inode sayısı oluştururken sabitlenir; XFS dinamik ayırır. ncdu etkileşimli bir du arayüzüdür ve büyük dizinlerde gezinmeyi kolaylaştırır. ext4’te köke ayrılan %5 alan da df’nin Avail ve Size arasındaki farkı açıklar (tune2fs -m).</aside>
+</section>
+
+<section id="deleted-open" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Klasik vaka · df ile du anlaşamıyor</p>
+<h2>Sildim ama yer açılmadı</h2>
+<div class="grid2" style="gap:24px;align-items:start;">
+<div class="term s rise d1">
+<p><span class="pr">#</span> df -h /var</p>
+<p>/dev/sda3  50G  49G  1G  98% /var</p>
+<p><span class="pr">#</span> du -sxh /var</p>
+<p>12G     /var          <span class="c"># 37G nerede?</span></p>
+<p> </p>
+<p><span class="pr">#</span> lsof +L1</p>
+<p>COMMAND  PID  USER FD SIZE/OFF   NLINK NAME</p>
+<p>java    2210  app  3w 39614300160  0  /var/log/app/app.log (deleted)</p>
+<p> </p>
+<p><span class="c"># çözüm 1: servisi yeniden başlat</span></p>
+<p><span class="pr">#</span> systemctl restart app</p>
+<p><span class="c"># çözüm 2: kesintisiz, dosyayı boşalt</span></p>
+<p><span class="pr">#</span> : &gt; /proc/2210/fd/3</p>
+</div>
+<div class="col" style="gap:14px;">
+<div class="card sm rise d2"><p class="tag">Neden?</p><p>Dosya adı silindi ama açık tutan süreç var: inode yaşıyor, blok serbest kalmıyor.</p></div>
+<div class="card sm rise d2"><p class="tag">Nasıl olur?</p><p>Büyüyen log <span class="mono">rm</span> ile silindi; uygulama yazmaya devam ediyor.</p></div>
+<div class="card sm red rise d3"><p class="tag">Doğrusu</p><p>Logu silme: <span class="mono">logrotate</span> ya da <span class="mono">truncate -s 0</span></p></div>
+</div>
+</div>
+<div class="foot"><p>Modül 12 · İzleme ve Performans</p><p>LPIC-2 · 200.1</p></div>
+<aside>Sahada çok sık karşılaşılan bir vaka: disk dolu uyarısı geldi, biri büyük bir log dosyasını rm ile sildi ama df hâlâ dolu gösteriyor; üstelik du toplamı df’nin gösterdiğinden çok az. Nedeni Linux’ta dosya silmenin aslında dizinden adı kaldırmak olmasıdır. Bir dosyanın blokları ancak hiçbir ad (bağlantı sayısı 0) ve hiçbir açık dosya tanımlayıcısı kalmadığında serbest bırakılır. Uygulama dosyayı açık tuttuğu sürece inode yaşar, uygulama yazmaya devam eder ve alan tükenmeye devam eder. du dosya adlarını gezdiği için bu dosyayı görmez; df ise dosya sisteminin gerçek doluluğunu gösterir. Fark tam olarak budur. lsof +L1, bağlantı sayısı 1’den az olan, yani silinmiş ama açık dosyaları listeler; çıktıda (deleted) ibaresi görülür. İki çözüm var: süreci yeniden başlatmak dosya tanımlayıcısını kapatır ve alan anında serbest kalır; kesinti istenmiyorsa /proc/PID/fd/N üzerinden dosyayı sıfır boyuta indirmek de alanı açar (uygulama aynı tanımlayıcıya yazmaya devam eder). Kalıcı çözüm log dosyalarını rm ile silmemek, logrotate kullanmaktır; birazdan logrotate’in copytruncate ve postrotate seçeneklerini göreceğiz. Laboratuvardaki Görev 4 tam olarak bu senaryodur.</aside>
+</section>
+
+<section id="lsof">
+<div class="mark"></div>
+<p class="eyebrow">lsof · “list open files”</p>
+<h2>Kim neyi açık tutuyor?</h2>
+<table class="tight">
+<tr><th style="width:560px;">Komut</th><th>Cevapladığı soru</th></tr>
+<tr><td class="m">lsof -i :443</td><td>443 portunu hangi süreç dinliyor ya da kullanıyor?</td></tr>
+<tr><td class="m">lsof -i TCP -s TCP:LISTEN -nP</td><td>Tüm dinleyen TCP portları (ad çözmeden)</td></tr>
+<tr><td class="m">lsof -p 2210</td><td>Bu süreç hangi dosyaları, soketleri açmış?</td></tr>
+<tr><td class="m">lsof -u app</td><td>Bu kullanıcının açık dosyaları</td></tr>
+<tr><td class="m">lsof /var/log/syslog</td><td>Bu dosyayı kim açık tutuyor?</td></tr>
+<tr><td class="m">lsof +D /mnt/yedek</td><td>Bu dizin altında açık dosya var mı? (umount neden olmuyor)</td></tr>
+<tr><td class="m">lsof +L1</td><td>Silinmiş ama hâlâ açık dosyalar</td></tr>
+<tr><td class="m">fuser -vm /mnt/yedek</td><td>Bağlama noktasını kullanan süreçler (öldürmek için <span class="mono">-k</span>)</td></tr>
+</table>
+<p class="lead rise d2" style="margin-top:24px;">Süreç başına açık dosya sayısı: <span class="mono">ls /proc/PID/fd | wc -l</span> · sınır: <span class="mono">grep 'open files' /proc/PID/limits</span></p>
+<div class="foot"><p>Modül 12 · İzleme ve Performans</p><p>LPIC-2 · 200.1</p></div>
+<aside>Unix’te “her şey bir dosyadır”: normal dosyalar, dizinler, aygıtlar, borular ve ağ soketleri birer dosya tanımlayıcısıdır. lsof bunları süreç bazında listeler ve /proc/PID/fd dizinlerini okur. En çok kullanılan sorular tabloda. -i ağ bağlantılarını filtreler; Modül 9’daki ss -ltnp ile aynı bilgiyi süreç açısından verir; -n ve -P adres ve port adı çözmeyi kapatır, büyük sistemlerde çok hızlandırır. -p bir sürecin tüm açık dosyalarını gösterir: hangi yapılandırma dosyasını okuduğu, hangi log’a yazdığı, hangi veritabanına bağlı olduğu. Bir dosya yoluyla sorgu, o dosyayı kimin tuttuğunu söyler. +D bir dizini özyinelemeli tarar (büyük dizinlerde yavaştır); “umount: target is busy” hatasında kimin engel olduğunu bulmanın yoludur, fuser -vm aynı işi bağlama noktası için daha hızlı yapar ve -k ile süreçleri sonlandırabilir. +L1 önceki slayttaki silinmiş ama açık dosya vakasıdır. Açık dosya sayısı da bir kaynaktır: her sürecin bir dosya tanımlayıcı sınırı vardır (ulimit -n, systemd’de LimitNOFILE); bu sınıra ulaşan bir web sunucusu veya veritabanı “Too many open files” hatası verir ve yeni bağlantı kabul edemez. /proc/PID/limits geçerli sınırı, /proc/PID/fd içindeki girdi sayısı kullanılanı gösterir.</aside>
+</section>
+
+<section id="network" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Ağ · Modül 9’un performans yüzü</p>
+<h2>Trafik, hata, bağlantı</h2>
+<div class="grid2" style="gap:24px;align-items:start;">
+<div class="term s rise d1">
+<p><span class="pr">$</span> ip -s link show enp1s0</p>
+<p>RX:  bytes  packets errors dropped</p>
+<p>  9.8G      8.1M      0     412</p>
+<p>TX:  bytes  packets errors dropped</p>
+<p>  2.2G      3.0M      0       0</p>
+<p> </p>
+<p><span class="pr">$</span> sar -n DEV 1 3 | grep enp1s0</p>
+<p>... rxkB/s 84210.5  txkB/s 2102.4  %ifutil 69.0</p>
+<p> </p>
+<p><span class="pr">#</span> ethtool enp1s0 | grep -E 'Speed|Duplex'</p>
+<p>Speed: 100Mb/s     <span class="c"># 1G bekliyordun!</span></p>
+</div>
+<div class="term s rise d2">
+<p><span class="pr">$</span> ss -s</p>
+<p>TCP: 2840 (estab 412, closed 2301,</p>
+<p>      timewait 2290)</p>
+<p> </p>
+<p><span class="c"># durumlara göre say</span></p>
+<p><span class="pr">$</span> ss -tan | awk 'NR&gt;1{print $1}' \</p>
+<p>    | sort | uniq -c | sort -rn</p>
+<p>   2290 TIME-WAIT</p>
+<p>    412 ESTAB</p>
+<p>     37 SYN-RECV  <span class="c"># çok ise: SYN seli?</span></p>
+<p> </p>
+<p><span class="pr">$</span> nstat -az | grep -i retrans</p>
+</div>
+</div>
+<p class="lead rise d3" style="margin-top:24px;">Artan <span class="mono">dropped</span>, <span class="mono">errors</span> ve TCP yeniden iletimleri; bant genişliği kadar önemli.</p>
+<div class="foot"><p>Modül 12 · İzleme ve Performans</p><p>LPIC-2 · 200.1</p></div>
+<aside>Ağ tarafında USE soruları: kullanım (arayüzün bant genişliğinin ne kadarı dolu), doygunluk (düşen paketler, kuyruklar) ve hatalar. ip -s link arayüzün birikimli sayaçlarını verir; errors kablo, SFP veya sürücü sorunlarına, dropped çoğunlukla arabelleklerin taşmasına işaret eder. Sayaçlar birikimlidir: bir kez bakmak yerine birkaç saniye arayla iki kez bakıp artışı görün. sar -n DEV (sysstat) saniyedeki trafiği ve %ifutil ile arayüz doluluğunu gösterir. ethtool bağlantı hızını ve çift yönlülüğü verir; 1 Gb beklenen bir bağlantının 100 Mb’de anlaşmış olması (kötü kablo, otomatik anlaşma sorunu) sahada sanıldığından sık görülür. ss -s soket özetini verir. Bağlantı durumlarını saymak uygulama davranışını gösterir: çok sayıda TIME-WAIT, kısa ömürlü çok sayıda bağlantı açan bir istemciyi (bağlantı havuzu yok); çok sayıda SYN-RECV, yanıtlanmayan bağlantı denemelerini veya bir SYN seli saldırısını (Modül 10’daki syncookies); çok sayıda CLOSE-WAIT ise bağlantıyı kapatmayı unutan bir uygulamayı gösterir. nstat TCP yeniden iletim sayaçlarını verir; artan yeniden iletimler yoldaki paket kaybını gösterir. Ayrıntılı ağ sorun giderme Modül 13’te.</aside>
+</section>
+
+<section id="sar">
+<div class="mark"></div>
+<p class="eyebrow">Geçmiş veri · sar (sysstat)</p>
+<h2>“Dün gece 03:00’te ne oldu?”</h2>
+<div class="grid2" style="gap:24px;align-items:start;">
+<div class="term s rise d1">
+<p><span class="c"># toplamayı aç (10 dakikada bir örnek)</span></p>
+<p><span class="pr">#</span> apt install sysstat      <span class="c"># Debian/Ubuntu</span></p>
+<p><span class="pr">#</span> dpkg-reconfigure sysstat <span class="c"># "Evet"</span></p>
+<p><span class="pr">#</span> dnf install sysstat      <span class="c"># RHEL</span></p>
+<p><span class="pr">#</span> systemctl enable --now sysstat</p>
+<p> </p>
+<p><span class="c"># veri dosyaları: saDD (ayın günü)</span></p>
+<p><span class="c">#   Debian: /var/log/sysstat/</span></p>
+<p><span class="c">#   RHEL:   /var/log/sa/</span></p>
+<p><span class="pr">$</span> systemctl list-timers 'sysstat*'</p>
+</div>
+<div class="term s rise d2">
+<p><span class="pr">$</span> sar -q -s 02:30:00 -e 03:30:00</p>
+<p>          runq-sz plist-sz ldavg-1 ldavg-5</p>
+<p>02:50:01      1      410    0.80    0.95</p>
+<p>03:00:01     14      598   12.40    6.10</p>
+<p>03:10:01      2      412    1.10    3.90</p>
+<p> </p>
+<p><span class="pr">$</span> sar -u -f /var/log/sa/sa12   <span class="c"># dünkü CPU</span></p>
+<p><span class="pr">$</span> sar -r     <span class="c"># bellek</span></p>
+<p><span class="pr">$</span> sar -d -p  <span class="c"># disk, aygıt adıyla</span></p>
+<p><span class="pr">$</span> sar -n DEV <span class="c"># ağ</span></p>
+</div>
+</div>
+<p class="lead rise d3" style="margin-top:24px;">Anlık araçlar şimdiyi gösterir; sorunlar çoğunlukla geçmişte olur. Kapasite planlama da bu eğilimlerle yapılır.</p>
+<div class="foot"><p>Modül 12 · İzleme ve Performans</p><p>LPIC-2 · 200.1 · 200.2</p></div>
+<aside>vmstat, iostat ve top “şu an” ne olduğunu gösterir; ama şikâyet çoğunlukla geçmişe aittir: “dün gece yedek sırasında sistem dondu”. sar, sysstat paketinin parçasıdır ve sistem istatistiklerini düzenli aralıklarla (varsayılan 10 dakika) toplayıp günlük ikili dosyalara yazar; ardından herhangi bir zaman aralığını sorgulayabilirsiniz. Toplama paket kurulumuyla her zaman açık gelmez: Debian ve Ubuntu’da dpkg-reconfigure sysstat ile etkinleştirilir (ya da /etc/default/sysstat içinde ENABLED="true"); RHEL’de sysstat servisi etkinleştirilir. Yeni sürümlerde toplama systemd timer’larıyla yapılır (sysstat-collect.timer, sysstat-summary.timer); Modül 11’de konuştuğumuz eğilim burada da görülüyor. Dosyalar ayın gününe göre adlandırılır (sa12 ayın 12’si) ve saklama süresi yapılandırma dosyasındaki HISTORY değeriyle belirlenir. sar -q çalıştırma kuyruğunu ve yük ortalamasını verir; örnekte 03:00’te kuyruk 14’e çıkmış ve sonra düşmüş, yani bir zamanlanmış işin izi. -s ve -e zaman aralığı, -f başka bir günün dosyasını seçer. -u CPU, -r bellek, -d disk (-p aygıt adlarını gösterir), -n DEV ağ, -B sayfalama, -W swap içindir. LPIC-2 200.2 kapsamında bu geçmiş veri kapasite planlamanın temelidir: disk doluluğu hangi hızla artıyor, bellek kullanımı ayda ne kadar büyüyor? Bu sorular tek bir anlık ölçümle cevaplanamaz.</aside>
+</section>
+
+<section id="monitoring" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Tek sunucudan filoya</p>
+<h2>Sürekli izleme sistemleri</h2>
+<div class="grid2" style="gap:20px;">
+<div class="card rise d1" style="padding:24px 30px;"><p class="tag">Metrik · çekme</p><p><b>Prometheus</b> + <span class="mono">node_exporter</span> + <b>Grafana</b>: zaman serisi, sorgu dili, panolar, Alertmanager ile alarm.</p></div>
+<div class="card rise d1" style="padding:24px 30px;"><p class="tag">Ajanlı · hepsi bir arada</p><p><b>Zabbix</b>: ajan, şablon, tetikleyici, harita. Kurumsal ağlarda yaygın.</p></div>
+<div class="card rise d2" style="padding:24px 30px;"><p class="tag">Kontrol tabanlı</p><p><b>Nagios</b> · <b>Icinga</b>: “çalışıyor mu?” kontrolleri, exit code ile durum (0 OK, 1 WARN, 2 CRIT).</p></div>
+<div class="card rise d2" style="padding:24px 30px;"><p class="tag">Log merkezi</p><p><b>Loki</b>, <b>Graylog</b>, <b>ELK/OpenSearch</b>: tüm sunucuların loglarını tek yerde ara.</p></div>
+</div>
+<div class="lay sc rise d3" style="margin-top:28px;"><h3 style="width:440px;">İyi alarm</h3><p>Kullanıcıyı etkileyen belirtiye kurulur, eyleme dönüştürülebilir, eşiği eğilimle belirlenir</p></div>
+<div class="lay hw rise d3" style="margin-top:10px;"><h3 style="width:440px;">Kötü alarm</h3><p>“CPU %90” her gece yedekte çalar · kimse bakmaz · gerçek sorun gürültüde kaybolur</p></div>
+<div class="foot"><p>Modül 12 · İzleme ve Performans</p><p>LPIC-2 · 200.2</p></div>
+<aside>Bu modüldeki araçlar tek bir sunucuya oturup bakmak içindir; onlarca veya yüzlerce sunucuda sürekli izleme için merkezi sistemler kullanılır. Bunların hepsi aynı kaynaklardan beslenir: /proc ve /sys’ten okunan sayaçlar ve loglar. Prometheus, sunuculardaki node_exporter gibi ihracatçılardan metrikleri düzenli olarak çeker, zaman serisi veritabanında saklar; Grafana panoları ve Alertmanager alarmları sağlar; bulut ve container dünyasında standart hale geldi. Zabbix ajan tabanlı, şablonlarla gelen, kurumsal ağlarda çok yaygın bir hepsi bir arada çözümdür. Nagios ve onun çatalı Icinga kontrol tabanlıdır: bir eklenti çalışır, exit code’u durumu belirler (0 OK, 1 WARNING, 2 CRITICAL, 3 UNKNOWN). Modül 11’de yazdığımız kontrol.sh küçük değişiklikle bir Nagios eklentisine dönüşebilir; exit code’un önemi burada da karşımıza çıkıyor. LPIC-2 200.2 collectd, MRTG ve Cacti gibi eski araçları da anar. Loglar için Loki, Graylog veya Elasticsearch/OpenSearch tabanlı yığınlar kullanılır; rsyslog’un uzak sunucuya gönderme özelliği bunların temelidir. Araçtan bağımsız en önemli konu alarm tasarımıdır: her alarm birinin bir şey yapmasını gerektirmeli. Sürekli çalan anlamsız alarmlar ekibi alarmlara karşı duyarsızlaştırır ve gerçek sorun gözden kaçar.</aside>
+</section>
+
+<section id="log-arch">
+<div class="mark"></div>
+<p class="eyebrow">Log yapısı</p>
+<h2>Bir log satırının yolculuğu</h2>
+<div class="row" style="gap:16px;align-items:stretch;margin-top:8px;">
+<div class="card sm rise d1" style="flex:1;"><p class="tag">Kaynaklar</p><p>Çekirdek (<span class="mono">printk</span>) · servis stdout/stderr · <span class="mono">syslog()</span> · <span class="mono">logger</span></p></div>
+<div class="card sm blue rise d2" style="flex:1;"><p class="tag">systemd-journald</p><p>Hepsini toplar, meta veri ekler (birim, PID, öncelik). İkili depo.</p></div>
+<div class="card sm rise d3" style="flex:1;"><p class="tag">rsyslog</p><p>Journal’dan okur, kurala göre metin dosyalarına ve uzak sunucuya yazar.</p></div>
+<div class="card sm red rise d4" style="flex:1;"><p class="tag">logrotate</p><p>Metin dosyalarını döndürür, sıkıştırır, siler.</p></div>
+</div>
+<table class="tight rise d5" style="margin-top:28px;">
+<tr><th style="width:420px;">Uygulamanın kendi logu</th><th style="width:560px;">Nerede?</th><th>Kim döndürür?</th></tr>
+<tr><td class="k">systemd servisi, stdout’a yazar</td><td class="m">journalctl -u servis</td><td>journald (boyut sınırı)</td></tr>
+<tr><td class="k">syslog’a yazan servis (sshd, cron)</td><td class="m">journal + /var/log/…</td><td>journald + logrotate</td></tr>
+<tr><td class="k">Kendi dosyasına yazan (nginx, java)</td><td class="m">/var/log/nginx/access.log</td><td>logrotate</td></tr>
+<tr><td class="k">Container</td><td class="m">docker logs · journald sürücüsü</td><td>Docker log sürücüsü</td></tr>
+</table>
+<div class="foot"><p>Modül 12 · İzleme ve Performans</p><p>LPIC-1 · 108.2</p></div>
+<aside>Modern Linux’ta loglama iki katmanlıdır ve bu ilişkiyi bilmek “log nerede?” sorusunu çözer. Kaynaklar: çekirdek mesajları, systemd servislerinin standart çıktısı ve hatası (ayrıca bir dosyaya yazmasına gerek yoktur), syslog() kütüphane çağrısı ve logger komutu (Modül 11). systemd-journald hepsini toplar ve her satıra birim adı, PID, kullanıcı, öncelik, açılış kimliği gibi alanlar ekleyerek ikili bir depoda saklar; bu yüzden journalctl ile çok güçlü filtreleme yapılabilir. rsyslog geleneksel syslog servisidir: journal’dan (veya /dev/log soketinden) okur ve kurallara göre metin dosyalarına (/var/log/syslog, messages, auth.log, secure) ve uzak log sunucusuna yazar. Dağıtıma göre durum farklıdır: RHEL ailesi ve Ubuntu rsyslog ile gelir; Debian 12 ve sonrası varsayılan olarak rsyslog kurmaz, yalnızca journal vardır (Modül 10’daki fail2ban notu). logrotate metin dosyalarını döndürür; journal ise kendi boyut sınırlarını uygular. Tablodaki ayrım pratikte önemli: bir uygulama loguna bakmadan önce onun nereye yazdığını bilmek gerekir. nginx veya Java uygulamaları gibi kendi dosyasına yazanlar journal’da değil kendi dizinlerindedir; container logları Docker’ın log sürücüsüne gider.</aside>
+</section>
+
+<section id="log-files" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">/var/log haritası · öncelikler</p>
+<h2>Hangi dosyada ne var?</h2>
+<div class="grid2" style="gap:24px;align-items:start;">
+<table class="tight rise d1">
+<tr><th style="width:250px;">İçerik</th><th style="width:270px;">Debian · Ubuntu</th><th>RHEL ailesi</th></tr>
+<tr><td class="k">Genel</td><td class="m">syslog</td><td class="m">messages</td></tr>
+<tr><td class="k">Kimlik, sudo</td><td class="m">auth.log</td><td class="m">secure</td></tr>
+<tr><td class="k">Çekirdek</td><td class="m">kern.log</td><td class="m">journalctl -k</td></tr>
+<tr><td class="k">Paketler</td><td class="m">dpkg.log · apt/</td><td class="m">dnf.log</td></tr>
+<tr><td class="k">cron</td><td class="m">syslog</td><td class="m">cron</td></tr>
+<tr><td class="k">Girişler</td><td class="m">wtmp · btmp</td><td class="m">wtmp · btmp</td></tr>
+<tr><td class="k">Denetim</td><td class="m">audit/audit.log</td><td class="m">audit/audit.log</td></tr>
+</table>
+<table class="tight rise d2">
+<tr><th style="width:120px;">No</th><th style="width:200px;">Öncelik</th><th>Örnek</th></tr>
+<tr><td class="m">0</td><td class="m">emerg</td><td>Sistem kullanılamaz</td></tr>
+<tr><td class="m">1 · 2</td><td class="m">alert · crit</td><td>Disk arızası</td></tr>
+<tr><td class="m">3</td><td class="m">err</td><td>Servis başlamadı</td></tr>
+<tr><td class="m">4</td><td class="m">warning</td><td>Disk %90</td></tr>
+<tr><td class="m">5 · 6</td><td class="m">notice · info</td><td>Giriş yapıldı</td></tr>
+<tr><td class="m">7</td><td class="m">debug</td><td>Ayrıntılı iz</td></tr>
+</table>
+</div>
+<p class="lead rise d3" style="margin-top:24px;">Kaynak türü (facility): <span class="mono">kern auth authpriv cron daemon mail user local0–7</span> · ikili girişler: <span class="mono">last</span>, <span class="mono">lastb</span></p>
+<div class="foot"><p>Modül 12 · İzleme ve Performans</p><p>LPIC-1 · 108.2</p></div>
+<aside>rsyslog kullanan sistemlerde /var/log altındaki dosyaların adları dağıtım ailesine göre değişir; LPIC sınavında da sorulur. Genel sistem mesajları Debian ailesinde syslog, RHEL’de messages dosyasındadır. Kimlik doğrulama ve sudo kayıtları auth.log veya secure dosyasındadır; Modül 10’daki fail2ban bunları okur. RHEL’de çekirdek mesajları messages içinde ve journalctl -k ile görülür. Paket işlemleri dpkg.log ve apt/history.log ya da dnf.log’dadır; “bu paket ne zaman güncellendi” sorusunun cevabı buradadır. wtmp başarılı, btmp başarısız girişleri ikili olarak tutar ve last, lastb ile okunur. Her syslog mesajının bir kaynak türü (facility) ve önceliği (severity) vardır; rsyslog kuralları bu ikisine göre yönlendirme yapar ve journalctl -p önceliğe göre süzer. Öncelikler 0 (emerg) ile 7 (debug) arasındadır; journalctl -p err, err ve daha ciddi olanları (0–3) gösterir. local0–local7 kendi uygulamalarınıza ayrılmış kaynak türleridir; logger -p local3.info ile kullanılır. Debian 12 ve sonrasında rsyslog kurulu değilse bu dosyaların çoğu yoktur ve aynı bilgi journal’dadır.</aside>
+</section>
+
+<section id="journalctl">
+<div class="mark"></div>
+<p class="eyebrow">journald · journalctl</p>
+<h2>Journal’ı sorgulamak</h2>
+<div class="grid2" style="gap:24px;align-items:start;">
+<div class="term s rise d1">
+<p><span class="pr">$</span> journalctl -u nginx -S today -p warning</p>
+<p><span class="pr">$</span> journalctl -b -1 -p err      <span class="c"># önceki açılış</span></p>
+<p><span class="pr">$</span> journalctl --list-boots | tail -3</p>
+<p><span class="pr">$</span> journalctl -k -S '1 hour ago'  <span class="c"># çekirdek</span></p>
+<p><span class="pr">$</span> journalctl -f -u app -u nginx</p>
+<p><span class="pr">$</span> journalctl _UID=1001 _COMM=sshd</p>
+<p><span class="pr">$</span> journalctl -t yedekle.sh -n 20</p>
+<p><span class="pr">$</span> journalctl -g 'timeout|refused' -S -2h</p>
+<p><span class="pr">$</span> journalctl -u app -o json-pretty -n 1</p>
+<p><span class="pr">$</span> journalctl -u app -o cat --no-pager \</p>
+<p>    | grep -c ERROR</p>
+</div>
+<div class="term s rise d2">
+<p><span class="c"># kalıcılık ve boyut</span></p>
+<p><span class="pr">$</span> journalctl --disk-usage</p>
+<p>Archived and active journals take up 1.2G</p>
+<p> </p>
+<p><span class="c"># /etc/systemd/journald.conf.d/10.conf</span></p>
+<p>[Journal]</p>
+<p>Storage=persistent</p>
+<p>SystemMaxUse=2G</p>
+<p>MaxRetentionSec=1month</p>
+<p> </p>
+<p><span class="pr">#</span> systemctl restart systemd-journald</p>
+<p><span class="pr">#</span> journalctl --vacuum-size=500M</p>
+<p><span class="pr">#</span> journalctl --verify</p>
+</div>
+</div>
+<div class="foot"><p>Modül 12 · İzleme ve Performans</p><p>LPIC-1 · 108.2</p></div>
+<aside>journalctl’ın gücü yapısal filtrelerindedir; grep’e gerek kalmadan çoğu soruyu cevaplar. -u birime göre, -S ve -U zaman aralığına göre (today, yesterday, '1 hour ago', -2h, ya da tarih), -p önceliğe göre süzer. -b bu açılışı, -b -1 bir önceki açılışı gösterir; “sunucu gece yeniden başladı, öncesinde ne oldu?” sorusu için çok değerlidir, ama yalnızca journal kalıcıysa çalışır. -k çekirdek mesajlarıdır (dmesg’in kalıcı karşılığı). -f canlı izler; birden çok -u birleştirilebilir. _UID, _COMM, _PID gibi alanlar doğrudan eşleştirilebilir; -o json-pretty bir kaydın tüm alanlarını gösterir ve hangi alanla süzebileceğinizi öğretir. -t syslog tanımlayıcısına (logger -t) göre süzer. -g mesaj içinde düzenli ifade arar. -o cat yalnızca mesaj metnini verir; klasik metin araçlarına aktarmak için idealdir. Kalıcılık: Storage=auto varsayılanında /var/log/journal dizini varsa journal kalıcıdır, yoksa yalnızca /run altında bellektedir ve yeniden başlatmada kaybolur; Storage=persistent dizini kendisi oluşturur. SystemMaxUse journal’ın diskte kaplayacağı en büyük alandır (varsayılan dosya sisteminin %10’u, en çok 4 GB); MaxRetentionSec süre sınırı koyar. Ayarlar ana dosyayı değiştirmek yerine journald.conf.d altına konur. --vacuum-size ve --vacuum-time eski kayıtları elle temizler; disk dolduğunda hızlı bir yer açma yoludur.</aside>
+</section>
+
+<section id="rsyslog" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">rsyslog</p>
+<h2>Kurallar ve merkezi log sunucusu</h2>
+<div class="grid2" style="gap:24px;align-items:start;">
+<div class="term s rise d1">
+<p><span class="c"># /etc/rsyslog.d/30-uygulama.conf</span></p>
+<p><span class="c"># kaynak.öncelik      hedef</span></p>
+<p>local3.*              /var/log/uygulama.log</p>
+<p>authpriv.*            /var/log/secure</p>
+<p>*.err                 /var/log/hatalar.log</p>
+<p>kern.crit             :omusrmsg:*</p>
+<p> </p>
+<p><span class="c"># özellik tabanlı: programa göre</span></p>
+<p>if $programname == 'yedekle.sh' then {</p>
+<p>  action(type="omfile"</p>
+<p>         file="/var/log/yedek.log")</p>
+<p>  stop</p>
+<p>}</p>
+</div>
+<div class="term s rise d2">
+<p><span class="c"># istemci: hepsini merkeze gönder</span></p>
+<p><span class="c"># /etc/rsyslog.d/90-uzak.conf</span></p>
+<p>*.* @@log.kurum.local:514   <span class="c"># @@ TCP</span></p>
+<p><span class="c">#   @ ile UDP</span></p>
+<p> </p>
+<p><span class="c"># sunucu: dinle</span></p>
+<p>module(load="imtcp")</p>
+<p>input(type="imtcp" port="514")</p>
+<p> </p>
+<p><span class="pr">#</span> rsyslogd -N1        <span class="c"># sözdizimi</span></p>
+<p><span class="pr">#</span> systemctl restart rsyslog</p>
+<p><span class="pr">$</span> logger -p local3.warn "deneme"</p>
+<p><span class="pr">$</span> tail -1 /var/log/uygulama.log</p>
+</div>
+</div>
+<p class="lead rise d3" style="margin-top:24px;">Merkezi log: sunucu ele geçirilse de kayıt silinemez, tüm filoda tek yerde arama yapılır.</p>
+<div class="foot"><p>Modül 12 · İzleme ve Performans</p><p>LPIC-1 · 108.2</p></div>
+<aside>rsyslog kuralları iki biçimde yazılır. Klasik seçici biçimi kaynak.öncelik ve bir hedeften oluşur: local3.* local3 kaynağının tüm önceliklerini uygulama.log’a, *.err tüm kaynakların err ve daha ciddi mesajlarını hatalar.log’a yazar; :omusrmsg:* mesajı oturum açmış tüm kullanıcıların terminaline gönderir. Daha esnek olan RainerScript biçimi programa, ana makineye veya mesaj içeriğine göre koşul yazmayı sağlar; örnekteki kural Modül 11’deki yedekle.sh betiğinin logger ile yazdığı mesajları ayrı bir dosyaya alır, stop ile de bu mesajların genel dosyalara tekrar yazılmasını önler. Kendi kurallarınızı /etc/rsyslog.d altına, sırayı dosya adındaki sayıyla belirleyerek koyun. Merkezi log sunucusu güvenlik ve işletim için çok değerlidir: saldırgan yerel logları silse bile kopyası merkezdedir (Modül 10) ve onlarca sunucunun loglarında tek yerden arama yapılabilir. İstemcide *.* @@sunucu:514 tüm mesajları TCP ile gönderir; tek @ UDP’dir ve kayıp olabilir. Üretimde TLS ile şifreli gönderim (omfwd ve gtls sürücüsü) ve sunucu erişilemezken kayıpları önleyen disk destekli kuyruk önerilir. Sunucu tarafında imtcp modülü 514’ü dinler; güvenlik duvarında bu port yalnızca sunucu ağlarına açılmalıdır. rsyslogd -N1 yapılandırmayı yeniden başlatmadan denetler.</aside>
+</section>
+
+<section id="logrotate">
+<div class="mark"></div>
+<p class="eyebrow">logrotate</p>
+<h2>Logları silme, döndür</h2>
+<div class="grid2" style="gap:24px;align-items:start;">
+<div class="term s rise d1">
+<p><span class="c"># /etc/logrotate.d/uygulama</span></p>
+<p>/var/log/uygulama/*.log {</p>
+<p>    daily</p>
+<p>    rotate 14</p>
+<p>    maxsize 200M</p>
+<p>    compress</p>
+<p>    delaycompress</p>
+<p>    missingok</p>
+<p>    notifempty</p>
+<p>    create 0640 app adm</p>
+<p>    sharedscripts</p>
+<p>    postrotate</p>
+<p>      systemctl kill -s HUP app.service || true</p>
+<p>    endscript</p>
+<p>}</p>
+</div>
+<div class="col" style="gap:14px;">
+<div class="term s rise d2">
+<p><span class="pr">#</span> logrotate -d /etc/logrotate.d/uygulama</p>
+<p><span class="c">#   kuru çalıştırma: ne yapacağını anlatır</span></p>
+<p><span class="pr">#</span> logrotate -f /etc/logrotate.d/uygulama</p>
+<p><span class="pr">$</span> systemctl list-timers logrotate.timer</p>
+<p><span class="pr">$</span> ls /var/log/uygulama/</p>
+<p>app.log  app.log.1  app.log.2.gz ...</p>
+</div>
+<div class="card sm rise d3"><p class="tag">create + postrotate</p><p>Dosya taşınır, uygulamaya “yeniden aç” sinyali (HUP) gider. Doğru yol.</p></div>
+<div class="card sm red rise d3"><p class="tag">copytruncate</p><p>Sinyal desteklemeyen uygulama için: kopyala, sonra boşalt. Arada satır kaybolabilir.</p></div>
+</div>
+</div>
+<div class="foot"><p>Modül 12 · İzleme ve Performans</p><p>LPIC-1 · 108.2</p></div>
+<aside>logrotate, kendi dosyasına yazan uygulamaların loglarını düzenli olarak döndürür: mevcut dosyayı app.log.1 yapar, eskileri bir kaydırır, sıkıştırır ve belirtilen sayıdan eskisini siler. Böylece önceki vakadaki “büyüyen logu rm ile silme” sorununa hiç gelinmez. Yapılandırma /etc/logrotate.conf ve /etc/logrotate.d altındaki dosyalardır; paketler kendi dosyalarını buraya koyar (nginx, rsyslog, apt). Seçenekler: daily, weekly gibi sıklık; rotate kaç eski dosya tutulacağı; maxsize sıklıktan bağımsız olarak boyut aşılınca döndürme (logrotate bu boyutu ancak çalıştığında görür); compress ve delaycompress sıkıştırma (delaycompress bir önceki dosyayı sıkıştırmadan bırakır, uygulama hâlâ ona yazıyor olabilir); missingok dosya yoksa hata verme; notifempty boşsa döndürme; create yeni dosyayı izin ve sahiplikle oluşturma. postrotate betiği döndürmeden sonra çalışır: uygulamaya HUP sinyali veya nginx için nginx -s reopen gönderilerek log dosyasını yeniden açması sağlanır; sharedscripts betiğin her dosya için değil bir kez çalışmasını sağlar. Uygulama sinyalle dosyayı yeniden açamıyorsa copytruncate kullanılır: dosya kopyalanır ve orijinali sıfırlanır; kopyalama ile sıfırlama arasında yazılan satırlar kaybolabilir. Modern dağıtımlarda logrotate günlük bir systemd timer ile çalışır (eskilerde cron.daily). -d hiçbir şey değiştirmeden ne yapacağını anlatır; yeni bir yapılandırmayı mutlaka önce böyle deneyin. Hangi dosyanın en son ne zaman döndürüldüğü durum dosyasında (/var/lib/logrotate/ altında) tutulur.</aside>
+</section>
+
+<section id="log-analysis" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Log analizi · web erişim logu</p>
+<h2>Beş komutluk boru hattı</h2>
+<div class="term s rise d1">
+<p><span class="c"># 10.0.0.7 - - [13/Dec/2026:10:15:32 +0300] "GET /api/siparis HTTP/1.1" 503 162 "-" "curl/8.5.0"</span></p>
+<p><span class="c">#  $1                $4                     $6   $7                       $9  $10</span></p>
+<p> </p>
+<p><span class="pr">$</span> awk '{print $1}' access.log | sort | uniq -c | sort -rn | head -5          <span class="c"># en çok istek yapan IP’ler</span></p>
+<p><span class="pr">$</span> awk '{print $9}' access.log | sort | uniq -c | sort -rn                    <span class="c"># durum kodu dağılımı</span></p>
+<p><span class="pr">$</span> awk '$9 ~ /^5/ {print $7}' access.log | sort | uniq -c | sort -rn | head  <span class="c"># 5xx veren adresler</span></p>
+<p><span class="pr">$</span> awk '{print substr($4,14,2)}' access.log | sort | uniq -c                 <span class="c"># saat başına istek</span></p>
+<p><span class="pr">$</span> awk '$4 &gt;= "[13/Dec/2026:10:00" &amp;&amp; $4 &lt; "[13/Dec/2026:10:30"' access.log | wc -l   <span class="c"># zaman aralığı</span></p>
+<p><span class="pr">$</span> awk '{s+=$10} END {printf "%.1f MB\n", s/1048576}' access.log             <span class="c"># toplam trafik</span></p>
+<p> </p>
+<p><span class="pr">$</span> zcat -f access.log* | awk '$9==404 {print $7}' | sort | uniq -c | sort -rn | head -3   <span class="c"># döndürülenler dahil</span></p>
+</div>
+<p class="lead rise d2" style="margin-top:28px;">Kalıp hep aynı: <b>süz</b> (grep, awk koşulu) → <b>alanı seç</b> (awk) → <b>say</b> (sort | uniq -c) → <b>sırala</b> (sort -rn) → <b>kes</b> (head).</p>
+<div class="foot"><p>Modül 12 · İzleme ve Performans</p><p>LPIC-1 · 103.2 · 103.7 · 108.2</p></div>
+<aside>Log analizinde çoğu soru aynı beş adımlı kalıpla cevaplanır ve Modül 3’te gördüğümüz araçlar burada asıl işlerini görür. Web sunucusunun erişim logu (nginx ve Apache’nin combined biçimi) boşlukla ayrılmış alanlardan oluşur: $1 istemci adresi, $4 zaman damgası, $6 ve $7 metot ve adres, $9 HTTP durum kodu, $10 yanıt boyutu. awk '{print $1}' yalnızca IP’leri çıkarır; sort aynıları yan yana getirir; uniq -c sayar; sort -rn sayıya göre büyükten küçüğe sıralar; head ilk birkaçını alır. Bu kalıpla en çok istek yapan istemciler (bir tarayıcı veya saldırı), durum kodu dağılımı (5xx oranı arttı mı), hangi adreslerin hata verdiği, saat başına istek yoğunluğu bulunur. substr($4,14,2) zaman damgasından saati keser. Aynı gün içinde zaman damgaları metin olarak sıralanabildiği için awk’ta >= ve < ile zaman aralığı süzülebilir. END bloğu toplamları hesaplar. Döndürülmüş ve sıkıştırılmış loglar için zcat -f (veya zgrep) kullanılır; -f sıkıştırılmamış dosyaları da olduğu gibi verir. Laboratuvarda bu komutların her biri bilinen cevabı olan bir log üzerinde çalıştırılacak.</aside>
+</section>
+
+<section id="log-pipelines">
+<div class="mark"></div>
+<p class="eyebrow">Log analizi · sistem logları</p>
+<h2>Günlük işlerde işe yarayan sorgular</h2>
+<div class="term s rise d1">
+<p><span class="c"># bugün en sık tekrar eden hatalar</span></p>
+<p><span class="pr">$</span> journalctl -p err -S today -o cat | sort | uniq -c | sort -rn | head</p>
+<p><span class="c"># SSH’ta en çok başarısız deneme yapan adresler</span></p>
+<p><span class="pr">$</span> journalctl -u ssh -S today | grep 'Failed password' | awk '{print $(NF-3)}' | sort | uniq -c | sort -rn | head</p>
+<p><span class="c"># hangi servisler bugün hata verdi?</span></p>
+<p><span class="pr">$</span> journalctl -p err -S today -o json | jq -r '._SYSTEMD_UNIT // .SYSLOG_IDENTIFIER' | sort | uniq -c | sort -rn</p>
+<p><span class="c"># dakika başına hata: ani artış ne zaman başladı?</span></p>
+<p><span class="pr">$</span> grep ' ERROR ' app.log | cut -c1-16 | uniq -c | tail</p>
+<p><span class="c"># sudo ile kim ne çalıştırdı?</span></p>
+<p><span class="pr">$</span> journalctl _COMM=sudo -S -7d | grep COMMAND</p>
+<p><span class="c"># OOM, disk ve donanım hataları</span></p>
+<p><span class="pr">$</span> journalctl -k -p warning -S -1d | grep -Ei 'oom|i/o error|ext4|xfs|nvme|mce'</p>
+<p><span class="c"># kim yeniden başlattı, ne zaman?</span></p>
+<p><span class="pr">$</span> last -x reboot shutdown | head -4</p>
+</div>
+<div class="foot"><p>Modül 12 · İzleme ve Performans</p><p>LPIC-1 · 108.2</p></div>
+<aside>Sistem loglarında da aynı kalıp geçerlidir; journalctl’ın süzme seçenekleriyle başlayıp -o cat ile metin araçlarına aktarırız. İlk sorgu günün en sık tekrar eden hata mesajlarını sayar; çoğu zaman bir sorun binlerce aynı satır üretir ve bu sorgu onu hemen öne çıkarır. İkincisi SSH’a kaba kuvvet denemelerini kaynak adrese göre sayar (Debian ailesinde birim adı ssh, RHEL’de sshd); Failed password satırında adres sondan dördüncü alandır. Üçüncüsü JSON çıktısını jq ile işleyerek hata üreten birimleri listeler; jq ayrı bir pakettir. Dördüncüsü bir uygulama logunda zaman damgasının dakika kısmına kadar keserek dakika başına hata sayar; uniq -c ardışık aynı satırları saydığı için, zaman sıralı loglarda sort gerekmez. Hataların hangi dakikada patladığını görmek, o dakikada ne değiştiğini (dağıtım, yedek, cron işi) sorgulamanın başlangıcıdır. Beşincisi sudo ile çalıştırılan komutları listeler; sudo her komutu COMMAND= ile loglar (Modül 4). Altıncısı çekirdek loglarında bellek, disk ve donanım hatalarını arar; performans sorunlarının bir kısmı aslında arızalanan bir diskin yeniden denemeleridir. Sonuncusu wtmp’den yeniden başlatma ve kapanma kayıtlarını okur.</aside>
+</section>
+
+<section id="checklist" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">“Sistem yavaş” · ilk 60 saniye</p>
+<h2>Sırayla on komut</h2>
+<table class="tight">
+<tr><th style="width:80px;">#</th><th style="width:560px;">Komut</th><th>Aradığın</th></tr>
+<tr><td class="m">1</td><td class="m">uptime</td><td>Yük, CPU sayısına göre? Artıyor mu, azalıyor mu?</td></tr>
+<tr><td class="m">2</td><td class="m">journalctl -k -p warning -S -1h</td><td>OOM killer, G/Ç hatası, donanım uyarısı</td></tr>
+<tr><td class="m">3</td><td class="m">vmstat -w 1 5</td><td>r, b, si/so, wa: hangi kaynak?</td></tr>
+<tr><td class="m">4</td><td class="m">mpstat -P ALL 1 3</td><td>Tek çekirdeğe yığılma, st</td></tr>
+<tr><td class="m">5</td><td class="m">pidstat 1 3</td><td>CPU yiyen süreç</td></tr>
+<tr><td class="m">6</td><td class="m">iostat -xz 1 3</td><td>await, aqu-sz, %util</td></tr>
+<tr><td class="m">7</td><td class="m">free -h</td><td>available, swap</td></tr>
+<tr><td class="m">8</td><td class="m">df -h · df -i</td><td>Dolu dosya sistemi ya da inode</td></tr>
+<tr><td class="m">9</td><td class="m">sar -n DEV 1 3 · ss -s</td><td>Ağ doluluğu, bağlantı durumları</td></tr>
+<tr><td class="m">10</td><td class="m">top</td><td>Genel tablo, beklenmeyen süreç</td></tr>
+</table>
+<div class="foot"><p>Modül 12 · İzleme ve Performans</p><p>LPIC-2 · 200.1</p></div>
+<aside>Bu liste Brendan Gregg’in “Linux performans analizi 60 saniyede” yaklaşımından uyarlandı ve USE yönteminin pratiğe dökülmüş halidir. Amaç bir dakika içinde sorunun hangi kaynakta olduğunu daraltmaktır; ayrıntılı inceleme sonra gelir. uptime yükün yönünü söyler: 1 dakikalık değer 15 dakikalıktan çok yüksekse sorun şu an büyüyor, düşükse geçmiş olabilir ve sar’a bakmak gerekir. Çekirdek logları çoğu zaman sorunu doğrudan söyler: OOM killer, disk G/Ç hataları, ağ kartı bağlantı kopmaları. vmstat ilk ayrımı yapar: r yüksekse CPU, b ve wa yüksekse disk, si/so varsa bellek. mpstat tek bir çekirdeğin dolu olup olmadığını ve sanal makinede steal’i gösterir. pidstat CPU kullanan süreçleri zamana yayılmış olarak verir. iostat diskin gecikmesini ve kuyruğunu gösterir. free bellek durumunu, df dolu bir dosya sistemini veya bitmiş inode’ları yakalar; dolu bir /var log yazamayan servisleri durdurur ve tuhaf belirtiler üretir. sar ve ss ağ tarafını, top da genel tabloyu ve listede beklenmeyen bir süreci gösterir. mpstat, pidstat, iostat ve sar sysstat paketindedir; acil durumda kurulu olmalarını beklemeyin, sunucu kurulum standardına ekleyin.</aside>
+</section>
+
+<section id="troubleshoot">
+<div class="mark"></div>
+<p class="eyebrow">Sahada sorun giderme</p>
+<h2>Belirti, olası neden, ilk komut</h2>
+<table class="tight">
+<tr><th style="width:560px;">Belirti</th><th style="width:560px;">Olası neden</th><th>İlk komut</th></tr>
+<tr><td class="k">Yük yüksek, CPU boşta</td><td>G/Ç bekleyen süreçler (D)</td><td class="m">vmstat b · iostat -x</td></tr>
+<tr><td class="k">Sanal makine yavaş, us düşük</td><td>Hipervizör CPU’yu veriyor (steal)</td><td class="m">top st · mpstat</td></tr>
+<tr><td class="k">Servis gece kendiliğinden durdu</td><td>OOM killer</td><td class="m">journalctl -k -g oom</td></tr>
+<tr><td class="k">“free” çok az görünüyor</td><td>Normal: disk önbelleği</td><td class="m">free → available</td></tr>
+<tr><td class="m">No space left, df %40</td><td>inode bitti</td><td class="m">df -i</td></tr>
+<tr><td class="k">Sildim, yer açılmadı</td><td>Açık tutulan silinmiş dosya</td><td class="m">lsof +L1</td></tr>
+<tr><td class="m">umount: target is busy</td><td>Dizinde açık dosya ya da cwd</td><td class="m">fuser -vm · lsof +D</td></tr>
+<tr><td class="m">Too many open files</td><td>Dosya tanımlayıcı sınırı</td><td class="m">/proc/PID/limits</td></tr>
+<tr><td class="k">Önceki açılışın logu yok</td><td>Journal kalıcı değil</td><td class="m">Storage=persistent</td></tr>
+</table>
+<div class="foot"><p>Modül 12 · İzleme ve Performans</p><p>LPIC-2 · 200.1 · LPIC-1 · 108.2</p></div>
+<aside>Bu modülün sahadaki en sık vakaları ve ilk adımları. Yük yüksek ama CPU boştaysa süreçler G/Ç bekliyordur; Linux’un yük ortalaması D durumunu da saydığı için bu durum şaşırtıcı görünür. Sanal makinede kullanıcı CPU’su düşükken sistem yavaşsa steal değerine bakın; çözüm sanallaştırma katmanındadır. Gece kendiliğinden duran servislerin önemli bir kısmı OOM killer kurbanıdır ve çekirdek logunda açıkça yazar; systemctl status da “oom-kill” sonucunu gösterir. “free az” şikâyeti çoğunlukla yanlış alarmdır, available’a bakılır. df yer gösterirken yazma hatası alınıyorsa inode tükenmiştir. Silinen büyük dosyanın yerinin açılmaması açık tutulan dosya vakasıdır. umount edilemeyen bir bağlama noktasında ya bir süreç oradan dosya açmıştır ya da bir kabuğun çalışma dizini oradadır; fuser -vm ikisini de gösterir. “Too many open files” hatası bir sürecin dosya tanımlayıcı sınırına ulaştığını gösterir; systemd servislerinde LimitNOFILE ile artırılır, ama önce sızıntı olup olmadığına (sürekli artan fd sayısı) bakılmalıdır. Son satır sık yaşanan bir hayal kırıklığıdır: sunucu çöktükten sonra journalctl -b -1 boş gelir, çünkü journal yalnızca /run altında, yani bellekte tutuluyordur; kalıcı yapılmalıdır.</aside>
+</section>
+
+<section id="lab" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Uygulama · 75 dakika · önce: sudo bash lab/hazirla.sh</p>
+<h2>Laboratuvar: sistemi kim yoruyor?</h2>
+<div class="grid2" style="gap:24px;">
+<div class="card rise d1" style="padding:22px 32px;"><p class="tag">Görev 1 · Envanter</p><p>CPU, PCI aygıtları ve sürücüleri, USB ağacı, diskler (SSD mi?), üretici. Sanal makinede ne görüyorsun?</p></div>
+<div class="card rise d1" style="padding:22px 32px;"><p class="tag">Görev 2 · Yük ve CPU</p><p>uptime ve nproc, vmstat 1 5, top: CPU’yu yiyen süreci bul. PSI ne diyor?</p></div>
+<div class="card rise d2" style="padding:22px 32px;"><p class="tag">Görev 3 · Bellek ve G/Ç</p><p>available ne kadar? En çok bellek tutan süreç? iostat ile diske yazanı ve hızını bul.</p></div>
+<div class="card rise d2" style="padding:22px 32px;"><p class="tag">Görev 4 · df ≠ du</p><p>/var/tmp/lab12 boş görünüyor ama 300 MB nerede? Bul ve süreci durdurmadan geri kazan.</p></div>
+<div class="card rise d3" style="padding:22px 32px;"><p class="tag">Görev 5 · lsof</p><p>9123’ü kim dinliyor? O süreç hangi dosyaya log yazıyor? ss ile karşılaştır.</p></div>
+<div class="card rise d3" style="padding:22px 32px;"><p class="tag">Görev 6 · Log analizi</p><p>En çok istek yapan IP, 5xx veren adres, en yoğun saat, hata patlaması dakikası. Bitince: temizle.sh</p></div>
+</div>
+<div class="foot"><p>Modül 12 · İzleme ve Performans</p><p>LPIC-2 · 200.1 · LPIC-1 · 101.1 · 108.2</p></div>
+<aside>Laboratuvar betikleri depoda gun2/12-izleme-ve-performans/lab altındadır; YALNIZCA test sanal makinesinde çalıştırın. hazirla.sh eksikse sysstat, lsof, pciutils, usbutils ve psmisc paketlerini kurar ve beş yük süreci başlatır: lab12-hesap (bir çekirdeği doldurur), lab12-bellek (yaklaşık 300 MB, küçük makinede belleğin onda biri), lab12-yazici (sürekli 64 MB yazıp siler), lab12-kayit (300 MB’lık bir dosyayı silip açık tutar), lab12-servis (127.0.0.1:9123’te web servisi). Ayrıca /srv/lab12/loglar altına belirlenimli bir erişim logu (iki gün, biri .gz), bir uygulama logu ve journal’a lab12-uygulama etiketli kayıtlar yazar. Bu süreçler makineyi bilerek yorar; bitince mutlaka temizle.sh çalıştırın.
+
+Görev 1: lscpu, lspci -k, lsusb -t, lsblk -d -o NAME,SIZE,ROTA,MODEL, sudo dmidecode -t system, grep -c ^processor /proc/cpuinfo. Sanal makinede Virtio aygıtları ve QEMU/KVM görülür. Hipervizörden USB aktarımı yapabiliyorsanız udevadm monitor ve dmesg -wT ile takma anını izleyin.
+Görev 2: lab12-hesap tek bir çekirdeği %100 kullanır; 2 çekirdekli makinede vmstat us yaklaşık %50 gösterir, top’ta 1 tuşuyla çekirdeğin biri dolu görünür.
+Görev 3: ps -eo pid,comm,rss --sort=-rss; iostat -xz 1 3 içinde w/s ve wkB/s; pidstat -d 1 ya da iotop ile lab12-yazici.
+Görev 4: df ile du farkı; lsof +L1 ile (deleted) satırı; : > /proc/PID/fd/3 ile alan geri kazanılır, df ile doğrulanır.
+Görev 5: lsof -nP -i :9123, ss -ltnp, lsof -p PID (3w /srv/lab12/loglar/servis.log).
+Görev 6: log analizi slaytındaki boru hatları. Beklenen cevaplar: en çok istek 10.0.0.7, en çok 5xx /api/odeme, en yoğun saat 10, uygulama logunda hata patlaması 10:42; journal’da 25 err kaydı. Kesin sayıları cozum/cozum.sh çıktısıyla karşılaştırın.
+Örnek çözüm: cozum/cozum.sh (yalnızca okur; Görev 4’te silinmiş dosyayı boşaltır).</aside>
+</section>
+
+<section id="quiz">
+<div class="mark"></div>
+<p class="eyebrow">Seviye kontrolü</p>
+<h2>Kendinizi yoklayın</h2>
+<div class="col" style="gap:0;">
+<div class="q rise d1"><p class="qn">1</p><p style="width:1576px;">free, vmstat ve iostat bilgiyi nereden okur? Araç yokken aynı bilgiye nasıl ulaşırsınız?</p></div>
+<div class="q rise d1"><p class="qn">2</p><p style="width:1576px;">Ağ kartının hangi çekirdek sürücüsünü kullandığını hangi komutla görürsünüz?</p></div>
+<div class="q rise d2"><p class="qn">3</p><p style="width:1576px;">4 çekirdekli makinede load average 6.0; CPU %80 boşta. Ne düşünürsünüz?</p></div>
+<div class="q rise d2"><p class="qn">4</p><p style="width:1576px;"><b class="mono">free</b> 300 MB, <b class="mono">available</b> 9 GB. Bellek sorunu var mı?</p></div>
+<div class="q rise d3"><p class="qn">5</p><p style="width:1576px;">vmstat’ta hangi sütunlar CPU, disk ve bellek darboğazını ayrı ayrı gösterir?</p></div>
+<div class="q rise d3"><p class="qn">6</p><p style="width:1576px;">NVMe diskte iostat %util 100 gösteriyor. Disk doymuş mudur?</p></div>
+<div class="q rise d4"><p class="qn">7</p><p style="width:1576px;">df %99 dolu, du toplamı çok daha az. Neden, nasıl çözülür?</p></div>
+<div class="q rise d4"><p class="qn">8</p><p style="width:1576px;">Debian 12’de /var/log/syslog yok. Loglar nerede, nasıl kalıcı olur?</p></div>
+<div class="q rise d5"><p class="qn">9</p><p style="width:1576px;">Erişim logunda en çok 5xx veren adresi bulan boru hattını yazın.</p></div>
+</div>
+<div class="foot"><p>Modül 12 · İzleme ve Performans</p><p>LPIC-2 · 200.1 · LPIC-1 · 101.1 · 108.2</p></div>
+<aside>Cevaplar:
+1) /proc altındaki dosyalardan: free /proc/meminfo, vmstat /proc/stat ve /proc/vmstat, iostat /proc/diskstats. Araç yoksa bu dosyalar doğrudan okunur; birikimli sayaçlarda iki okuma arasındaki fark alınır.
+2) lspci -k (“Kernel driver in use” satırı). Aygıt varsa ama sürücü satırı yoksa sürücü yüklenmemiştir.
+3) Linux yükü D durumundaki (G/Ç bekleyen) süreçleri de sayar. CPU boşken yüksek yük büyük ihtimalle disk veya NFS beklemesidir: vmstat b ve wa, iostat -x, ps ile D durumundakiler.
+4) Yok. Boş bellek disk önbelleği olarak kullanılıyor; available, swap’a düşmeden kullanılabilir belleği gösterir ve 9 GB rahat bir durumdur. Sorun işareti si/so’nun sürekli sıfırdan büyük olmasıdır.
+5) CPU: r (kuyruk) ve us/sy; disk: b, bi/bo ve wa; bellek: si/so (ve düşen free/cache).
+6) Gerekmez. %util en az bir isteğin işlendiği zaman yüzdesidir; paralel istek işleyen SSD/NVMe’de %100 tam kapasite demek değildir. await ve aqu-sz’ye bakılır.
+7) Silinmiş ama hâlâ açık tutulan dosya: ad silinmiş, blok serbest kalmamış. lsof +L1 ile bulunur; süreç yeniden başlatılır ya da : > /proc/PID/fd/N ile dosya boşaltılır. Kalıcı çözüm logrotate.
+8) Debian 12’de varsayılan olarak rsyslog kurulu değildir; loglar journal’dadır (journalctl). /var/log/journal dizini oluşturularak ya da journald.conf’ta Storage=persistent ile kalıcı yapılır. Metin dosyası isteniyorsa rsyslog kurulur.
+9) awk '$9 ~ /^5/ {print $7}' access.log | sort | uniq -c | sort -rn | head -1</aside>
+</section>
+
+<section id="next" class="dark" style="justify-content:center;">
+<div class="mark" style="top:330px;height:300px;"></div>
+<p class="eyebrow rise">Sıradaki modül · 2. Gün · Modül 13</p>
+<h1 class="rise d1">Sorun giderme senaryoları</h1>
+<p class="lead rise d2" style="margin-top:32px;width:1300px;">Disk doldu, servis başlamıyor, SSH bağlanmıyor, sistem açılmıyor: eğitim boyunca öğrendiklerimizle uçtan uca vakalar.</p>
+<div class="row rise d3" style="margin-top:64px;gap:20px;">
+<div class="chip"><p>LPIC-2 · 202.3</p></div>
+<div class="chip"><p>LPIC-2 · 205.2</p></div>
+</div>
+<div class="foot"><p>Linux Eğitimi · Gün 2: Depolama, Ağ, Güvenlik ve Otomasyon</p><p>Modül 12 tamamlandı</p></div>
+<aside>Bu modülde ölçmeyi ve logları okumayı öğrendik. Son modülde bu araçları, önceki modüllerdeki bilgiyle birlikte gerçek arıza senaryolarında kullanacağız: belirtiden başlayıp kanıt toplayarak kök nedene ulaşma ve kalıcı düzeltme.</aside>
+</section>
+
+</div>
+<div class="notes"></div>
+<div class="ui"></div>
+<script>
+const S=[...document.querySelectorAll('.stage section')];
+const stage=document.querySelector('.stage'), ui=document.querySelector('.ui'), notes=document.querySelector('.notes');
+let i=Math.max(0,Math.min(S.length-1,(parseInt(location.hash.slice(1))||1)-1));
+function fit(){const k=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform=`translate(-50%,-50%) scale(${k})`;}
+function show(n){
+  i=Math.max(0,Math.min(S.length-1,n));
+  S.forEach((s,k)=>s.classList.toggle('active',k===i));
+  history.replaceState(null,'','#'+(i+1));
+  ui.textContent=(i+1)+' / '+S.length+'   ←/→ gezin · N notlar · F tam ekran';
+  const a=S[i].querySelector('aside'); notes.textContent=a?a.textContent.trim():'';
+}
+addEventListener('resize',fit);
+addEventListener('keydown',e=>{
+  if(['ArrowRight','PageDown',' ','Enter'].includes(e.key)){show(i+1);e.preventDefault();}
+  else if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){show(i-1);e.preventDefault();}
+  else if(e.key==='Home')show(0); else if(e.key==='End')show(S.length-1);
+  else if(e.key==='n'||e.key==='N')notes.classList.toggle('on');
+  else if(e.key==='f'||e.key==='F'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();}
+});
+addEventListener('click',e=>{if(!notes.contains(e.target))show(e.clientX>innerWidth/2?i+1:i-1);});
+fit();show(i);
+</script>
+</body>
+</html>

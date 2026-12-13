@@ -1,0 +1,20 @@
+<section id="memory">
+<div class="mark"></div>
+<p class="eyebrow">Bellek · free</p>
+<h2>“free” az ama sorun yok: available’a bak</h2>
+<div class="term s rise d1">
+<p><span class="pr">$</span> free -h</p>
+<p>               total        used        free      shared  buff/cache   available</p>
+<p>Mem:            15Gi       5.1Gi       420Mi       310Mi        10Gi       9.6Gi</p>
+<p>Swap:          4.0Gi       128Mi       3.9Gi</p>
+<p><span class="pr">$</span> ps -eo pid,comm,rss --sort=-rss | head -4          <span class="c"># en çok bellek (RSS, KiB)</span></p>
+<p><span class="pr">#</span> journalctl -k -g 'Out of memory|oom-kill' -S -1d    <span class="c"># OOM killer ne zaman, kimi öldürdü?</span></p>
+</div>
+<div class="grid3" style="gap:20px;margin-top:28px;">
+<div class="card rise d2" style="padding:22px 28px;"><p class="tag">buff/cache</p><p>Disk önbelleği. Boşta bellek israftır; gerekince anında geri verilir.</p></div>
+<div class="card blue rise d2" style="padding:22px 28px;"><p class="tag">available</p><p>Swap’a düşmeden yeni işlere verilebilecek bellek. Asıl ölçü bu.</p></div>
+<div class="card red rise d3" style="padding:22px 28px;"><p class="tag">Swap</p><p>Kullanılan swap değil, <span class="mono">si/so</span> hareketi sorun. Bitince OOM killer.</p></div>
+</div>
+<div class="foot"><p>Modül 12 · İzleme ve Performans</p><p>LPIC-2 · 200.1</p></div>
+<aside>free çıktısı yeni başlayanları en çok yanıltan çıktıdır: 15 GB’lık makinede free sütunu 420 MB gösterir ve “bellek bitmiş” sanılır. Linux boşta duran belleği disk önbelleği (page cache) ve tampon olarak kullanır, çünkü boş bellek hiçbir işe yaramaz; bir uygulama bellek istediğinde önbellek anında boşaltılır. Bu yüzden bakılacak sütun available’dır: swap’a düşmeden yeni işlere verilebilecek bellek tahmini. Örnekte 9.6 GB available var; sistem rahat. used, uygulamaların gerçekten kullandığı bellektir. shared çoğunlukla tmpfs (/dev/shm, /run) içeriğidir. Swap’ta biraz veri olması normaldir: çekirdek uzun süredir dokunulmayan sayfaları swap’a atıp yeri önbelleğe verir. Sorun, vmstat’ta si ve so’nun sürekli sıfırdan büyük olmasıdır. Bellek ve swap tamamen bittiğinde çekirdeğin OOM killer’ı bir süreci (genellikle en çok bellek kullananı) öldürür; bu olay çekirdek günlüğüne yazılır ve “servis gece kendiliğinden durmuş” şikâyetlerinin sık nedenidir. ps ile RSS’e göre sıralama en çok gerçek bellek kullanan süreçleri gösterir. Bir sürecin ayrıntılı bellek dökümü /proc/PID/status (VmRSS, VmSwap) ve smem aracıyla görülür. systemd servislerinde MemoryMax ile sınır konabilir (Modül 6).</aside>
+</section>

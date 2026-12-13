@@ -1,0 +1,19 @@
+<section id="hardware" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Bağlı donanım</p>
+<h2>Bu makinede ne var?</h2>
+<table class="tight">
+<tr><th style="width:380px;">Komut</th><th style="width:600px;">Ne gösterir?</th><th>Kullanışlı seçenek</th></tr>
+<tr><td class="m">lscpu</td><td>CPU modeli, çekirdek, soket, NUMA, sanallaştırma</td><td class="m">lscpu -e</td></tr>
+<tr><td class="m">lspci</td><td>PCI/PCIe: ağ, depolama, GPU, RAID kartı</td><td class="m">-k sürücü · -nn kimlik</td></tr>
+<tr><td class="m">lsusb</td><td>USB aygıtları ve hub ağacı</td><td class="m">-t ağaç · -v ayrıntı</td></tr>
+<tr><td class="m">lsblk</td><td>Diskler, bölümler, bağlama noktaları</td><td class="m">-f · -o +MODEL,ROTA</td></tr>
+<tr><td class="m">dmidecode</td><td>BIOS’tan: üretici, seri no, bellek yuvaları</td><td class="m">-t system · -t memory</td></tr>
+<tr><td class="m">lshw</td><td>Tüm donanım özeti</td><td class="m">-short · -class network</td></tr>
+<tr><td class="m">sensors</td><td>Sıcaklık, fan, voltaj (lm-sensors)</td><td class="m">sensors-detect</td></tr>
+<tr><td class="m">smartctl</td><td>Disk sağlığı (smartmontools)</td><td class="m">-a /dev/sda · -H</td></tr>
+</table>
+<p class="lead rise d2" style="margin-top:24px;">Paketler: <span class="mono">pciutils</span>, <span class="mono">usbutils</span>, <span class="mono">dmidecode</span>, <span class="mono">lshw</span>, <span class="mono">lm-sensors</span>, <span class="mono">smartmontools</span>.</p>
+<div class="foot"><p>Modül 12 · İzleme ve Performans</p><p>LPIC-1 · 101.1</p></div>
+<aside>Bir sunucuyu devraldığınızda veya bir performans sorununu incelerken ilk sorulardan biri “bu makinede ne var?” olur. lscpu işlemci modelini, çekirdek ve iş parçacığı sayısını, soket ve NUMA düğümlerini, sanallaştırma bilgisini verir; NUMA, bellek yoğun uygulamalarda performansı doğrudan etkiler. lspci PCI ve PCIe veri yolundaki aygıtları listeler; -k her aygıtın hangi çekirdek sürücüsünü kullandığını gösterir ve “ağ kartı neden görünmüyor” sorusunun ilk cevabıdır (sürücü yüklenmemiş olabilir). lsusb USB aygıtlarını, -t hub ağacını ve hızlarını gösterir; USB 2 portuna takılmış hızlı bir disk yavaşlığın nedeni olabilir. lsblk diskleri ve bölümleri ağaç halinde verir; ROTA sütunu SSD veya HDD ayrımını yapar. dmidecode BIOS’taki DMI tablolarından üretici, model, seri numarası ve bellek yuvalarını okur; envanter ve garanti işlemlerinde kullanılır, root ister. Sanal makinede bu bilgiler hipervizörü (QEMU, VMware) gösterir. lshw hepsinin özetidir. sensors donanım sıcaklıklarını, smartctl diskin SMART sağlık bilgisini (yeniden ayrılmış sektörler, NVMe aşınma yüzdesi) verir; disk arızası çoğu zaman performans düşüşüyle haber verir. Minimal sunucularda bu paketlerin bir kısmı kurulu gelmez.</aside>
+</section>

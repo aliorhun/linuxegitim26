@@ -1,0 +1,40 @@
+<section id="rsyslog" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">rsyslog</p>
+<h2>Kurallar ve merkezi log sunucusu</h2>
+<div class="grid2" style="gap:24px;align-items:start;">
+<div class="term s rise d1">
+<p><span class="c"># /etc/rsyslog.d/30-uygulama.conf</span></p>
+<p><span class="c"># kaynak.öncelik      hedef</span></p>
+<p>local3.*              /var/log/uygulama.log</p>
+<p>authpriv.*            /var/log/secure</p>
+<p>*.err                 /var/log/hatalar.log</p>
+<p>kern.crit             :omusrmsg:*</p>
+<p> </p>
+<p><span class="c"># özellik tabanlı: programa göre</span></p>
+<p>if $programname == 'yedekle.sh' then {</p>
+<p>  action(type="omfile"</p>
+<p>         file="/var/log/yedek.log")</p>
+<p>  stop</p>
+<p>}</p>
+</div>
+<div class="term s rise d2">
+<p><span class="c"># istemci: hepsini merkeze gönder</span></p>
+<p><span class="c"># /etc/rsyslog.d/90-uzak.conf</span></p>
+<p>*.* @@log.kurum.local:514   <span class="c"># @@ TCP</span></p>
+<p><span class="c">#   @ ile UDP</span></p>
+<p> </p>
+<p><span class="c"># sunucu: dinle</span></p>
+<p>module(load="imtcp")</p>
+<p>input(type="imtcp" port="514")</p>
+<p> </p>
+<p><span class="pr">#</span> rsyslogd -N1        <span class="c"># sözdizimi</span></p>
+<p><span class="pr">#</span> systemctl restart rsyslog</p>
+<p><span class="pr">$</span> logger -p local3.warn "deneme"</p>
+<p><span class="pr">$</span> tail -1 /var/log/uygulama.log</p>
+</div>
+</div>
+<p class="lead rise d3" style="margin-top:24px;">Merkezi log: sunucu ele geçirilse de kayıt silinemez, tüm filoda tek yerde arama yapılır.</p>
+<div class="foot"><p>Modül 12 · İzleme ve Performans</p><p>LPIC-1 · 108.2</p></div>
+<aside>rsyslog kuralları iki biçimde yazılır. Klasik seçici biçimi kaynak.öncelik ve bir hedeften oluşur: local3.* local3 kaynağının tüm önceliklerini uygulama.log’a, *.err tüm kaynakların err ve daha ciddi mesajlarını hatalar.log’a yazar; :omusrmsg:* mesajı oturum açmış tüm kullanıcıların terminaline gönderir. Daha esnek olan RainerScript biçimi programa, ana makineye veya mesaj içeriğine göre koşul yazmayı sağlar; örnekteki kural Modül 11’deki yedekle.sh betiğinin logger ile yazdığı mesajları ayrı bir dosyaya alır, stop ile de bu mesajların genel dosyalara tekrar yazılmasını önler. Kendi kurallarınızı /etc/rsyslog.d altına, sırayı dosya adındaki sayıyla belirleyerek koyun. Merkezi log sunucusu güvenlik ve işletim için çok değerlidir: saldırgan yerel logları silse bile kopyası merkezdedir (Modül 10) ve onlarca sunucunun loglarında tek yerden arama yapılabilir. İstemcide *.* @@sunucu:514 tüm mesajları TCP ile gönderir; tek @ UDP’dir ve kayıp olabilir. Üretimde TLS ile şifreli gönderim (omfwd ve gtls sürücüsü) ve sunucu erişilemezken kayıpları önleyen disk destekli kuyruk önerilir. Sunucu tarafında imtcp modülü 514’ü dinler; güvenlik duvarında bu port yalnızca sunucu ağlarına açılmalıdır. rsyslogd -N1 yapılandırmayı yeniden başlatmadan denetler.</aside>
+</section>

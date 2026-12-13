@@ -1,0 +1,19 @@
+<section id="lsof">
+<div class="mark"></div>
+<p class="eyebrow">lsof · “list open files”</p>
+<h2>Kim neyi açık tutuyor?</h2>
+<table class="tight">
+<tr><th style="width:560px;">Komut</th><th>Cevapladığı soru</th></tr>
+<tr><td class="m">lsof -i :443</td><td>443 portunu hangi süreç dinliyor ya da kullanıyor?</td></tr>
+<tr><td class="m">lsof -i TCP -s TCP:LISTEN -nP</td><td>Tüm dinleyen TCP portları (ad çözmeden)</td></tr>
+<tr><td class="m">lsof -p 2210</td><td>Bu süreç hangi dosyaları, soketleri açmış?</td></tr>
+<tr><td class="m">lsof -u app</td><td>Bu kullanıcının açık dosyaları</td></tr>
+<tr><td class="m">lsof /var/log/syslog</td><td>Bu dosyayı kim açık tutuyor?</td></tr>
+<tr><td class="m">lsof +D /mnt/yedek</td><td>Bu dizin altında açık dosya var mı? (umount neden olmuyor)</td></tr>
+<tr><td class="m">lsof +L1</td><td>Silinmiş ama hâlâ açık dosyalar</td></tr>
+<tr><td class="m">fuser -vm /mnt/yedek</td><td>Bağlama noktasını kullanan süreçler (öldürmek için <span class="mono">-k</span>)</td></tr>
+</table>
+<p class="lead rise d2" style="margin-top:24px;">Süreç başına açık dosya sayısı: <span class="mono">ls /proc/PID/fd | wc -l</span> · sınır: <span class="mono">grep 'open files' /proc/PID/limits</span></p>
+<div class="foot"><p>Modül 12 · İzleme ve Performans</p><p>LPIC-2 · 200.1</p></div>
+<aside>Unix’te “her şey bir dosyadır”: normal dosyalar, dizinler, aygıtlar, borular ve ağ soketleri birer dosya tanımlayıcısıdır. lsof bunları süreç bazında listeler ve /proc/PID/fd dizinlerini okur. En çok kullanılan sorular tabloda. -i ağ bağlantılarını filtreler; Modül 9’daki ss -ltnp ile aynı bilgiyi süreç açısından verir; -n ve -P adres ve port adı çözmeyi kapatır, büyük sistemlerde çok hızlandırır. -p bir sürecin tüm açık dosyalarını gösterir: hangi yapılandırma dosyasını okuduğu, hangi log’a yazdığı, hangi veritabanına bağlı olduğu. Bir dosya yoluyla sorgu, o dosyayı kimin tuttuğunu söyler. +D bir dizini özyinelemeli tarar (büyük dizinlerde yavaştır); “umount: target is busy” hatasında kimin engel olduğunu bulmanın yoludur, fuser -vm aynı işi bağlama noktası için daha hızlı yapar ve -k ile süreçleri sonlandırabilir. +L1 önceki slayttaki silinmiş ama açık dosya vakasıdır. Açık dosya sayısı da bir kaynaktır: her sürecin bir dosya tanımlayıcı sınırı vardır (ulimit -n, systemd’de LimitNOFILE); bu sınıra ulaşan bir web sunucusu veya veritabanı “Too many open files” hatası verir ve yeni bağlantı kabul edemez. /proc/PID/limits geçerli sınırı, /proc/PID/fd içindeki girdi sayısı kullanılanı gösterir.</aside>
+</section>

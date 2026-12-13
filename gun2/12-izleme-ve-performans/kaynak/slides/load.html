@@ -1,0 +1,30 @@
+<section id="load" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Yük ortalaması</p>
+<h2>load average neyi sayar?</h2>
+<div class="grid2" style="gap:24px;align-items:start;">
+<div class="term s rise d1">
+<p><span class="pr">$</span> uptime</p>
+<p> 10:42:07 up 41 days,  3 users,</p>
+<p> load average: 7.85, 4.10, 2.02</p>
+<p><span class="c">#               1 dk  5 dk  15 dk</span></p>
+<p> </p>
+<p><span class="pr">$</span> nproc</p>
+<p>8</p>
+<p> </p>
+<p><span class="c"># yük ↑ ama CPU boşta? → D durumu</span></p>
+<p><span class="pr">$</span> ps -eo state,pid,comm | awk '$1=="D"'</p>
+<p>D  4121 rsync</p>
+<p> </p>
+<p><span class="pr">$</span> cat /proc/pressure/cpu</p>
+<p>some avg10=31.20 avg60=18.75 avg300=6.10</p>
+</div>
+<div class="col" style="gap:14px;">
+<div class="card sm rise d2"><p class="tag">Ne sayılır?</p><p>Çalışan + CPU bekleyen (R) + kesintisiz G/Ç bekleyen (D) süreçler</p></div>
+<div class="card sm rise d2"><p class="tag">Nasıl okunur?</p><p>CPU sayısıyla karşılaştır: 8 çekirdekte 8 ≈ tam dolu</p></div>
+<div class="card sm blue rise d3"><p class="tag">Daha net ölçü</p><p>PSI <span class="mono">some avg10</span>: son 10 sn’de bekleme yüzdesi</p></div>
+</div>
+</div>
+<div class="foot"><p>Modül 12 · İzleme ve Performans</p><p>LPIC-2 · 200.1</p></div>
+<aside>Yük ortalaması en çok bakılan ama en çok yanlış anlaşılan sayıdır. Linux’ta çalışmakta olan, CPU için sırada bekleyen (R durumu) ve kesintisiz uykuda, çoğunlukla disk veya NFS G/Ç’si bekleyen (D durumu) süreçlerin sayısının üstel ortalamasıdır. Üç değer 1, 5 ve 15 dakikalık ortalamalardır; aralarındaki ilişki eğilimi gösterir: örnekte 1 dakikalık değer 15 dakikalığın neredeyse dört katı, yani yük hızla artıyor. Tek başına anlamı yoktur, CPU sayısıyla karşılaştırılır: 8 çekirdekli makinede 7.85 neredeyse tam doluluk, 2 çekirdekli makinede ciddi bir kuyruk demektir. Linux’a özgü önemli nokta D durumudur: yük yüksek ama top CPU’yu boşta gösteriyorsa, süreçler büyük ihtimalle disk veya ağ dosya sistemi bekliyordur; sorun CPU değil G/Ç’dir. ps ile D durumundaki süreçler listelenir; vmstat’in b sütunu da aynı sayıyı verir. PSI daha doğrudan bir ölçüdür: /proc/pressure/cpu’daki some değeri, son 10, 60 ve 300 saniyede en az bir sürecin CPU beklediği zamanın yüzdesidir; memory ve io dosyaları aynı şeyi bellek ve G/Ç için verir. Yük ortalaması bir “kuyruk uzunluğu”, PSI bir “bekleme süresi” ölçüsüdür.</aside>
+</section>

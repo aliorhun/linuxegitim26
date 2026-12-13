@@ -1,0 +1,34 @@
+<section id="sar">
+<div class="mark"></div>
+<p class="eyebrow">Geçmiş veri · sar (sysstat)</p>
+<h2>“Dün gece 03:00’te ne oldu?”</h2>
+<div class="grid2" style="gap:24px;align-items:start;">
+<div class="term s rise d1">
+<p><span class="c"># toplamayı aç (10 dakikada bir örnek)</span></p>
+<p><span class="pr">#</span> apt install sysstat      <span class="c"># Debian/Ubuntu</span></p>
+<p><span class="pr">#</span> dpkg-reconfigure sysstat <span class="c"># "Evet"</span></p>
+<p><span class="pr">#</span> dnf install sysstat      <span class="c"># RHEL</span></p>
+<p><span class="pr">#</span> systemctl enable --now sysstat</p>
+<p> </p>
+<p><span class="c"># veri dosyaları: saDD (ayın günü)</span></p>
+<p><span class="c">#   Debian: /var/log/sysstat/</span></p>
+<p><span class="c">#   RHEL:   /var/log/sa/</span></p>
+<p><span class="pr">$</span> systemctl list-timers 'sysstat*'</p>
+</div>
+<div class="term s rise d2">
+<p><span class="pr">$</span> sar -q -s 02:30:00 -e 03:30:00</p>
+<p>          runq-sz plist-sz ldavg-1 ldavg-5</p>
+<p>02:50:01      1      410    0.80    0.95</p>
+<p>03:00:01     14      598   12.40    6.10</p>
+<p>03:10:01      2      412    1.10    3.90</p>
+<p> </p>
+<p><span class="pr">$</span> sar -u -f /var/log/sa/sa12   <span class="c"># dünkü CPU</span></p>
+<p><span class="pr">$</span> sar -r     <span class="c"># bellek</span></p>
+<p><span class="pr">$</span> sar -d -p  <span class="c"># disk, aygıt adıyla</span></p>
+<p><span class="pr">$</span> sar -n DEV <span class="c"># ağ</span></p>
+</div>
+</div>
+<p class="lead rise d3" style="margin-top:24px;">Anlık araçlar şimdiyi gösterir; sorunlar çoğunlukla geçmişte olur. Kapasite planlama da bu eğilimlerle yapılır.</p>
+<div class="foot"><p>Modül 12 · İzleme ve Performans</p><p>LPIC-2 · 200.1 · 200.2</p></div>
+<aside>vmstat, iostat ve top “şu an” ne olduğunu gösterir; ama şikâyet çoğunlukla geçmişe aittir: “dün gece yedek sırasında sistem dondu”. sar, sysstat paketinin parçasıdır ve sistem istatistiklerini düzenli aralıklarla (varsayılan 10 dakika) toplayıp günlük ikili dosyalara yazar; ardından herhangi bir zaman aralığını sorgulayabilirsiniz. Toplama paket kurulumuyla her zaman açık gelmez: Debian ve Ubuntu’da dpkg-reconfigure sysstat ile etkinleştirilir (ya da /etc/default/sysstat içinde ENABLED="true"); RHEL’de sysstat servisi etkinleştirilir. Yeni sürümlerde toplama systemd timer’larıyla yapılır (sysstat-collect.timer, sysstat-summary.timer); Modül 11’de konuştuğumuz eğilim burada da görülüyor. Dosyalar ayın gününe göre adlandırılır (sa12 ayın 12’si) ve saklama süresi yapılandırma dosyasındaki HISTORY değeriyle belirlenir. sar -q çalıştırma kuyruğunu ve yük ortalamasını verir; örnekte 03:00’te kuyruk 14’e çıkmış ve sonra düşmüş, yani bir zamanlanmış işin izi. -s ve -e zaman aralığı, -f başka bir günün dosyasını seçer. -u CPU, -r bellek, -d disk (-p aygıt adlarını gösterir), -n DEV ağ, -B sayfalama, -W swap içindir. LPIC-2 200.2 kapsamında bu geçmiş veri kapasite planlamanın temelidir: disk doluluğu hangi hızla artıyor, bellek kullanımı ayda ne kadar büyüyor? Bu sorular tek bir anlık ölçümle cevaplanamaz.</aside>
+</section>

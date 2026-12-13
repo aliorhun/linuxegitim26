@@ -1,0 +1,18 @@
+<section id="what-pkg">
+<div class="mark"></div>
+<p class="eyebrow">Paket nedir?</p>
+<h2>Dosyalar, üstveri ve imza</h2>
+<div class="grid3" style="gap:28px;">
+<div class="card blue rise d1" style="padding:24px 32px;"><p class="tag">Dosyalar</p><p>İkili dosyalar, kütüphaneler, yapılandırma, belgeler, systemd unit dosyaları.</p></div>
+<div class="card blue rise d1" style="padding:24px 32px;"><p class="tag">Üstveri</p><p>Ad, sürüm, mimari, bağımlılıklar, çakışmalar, kurulum öncesi ve sonrası betikler.</p></div>
+<div class="card red rise d2" style="padding:24px 32px;"><p class="tag">İmza</p><p>Paketin dağıtımdan geldiğini ve yolda değişmediğini kanıtlar.</p></div>
+</div>
+<table class="tight rise d3" style="margin-top:40px;">
+<tr><th style="width:420px;">Katman</th><th style="width:620px;">Debian ailesi</th><th>Red Hat ailesi</th></tr>
+<tr><td class="k">Alt: tek paket dosyası</td><td class="m">dpkg</td><td class="m">rpm</td></tr>
+<tr><td class="k">Üst: depo ve bağımlılık</td><td class="m">apt (apt-get, apt-cache)</td><td class="m">dnf (eski adıyla yum)</td></tr>
+<tr><td class="k">Kayıt veritabanı</td><td class="m">/var/lib/dpkg/</td><td class="m">/var/lib/rpm/ · /usr/lib/sysimage/rpm</td></tr>
+</table>
+<div class="foot"><p>Modül 7 · Paket Yönetimi</p><p>LPIC-1 · 102.4 · 102.5</p></div>
+<aside>Paket yönetiminin iki katmanı vardır. Alt katman (dpkg, rpm) tek bir paket dosyasını kurar, kaldırır ve sorgular; bağımlılıkları çözmez, yalnızca eksik olduğunu söyler. Üst katman (apt, dnf) depolardan üstveriyi indirir, bağımlılık ağacını çözer, gereken tüm paketleri indirir ve alt katmana kurdurur. Sorgulama komutlarının çoğu alt katmandadır ve internet gerektirmez: “bu dosya hangi paketten geldi?” sorusunun cevabı yerel veritabanındadır. RPM veritabanı yeni sürümlerde /usr/lib/sysimage/rpm altına taşındı; /var/lib/rpm bir bağlantı olarak kalır. Paketi elle (wget + dpkg -i) kurmak mümkündür ama güncellemeleri kimse takip etmez; paketin bir depodan gelmesi, onun güvenlik yamalarının da gelmesi demektir.</aside>
+</section>

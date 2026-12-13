@@ -1,0 +1,22 @@
+<section id="apt-sources">
+<div class="mark"></div>
+<p class="eyebrow">Depo ekleme ve yönetme · Debian ailesi</p>
+<h2>deb822 biçimi ve depoya bağlı anahtar</h2>
+<div class="term rise d1">
+<p><span class="c"># /etc/apt/sources.list.d/debian.sources   (Debian 13, Ubuntu 24.04 ve sonrası)</span></p>
+<p>Types: deb</p>
+<p>URIs: http://deb.debian.org/debian</p>
+<p>Suites: trixie trixie-updates</p>
+<p>Components: main contrib non-free-firmware</p>
+<p>Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg</p>
+<p> </p>
+<p><span class="c"># üçüncü taraf depo: anahtar yalnızca bu depo için geçerli</span></p>
+<p><span class="pr">#</span> curl -fsSL https://repo.ornek.com/key.asc | gpg --dearmor -o /etc/apt/keyrings/ornek.gpg</p>
+<p><span class="pr">#</span> vi /etc/apt/sources.list.d/ornek.sources       <span class="c"># Signed-By: /etc/apt/keyrings/ornek.gpg</span></p>
+<p><span class="pr">#</span> apt update &amp;&amp; apt policy                       <span class="c"># depolar ve öncelikleri</span></p>
+<p><span class="pr">#</span> apt modernize-sources                          <span class="c"># eski .list dosyalarını dönüştür</span></p>
+</div>
+<p class="lead rise d2" style="margin-top:28px;">Tek satırlık sources.list biçimi kullanımdan kalkıyor; apt-key ile genel anahtar eklemek artık yanlış yöntem.</p>
+<div class="foot"><p>Modül 7 · Paket Yönetimi</p><p>LPIC-1 · 102.4</p></div>
+<aside>Debian 13 ile deb822 biçimi önerilen biçim oldu; Ubuntu 24.04’ten beri varsayılan dosya /etc/apt/sources.list.d/ubuntu.sources. Eski tek satırlık biçimin (deb http://… trixie main) en erken 2029’dan sonra kaldırılması planlanıyor; apt modernize-sources eski dosyaları dönüştürür. Asıl güvenlik farkı Signed-By alanıdır: eskiden apt-key ile eklenen bir anahtar tüm depolar için geçerliydi, yani üçüncü taraf bir deponun anahtarı Debian’ın kendi paketlerini de “imzalayabilirdi”. Signed-By ile anahtar yalnızca o depoya bağlanır. Anahtarlar /etc/apt/keyrings altında tutulur. curl | gpg satırındaki anahtarın parmak izini üreticinin belgeleriyle karşılaştırmak ayrı bir adımdır ve atlanmamalıdır. LPIC-1 sınavında hâlâ /etc/apt/sources.list ve tek satır biçimi sorulabilir; ikisini de tanımak gerekir.</aside>
+</section>

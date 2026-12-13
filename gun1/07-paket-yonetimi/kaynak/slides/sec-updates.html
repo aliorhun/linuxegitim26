@@ -1,0 +1,17 @@
+<section id="sec-updates">
+<div class="mark"></div>
+<p class="eyebrow">Güvenlik yamaları</p>
+<h2>Yalnızca güvenlik güncellemelerini uygulamak</h2>
+<table class="tight">
+<tr><th style="width:420px;">İş</th><th style="width:620px;">Debian / Ubuntu</th><th>RHEL ailesi</th></tr>
+<tr><td class="k">Bekleyenleri listele</td><td class="m">apt list --upgradable | grep security</td><td class="m">dnf updateinfo list --security</td></tr>
+<tr><td class="k">Yalnız güvenlik yamaları</td><td class="m">unattended-upgrade</td><td class="m">dnf upgrade --security</td></tr>
+<tr><td class="k">Belirli bir açık</td><td class="m">pro fix CVE-…  (Ubuntu)</td><td class="m">dnf upgrade --cve CVE-…</td></tr>
+<tr><td class="k">Otomatik</td><td class="m">unattended-upgrades</td><td class="m">dnf-automatic</td></tr>
+<tr><td class="k">Yeniden başlatma gerekli mi?</td><td class="m">needrestart · /run/reboot-required</td><td class="m">dnf needs-restarting -r</td></tr>
+<tr><td class="k">Çekirdeği yeniden başlatmadan</td><td class="m">Livepatch (Ubuntu Pro)</td><td class="m">kpatch</td></tr>
+</table>
+<p class="lead rise d2" style="margin-top:28px;font-weight:600;">Paket güncellendi diye açık kapanmış olmaz: eski kodu çalıştıran servis yeniden başlatılana kadar açık sürer.</p>
+<div class="foot"><p>Modül 7 · Paket Yönetimi</p><p>Saha pratiği · Modül 6 ile bağlantı</p></div>
+<aside>Debian ailesinde güvenlik güncellemeleri ayrı bir depodan (-security) gelir; unattended-upgrades varsayılan olarak yalnızca bu depodan güncelleme yapar. RHEL ailesinde her güncelleme bir errata kaydıyla gelir (RHSA güvenlik, RHBA hata düzeltme, RHEA iyileştirme); dnf updateinfo bu kayıtları okur, --security, --sec-severity=Critical, --advisory ve --cve ile süzülür. Bunun çalışması için depoda updateinfo üstverisi olmalıdır: Rocky ve Alma bunu sağlar, reposync ile aynalarken --download-metadata gerekir. Ubuntu Pro istemcisinin pro fix komutu bir CVE’nin sistemi etkileyip etkilemediğini ve hangi paketle kapandığını gösterir, gerekirse günceller. En sık atlanan adım: paket güncellendikten sonra servisin yeniden başlatılması. Modül 5’te /proc/*/exe ile “silinmiş” ikili çalıştıran süreçleri bulmuştuk; needrestart ve needs-restarting bunu otomatik yapar. Çekirdek güncellemesi ise yeniden başlatma ister; canlı yama (Livepatch, kpatch) yüksek ve kritik açıkları bakım penceresine kadar kapatmak içindir, yeniden başlatmanın yerini tutmaz.</aside>
+</section>

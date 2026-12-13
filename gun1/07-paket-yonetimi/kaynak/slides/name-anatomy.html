@@ -1,0 +1,20 @@
+<section id="name-anatomy" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Sürüm bilgisi paketin adındadır</p>
+<h2>Bir paket adını okumak</h2>
+<div class="term rise d1">
+<p><span class="pr">deb</span>  nginx_1.26.3-3+deb13u1_amd64.deb</p>
+<p><span class="pr">rpm</span>  nginx-1.26.3-4.el10_1.x86_64.rpm</p>
+</div>
+<table class="tight rise d2" style="margin-top:32px;">
+<tr><th style="width:380px;">Parça</th><th style="width:300px;">deb</th><th style="width:340px;">rpm</th><th>Anlamı</th></tr>
+<tr><td class="k" style="color:var(--light);">Ad</td><td class="m" style="color:var(--code);">nginx</td><td class="m" style="color:var(--code);">nginx</td><td style="color:var(--body-d);">Paket adı</td></tr>
+<tr><td class="k" style="color:var(--light);">Upstream sürüm</td><td class="m" style="color:var(--code);">1.26.3</td><td class="m" style="color:var(--code);">1.26.3</td><td style="color:var(--body-d);">Yazılımın kendi sürümü</td></tr>
+<tr><td class="k" style="color:var(--light);">Dağıtım revizyonu</td><td class="m" style="color:var(--code);">3</td><td class="m" style="color:var(--code);">4</td><td style="color:var(--body-d);">Dağıtımın kaçıncı paketlemesi</td></tr>
+<tr><td class="k" style="color:var(--light);">Dağıtım etiketi</td><td class="m" style="color:var(--code);">+deb13u1</td><td class="m" style="color:var(--code);">.el10_1</td><td style="color:var(--body-d);">Hangi sürüm için, hangi güncelleme</td></tr>
+<tr><td class="k" style="color:var(--light);">Mimari</td><td class="m" style="color:var(--code);">amd64 · all</td><td class="m" style="color:var(--code);">x86_64 · noarch</td><td style="color:var(--body-d);">İşlemci ailesi</td></tr>
+<tr><td class="k" style="color:var(--light);">Epoch (gizli)</td><td class="m" style="color:var(--code);">1:</td><td class="m" style="color:var(--code);">1:</td><td style="color:var(--body-d);">Sürüm sıralamasını zorla düzeltir</td></tr>
+</table>
+<div class="foot"><p>Modül 7 · Paket Yönetimi</p><p>LPIC-1 · 102.4 · 102.5</p></div>
+<aside>Örnek adlar gösterim amaçlıdır; gerçek sürüm numaraları dağıtıma ve tarihe göre değişir. Önemli olan parçaları okuyabilmek: upstream sürüm yazılımın kendi sürümüdür; ondan sonraki kısım dağıtımın paketleme revizyonudur. Güvenlik yamasında genellikle upstream sürüm değişmez, yalnızca revizyon veya etiket artar (+deb13u1 → +deb13u2; .el10_0 → .el10_1). Bu, güvenlik bölümündeki “backport” kavramının temelidir. Epoch dosya adında görünmez ama apt policy ve rpm -q --qf '%{EPOCH}' çıktısında görünür; paket sürüm şeması değiştiğinde (ör. 2024.1’den 1.0’a dönülmesi) yeni paketin daha yeni sayılması için kullanılır. Sürüm karşılaştırması basit metin karşılaştırması değildir: dpkg --compare-versions ve rpmdev-vercmp bu kuralları uygular.</aside>
+</section>

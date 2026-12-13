@@ -1,0 +1,24 @@
+<section id="apt-mirror" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Örnek: Debian deposunu aynalamak</p>
+<h2>Tam ayna ve anlık görüntü</h2>
+<div class="term s rise d1">
+<p><span class="c"># /etc/apt/mirror.list   (apt-mirror)</span></p>
+<p>set base_path   /srv/apt-mirror</p>
+<p>set nthreads    10</p>
+<p>deb http://deb.debian.org/debian                trixie           main contrib</p>
+<p>deb http://deb.debian.org/debian                trixie-updates   main contrib</p>
+<p>deb http://security.debian.org/debian-security  trixie-security  main contrib</p>
+<p>clean http://deb.debian.org/debian</p>
+<p><span class="pr">#</span> apt-mirror        <span class="c"># gece timer ile · içerik: /srv/apt-mirror/mirror/… → nginx ile sun</span></p>
+</div>
+<div class="term s rise d2" style="margin-top:24px;">
+<p><span class="pr">$</span> aptly mirror create -architectures=amd64 trixie-main http://deb.debian.org/debian trixie main</p>
+<p><span class="pr">$</span> aptly mirror update trixie-main</p>
+<p><span class="pr">$</span> aptly snapshot create trixie-20261213 from mirror trixie-main</p>
+<p><span class="pr">$</span> aptly publish snapshot trixie-20261213            <span class="c"># kurumun GPG anahtarıyla imzalanır</span></p>
+<p><span class="pr">$</span> aptly publish switch trixie trixie-20261220       <span class="c"># bir sonraki onaylı görüntüye geç</span></p>
+</div>
+<div class="foot"><p>Modül 7 · Paket Yönetimi</p><p>Saha pratiği</p></div>
+<aside>apt-mirror en basit yoldur: mirror.list’e aynalanacak depoları yazın, apt-mirror’ı bir timer ile gece çalıştırın, ortaya çıkan dizini bir web sunucusuyla sunun. İstemcilerde yalnızca URIs satırı yerel adrese çevrilir; imza Debian’ın orijinal imzası olduğu için Signed-By değişmez. clean satırı eski paketleri silen bir betik üretir. apt-mirror yalnızca canlı depoyu takip eder, anlık görüntü yoktur. aptly bu açığı kapatır: aynayı günceller, belirli bir anın anlık görüntüsünü alır ve onu yayımlar. Yayımlanan depo aptly’nin kullandığı kurum anahtarıyla yeniden imzalanır, bu yüzden istemcilerde Signed-By kurum anahtarını göstermelidir. publish switch ile test edilmiş yeni anlık görüntüye tek komutla geçilir, sorun olursa eski görüntüye geri dönülür. Üretimde aptly’nin -filter seçeneği ile yalnızca gerekli paketleri aynalamak disk ihtiyacını büyük ölçüde azaltır.</aside>
+</section>

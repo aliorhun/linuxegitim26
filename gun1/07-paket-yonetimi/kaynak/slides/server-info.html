@@ -1,0 +1,36 @@
+<section id="server-info" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Sunucularda depo adresi ve sürüm bilgisi</p>
+<h2>Bu sunucu nereye bakıyor?</h2>
+<div class="grid2" style="gap:32px;">
+<div class="col" style="gap:12px;">
+<p class="tag rise d1">Debian / Ubuntu</p>
+<div class="term s rise d1">
+<p><span class="pr">$</span> . /etc/os-release</p>
+<p><span class="pr">$</span> echo $PRETTY_NAME $VERSION_CODENAME</p>
+<p><span class="pr">$</span> grep -h -E '^(URIs|Suites)' \</p>
+<p>    /etc/apt/sources.list.d/*.sources</p>
+<p><span class="pr">$</span> apt policy</p>
+<p><span class="c">  # her deponun önceliği ve kaynağı</span></p>
+<p><span class="pr">$</span> apt policy nginx</p>
+<p><span class="c">  # kurulu ve aday sürüm, hangi depodan</span></p>
+</div>
+</div>
+<div class="col" style="gap:12px;">
+<p class="tag rise d2">RHEL / Rocky / Alma</p>
+<div class="term s rise d2">
+<p><span class="pr">$</span> rpm -E %{rhel}            <span class="c"># → 10</span></p>
+<p><span class="pr">$</span> dnf repolist -v | \</p>
+<p>    grep -E 'Repo-(id|baseurl|revision)'</p>
+<p><span class="pr">$</span> dnf info --installed nginx</p>
+<p><span class="c">  # “From repo” satırı</span></p>
+<p><span class="pr">#</span> subscription-manager release --show</p>
+<p><span class="c">  # küçük sürüm kilidi var mı?</span></p>
+<p><span class="pr">$</span> cat /etc/dnf/vars/* 2&gt;/dev/null</p>
+</div>
+</div>
+</div>
+<p class="lead rise d3" style="margin-top:28px;">Aynı depo tanımı, kod adı ve $releasever sayesinde her sunucuda kendi sürümünün adresine gider.</p>
+<div class="foot"><p>Modül 7 · Paket Yönetimi</p><p>LPIC-1 · 102.4 · 102.5</p></div>
+<aside>Devraldığınız bir sunucuda ilk paket sorusu: hangi dağıtım ve sürüm, hangi depolar, hangi öncelikle? Debian ailesinde depolar kod adıyla (trixie, resolute) adreslenir; sürüm yükseltmesi depo tanımındaki kod adını değiştirmek demektir. apt policy çıktısında her deponun önceliği (varsayılan 500, kurulu 100, backports 100) ve kaynağı görünür; apt policy paket ise kurulu sürümü, aday sürümü ve hangi depodan geleceğini gösterir. RHEL ailesinde .repo dosyaları $releasever (ör. 10 veya 10.1) ve $basearch değişkenleriyle yazılır; $releasever bir dosyada (/etc/dnf/vars/releasever) veya subscription-manager release --set ile sabitlenmiş olabilir. Bu durumda sunucu en yeni küçük sürüme geçmez; bunun kasıtlı bir karar mı yoksa unutulmuş bir ayar mı olduğunu bilmek gerekir. Filoda bu bilgileri toplamak için Ansible gibi bir araçla aynı komutlar tüm sunucularda çalıştırılır.</aside>
+</section>

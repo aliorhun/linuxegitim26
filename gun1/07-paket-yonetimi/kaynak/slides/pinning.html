@@ -1,0 +1,20 @@
+<section id="pinning">
+<div class="mark"></div>
+<p class="eyebrow">Sürüm sabitleme</p>
+<h2>Nasıl sabitlenir, ne zaman gerekir?</h2>
+<table class="tight">
+<tr><th style="width:360px;">İş</th><th style="width:640px;">Debian / Ubuntu</th><th>RHEL ailesi</th></tr>
+<tr><td class="k">Belirli sürümü kur</td><td class="m">apt install nginx=1.26.3-3</td><td class="m">dnf install nginx-1.26.3-4.el10</td></tr>
+<tr><td class="k">Güncellemeyi durdur</td><td class="m">apt-mark hold nginx</td><td class="m">dnf versionlock add nginx</td></tr>
+<tr><td class="k">Kural ile sabitle</td><td class="m">/etc/apt/preferences.d/ (Pin:)</td><td class="m">exclude=kernel* (dnf.conf)</td></tr>
+<tr><td class="k">Listele · kaldır</td><td class="m">apt-mark showhold · unhold</td><td class="m">dnf versionlock list · delete</td></tr>
+</table>
+<div class="grid4" style="margin-top:36px;">
+<div class="card blue rise d1 sm"><p class="tag">Sürücü</p><p>Çekirdek modülü veya DKMS sürücüsü yeni çekirdekle derlenmiyor.</p></div>
+<div class="card blue rise d1 sm"><p class="tag">Veritabanı</p><p>Ana sürüm geçişi (ör. PostgreSQL 16 → 17) planlı yapılmalı.</p></div>
+<div class="card blue rise d2 sm"><p class="tag">Üretici onayı</p><p>Uygulama yalnızca belirli bir sürümde destekleniyor.</p></div>
+<div class="card blue rise d2 sm"><p class="tag">Gerileme</p><p>Yeni sürümde bilinen bir hata, düzeltme gelene kadar.</p></div>
+</div>
+<div class="foot"><p>Modül 7 · Paket Yönetimi</p><p>LPIC-1 · 102.4 · 102.5</p></div>
+<aside>Sürüm sabitleme, bir paketin otomatik güncellemeyle değişmesini engeller. Debian ailesinde iki yol vardır: apt-mark hold (basit, paket bazında, tam durdurma) ve apt_preferences ile Pin kuralları (sürüm deseni, depo kaynağı, öncelik ile ince ayar). RHEL ailesinde dnf versionlock eklentisi (python3-dnf-plugin-versionlock) kurulu sürümü kilitler; exclude= ise paket adlarını güncellemelerden tamamen çıkarır. Meşru kullanım alanları sağdaki kartlardadır: dışarıdan gelen bir çekirdek modülü (ör. bir depolama veya GPU sürücüsü) yeni çekirdekle uyumsuzsa, bir veritabanının ana sürüm geçişi veri göçü gerektiriyorsa, üretici yalnızca belirli bir sürümü destekliyorsa veya yeni sürümde bilinen bir gerileme varsa. Bu durumların ortak noktası geçici olmalarıdır. Sonraki slayt sabitlemenin güvenlik bedelini anlatıyor.</aside>
+</section>

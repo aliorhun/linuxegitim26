@@ -1,0 +1,18 @@
+<section id="backport">
+<div class="mark"></div>
+<p class="eyebrow">Güvenlik yamaları</p>
+<h2>Backport: yeni sürüm değil, eski sürüme yama</h2>
+<div class="grid3" style="gap:28px;">
+<div class="card rise d1" style="padding:24px 32px;"><p class="tag">Upstream</p><p>Açık 3.0.16’da kapandı. Yeni sürümde başka değişiklikler de var.</p></div>
+<div class="card blue rise d2" style="padding:24px 32px;"><p class="tag">Dağıtım</p><p>3.0.13 kalır, yalnızca yama eklenir: 3.0.13-0ubuntu3.4 → 3.0.13-0ubuntu3.5</p></div>
+<div class="card red rise d3" style="padding:24px 32px;"><p class="tag">Sürüme bakan tarayıcı</p><p>“3.0.13 &lt; 3.0.16 → açık var” der. Sistem aslında yamalı: yanlış alarm.</p></div>
+</div>
+<div class="term rise d3" style="margin-top:36px;">
+<p><span class="pr">$</span> apt changelog openssl | grep -m3 CVE-</p>
+<p><span class="pr">$</span> rpm -q --changelog openssl | grep -m3 CVE-</p>
+<p><span class="c"># dağıtım takipçileri: security-tracker.debian.org · ubuntu.com/security/cves · access.redhat.com/security/cve</span></p>
+</div>
+<p class="lead rise d4" style="margin-top:28px;font-weight:600;">Doğru soru “sürüm kaç?” değil, “bu CVE için dağıtımın düzeltilmiş paketi kurulu mu?”</p>
+<div class="foot"><p>Modül 7 · Paket Yönetimi</p><p>Saha pratiği</p></div>
+<aside>Kurumsal dağıtımlar kararlılık sözü verir: bir sürüm boyunca paketlerin ana sürümü değişmez, çünkü yeni sürüm yeni davranış ve yeni hata demektir. Bu yüzden güvenlik açığı kapatılırken üst projedeki düzeltme eski sürüme taşınır (backport) ve paket revizyonu artar. Örnekteki sürüm numaraları temsilidir. Bunun pratik sonucu: yalnızca yazılımın sürüm numarasına bakan güvenlik tarayıcıları ve denetçiler sık sık yanlış alarm üretir. Doğru yöntem dağıtımın güvenlik takipçisine bakmaktır: Debian security tracker, Ubuntu CVE sayfaları ve Red Hat CVE veritabanı her CVE için hangi paket revizyonunda düzeltildiğini söyler. Bu takipçilerin makine tarafından okunabilir hâlleri (OVAL, OSV, CSAF/VEX) OpenSCAP ve Trivy gibi araçlarca kullanılır; Modül 10’da. Ters durum da olabilir: dağıtım bir açığı “düşük önem, düzeltilmeyecek” olarak işaretleyebilir; bu karar da takipçide görünür.</aside>
+</section>

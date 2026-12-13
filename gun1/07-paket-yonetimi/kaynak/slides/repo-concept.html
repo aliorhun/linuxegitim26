@@ -1,0 +1,34 @@
+<section id="repo-concept">
+<div class="mark"></div>
+<p class="eyebrow">Depo kavramı</p>
+<h2>Depo: paketler ve imzalı bir liste</h2>
+<div class="grid2" style="gap:32px;">
+<div class="col" style="gap:12px;">
+<p class="tag rise d1">Debian / Ubuntu deposu</p>
+<div class="term s rise d1">
+<p>debian/</p>
+<p>├─ dists/trixie/</p>
+<p>│  ├─ InRelease          <span class="c">← imzalı özet</span></p>
+<p>│  └─ main/binary-amd64/</p>
+<p>│     └─ Packages.xz     <span class="c">← paket listesi</span></p>
+<p>└─ pool/main/n/nginx/</p>
+<p>   └─ nginx_1.26.3-3_amd64.deb</p>
+</div>
+</div>
+<div class="col" style="gap:12px;">
+<p class="tag rise d2">RHEL / Rocky / Alma deposu</p>
+<div class="term s rise d2">
+<p>BaseOS/x86_64/os/</p>
+<p>├─ repodata/</p>
+<p>│  ├─ repomd.xml         <span class="c">← özet</span></p>
+<p>│  └─ …-primary.xml.zst  <span class="c">← paket listesi</span></p>
+<p>└─ Packages/n/</p>
+<p>   └─ nginx-1.26.3-4.el10.x86_64.rpm</p>
+<p><span class="c">   (her .rpm kendi imzasını taşır)</span></p>
+</div>
+</div>
+</div>
+<p class="lead rise d3" style="margin-top:32px;">Depo sıradan bir HTTP dizinidir. Güveni sunucu değil imza sağlar: bu yüzden bir depo kopyalanabilir, aynalanabilir ve çevrimdışı taşınabilir.</p>
+<div class="foot"><p>Modül 7 · Paket Yönetimi</p><p>LPIC-1 · 102.4 · 102.5</p></div>
+<aside>Bu slayt modülün geri kalanının anahtarıdır. Depo özel bir sunucu yazılımı gerektirmez: herhangi bir web sunucusu, hatta bir dizin (file://) depo olabilir. apt update çalıştığında istemci InRelease dosyasını indirir, imzasını dağıtımın anahtarıyla doğrular; bu dosya Packages dosyalarının özet değerlerini, Packages dosyası da her .deb dosyasının özetini içerir. Böylece tek bir imza tüm zinciri korur. RPM tarafında repomd.xml üstveri dosyalarının özetini taşır; paketlerin kendisi ayrı ayrı imzalıdır ve dnf gpgcheck=1 ile her paketi kurmadan önce doğrular. Sonuç: depo içeriği HTTP üzerinden, bir proxy’den veya bir USB diskten gelse bile, imza doğruysa değiştirilmediği bilinir. Yerel depo, aynalama ve çevrimdışı kurulum bölümlerinin hepsi bu özelliğe dayanır. HTTPS burada gizlilik sağlar (hangi paketi indirdiğiniz), bütünlüğü imza sağlar.</aside>
+</section>

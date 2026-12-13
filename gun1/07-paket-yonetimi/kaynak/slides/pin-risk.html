@@ -1,0 +1,27 @@
+<section id="pin-risk" class="accent">
+<div class="mark" style="background:var(--light);"></div>
+<p class="eyebrow">Sürüm sabitlemenin bedeli</p>
+<h2>Sabitlenen sürüm, sabitlenen açıktır</h2>
+<div class="row" style="gap:40px;">
+<div class="col" style="width:760px;gap:20px;">
+<p class="lead rise d1">hold, o paketin güvenlik yamalarını da durdurur.</p>
+<p class="lead rise d2">Sabit bir kütüphane, ona bağlı paketlerin yamalarını da geride tutar: “kept back”.</p>
+<p class="lead rise d3">Unutulan sabitlemeler yıllarca kalır; kimse nedenini hatırlamaz.</p>
+<p class="lead rise d4" style="font-weight:700;">Kural: her sabitlemenin nedeni, sahibi ve bitiş tarihi olsun.</p>
+</div>
+<div class="term s rise d2" style="flex:1;">
+<p><span class="c"># tam sürüm değil, sürüm ailesi:</span></p>
+<p><span class="c"># güvenlik revizyonları yine gelir</span></p>
+<p>Package: nginx</p>
+<p>Pin: version 1.26.3-3+deb13u*</p>
+<p>Pin-Priority: 990</p>
+<p> </p>
+<p><span class="c"># envanter: neler sabit?</span></p>
+<p><span class="pr">$</span> apt-mark showhold</p>
+<p><span class="pr">$</span> dnf versionlock list</p>
+<p><span class="pr">$</span> grep -r exclude /etc/dnf /etc/yum.repos.d</p>
+</div>
+</div>
+<div class="foot"><p>Modül 7 · Paket Yönetimi</p><p>LPIC-1 · 102.4 · 102.5</p></div>
+<aside>Sabitleme bir paketi zamanda dondurur; zaman ise açık keşfetmeye devam eder. apt-mark hold ve dnf versionlock güvenlik güncellemelerini ayırt etmez: kilitli paket için yayımlanan kritik bir yama da kurulmaz ve çoğu zaman hiçbir uyarı da çıkmaz. Daha sinsi etki zincirdir: sabitlenmiş bir kütüphaneye bağlı paketlerin yeni sürümleri onu gerektiriyorsa, onlar da “kept back” olarak bekler. Daha güvenli yöntemler: (1) tam sürüm yerine sürüm ailesi sabitlemek: örnekteki Pin kuralı ana sürümü 1.26.3-3 olarak tutar ama +deb13u1, +deb13u2 gibi güvenlik revizyonlarının gelmesine izin verir; (2) RHEL’de tek paket kilidi yerine küçük sürüm kilidi (EUS) ile güvenlik akışını sürdürmek; (3) sabitlemeleri envanterde izlemek ve her birine neden, sahip ve bitiş tarihi yazmak (ör. preferences dosyasında yorum satırı, CMDB kaydı). Uyumluluk taramaları da sabitlenmiş paketleri ayrıca raporlamalıdır.</aside>
+</section>

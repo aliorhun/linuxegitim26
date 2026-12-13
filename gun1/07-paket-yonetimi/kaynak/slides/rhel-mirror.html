@@ -1,0 +1,24 @@
+<section id="rhel-mirror">
+<div class="mark"></div>
+<p class="eyebrow">Örnek: RHEL ailesinde yerel depo</p>
+<h2>reposync ve createrepo_c</h2>
+<div class="term s rise d1">
+<p><span class="c"># ayna sunucusunda (abonelikli RHEL veya Rocky / Alma)</span></p>
+<p><span class="pr">#</span> dnf reposync --repoid=baseos --repoid=appstream \</p>
+<p>      --download-metadata --newest-only -p /srv/repo/el10</p>
+<p><span class="pr">#</span> du -sh /srv/repo/el10/*</p>
+<p> </p>
+<p><span class="c"># kurumun kendi paketleri için depo</span></p>
+<p><span class="pr">#</span> createrepo_c /srv/repo/kurum/</p>
+<p><span class="pr">#</span> createrepo_c --update /srv/repo/kurum/        <span class="c"># paket eklendikçe</span></p>
+<p> </p>
+<p><span class="c"># istemcide: /etc/yum.repos.d/yerel.repo</span></p>
+<p><span class="pr">[yerel-baseos]</span></p>
+<p>name=Yerel BaseOS</p>
+<p>baseurl=http://depo.ornek.local/el10/baseos/</p>
+<p>gpgcheck=1</p>
+<p>gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-redhat-release</p>
+</div>
+<div class="foot"><p>Modül 7 · Paket Yönetimi</p><p>LPIC-1 · 102.5 · saha pratiği</p></div>
+<aside>reposync, dnf-plugins-core ile gelir ve bir depoyu yerel dizine indirir. --download-metadata çok önemlidir: errata bilgisini (updateinfo) ve paket gruplarını da indirir; bu olmadan istemcilerde dnf updateinfo ve dnf upgrade --security çalışmaz. --newest-only diski küçültür ama geri dönüş için eski sürümleri saklamaz; ihtiyaca göre seçilir. RHEL’in kendisini aynalamak için ayna sunucusunun geçerli bir aboneliği olmalıdır ve içerik yalnızca abonelikli sistemlere dağıtılabilir; büyük kurumlar bunun için Satellite kullanır. createrepo_c, bir dizindeki .rpm dosyalarından repodata üretir; kurumun kendi paketleri (ajanlar, yapılandırma paketleri) için kullanılır. RHEL 10 ile createrepo_c varsayılan sıkıştırması zstd oldu. İstemcide gpgcheck=1 kalır: paketler hâlâ Red Hat’in (veya Rocky/Alma’nın) imzasını taşır, ayna sunucusu imzayı değiştiremez. Kendi paketleriniz için kendi GPG anahtarınızla rpmsign kullanın.</aside>
+</section>

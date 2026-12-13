@@ -1,0 +1,18 @@
+<section id="query">
+<div class="mark"></div>
+<p class="eyebrow">Alt katman: internet gerektirmeyen sorgular</p>
+<h2>Kurulu paketleri sorgulamak</h2>
+<table class="tight">
+<tr><th style="width:560px;">Soru</th><th style="width:520px;">Debian ailesi</th><th>Red Hat ailesi</th></tr>
+<tr><td class="k">Hangi paketler kurulu?</td><td class="m">dpkg -l</td><td class="m">rpm -qa</td></tr>
+<tr><td class="k">Paket hangi dosyaları kurdu?</td><td class="m">dpkg -L openssh-server</td><td class="m">rpm -ql openssh-server</td></tr>
+<tr><td class="k">Bu dosya hangi paketten?</td><td class="m">dpkg -S /usr/sbin/sshd</td><td class="m">rpm -qf /usr/sbin/sshd</td></tr>
+<tr><td class="k">Paket bilgisi</td><td class="m">dpkg -s openssh-server</td><td class="m">rpm -qi openssh-server</td></tr>
+<tr><td class="k">Kurulu dosyalar değişmiş mi?</td><td class="m">dpkg --verify</td><td class="m">rpm -Va</td></tr>
+<tr><td class="k">Paket dosyasının içi (kurmadan)</td><td class="m">dpkg -c paket.deb</td><td class="m">rpm -qlp paket.rpm</td></tr>
+<tr><td class="k">Değişiklik geçmişi</td><td class="m">apt changelog openssl</td><td class="m">rpm -q --changelog openssl</td></tr>
+<tr><td class="k">Tek dosyayı kur</td><td class="m">apt install ./paket.deb</td><td class="m">dnf install ./paket.rpm</td></tr>
+</table>
+<div class="foot"><p>Modül 7 · Paket Yönetimi</p><p>LPIC-1 · 102.4 · 102.5</p></div>
+<aside>Bu tablo LPIC-1 102.4 ve 102.5’in en çok soru çıkan kısmıdır. Saha açısından en değerli iki komut: dosyadan pakete gitmek (dpkg -S, rpm -qf) ve bütünlük doğrulaması (dpkg --verify, rpm -Va). Bütünlük doğrulaması, paketten gelen dosyaların boyut, izin ve özet değerlerini veritabanıyla karşılaştırır; /usr/bin altında değişmiş bir ikili, bir saldırının ilk işareti olabilir. Ancak saldırgan veritabanını da değiştirebileceği için tek başına kanıt sayılmaz; AIDE gibi araçlar Modül 10’da. Yapılandırma dosyalarının değişmiş görünmesi normaldir (rpm -Va çıktısında “c” işareti). Tek bir paket dosyasını dpkg -i yerine apt install ./paket.deb ile kurmak, bağımlılıklarının depodan çözülmesini sağlar; dnf için de aynısı geçerlidir.</aside>
+</section>

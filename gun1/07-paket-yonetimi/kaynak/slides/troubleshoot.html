@@ -1,0 +1,18 @@
+<section id="troubleshoot">
+<div class="mark"></div>
+<p class="eyebrow">Sahada sorun giderme</p>
+<h2>Belirti, anlamı, çözüm</h2>
+<table class="tight">
+<tr><th style="width:520px;">Belirti</th><th style="width:520px;">Anlamı</th><th>Çözüm</th></tr>
+<tr><td class="m">Could not get lock /var/lib/dpkg/lock</td><td>Başka bir apt çalışıyor</td><td>unattended-upgrades bitsin; kilidi silmeyin</td></tr>
+<tr><td class="m">dpkg was interrupted</td><td>Yarım kalmış kurulum</td><td class="m">dpkg --configure -a</td></tr>
+<tr><td class="m">unmet dependencies</td><td>Karışık depolar veya yarım iş</td><td class="m">apt --fix-broken install · apt policy</td></tr>
+<tr><td class="m">NO_PUBKEY · GPG check FAILED</td><td>Anahtar eksik veya yanlış</td><td>Signed-By · gpgkey; gpgcheck’i kapatmayın</td></tr>
+<tr><td class="m">Hash Sum mismatch</td><td>Ayna eşitleniyor veya proxy bozuk</td><td>Bekleyip tekrar; proxy önbelleğini temizle</td></tr>
+<tr><td class="m">Release file is not valid yet</td><td>Saat yanlış</td><td>chrony ile zaman eşitle</td></tr>
+<tr><td class="m">nothing provides … · has no candidate</td><td>Gereken depo kapalı</td><td>CRB / EPEL / universe etkin mi?</td></tr>
+<tr><td class="m">kept back · held back</td><td>Sabitleme veya yeni bağımlılık</td><td class="m">apt-mark showhold · full-upgrade</td></tr>
+</table>
+<div class="foot"><p>Modül 7 · Paket Yönetimi</p><p>LPIC-1 · 102.4 · 102.5</p></div>
+<aside>Kilit hatası en sık görülenidir: sunucu açıldıktan hemen sonra unattended-upgrades veya apt-daily çalışıyordur. Kilit dosyasını silmek veritabanını bozabilir; ps ile çalışan apt sürecini görün ve bitmesini bekleyin. GPG hatalarında asla gpgcheck=0 veya Trusted: yes ile “çözmeyin”: imza doğrulaması kapatılırsa ortadaki biri her paketi değiştirebilir; doğru anahtarı doğru depoya bağlayın. Hash Sum mismatch genellikle ayna eşitlemesinin ortasında veya eski içerik tutan bir proxy’de görülür. Release dosyası “henüz geçerli değil” diyorsa sunucunun saati geridedir; imzalı dosyaların geçerlilik tarihi vardır. “nothing provides” RHEL’de çoğunlukla CRB’nin kapalı olmasından, Ubuntu’da universe’ün kapalı olmasından kaynaklanır. Ubuntu’da “held back” ayrıca aşamalı güncellemelerden (phased updates) de kaynaklanabilir: güncelleme kullanıcıların bir kısmına kademeli açılır; bu normaldir ve beklemek yeterlidir.</aside>
+</section>

@@ -1,0 +1,20 @@
+<section id="deps">
+<div class="mark"></div>
+<p class="eyebrow">Bağımlılıklar</p>
+<h2>Paketler arası ilişki türleri</h2>
+<table class="tight">
+<tr><th style="width:360px;">Debian alanı</th><th style="width:360px;">RPM etiketi</th><th>Anlamı</th></tr>
+<tr><td class="m">Depends</td><td class="m">Requires</td><td>Olmazsa olmaz; kurulumdan önce gelir</td></tr>
+<tr><td class="m">Recommends</td><td class="m">Recommends</td><td>Varsayılan olarak kurulur, sonradan kaldırılabilir</td></tr>
+<tr><td class="m">Suggests</td><td class="m">Suggests</td><td>Yalnızca öneri, kurulmaz</td></tr>
+<tr><td class="m">Conflicts · Breaks</td><td class="m">Conflicts</td><td>Birlikte kurulamaz</td></tr>
+<tr><td class="m">Provides</td><td class="m">Provides</td><td>Sanal ad: mail-transport-agent, webserver</td></tr>
+<tr><td class="m">Replaces</td><td class="m">Obsoletes</td><td>Eski paketin yerini alır</td></tr>
+</table>
+<div class="term rise d2" style="margin-top:32px;">
+<p><span class="pr">#</span> apt install --no-install-recommends nginx     <span class="c"># sunucuyu yalın tut</span></p>
+<p><span class="pr">#</span> dnf install --setopt=install_weak_deps=False nginx</p>
+</div>
+<div class="foot"><p>Modül 7 · Paket Yönetimi</p><p>LPIC-1 · 102.4 · 102.5</p></div>
+<aside>Bağımlılık, paket yöneticisinin asıl işidir: bir paketi kurmak, onun ihtiyaç duyduğu kütüphanelerin, onların da ihtiyaç duyduklarının kurulması demektir. Sanal paketler (Provides) birden fazla paketin aynı rolü üstlenmesini sağlar: postfix de exim de mail-transport-agent sağlar, bir paket yalnızca “bir MTA” isteyebilir. Zayıf bağımlılıklar (Recommends) iki ailede de varsayılan olarak kurulur; bu, masaüstü için mantıklıdır ama sunucuda saldırı yüzeyini ve güncelleme yükünü büyütür. Sunucu kurulumlarında --no-install-recommends (kalıcı olarak /etc/apt/apt.conf.d altında APT::Install-Recommends "false";) ve dnf’de install_weak_deps=False yaygın sıkılaştırma adımlarıdır. Kaldırırken tersi geçerlidir: bir paket gidince yalnızca onun için gelmiş bağımlılıklar “yetim” kalır, autoremove onları temizler; elle kurulan ile otomatik kurulan ayrımı bu yüzden önemlidir (apt-mark showmanual).</aside>
+</section>

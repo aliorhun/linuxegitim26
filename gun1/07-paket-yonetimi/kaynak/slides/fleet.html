@@ -1,0 +1,14 @@
+<section id="fleet">
+<div class="mark"></div>
+<p class="eyebrow">Filo tutarlılığı</p>
+<h2>Aynı gün kurulan iki sunucu aynı mı?</h2>
+<div class="col" style="gap:12px;">
+<div class="lay sc rise d1"><h3 style="width:420px;">Sorun</h3><p>Depo hareketli bir hedeftir: bugünkü “apt install nginx” ile yarınki aynı sürümü kurmayabilir.</p></div>
+<div class="lay u rise d2"><h3 style="width:420px;">Anlık görüntü</h3><p>Sunucular tarihli bir kopyaya bakar: snapshot.debian.org, Ubuntu snapshot servisi, aptly snapshot.</p></div>
+<div class="lay u rise d2"><h3 style="width:420px;">Sürüm kilidi</h3><p>RHEL’de küçük sürüme kilit: subscription-manager release --set=10.0 (EUS ile anlamlı).</p></div>
+<div class="lay k rise d3"><h3 style="width:420px;">Aşamalı terfi</h3><p>İçerik görünümü: geliştirme → test → üretim. Satellite, Foreman-Katello, Pulp.</p></div>
+</div>
+<p class="lead rise d4" style="margin-top:32px;font-weight:600;">Kural: üretimdeki sunucu, testte doğrulanmış paket kümesinden fazlasını görmemeli.</p>
+<div class="foot"><p>Modül 7 · Paket Yönetimi</p><p>LPIC-1 · 102.4 · 102.5</p></div>
+<aside>Klasik sorun: test ortamı pazartesi kuruldu, üretim cuma; arada depoya yeni bir kütüphane sürümü girdi ve üretim farklı davranıyor. Çözüm, sunucuları doğrudan canlı depoya değil, belirli bir anın kopyasına bağlamaktır. snapshot.debian.org Debian arşivinin geçmiş hâllerini saklar; Ubuntu’nun snapshot servisi yeni sürümlerde apt’nin --snapshot seçeneğiyle belirli bir tarihi hedeflemeyi sağlar; aptly kendi aynanızın anlık görüntülerini alıp yayımlar. RHEL tarafında Red Hat Satellite ve onun açık kaynak karşılığı Foreman-Katello “content view” kavramıyla çalışır: depoların belirli bir sürümü dondurulur, önce geliştirme sonra test sonra üretim ortamına terfi ettirilir. Sürüm kilidi (EUS) ise sunucunun 10.0’da kalıp 10.1’e geçmemesini sağlar; ancak EUS dışında kilitli kalan bir sunucu güvenlik güncellemesi alamaz. Bu bölümün anahtar fikri: tutarlılık ile güvenlik güncelliği arasında bilinçli bir denge kurmak.</aside>
+</section>

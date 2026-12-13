@@ -1,0 +1,22 @@
+<section id="detective" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Pratik: paket dedektifliği</p>
+<h2>Üç sık soru, üç cevap</h2>
+<div class="term rise d1">
+<p><span class="c"># 1) Bu komut hangi paketle gelir? (henüz kurulu değil)</span></p>
+<p><span class="pr">$</span> dnf provides '*/bin/dig'                  <span class="c"># → bind-utils</span></p>
+<p><span class="pr">$</span> apt-file search bin/dig                   <span class="c"># → bind9-dnsutils (önce: apt-file update)</span></p>
+<p> </p>
+<p><span class="c"># 2) Bu CVE’nin yaması bu sunucuda var mı?</span></p>
+<p><span class="pr">$</span> rpm -q --changelog openssl | grep CVE-2025-</p>
+<p><span class="pr">$</span> zgrep CVE-2025- /usr/share/doc/openssl/changelog.Debian.gz</p>
+<p> </p>
+<p><span class="c"># 3) Ne zaman, kim, ne kurdu?</span></p>
+<p><span class="pr">$</span> dnf history list · dnf history info 42</p>
+<p><span class="pr">$</span> zgrep -h -A3 '^Start-Date' /var/log/apt/history.log*</p>
+<p><span class="pr">$</span> grep ' install ' /var/log/dpkg.log</p>
+</div>
+<p class="lead rise d2" style="margin-top:28px;font-weight:600;">Değişiklik geçmişi (changelog), bir açığın kapanıp kapanmadığının sürüm numarasından daha güvenilir kanıtıdır.</p>
+<div class="foot"><p>Modül 7 · Paket Yönetimi</p><p>LPIC-1 · 102.4 · 102.5</p></div>
+<aside>Birinci soru “komut bulunamadı” hatasında sorulur. Ubuntu’da command-not-found zaten öneride bulunur; sunucularda apt-file veya dnf provides gerekir. İkinci soru güvenlik ekiplerinden gelir: “CVE-XXXX bu sunucuda kapalı mı?” Paketin changelog’unda CVE numarası geçiyorsa, dağıtım o yamayı uygulamış demektir; bu, sürüm numarasına bakmaktan daha güvenilirdir çünkü dağıtımlar yamaları eski sürüme taşır (backport, güvenlik bölümünde). Üçüncü soru sorun gidermede sorulur: “dün gece ne değişti?” dnf history her işlemi, işlemi yapan kullanıcıyla birlikte tutar; Debian ailesinde /var/log/apt/history.log hangi komutun kim tarafından (Requested-By) çalıştırıldığını, dpkg.log ise paket bazında ayrıntıyı gösterir. Bu loglar logrotate ile döner, bu yüzden zgrep ve * ile eski dosyalar da taranır.</aside>
+</section>

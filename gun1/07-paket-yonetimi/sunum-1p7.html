@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Linux Eğitimi 1.7 - Paket Yönetimi</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{
+  --navy:#0B1F3A;
+  --navy2:#15305A;
+  --ink:#0B1F3A;
+  --light:#F5F6F8;
+  --light2:#E8EDF4;
+  --card:#FCFCFD;
+  --red:#C8102E;
+  --red-l:#FF5C6A;
+  --blue:#1F5FAD;
+  --body:#3E4C5F;
+  --body-d:#B8C5D6;
+  --muted:#5D6B80;
+  --line:#D5DCE6;
+  --term:#0A1628;
+  --code:#E6EDF5;
+  --cmt:#8FA3BC;
+}
+
+section{padding:128px 128px 160px;background:var(--light);color:var(--ink);font-family:'Inter',Arial,sans-serif;display:flex;flex-direction:column;}
+section.dark{background:var(--navy);color:var(--light);}
+section.accent{background:var(--red);color:var(--light);}
+
+h1{font-family:'Space Grotesk',Arial,sans-serif;font-weight:700;font-size:96px;line-height:1.05;margin:0;color:var(--light);}
+h2{font-family:'Space Grotesk',Arial,sans-serif;font-weight:700;font-size:64px;line-height:1.1;margin:0 0 40px;color:var(--navy);}
+section.dark h2,section.accent h2{color:var(--light);}
+h3{font-family:'Space Grotesk',Arial,sans-serif;font-weight:700;font-size:30px;line-height:1.25;margin:0 0 12px;color:var(--navy);}
+section.dark h3,section.accent h3{color:var(--light);}
+p{margin:0;font-size:24px;line-height:1.45;color:var(--body);}
+section.dark p{color:var(--body-d);}
+section.accent p{color:var(--light);}
+
+.eyebrow{font-size:24px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--red);margin:0 0 16px;}
+section.dark .eyebrow{color:var(--red-l);}
+section.accent .eyebrow{color:var(--light);}
+.lead{font-size:30px;line-height:1.45;color:var(--body);}
+section.dark .lead{color:var(--body-d);}
+section.accent .lead{color:var(--light);}
+
+.mark{position:absolute;left:0;top:128px;width:16px;height:104px;background:var(--red);}
+section.dark .mark{background:var(--red-l);}
+
+.foot{position:absolute;left:128px;bottom:64px;width:1664px;display:flex;justify-content:space-between;align-items:center;}
+.foot p{font-size:24px;color:var(--muted);}
+section.dark .foot p{color:var(--cmt);}
+section.accent .foot p{color:var(--light);}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:32px;}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:32px;}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;}
+.row{display:flex;gap:32px;}
+.col{display:flex;flex-direction:column;gap:20px;}
+.card{background:var(--card);border-top:6px solid var(--navy);padding:32px;}
+.card.red{border-top-color:var(--red);}
+.card.blue{border-top-color:var(--blue);}
+section.dark .card{background:var(--navy2);border-top-color:var(--red-l);}
+.tag{font-family:'JetBrains Mono',monospace;font-size:24px;font-weight:600;color:var(--blue);margin:0 0 8px;}
+section.dark .tag{color:var(--red-l);}
+.chip{display:inline-block;border:2px solid var(--cmt);padding:8px 20px;border-radius:40px;}
+.chip p{font-size:24px;color:var(--code);}
+
+table{border-collapse:collapse;width:100%;}
+th{background:var(--navy);color:var(--light);font-family:'Inter',Arial,sans-serif;font-weight:600;font-size:24px;text-align:left;padding:14px 20px;}
+td{font-size:24px;line-height:1.35;color:var(--body);padding:12px 20px;border-bottom:2px solid var(--line);vertical-align:top;}
+td.m{font-family:'JetBrains Mono',monospace;color:var(--navy);font-weight:600;}
+td.k{font-weight:700;color:var(--navy);}
+
+.term{background:var(--term);padding:28px 36px;border-radius:12px;border-left:6px solid var(--red);}
+.term p{font-family:'JetBrains Mono',monospace;font-size:24px;line-height:1.55;color:var(--code);}
+section.dark .term p,section.accent .term p{color:var(--code);}
+.term .c{color:var(--cmt);}
+.term .pr{color:var(--red-l);}
+.mono{font-family:'JetBrains Mono',monospace;}
+
+.big{font-family:'Space Grotesk',Arial,sans-serif;font-weight:700;font-size:96px;line-height:1;margin:0 0 12px;color:var(--light);}
+.bigd{font-family:'Space Grotesk',Arial,sans-serif;font-weight:700;font-size:96px;line-height:1;margin:0 0 12px;color:var(--red);}
+
+.lay{display:flex;align-items:center;gap:40px;padding:18px 32px;}
+.lay h3{width:400px;margin:0;}
+.lay.u{background:var(--light2);}
+.lay.sc{background:var(--red);padding:12px 32px;}
+.lay.sc h3,.lay.sc p{color:var(--light);}
+.lay.k{background:var(--navy);}
+.lay.k h3{color:var(--light);}
+.lay.k p{color:var(--body-d);}
+.lay.hw{background:var(--term);}
+.lay.hw h3{color:var(--light);}
+.lay.hw p{color:var(--body-d);}
+
+.q{display:flex;gap:24px;align-items:flex-start;padding:16px 0;border-bottom:2px solid var(--line);}
+.qn{font-family:'Space Grotesk',Arial,sans-serif;font-weight:700;font-size:40px;line-height:1;color:var(--red);width:64px;}
+
+@keyframes rise{from{opacity:0;transform:translateY(24px);}to{opacity:1;transform:none;}}
+.rise{animation:rise 0.5s ease-out both;}
+.d1{animation-delay:0.1s;}
+.d2{animation-delay:0.2s;}
+.d3{animation-delay:0.3s;}
+.d4{animation-delay:0.4s;}
+.d5{animation-delay:0.5s;}
+.d6{animation-delay:0.6s;}
+
+table.tight td{padding:9px 20px;}
+table.tight th{padding:12px 20px;}
+
+.term.s p{font-size:22px;line-height:1.5;}
+.card.sm{padding:20px 24px;}
+.card.sm p{font-size:24px;}
+.term .k{color:#7FB3F0;}
+.term p{white-space:pre-wrap;}
+
+
+html,body{margin:0;height:100%;background:#05101F;overflow:hidden;}
+.stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center center;}
+.stage section{position:absolute;inset:0;width:1920px;height:1080px;box-sizing:border-box;overflow:hidden;display:none !important;}
+.stage section.active{display:flex !important;}
+.stage section aside{display:none;}
+x-shape{display:block;flex:none;}
+x-shape[kind="arrow-right"]{clip-path:polygon(0 30%,62% 30%,62% 0,100% 50%,62% 100%,62% 70%,0 70%);}
+.ui{position:fixed;right:16px;bottom:12px;font:14px Inter,Arial,sans-serif;color:#8FA3BC;z-index:10;user-select:none;}
+.notes{position:fixed;left:0;right:0;bottom:0;max-height:38%;overflow:auto;background:rgba(10,22,40,.96);color:#E6EDF5;
+  font:18px/1.5 Inter,Arial,sans-serif;padding:20px 28px;white-space:pre-line;display:none;z-index:9;border-top:3px solid #C8102E;}
+.notes.on{display:block;}
+@page{size:1920px 1080px;margin:0;}
+@media print{
+  html,body{overflow:visible;height:auto;background:none;}
+  .stage{position:static;transform:none !important;width:auto;height:auto;}
+  .stage section{position:relative;display:flex !important;page-break-after:always;break-after:page;}
+  .ui,.notes{display:none !important;}
+  *{animation:none !important;}
+}
+
+</style>
+</head>
+<body>
+<div class="stage">
+<section id="cover" class="dark" style="justify-content:center;">
+<div class="mark" style="top:330px;height:300px;"></div>
+<p class="eyebrow rise">Orta–İleri Seviye Linux Eğitimi · 1. Gün · Modül 7</p>
+<h1 class="rise d1">Paket Yönetimi</h1>
+<p class="lead rise d2" style="margin-top:32px;width:1440px;">deb ile rpm, apt ile dnf; depolar ve yerel depo (aynalama, proxy, Nexus); sunucuların depo ve sürüm bilgisi; güvenlik yamaları ve ücretli destek; bağımlılık, sürüm sabitleme ve çevrimdışı kurulum</p>
+<div class="row rise d3" style="margin-top:64px;gap:20px;">
+<div class="chip"><p>LPIC-1 · 102.4 · 102.5</p></div>
+</div>
+<div class="foot"><p>Linux Eğitimi · Gün 1: Sistemi Derinlemesine Tanımak ve Yönetmek</p><p>Modül 7 / 7</p></div>
+<aside>Bu modülün ana sorusu: “Bu sunucudaki yazılım nereden geldi, kim güncelliyor ve yarın da aynı mı olacak?” Paket formatlarının farkıyla başlayıp depolara, oradan kurum içinde yerel depo kurmaya, güvenlik yamalarının nasıl geldiğine ve kimlerin bunun için ücret aldığına geçiyoruz. Son bölüm iki pratik ihtiyaç: sürüm sabitleme (ve bedeli) ile internete çıkamayan ortamlara paket taşımak. Bu, 1. günün son modülü.</aside>
+</section>
+
+<section id="lpic">
+<div class="mark"></div>
+<p class="eyebrow">Sertifikasyon eşleşmesi</p>
+<h2>Bu modülün LPIC karşılıkları</h2>
+<table class="tight">
+<tr><th>Bu modülde</th><th>LPIC hedefi</th><th>Derinlik</th></tr>
+<tr><td class="k">deb ve rpm formatı, dpkg ve rpm sorguları</td><td class="m">LPIC-1 102.4 · 102.5</td><td>Derin</td></tr>
+<tr><td class="k">apt ve dnf ile kurma, kaldırma, güncelleme</td><td class="m">LPIC-1 102.4 · 102.5</td><td>Derin</td></tr>
+<tr><td class="k">Depo ekleme ve yönetme, imza anahtarları</td><td class="m">LPIC-1 102.4 · 102.5</td><td>Derin</td></tr>
+<tr><td class="k">Bağımlılıklar ve sürüm sabitleme</td><td class="m">LPIC-1 102.4 · 102.5</td><td>Uygulamalı</td></tr>
+<tr><td class="k">Yerel depo: aynalama, proxy, Nexus</td><td class="m">LPIC dışı · saha pratiği</td><td>Uygulamalı</td></tr>
+<tr><td class="k">Güvenlik yamaları ve destek modelleri</td><td class="m">LPIC dışı · saha pratiği</td><td>Farkındalık</td></tr>
+<tr><td class="k">Çevrimdışı kurulum</td><td class="m">LPIC-1 102.4 · 102.5</td><td>Uygulamalı</td></tr>
+</table>
+<div class="foot"><p>Modül 7 · Paket Yönetimi</p><p>LPIC-1: 101 sınavı</p></div>
+<aside>LPIC-1 102.4 Debian paket yönetimini (dpkg, apt, apt-cache, /etc/apt/sources.list), 102.5 RPM ve YUM/DNF paket yönetimini (rpm, rpm2cpio, dnf, /etc/yum.repos.d, zypper farkındalığı) kapsar. Sınav sorularında komut seçenekleri ve dosya konumları sıkça çıkar: dpkg -S, rpm -qf, rpm -V, apt-cache depends gibi. Yerel depo, Nexus ve ücretli destek modelleri sınav konusu değildir ama kurumsal ortamda paket yönetiminin asıl işini oluşturur; bu yüzden modülün yarısını onlara ayırıyoruz. SUSE ailesi (zypper, rpm tabanlı) yalnızca karşılaştırmalarda geçiyor.</aside>
+</section>
+
+<section id="what-pkg">
+<div class="mark"></div>
+<p class="eyebrow">Paket nedir?</p>
+<h2>Dosyalar, üstveri ve imza</h2>
+<div class="grid3" style="gap:28px;">
+<div class="card blue rise d1" style="padding:24px 32px;"><p class="tag">Dosyalar</p><p>İkili dosyalar, kütüphaneler, yapılandırma, belgeler, systemd unit dosyaları.</p></div>
+<div class="card blue rise d1" style="padding:24px 32px;"><p class="tag">Üstveri</p><p>Ad, sürüm, mimari, bağımlılıklar, çakışmalar, kurulum öncesi ve sonrası betikler.</p></div>
+<div class="card red rise d2" style="padding:24px 32px;"><p class="tag">İmza</p><p>Paketin dağıtımdan geldiğini ve yolda değişmediğini kanıtlar.</p></div>
+</div>
+<table class="tight rise d3" style="margin-top:40px;">
+<tr><th style="width:420px;">Katman</th><th style="width:620px;">Debian ailesi</th><th>Red Hat ailesi</th></tr>
+<tr><td class="k">Alt: tek paket dosyası</td><td class="m">dpkg</td><td class="m">rpm</td></tr>
+<tr><td class="k">Üst: depo ve bağımlılık</td><td class="m">apt (apt-get, apt-cache)</td><td class="m">dnf (eski adıyla yum)</td></tr>
+<tr><td class="k">Kayıt veritabanı</td><td class="m">/var/lib/dpkg/</td><td class="m">/var/lib/rpm/ · /usr/lib/sysimage/rpm</td></tr>
+</table>
+<div class="foot"><p>Modül 7 · Paket Yönetimi</p><p>LPIC-1 · 102.4 · 102.5</p></div>
+<aside>Paket yönetiminin iki katmanı vardır. Alt katman (dpkg, rpm) tek bir paket dosyasını kurar, kaldırır ve sorgular; bağımlılıkları çözmez, yalnızca eksik olduğunu söyler. Üst katman (apt, dnf) depolardan üstveriyi indirir, bağımlılık ağacını çözer, gereken tüm paketleri indirir ve alt katmana kurdurur. Sorgulama komutlarının çoğu alt katmandadır ve internet gerektirmez: “bu dosya hangi paketten geldi?” sorusunun cevabı yerel veritabanındadır. RPM veritabanı yeni sürümlerde /usr/lib/sysimage/rpm altına taşındı; /var/lib/rpm bir bağlantı olarak kalır. Paketi elle (wget + dpkg -i) kurmak mümkündür ama güncellemeleri kimse takip etmez; paketin bir depodan gelmesi, onun güvenlik yamalarının da gelmesi demektir.</aside>
+</section>
+
+<section id="deb-vs-rpm">
+<div class="mark"></div>
+<p class="eyebrow">Debian ve Red Hat tabanlı sistemler</p>
+<h2>deb ile rpm: aynı iş, farklı alışkanlıklar</h2>
+<table class="tight">
+<tr><th style="width:420px;">Konu</th><th style="width:620px;">.deb (Debian, Ubuntu, Pardus)</th><th>.rpm (RHEL, Oracle, Rocky, SUSE)</th></tr>
+<tr><td class="k">Dosya yapısı</td><td>ar arşivi: control + data</td><td>Başlık + cpio arşivi</td></tr>
+<tr><td class="k">Betikler</td><td class="m">preinst · postinst · prerm · postrm</td><td class="m">%pre · %post · %preun · %postun</td></tr>
+<tr><td class="k">Değişmiş yapılandırma</td><td>Güncellemede sorar (conffiles)</td><td>Sormaz: .rpmnew / .rpmsave bırakır</td></tr>
+<tr><td class="k">Kurulan servis</td><td>Genellikle hemen başlatılır ve etkinleşir</td><td>Başlatılmaz: systemctl enable --now</td></tr>
+<tr><td class="k">Kaldırırken</td><td><span class="mono">remove</span> ayarları bırakır, <span class="mono">purge</span> siler</td><td><span class="mono">remove</span> değişmiş ayarı .rpmsave yapar</td></tr>
+<tr><td class="k">Önerilen paketler</td><td>Recommends varsayılan olarak kurulur</td><td>Weak deps varsayılan olarak kurulur</td></tr>
+<tr><td class="k">Paket imzası</td><td>Deponun Release dosyası imzalı</td><td>Her paket tek tek imzalı</td></tr>
+</table>
+<div class="foot"><p>Modül 7 · Paket Yönetimi</p><p>LPIC-1 · 102.4 · 102.5</p></div>
+<aside>Format farkından çok davranış farkı önemlidir. Debian ailesinde nginx kurduğunuz anda servis çalışır ve 80 portu açılır; RHEL ailesinde paket kurulur ama servis kapalı kalır. Güvenlik açısından RHEL yaklaşımı daha temkinlidir; Debian’da kurulum sırasında servislerin başlamasını engellemek için policy-rc.d kullanılabilir. Yapılandırma dosyası güncellemelerinde Debian etkileşimli sorar (otomasyonda -o Dpkg::Options::=--force-confold ile eskiyi koru denir); RPM hiç sormaz, yeni dosyayı .rpmnew olarak bırakır, bu yüzden güncellemeden sonra find /etc -name '*.rpmnew' kontrolü alışkanlık olmalıdır. İmza modeli de farklıdır: Debian’da depo düzeyinde imzalı Release dosyası, içindeki her paketin özetini (hash) taşır; RPM’de her paket kendi imzasını taşır, bu yüzden tek bir .rpm dosyası depodan bağımsız doğrulanabilir (rpm -K).</aside>
+</section>
+
+<section id="name-anatomy" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Sürüm bilgisi paketin adındadır</p>
+<h2>Bir paket adını okumak</h2>
+<div class="term rise d1">
+<p><span class="pr">deb</span>  nginx_1.26.3-3+deb13u1_amd64.deb</p>
+<p><span class="pr">rpm</span>  nginx-1.26.3-4.el10_1.x86_64.rpm</p>
+</div>
+<table class="tight rise d2" style="margin-top:32px;">
+<tr><th style="width:380px;">Parça</th><th style="width:300px;">deb</th><th style="width:340px;">rpm</th><th>Anlamı</th></tr>
+<tr><td class="k" style="color:var(--light);">Ad</td><td class="m" style="color:var(--code);">nginx</td><td class="m" style="color:var(--code);">nginx</td><td style="color:var(--body-d);">Paket adı</td></tr>
+<tr><td class="k" style="color:var(--light);">Upstream sürüm</td><td class="m" style="color:var(--code);">1.26.3</td><td class="m" style="color:var(--code);">1.26.3</td><td style="color:var(--body-d);">Yazılımın kendi sürümü</td></tr>
+<tr><td class="k" style="color:var(--light);">Dağıtım revizyonu</td><td class="m" style="color:var(--code);">3</td><td class="m" style="color:var(--code);">4</td><td style="color:var(--body-d);">Dağıtımın kaçıncı paketlemesi</td></tr>
+<tr><td class="k" style="color:var(--light);">Dağıtım etiketi</td><td class="m" style="color:var(--code);">+deb13u1</td><td class="m" style="color:var(--code);">.el10_1</td><td style="color:var(--body-d);">Hangi sürüm için, hangi güncelleme</td></tr>
+<tr><td class="k" style="color:var(--light);">Mimari</td><td class="m" style="color:var(--code);">amd64 · all</td><td class="m" style="color:var(--code);">x86_64 · noarch</td><td style="color:var(--body-d);">İşlemci ailesi</td></tr>
+<tr><td class="k" style="color:var(--light);">Epoch (gizli)</td><td class="m" style="color:var(--code);">1:</td><td class="m" style="color:var(--code);">1:</td><td style="color:var(--body-d);">Sürüm sıralamasını zorla düzeltir</td></tr>
+</table>
+<div class="foot"><p>Modül 7 · Paket Yönetimi</p><p>LPIC-1 · 102.4 · 102.5</p></div>
+<aside>Örnek adlar gösterim amaçlıdır; gerçek sürüm numaraları dağıtıma ve tarihe göre değişir. Önemli olan parçaları okuyabilmek: upstream sürüm yazılımın kendi sürümüdür; ondan sonraki kısım dağıtımın paketleme revizyonudur. Güvenlik yamasında genellikle upstream sürüm değişmez, yalnızca revizyon veya etiket artar (+deb13u1 → +deb13u2; .el10_0 → .el10_1). Bu, güvenlik bölümündeki “backport” kavramının temelidir. Epoch dosya adında görünmez ama apt policy ve rpm -q --qf '%{EPOCH}' çıktısında görünür; paket sürüm şeması değiştiğinde (ör. 2024.1’den 1.0’a dönülmesi) yeni paketin daha yeni sayılması için kullanılır. Sürüm karşılaştırması basit metin karşılaştırması değildir: dpkg --compare-versions ve rpmdev-vercmp bu kuralları uygular.</aside>
+</section>
+
+<section id="query">
+<div class="mark"></div>
+<p class="eyebrow">Alt katman: internet gerektirmeyen sorgular</p>
+<h2>Kurulu paketleri sorgulamak</h2>
+<table class="tight">
+<tr><th style="width:560px;">Soru</th><th style="width:520px;">Debian ailesi</th><th>Red Hat ailesi</th></tr>
+<tr><td class="k">Hangi paketler kurulu?</td><td class="m">dpkg -l</td><td class="m">rpm -qa</td></tr>
+<tr><td class="k">Paket hangi dosyaları kurdu?</td><td class="m">dpkg -L openssh-server</td><td class="m">rpm -ql openssh-server</td></tr>
+<tr><td class="k">Bu dosya hangi paketten?</td><td class="m">dpkg -S /usr/sbin/sshd</td><td class="m">rpm -qf /usr/sbin/sshd</td></tr>
+<tr><td class="k">Paket bilgisi</td><td class="m">dpkg -s openssh-server</td><td class="m">rpm -qi openssh-server</td></tr>
+<tr><td class="k">Kurulu dosyalar değişmiş mi?</td><td class="m">dpkg --verify</td><td class="m">rpm -Va</td></tr>
+<tr><td class="k">Paket dosyasının içi (kurmadan)</td><td class="m">dpkg -c paket.deb</td><td class="m">rpm -qlp paket.rpm</td></tr>
+<tr><td class="k">Değişiklik geçmişi</td><td class="m">apt changelog openssl</td><td class="m">rpm -q --changelog openssl</td></tr>
+<tr><td class="k">Tek dosyayı kur</td><td class="m">apt install ./paket.deb</td><td class="m">dnf install ./paket.rpm</td></tr>
+</table>
+<div class="foot"><p>Modül 7 · Paket Yönetimi</p><p>LPIC-1 · 102.4 · 102.5</p></div>
+<aside>Bu tablo LPIC-1 102.4 ve 102.5’in en çok soru çıkan kısmıdır. Saha açısından en değerli iki komut: dosyadan pakete gitmek (dpkg -S, rpm -qf) ve bütünlük doğrulaması (dpkg --verify, rpm -Va). Bütünlük doğrulaması, paketten gelen dosyaların boyut, izin ve özet değerlerini veritabanıyla karşılaştırır; /usr/bin altında değişmiş bir ikili, bir saldırının ilk işareti olabilir. Ancak saldırgan veritabanını da değiştirebileceği için tek başına kanıt sayılmaz; AIDE gibi araçlar Modül 10’da. Yapılandırma dosyalarının değişmiş görünmesi normaldir (rpm -Va çıktısında “c” işareti). Tek bir paket dosyasını dpkg -i yerine apt install ./paket.deb ile kurmak, bağımlılıklarının depodan çözülmesini sağlar; dnf için de aynısı geçerlidir.</aside>
+</section>
+
+<section id="apt-dnf">
+<div class="mark"></div>
+<p class="eyebrow">Üst katman: apt ve dnf</p>
+<h2>Günlük işler, iki dilde</h2>
+<table class="tight">
+<tr><th style="width:500px;">İş</th><th style="width:560px;">apt</th><th>dnf</th></tr>
+<tr><td class="k">Depo bilgisini yenile</td><td class="m">apt update</td><td class="m">dnf makecache</td></tr>
+<tr><td class="k">Ara · bilgi göster</td><td class="m">apt search · apt show</td><td class="m">dnf search · dnf info</td></tr>
+<tr><td class="k">Kur · kaldır</td><td class="m">apt install · remove · purge</td><td class="m">dnf install · remove</td></tr>
+<tr><td class="k">Güncelle</td><td class="m">apt upgrade · full-upgrade</td><td class="m">dnf upgrade</td></tr>
+<tr><td class="k">Yetim bağımlılıkları temizle</td><td class="m">apt autoremove</td><td class="m">dnf autoremove</td></tr>
+<tr><td class="k">Güncellenecekleri listele</td><td class="m">apt list --upgradable</td><td class="m">dnf check-update</td></tr>
+<tr><td class="k">Denemeden göster</td><td class="m">apt -s upgrade</td><td class="m">dnf upgrade --assumeno</td></tr>
+<tr><td class="k">Geçmiş · geri al</td><td class="m">/var/log/apt/history.log</td><td class="m">dnf history · history undo</td></tr>
+</table>
+<div class="foot"><p>Modül 7 · Paket Yönetimi</p><p>LPIC-1 · 102.4 · 102.5</p></div>
+<aside>apt, apt-get ve apt-cache’in etkileşimli kullanım için birleşmiş hâlidir; betiklerde kararlı çıktısı nedeniyle hâlâ apt-get önerilir. apt update yalnızca depo listesini yeniler, hiçbir şeyi güncellemez; apt upgrade paket kaldırmadan günceller, full-upgrade (eski adıyla dist-upgrade) gerekirse paket kaldırır veya yeni paket kurar. dnf’de makecache isteğe bağlıdır, dnf zaten gerektiğinde üstveriyi yeniler. RHEL 10 hâlâ dnf 4 ile gelir; Fedora dnf5’e geçti, komutların çoğu aynıdır. dnf’nin en güçlü özelliklerinden biri history’dir: her işlem numaralıdır, dnf history undo 42 ile bir güncelleme geri alınabilir (eski paket depoda hâlâ duruyorsa). apt’de yerleşik geri alma yoktur; /var/log/apt/history.log ve dpkg.log ile ne olduğunu görebilir, eski sürümü elle kurabilirsiniz. Denemeden göster seçenekleri (apt -s, dnf --assumeno) üretim sunucusunda güncellemeden önce alışkanlık olmalıdır.</aside>
+</section>
+
+<section id="detective" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Pratik: paket dedektifliği</p>
+<h2>Üç sık soru, üç cevap</h2>
+<div class="term rise d1">
+<p><span class="c"># 1) Bu komut hangi paketle gelir? (henüz kurulu değil)</span></p>
+<p><span class="pr">$</span> dnf provides '*/bin/dig'                  <span class="c"># → bind-utils</span></p>
+<p><span class="pr">$</span> apt-file search bin/dig                   <span class="c"># → bind9-dnsutils (önce: apt-file update)</span></p>
+<p> </p>
+<p><span class="c"># 2) Bu CVE’nin yaması bu sunucuda var mı?</span></p>
+<p><span class="pr">$</span> rpm -q --changelog openssl | grep CVE-2025-</p>
+<p><span class="pr">$</span> zgrep CVE-2025- /usr/share/doc/openssl/changelog.Debian.gz</p>
+<p> </p>
+<p><span class="c"># 3) Ne zaman, kim, ne kurdu?</span></p>
+<p><span class="pr">$</span> dnf history list · dnf history info 42</p>
+<p><span class="pr">$</span> zgrep -h -A3 '^Start-Date' /var/log/apt/history.log*</p>
+<p><span class="pr">$</span> grep ' install ' /var/log/dpkg.log</p>
+</div>
+<p class="lead rise d2" style="margin-top:28px;font-weight:600;">Değişiklik geçmişi (changelog), bir açığın kapanıp kapanmadığının sürüm numarasından daha güvenilir kanıtıdır.</p>
+<div class="foot"><p>Modül 7 · Paket Yönetimi</p><p>LPIC-1 · 102.4 · 102.5</p></div>
+<aside>Birinci soru “komut bulunamadı” hatasında sorulur. Ubuntu’da command-not-found zaten öneride bulunur; sunucularda apt-file veya dnf provides gerekir. İkinci soru güvenlik ekiplerinden gelir: “CVE-XXXX bu sunucuda kapalı mı?” Paketin changelog’unda CVE numarası geçiyorsa, dağıtım o yamayı uygulamış demektir; bu, sürüm numarasına bakmaktan daha güvenilirdir çünkü dağıtımlar yamaları eski sürüme taşır (backport, güvenlik bölümünde). Üçüncü soru sorun gidermede sorulur: “dün gece ne değişti?” dnf history her işlemi, işlemi yapan kullanıcıyla birlikte tutar; Debian ailesinde /var/log/apt/history.log hangi komutun kim tarafından (Requested-By) çalıştırıldığını, dpkg.log ise paket bazında ayrıntıyı gösterir. Bu loglar logrotate ile döner, bu yüzden zgrep ve * ile eski dosyalar da taranır.</aside>
+</section>
+
+<section id="repo-concept">
+<div class="mark"></div>
+<p class="eyebrow">Depo kavramı</p>
+<h2>Depo: paketler ve imzalı bir liste</h2>
+<div class="grid2" style="gap:32px;">
+<div class="col" style="gap:12px;">
+<p class="tag rise d1">Debian / Ubuntu deposu</p>
+<div class="term s rise d1">
+<p>debian/</p>
+<p>├─ dists/trixie/</p>
+<p>│  ├─ InRelease          <span class="c">← imzalı özet</span></p>
+<p>│  └─ main/binary-amd64/</p>
+<p>│     └─ Packages.xz     <span class="c">← paket listesi</span></p>
+<p>└─ pool/main/n/nginx/</p>
+<p>   └─ nginx_1.26.3-3_amd64.deb</p>
+</div>
+</div>
+<div class="col" style="gap:12px;">
+<p class="tag rise d2">RHEL / Rocky / Alma deposu</p>
+<div class="term s rise d2">
+<p>BaseOS/x86_64/os/</p>
+<p>├─ repodata/</p>
+<p>│  ├─ repomd.xml         <span class="c">← özet</span></p>
+<p>│  └─ …-primary.xml.zst  <span class="c">← paket listesi</span></p>
+<p>└─ Packages/n/</p>
+<p>   └─ nginx-1.26.3-4.el10.x86_64.rpm</p>
+<p><span class="c">   (her .rpm kendi imzasını taşır)</span></p>
+</div>
+</div>
+</div>
+<p class="lead rise d3" style="margin-top:32px;">Depo sıradan bir HTTP dizinidir. Güveni sunucu değil imza sağlar: bu yüzden bir depo kopyalanabilir, aynalanabilir ve çevrimdışı taşınabilir.</p>
+<div class="foot"><p>Modül 7 · Paket Yönetimi</p><p>LPIC-1 · 102.4 · 102.5</p></div>
+<aside>Bu slayt modülün geri kalanının anahtarıdır. Depo özel bir sunucu yazılımı gerektirmez: herhangi bir web sunucusu, hatta bir dizin (file://) depo olabilir. apt update çalıştığında istemci InRelease dosyasını indirir, imzasını dağıtımın anahtarıyla doğrular; bu dosya Packages dosyalarının özet değerlerini, Packages dosyası da her .deb dosyasının özetini içerir. Böylece tek bir imza tüm zinciri korur. RPM tarafında repomd.xml üstveri dosyalarının özetini taşır; paketlerin kendisi ayrı ayrı imzalıdır ve dnf gpgcheck=1 ile her paketi kurmadan önce doğrular. Sonuç: depo içeriği HTTP üzerinden, bir proxy’den veya bir USB diskten gelse bile, imza doğruysa değiştirilmediği bilinir. Yerel depo, aynalama ve çevrimdışı kurulum bölümlerinin hepsi bu özelliğe dayanır. HTTPS burada gizlilik sağlar (hangi paketi indirdiğiniz), bütünlüğü imza sağlar.</aside>
+</section>
+
+<section id="repo-layout">
+<div class="mark"></div>
+<p class="eyebrow">Depolar da farklı</p>
+<h2>Debian, Ubuntu ve RHEL depolarının düzeni</h2>
+<table class="tight">
+<tr><th style="width:340px;">Rol</th><th style="width:440px;">Debian 13</th><th style="width:440px;">Ubuntu 26.04</th><th>RHEL 10 ve klonları</th></tr>
+<tr><td class="k">Ana sistem</td><td class="m">trixie · main</td><td class="m">resolute · main</td><td class="m">BaseOS</td></tr>
+<tr><td class="k">Ek yazılım</td><td class="m">contrib · non-free</td><td class="m">universe · multiverse</td><td class="m">AppStream</td></tr>
+<tr><td class="k">Güvenlik</td><td class="m">trixie-security</td><td class="m">resolute-security</td><td>Aynı depoda, RHSA ile</td></tr>
+<tr><td class="k">Hata düzeltme</td><td class="m">trixie-updates</td><td class="m">resolute-updates</td><td>Aynı depoda, RHBA ile</td></tr>
+<tr><td class="k">Yeni sürümler</td><td class="m">trixie-backports</td><td class="m">resolute-backports</td><td>AppStream içinde</td></tr>
+<tr><td class="k">Geliştirme</td><td>—</td><td>—</td><td class="m">CRB</td></tr>
+<tr><td class="k">Topluluk</td><td>—</td><td class="m">PPA (Launchpad)</td><td class="m">EPEL</td></tr>
+</table>
+<p class="lead rise d2" style="margin-top:28px;">Debian ailesi rolleri ayrı depo adlarıyla ayırır; RHEL ailesi az sayıda depo tutar, ayrımı errata türüyle yapar.</p>
+<div class="foot"><p>Modül 7 · Paket Yönetimi</p><p>LPIC-1 · 102.4 · 102.5</p></div>
+<aside>Debian’da bir dağıtım sürümü (suite) birden fazla depo bölümüne ayrılır; güvenlik güncellemeleri ayrı bir sunucudan (security.debian.org) gelir. Bileşenler lisansa göre ayrılır: main tamamen özgür, contrib özgür ama özgür olmayana bağımlı, non-free ve non-free-firmware özgür olmayan yazılımlar. Ubuntu’da main ve restricted Canonical tarafından desteklenir; universe ve multiverse topluluk tarafından bakılır ve standart LTS süresinde güvenlik yaması garantisi yoktur (bu nokta ücretli destek slaytında önemli). RHEL’de BaseOS çekirdek işletim sistemi, AppStream uygulamalar ve dil ortamlarıdır; CRB geliştirme kütüphanelerini içerir ve desteklenmez. EPEL, Fedora topluluğunun RHEL için derlediği ek paketlerdir; Red Hat desteği kapsamında değildir. Rocky ve AlmaLinux aynı depo adlarını kullanır.</aside>
+</section>
+
+<section id="apt-sources">
+<div class="mark"></div>
+<p class="eyebrow">Depo ekleme ve yönetme · Debian ailesi</p>
+<h2>deb822 biçimi ve depoya bağlı anahtar</h2>
+<div class="term rise d1">
+<p><span class="c"># /etc/apt/sources.list.d/debian.sources   (Debian 13, Ubuntu 24.04 ve sonrası)</span></p>
+<p>Types: deb</p>
+<p>URIs: http://deb.debian.org/debian</p>
+<p>Suites: trixie trixie-updates</p>
+<p>Components: main contrib non-free-firmware</p>
+<p>Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg</p>
+<p> </p>
+<p><span class="c"># üçüncü taraf depo: anahtar yalnızca bu depo için geçerli</span></p>
+<p><span class="pr">#</span> curl -fsSL https://repo.ornek.com/key.asc | gpg --dearmor -o /etc/apt/keyrings/ornek.gpg</p>
+<p><span class="pr">#</span> vi /etc/apt/sources.list.d/ornek.sources       <span class="c"># Signed-By: /etc/apt/keyrings/ornek.gpg</span></p>
+<p><span class="pr">#</span> apt update &amp;&amp; apt policy                       <span class="c"># depolar ve öncelikleri</span></p>
+<p><span class="pr">#</span> apt modernize-sources                          <span class="c"># eski .list dosyalarını dönüştür</span></p>
+</div>
+<p class="lead rise d2" style="margin-top:28px;">Tek satırlık sources.list biçimi kullanımdan kalkıyor; apt-key ile genel anahtar eklemek artık yanlış yöntem.</p>
+<div class="foot"><p>Modül 7 · Paket Yönetimi</p><p>LPIC-1 · 102.4</p></div>
+<aside>Debian 13 ile deb822 biçimi önerilen biçim oldu; Ubuntu 24.04’ten beri varsayılan dosya /etc/apt/sources.list.d/ubuntu.sources. Eski tek satırlık biçimin (deb http://… trixie main) en erken 2029’dan sonra kaldırılması planlanıyor; apt modernize-sources eski dosyaları dönüştürür. Asıl güvenlik farkı Signed-By alanıdır: eskiden apt-key ile eklenen bir anahtar tüm depolar için geçerliydi, yani üçüncü taraf bir deponun anahtarı Debian’ın kendi paketlerini de “imzalayabilirdi”. Signed-By ile anahtar yalnızca o depoya bağlanır. Anahtarlar /etc/apt/keyrings altında tutulur. curl | gpg satırındaki anahtarın parmak izini üreticinin belgeleriyle karşılaştırmak ayrı bir adımdır ve atlanmamalıdır. LPIC-1 sınavında hâlâ /etc/apt/sources.list ve tek satır biçimi sorulabilir; ikisini de tanımak gerekir.</aside>
+</section>
+
+<section id="dnf-repos">
+<div class="mark"></div>
+<p class="eyebrow">Depo ekleme ve yönetme · Red Hat ailesi</p>
+<h2>.repo dosyaları ve dnf config-manager</h2>
+<div class="row" style="gap:40px;">
+<div class="term s rise d1" style="width:880px;">
+<p><span class="c"># /etc/yum.repos.d/ornek.repo</span></p>
+<p><span class="pr">[ornek]</span></p>
+<p>name=Örnek kurum deposu</p>
+<p>baseurl=https://repo.ornek.local/el$releasever/$basearch/</p>
+<p>enabled=1</p>
+<p>gpgcheck=1</p>
+<p>gpgkey=https://repo.ornek.local/RPM-GPG-KEY-ornek</p>
+<p>priority=50</p>
+<p>includepkgs=ornek-*</p>
+</div>
+<div class="term s rise d2" style="flex:1;">
+<p><span class="pr">#</span> dnf repolist --all</p>
+<p><span class="pr">#</span> dnf config-manager \</p>
+<p>    --add-repo https://…/ornek.repo</p>
+<p><span class="pr">#</span> dnf config-manager \</p>
+<p>    --set-disabled ornek</p>
+<p><span class="pr">#</span> dnf --repo=ornek list available</p>
+<p> </p>
+<p><span class="c"># RHEL: abonelikle gelen depolar</span></p>
+<p><span class="pr">#</span> subscription-manager repos \</p>
+<p>    --list-enabled</p>
+</div>
+</div>
+<p class="lead rise d3" style="margin-top:28px;">$releasever ve $basearch, aynı .repo dosyasının her sürüm ve mimaride doğru adrese gitmesini sağlar.</p>
+<div class="foot"><p>Modül 7 · Paket Yönetimi</p><p>LPIC-1 · 102.5</p></div>
+<aside>Red Hat ailesinde her depo /etc/yum.repos.d altında .repo uzantılı bir INI dosyasıdır; bir dosyada birden çok depo bölümü olabilir. gpgcheck=1 her paketin imzasının doğrulanmasını sağlar ve hiçbir zaman kapatılmamalıdır; ilk kullanımda dnf, gpgkey adresindeki anahtarı içe aktarmak için onay ister (rpm --import ile elle de yapılabilir, rpm -q gpg-pubkey ile listelenir). priority= (küçük sayı daha öncelikli) ve includepkgs= / excludepkgs= ile bir depodan hangi paketlerin alınacağı sınırlanır. RHEL’de BaseOS ve AppStream depoları subscription-manager tarafından /etc/yum.repos.d/redhat.repo içine yazılır; bu dosya elle düzenlenmez. Rocky ve AlmaLinux’ta EPEL için dnf install epel-release yeterlidir; RHEL’de önce CRB etkinleştirilir. dnf5 kullanan sistemlerde (Fedora) config-manager sözdizimi biraz farklıdır: dnf config-manager setopt ornek.enabled=0.</aside>
+</section>
+
+<section id="third-party" class="accent">
+<div class="mark" style="background:var(--light);"></div>
+<p class="eyebrow">Güvenlik notu</p>
+<h2>Depo eklemek, root yetkisi vermektir</h2>
+<div class="row" style="gap:40px;">
+<div class="col" style="width:760px;gap:20px;">
+<p class="lead rise d1">Kurulum betikleri (postinst, %post) root olarak çalışır.</p>
+<p class="lead rise d2">Depo sahibi, daha yüksek sürüm numarasıyla dağıtımın kendi paketlerini de “güncelleyebilir”.</p>
+<p class="lead rise d3">Önlem: anahtarı depoya bağla, o depodan yalnızca gereken paketleri al, üçüncü taraf depoları iç depo üzerinden onaylayarak ver.</p>
+</div>
+<div class="term s rise d2" style="flex:1;">
+<p><span class="c"># /etc/apt/preferences.d/ornek</span></p>
+<p>Package: ornek-ajan</p>
+<p>Pin: origin "repo.ornek.com"</p>
+<p>Pin-Priority: 500</p>
+<p> </p>
+<p>Package: *</p>
+<p>Pin: origin "repo.ornek.com"</p>
+<p>Pin-Priority: 1</p>
+<p> </p>
+<p><span class="c"># dnf karşılığı: .repo içinde</span></p>
+<p>includepkgs=ornek-ajan*</p>
+</div>
+</div>
+<div class="foot"><p>Modül 7 · Paket Yönetimi</p><p>LPIC-1 · 102.4 · 102.5</p></div>
+<aside>Bir üçüncü taraf depo eklediğinizde o depoyu işleten kişiye ya da şirkete makinenizde root yetkisiyle kod çalıştırma hakkı vermiş olursunuz: her güncellemede gelen paketin kurulum betikleri root olarak çalışır. Daha sinsi risk: depo, dağıtımın openssl veya sudo paketinden daha yüksek sürüm numaralı bir paket yayınlarsa, apt ve dnf bunu bir güncelleme sayar. Örnekteki apt tercih dosyası bu depodaki her pakete öncelik 1 verir (yalnızca açıkça istenirse ve başka kaynak yoksa kurulur), yalnızca ornek-ajan paketine normal öncelik (500) tanır; böylece depo, dağıtımın paketlerinin yerini alamaz. dnf’de includepkgs= aynı işi yapar. apt policy ornek-ajan komutu sonucu doğrular. Kurumsal ortamda en sağlıklı yol, üçüncü taraf depoları sunuculara doğrudan değil, Nexus gibi bir iç depo üzerinden ve onaylı bir liste ile vermektir; bu modülün yerel depo bölümünde göreceğiz. Bu konu tedarik zinciri saldırılarının (ör. 2024’teki xz arka kapısı) paket tarafındaki yansımasıdır.</aside>
+</section>
+
+<section id="server-info" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Sunucularda depo adresi ve sürüm bilgisi</p>
+<h2>Bu sunucu nereye bakıyor?</h2>
+<div class="grid2" style="gap:32px;">
+<div class="col" style="gap:12px;">
+<p class="tag rise d1">Debian / Ubuntu</p>
+<div class="term s rise d1">
+<p><span class="pr">$</span> . /etc/os-release</p>
+<p><span class="pr">$</span> echo $PRETTY_NAME $VERSION_CODENAME</p>
+<p><span class="pr">$</span> grep -h -E '^(URIs|Suites)' \</p>
+<p>    /etc/apt/sources.list.d/*.sources</p>
+<p><span class="pr">$</span> apt policy</p>
+<p><span class="c">  # her deponun önceliği ve kaynağı</span></p>
+<p><span class="pr">$</span> apt policy nginx</p>
+<p><span class="c">  # kurulu ve aday sürüm, hangi depodan</span></p>
+</div>
+</div>
+<div class="col" style="gap:12px;">
+<p class="tag rise d2">RHEL / Rocky / Alma</p>
+<div class="term s rise d2">
+<p><span class="pr">$</span> rpm -E %{rhel}            <span class="c"># → 10</span></p>
+<p><span class="pr">$</span> dnf repolist -v | \</p>
+<p>    grep -E 'Repo-(id|baseurl|revision)'</p>
+<p><span class="pr">$</span> dnf info --installed nginx</p>
+<p><span class="c">  # “From repo” satırı</span></p>
+<p><span class="pr">#</span> subscription-manager release --show</p>
+<p><span class="c">  # küçük sürüm kilidi var mı?</span></p>
+<p><span class="pr">$</span> cat /etc/dnf/vars/* 2&gt;/dev/null</p>
+</div>
+</div>
+</div>
+<p class="lead rise d3" style="margin-top:28px;">Aynı depo tanımı, kod adı ve $releasever sayesinde her sunucuda kendi sürümünün adresine gider.</p>
+<div class="foot"><p>Modül 7 · Paket Yönetimi</p><p>LPIC-1 · 102.4 · 102.5</p></div>
+<aside>Devraldığınız bir sunucuda ilk paket sorusu: hangi dağıtım ve sürüm, hangi depolar, hangi öncelikle? Debian ailesinde depolar kod adıyla (trixie, resolute) adreslenir; sürüm yükseltmesi depo tanımındaki kod adını değiştirmek demektir. apt policy çıktısında her deponun önceliği (varsayılan 500, kurulu 100, backports 100) ve kaynağı görünür; apt policy paket ise kurulu sürümü, aday sürümü ve hangi depodan geleceğini gösterir. RHEL ailesinde .repo dosyaları $releasever (ör. 10 veya 10.1) ve $basearch değişkenleriyle yazılır; $releasever bir dosyada (/etc/dnf/vars/releasever) veya subscription-manager release --set ile sabitlenmiş olabilir. Bu durumda sunucu en yeni küçük sürüme geçmez; bunun kasıtlı bir karar mı yoksa unutulmuş bir ayar mı olduğunu bilmek gerekir. Filoda bu bilgileri toplamak için Ansible gibi bir araçla aynı komutlar tüm sunucularda çalıştırılır.</aside>
+</section>
+
+<section id="fleet">
+<div class="mark"></div>
+<p class="eyebrow">Filo tutarlılığı</p>
+<h2>Aynı gün kurulan iki sunucu aynı mı?</h2>
+<div class="col" style="gap:12px;">
+<div class="lay sc rise d1"><h3 style="width:420px;">Sorun</h3><p>Depo hareketli bir hedeftir: bugünkü “apt install nginx” ile yarınki aynı sürümü kurmayabilir.</p></div>
+<div class="lay u rise d2"><h3 style="width:420px;">Anlık görüntü</h3><p>Sunucular tarihli bir kopyaya bakar: snapshot.debian.org, Ubuntu snapshot servisi, aptly snapshot.</p></div>
+<div class="lay u rise d2"><h3 style="width:420px;">Sürüm kilidi</h3><p>RHEL’de küçük sürüme kilit: subscription-manager release --set=10.0 (EUS ile anlamlı).</p></div>
+<div class="lay k rise d3"><h3 style="width:420px;">Aşamalı terfi</h3><p>İçerik görünümü: geliştirme → test → üretim. Satellite, Foreman-Katello, Pulp.</p></div>
+</div>
+<p class="lead rise d4" style="margin-top:32px;font-weight:600;">Kural: üretimdeki sunucu, testte doğrulanmış paket kümesinden fazlasını görmemeli.</p>
+<div class="foot"><p>Modül 7 · Paket Yönetimi</p><p>LPIC-1 · 102.4 · 102.5</p></div>
+<aside>Klasik sorun: test ortamı pazartesi kuruldu, üretim cuma; arada depoya yeni bir kütüphane sürümü girdi ve üretim farklı davranıyor. Çözüm, sunucuları doğrudan canlı depoya değil, belirli bir anın kopyasına bağlamaktır. snapshot.debian.org Debian arşivinin geçmiş hâllerini saklar; Ubuntu’nun snapshot servisi yeni sürümlerde apt’nin --snapshot seçeneğiyle belirli bir tarihi hedeflemeyi sağlar; aptly kendi aynanızın anlık görüntülerini alıp yayımlar. RHEL tarafında Red Hat Satellite ve onun açık kaynak karşılığı Foreman-Katello “content view” kavramıyla çalışır: depoların belirli bir sürümü dondurulur, önce geliştirme sonra test sonra üretim ortamına terfi ettirilir. Sürüm kilidi (EUS) ise sunucunun 10.0’da kalıp 10.1’e geçmemesini sağlar; ancak EUS dışında kilitli kalan bir sunucu güvenlik güncellemesi alamaz. Bu bölümün anahtar fikri: tutarlılık ile güvenlik güncelliği arasında bilinçli bir denge kurmak.</aside>
+</section>
+
+<section id="why-local" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Yerel depo</p>
+<h2>Neden kurum içinde depo?</h2>
+<div class="grid3" style="gap:28px;">
+<div class="card rise d1" style="padding:24px 32px;"><p class="tag">İnternetsiz ağlar</p><p>Kritik ve kapalı ağlardaki sunucular dış depoya hiç çıkamaz.</p></div>
+<div class="card rise d1" style="padding:24px 32px;"><p class="tag">Bant genişliği</p><p>Örnek: 200 sunucu × 400 MB = 80 GB. Yerel depoyla dışarıdan bir kez çekilir.</p></div>
+<div class="card rise d2" style="padding:24px 32px;"><p class="tag">Tutarlılık</p><p>Testte doğrulanan anlık görüntü üretime aynen gider.</p></div>
+<div class="card rise d2" style="padding:24px 32px;"><p class="tag">Denetim</p><p>Hangi paket nereden geldi, tek noktada; üçüncü taraf paketler onaylı listeyle.</p></div>
+<div class="card rise d3" style="padding:24px 32px;"><p class="tag">Süreklilik</p><p>Dış depo kesintisi, ayna yavaşlığı veya istek sınırı kurulumu durdurmaz.</p></div>
+<div class="card rise d3" style="padding:24px 32px;"><p class="tag">Tek kapı</p><p>Sunucuların internete açılan tek hedefi depo sunucusu olur; güvenlik duvarı kuralı sadeleşir.</p></div>
+</div>
+<div class="foot"><p>Modül 7 · Paket Yönetimi</p><p>Saha pratiği</p></div>
+<aside>Kurumsal ortamda sunucuların doğrudan internetteki depolara çıkması genellikle istenmez. Yerel depo hem ağ güvenliği (yalnızca depo sunucusu dışarı çıkar) hem işletim (tutarlılık, hız, süreklilik) hem de denetim (tedarik zinciri kontrolü) sorunlarını tek yerde çözer. Bant genişliği örneği gösterim amaçlıdır: büyük bir güncelleme turunda her sunucunun aynı paketleri ayrı ayrı indirmesi yerine paketler bir kez indirilir. Kapalı (hava boşluklu) ağlarda yerel depo tek seçenektir; içerik dışarıdaki bir aynadan disk veya tek yönlü aktarım ile taşınır, imza sayesinde bütünlüğü korunur. Sonraki slaytlar iki temel yaklaşımı (tüm depoyu çekmek ve istendikçe çekmek) ve araçları karşılaştırıyor.</aside>
+</section>
+
+<section id="mirror-vs-proxy">
+<div class="mark"></div>
+<p class="eyebrow">Yerel depo · iki yaklaşım</p>
+<h2>Tümünü çekmek mi, istendikçe çekmek mi?</h2>
+<table class="tight">
+<tr><th style="width:400px;">Konu</th><th style="width:640px;">Tam aynalama (mirror)</th><th>Proxy / önbellek</th></tr>
+<tr><td class="k">Ne zaman indirir</td><td>Önceden, deponun tamamını</td><td>İlk istekte, yalnız isteneni</td></tr>
+<tr><td class="k">Disk</td><td>Çok büyük: depo × mimari × sürüm</td><td>Küçük: yalnız kullanılanlar</td></tr>
+<tr><td class="k">İnternet kesilince</td><td>Her paket kurulabilir</td><td>Yalnız daha önce çekilenler</td></tr>
+<tr><td class="k">Kapalı ağ</td><td>Uygun: diskle taşınır</td><td>Uygun değil</td></tr>
+<tr><td class="k">Tutarlılık</td><td>Anlık görüntüyle kolay</td><td>Kaynak ne verirse o</td></tr>
+<tr><td class="k">Bakım</td><td>Eşitleme zamanlayıcısı, disk takibi</td><td>Çok az</td></tr>
+<tr><td class="k">Araçlar</td><td class="m">apt-mirror · debmirror · aptly · reposync</td><td class="m">apt-cacher-ng · Squid · Nexus proxy</td></tr>
+</table>
+<p class="lead rise d2" style="margin-top:28px;font-weight:600;">Sahada yaygın olan karma modeldir: dağıtım depoları aynayla, geri kalanı proxy ile.</p>
+<div class="foot"><p>Modül 7 · Paket Yönetimi</p><p>Saha pratiği</p></div>
+<aside>Tam aynalama, deponun seçilen bölümlerini (sürüm, bileşen, mimari) eksiksiz olarak yerel diske indirir ve düzenli aralıklarla eşitler. Avantajı internet olmadan her şeyin kurulabilmesi ve anlık görüntü alınabilmesidir; bedeli disk alanı ve eşitleme trafiğidir. Disk ihtiyacı seçilen kapsama göre onlarca GB’tan birkaç yüz GB’a kadar çıkabilir; kaynak kodu ve gereksiz mimarileri dışarıda bırakmak büyük fark yaratır. Proxy yaklaşımında yerel sunucu yalnızca bir aracıdır: istemci bir paket istediğinde dışarıdan çeker, saklar ve sonraki istemcilere yerelden verir. Kurulumu çok kolaydır ama dış bağlantı koptuğunda daha önce hiç istenmemiş bir paket kurulamaz ve depo dışarıda değiştikçe içerik de değişir. Karma modelde örneğin Debian ve RHEL depoları aynalanıp anlık görüntüyle yönetilir; PyPI, npm, Docker Hub gibi devasa kaynaklar Nexus üzerinden proxy ile verilir.</aside>
+</section>
+
+<section id="tools">
+<div class="mark"></div>
+<p class="eyebrow">Yerel depo · araçlar</p>
+<h2>Hangi araç, hangi iş için?</h2>
+<div class="grid3" style="gap:28px;">
+<div class="card red rise d1" style="padding:24px 32px;"><p class="tag">apt-mirror · debmirror</p><p>Debian ailesi, tam ayna. Basit ve yaygın; anlık görüntü yok.</p></div>
+<div class="card red rise d1" style="padding:24px 32px;"><p class="tag">aptly</p><p>Debian ailesi. Ayna, anlık görüntü ve kendi paketlerinizi imzalayıp yayımlama.</p></div>
+<div class="card red rise d2" style="padding:24px 32px;"><p class="tag">apt-cacher-ng</p><p>Önbellekli proxy. Neredeyse sıfır yapılandırma; istemci tarafında tek satır.</p></div>
+<div class="card blue rise d2" style="padding:24px 32px;"><p class="tag">dnf reposync · createrepo_c</p><p>RHEL ailesi, dağıtımla gelen araçlar. Ayna ve kendi deponuzu oluşturma.</p></div>
+<div class="card blue rise d3" style="padding:24px 32px;"><p class="tag">Pulp · Katello · Satellite</p><p>İçerik görünümü, aşamalı terfi, errata yönetimi. Kurumsal RHEL filoları için.</p></div>
+<div class="card rise d3" style="padding:24px 32px;"><p class="tag">Nexus · Artifactory</p><p>Çok formatlı: apt, yum, Docker, PyPI, npm, Maven. Hosted, proxy ve grup depoları.</p></div>
+</div>
+<p class="lead rise d4" style="margin-top:32px;">Nexus Repository Community Edition ücretsizdir ama bileşen sayısı ve günlük istek için kullanım sınırları vardır.</p>
+<div class="foot"><p>Modül 7 · Paket Yönetimi</p><p>Saha pratiği</p></div>
+<aside>Seçim ölçütleri: hangi dağıtım ailesi, ayna mı proxy mi, anlık görüntü ve aşamalı terfi gerekiyor mu, işletim sistemi paketleri dışında başka paket türleri (konteyner imajları, Python, Node, Java kütüphaneleri) de yönetilecek mi? Yalnızca Debian/Ubuntu için aptly; yalnızca RHEL için reposync ile başlanıp ihtiyaç büyüyünce Foreman-Katello (Satellite’ın açık kaynak karşılığı) tercih edilir. Pulp hem rpm hem deb destekler ve Katello’nun içerik motorudur. Nexus ve Artifactory, yazılım geliştirme ekiplerinin zaten kullandığı çok formatlı depo yöneticileridir; işletim sistemi depolarını da aynı yerden yönetmek cazip gelir. Dikkat: Sonatype, eski OSS sürümünün yerini alan Community Edition’a kullanım sınırları getirdi ve 2026’da bu sınırları düşürdü; büyük filolarda Pro lisans veya başka bir araç gerekebilir. Güncel sınırları kurulum öncesi Sonatype belgelerinden doğrulayın.</aside>
+</section>
+
+<section id="apt-mirror" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Örnek: Debian deposunu aynalamak</p>
+<h2>Tam ayna ve anlık görüntü</h2>
+<div class="term s rise d1">
+<p><span class="c"># /etc/apt/mirror.list   (apt-mirror)</span></p>
+<p>set base_path   /srv/apt-mirror</p>
+<p>set nthreads    10</p>
+<p>deb http://deb.debian.org/debian                trixie           main contrib</p>
+<p>deb http://deb.debian.org/debian                trixie-updates   main contrib</p>
+<p>deb http://security.debian.org/debian-security  trixie-security  main contrib</p>
+<p>clean http://deb.debian.org/debian</p>
+<p><span class="pr">#</span> apt-mirror        <span class="c"># gece timer ile · içerik: /srv/apt-mirror/mirror/… → nginx ile sun</span></p>
+</div>
+<div class="term s rise d2" style="margin-top:24px;">
+<p><span class="pr">$</span> aptly mirror create -architectures=amd64 trixie-main http://deb.debian.org/debian trixie main</p>
+<p><span class="pr">$</span> aptly mirror update trixie-main</p>
+<p><span class="pr">$</span> aptly snapshot create trixie-20261213 from mirror trixie-main</p>
+<p><span class="pr">$</span> aptly publish snapshot trixie-20261213            <span class="c"># kurumun GPG anahtarıyla imzalanır</span></p>
+<p><span class="pr">$</span> aptly publish switch trixie trixie-20261220       <span class="c"># bir sonraki onaylı görüntüye geç</span></p>
+</div>
+<div class="foot"><p>Modül 7 · Paket Yönetimi</p><p>Saha pratiği</p></div>
+<aside>apt-mirror en basit yoldur: mirror.list’e aynalanacak depoları yazın, apt-mirror’ı bir timer ile gece çalıştırın, ortaya çıkan dizini bir web sunucusuyla sunun. İstemcilerde yalnızca URIs satırı yerel adrese çevrilir; imza Debian’ın orijinal imzası olduğu için Signed-By değişmez. clean satırı eski paketleri silen bir betik üretir. apt-mirror yalnızca canlı depoyu takip eder, anlık görüntü yoktur. aptly bu açığı kapatır: aynayı günceller, belirli bir anın anlık görüntüsünü alır ve onu yayımlar. Yayımlanan depo aptly’nin kullandığı kurum anahtarıyla yeniden imzalanır, bu yüzden istemcilerde Signed-By kurum anahtarını göstermelidir. publish switch ile test edilmiş yeni anlık görüntüye tek komutla geçilir, sorun olursa eski görüntüye geri dönülür. Üretimde aptly’nin -filter seçeneği ile yalnızca gerekli paketleri aynalamak disk ihtiyacını büyük ölçüde azaltır.</aside>
+</section>
+
+<section id="rhel-mirror">
+<div class="mark"></div>
+<p class="eyebrow">Örnek: RHEL ailesinde yerel depo</p>
+<h2>reposync ve createrepo_c</h2>
+<div class="term s rise d1">
+<p><span class="c"># ayna sunucusunda (abonelikli RHEL veya Rocky / Alma)</span></p>
+<p><span class="pr">#</span> dnf reposync --repoid=baseos --repoid=appstream \</p>
+<p>      --download-metadata --newest-only -p /srv/repo/el10</p>
+<p><span class="pr">#</span> du -sh /srv/repo/el10/*</p>
+<p> </p>
+<p><span class="c"># kurumun kendi paketleri için depo</span></p>
+<p><span class="pr">#</span> createrepo_c /srv/repo/kurum/</p>
+<p><span class="pr">#</span> createrepo_c --update /srv/repo/kurum/        <span class="c"># paket eklendikçe</span></p>
+<p> </p>
+<p><span class="c"># istemcide: /etc/yum.repos.d/yerel.repo</span></p>
+<p><span class="pr">[yerel-baseos]</span></p>
+<p>name=Yerel BaseOS</p>
+<p>baseurl=http://depo.ornek.local/el10/baseos/</p>
+<p>gpgcheck=1</p>
+<p>gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-redhat-release</p>
+</div>
+<div class="foot"><p>Modül 7 · Paket Yönetimi</p><p>LPIC-1 · 102.5 · saha pratiği</p></div>
+<aside>reposync, dnf-plugins-core ile gelir ve bir depoyu yerel dizine indirir. --download-metadata çok önemlidir: errata bilgisini (updateinfo) ve paket gruplarını da indirir; bu olmadan istemcilerde dnf updateinfo ve dnf upgrade --security çalışmaz. --newest-only diski küçültür ama geri dönüş için eski sürümleri saklamaz; ihtiyaca göre seçilir. RHEL’in kendisini aynalamak için ayna sunucusunun geçerli bir aboneliği olmalıdır ve içerik yalnızca abonelikli sistemlere dağıtılabilir; büyük kurumlar bunun için Satellite kullanır. createrepo_c, bir dizindeki .rpm dosyalarından repodata üretir; kurumun kendi paketleri (ajanlar, yapılandırma paketleri) için kullanılır. RHEL 10 ile createrepo_c varsayılan sıkıştırması zstd oldu. İstemcide gpgcheck=1 kalır: paketler hâlâ Red Hat’in (veya Rocky/Alma’nın) imzasını taşır, ayna sunucusu imzayı değiştiremez. Kendi paketleriniz için kendi GPG anahtarınızla rpmsign kullanın.</aside>
+</section>
+
+<section id="nexus-proxy" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Proxy mantığı</p>
+<h2>HTTP proxy ve depo proxy’si ayrı şeyler</h2>
+<div class="row" style="gap:40px;">
+<div class="col" style="width:700px;gap:20px;">
+<div class="card rise d1" style="padding:22px 28px;"><p class="tag">HTTP proxy · Squid, apt-cacher-ng</p><p>Depo adresi değişmez; istemci trafiği proxy üzerinden gider.</p></div>
+<div class="card rise d2" style="padding:22px 28px;"><p class="tag">Depo proxy’si · Nexus, Artifactory</p><p>İstemci Nexus adresini depo olarak kullanır; Nexus dışarıdan çeker ve saklar.</p></div>
+<div class="card rise d3" style="padding:22px 28px;"><p class="tag">HTTPS tuzağı</p><p>TLS içindeki paket ara bir HTTP proxy’de önbelleğe alınamaz; depo proxy’sinde bu sorun yoktur.</p></div>
+</div>
+<div class="term s rise d2" style="flex:1;">
+<p><span class="c"># HTTP proxy: /etc/apt/apt.conf.d/95proxy</span></p>
+<p>Acquire::http::Proxy "http://apt-cache.ornek.local:3142";</p>
+<p><span class="c"># dnf: /etc/dnf/dnf.conf</span></p>
+<p>proxy=http://proxy.ornek.local:3128</p>
+<p> </p>
+<p><span class="c"># Nexus apt proxy deposu: .sources</span></p>
+<p>URIs: https://nexus.ornek.local/repository/debian-proxy/</p>
+<p><span class="c"># Nexus yum proxy deposu: .repo</span></p>
+<p>baseurl=https://nexus.ornek.local/repository/rocky10-baseos/</p>
+</div>
+</div>
+<div class="foot"><p>Modül 7 · Paket Yönetimi</p><p>Saha pratiği</p></div>
+<aside>“Proxy” kelimesi iki farklı mimari için kullanılır. HTTP proxy’de (Squid, apt-cacher-ng) istemcinin depo tanımı aynı kalır, yalnızca bağlantı proxy üzerinden kurulur; apt-cacher-ng paketleri önbelleğe alır, Squid de uygun ayarla alabilir. Depo proxy’sinde (Nexus “proxy repository”, Artifactory “remote repository”) istemci doğrudan Nexus’un URL’sini depo adresi olarak kullanır; Nexus dış depoya kendisi bağlanır, içeriği saklar ve istemciye kendi sunar. Nexus’ta üç depo türü vardır: hosted (kendi paketleriniz), proxy (dış deponun önbelleği) ve group (birkaçını tek adreste birleştirme). Paket imzaları değişmediği için istemcilerdeki Signed-By ve gpgkey ayarları dağıtımın anahtarlarını göstermeye devam eder. HTTPS depolarda ara HTTP proxy yalnızca tüneli taşır, içeriği göremez ve önbelleğe alamaz; bu yüzden apt-cacher-ng kullanılırken depolar http:// ile tanımlanır (bütünlüğü imza korur) veya depo proxy’si tercih edilir.</aside>
+</section>
+
+<section id="backport">
+<div class="mark"></div>
+<p class="eyebrow">Güvenlik yamaları</p>
+<h2>Backport: yeni sürüm değil, eski sürüme yama</h2>
+<div class="grid3" style="gap:28px;">
+<div class="card rise d1" style="padding:24px 32px;"><p class="tag">Upstream</p><p>Açık 3.0.16’da kapandı. Yeni sürümde başka değişiklikler de var.</p></div>
+<div class="card blue rise d2" style="padding:24px 32px;"><p class="tag">Dağıtım</p><p>3.0.13 kalır, yalnızca yama eklenir: 3.0.13-0ubuntu3.4 → 3.0.13-0ubuntu3.5</p></div>
+<div class="card red rise d3" style="padding:24px 32px;"><p class="tag">Sürüme bakan tarayıcı</p><p>“3.0.13 &lt; 3.0.16 → açık var” der. Sistem aslında yamalı: yanlış alarm.</p></div>
+</div>
+<div class="term rise d3" style="margin-top:36px;">
+<p><span class="pr">$</span> apt changelog openssl | grep -m3 CVE-</p>
+<p><span class="pr">$</span> rpm -q --changelog openssl | grep -m3 CVE-</p>
+<p><span class="c"># dağıtım takipçileri: security-tracker.debian.org · ubuntu.com/security/cves · access.redhat.com/security/cve</span></p>
+</div>
+<p class="lead rise d4" style="margin-top:28px;font-weight:600;">Doğru soru “sürüm kaç?” değil, “bu CVE için dağıtımın düzeltilmiş paketi kurulu mu?”</p>
+<div class="foot"><p>Modül 7 · Paket Yönetimi</p><p>Saha pratiği</p></div>
+<aside>Kurumsal dağıtımlar kararlılık sözü verir: bir sürüm boyunca paketlerin ana sürümü değişmez, çünkü yeni sürüm yeni davranış ve yeni hata demektir. Bu yüzden güvenlik açığı kapatılırken üst projedeki düzeltme eski sürüme taşınır (backport) ve paket revizyonu artar. Örnekteki sürüm numaraları temsilidir. Bunun pratik sonucu: yalnızca yazılımın sürüm numarasına bakan güvenlik tarayıcıları ve denetçiler sık sık yanlış alarm üretir. Doğru yöntem dağıtımın güvenlik takipçisine bakmaktır: Debian security tracker, Ubuntu CVE sayfaları ve Red Hat CVE veritabanı her CVE için hangi paket revizyonunda düzeltildiğini söyler. Bu takipçilerin makine tarafından okunabilir hâlleri (OVAL, OSV, CSAF/VEX) OpenSCAP ve Trivy gibi araçlarca kullanılır; Modül 10’da. Ters durum da olabilir: dağıtım bir açığı “düşük önem, düzeltilmeyecek” olarak işaretleyebilir; bu karar da takipçide görünür.</aside>
+</section>
+
+<section id="sec-updates">
+<div class="mark"></div>
+<p class="eyebrow">Güvenlik yamaları</p>
+<h2>Yalnızca güvenlik güncellemelerini uygulamak</h2>
+<table class="tight">
+<tr><th style="width:420px;">İş</th><th style="width:620px;">Debian / Ubuntu</th><th>RHEL ailesi</th></tr>
+<tr><td class="k">Bekleyenleri listele</td><td class="m">apt list --upgradable | grep security</td><td class="m">dnf updateinfo list --security</td></tr>
+<tr><td class="k">Yalnız güvenlik yamaları</td><td class="m">unattended-upgrade</td><td class="m">dnf upgrade --security</td></tr>
+<tr><td class="k">Belirli bir açık</td><td class="m">pro fix CVE-…  (Ubuntu)</td><td class="m">dnf upgrade --cve CVE-…</td></tr>
+<tr><td class="k">Otomatik</td><td class="m">unattended-upgrades</td><td class="m">dnf-automatic</td></tr>
+<tr><td class="k">Yeniden başlatma gerekli mi?</td><td class="m">needrestart · /run/reboot-required</td><td class="m">dnf needs-restarting -r</td></tr>
+<tr><td class="k">Çekirdeği yeniden başlatmadan</td><td class="m">Livepatch (Ubuntu Pro)</td><td class="m">kpatch</td></tr>
+</table>
+<p class="lead rise d2" style="margin-top:28px;font-weight:600;">Paket güncellendi diye açık kapanmış olmaz: eski kodu çalıştıran servis yeniden başlatılana kadar açık sürer.</p>
+<div class="foot"><p>Modül 7 · Paket Yönetimi</p><p>Saha pratiği · Modül 6 ile bağlantı</p></div>
+<aside>Debian ailesinde güvenlik güncellemeleri ayrı bir depodan (-security) gelir; unattended-upgrades varsayılan olarak yalnızca bu depodan güncelleme yapar. RHEL ailesinde her güncelleme bir errata kaydıyla gelir (RHSA güvenlik, RHBA hata düzeltme, RHEA iyileştirme); dnf updateinfo bu kayıtları okur, --security, --sec-severity=Critical, --advisory ve --cve ile süzülür. Bunun çalışması için depoda updateinfo üstverisi olmalıdır: Rocky ve Alma bunu sağlar, reposync ile aynalarken --download-metadata gerekir. Ubuntu Pro istemcisinin pro fix komutu bir CVE’nin sistemi etkileyip etkilemediğini ve hangi paketle kapandığını gösterir, gerekirse günceller. En sık atlanan adım: paket güncellendikten sonra servisin yeniden başlatılması. Modül 5’te /proc/*/exe ile “silinmiş” ikili çalıştıran süreçleri bulmuştuk; needrestart ve needs-restarting bunu otomatik yapar. Çekirdek güncellemesi ise yeniden başlatma ister; canlı yama (Livepatch, kpatch) yüksek ve kritik açıkları bakım penceresine kadar kapatmak içindir, yeniden başlatmanın yerini tutmaz.</aside>
+</section>
+
+<section id="support-models">
+<div class="mark"></div>
+<p class="eyebrow">Güvenlik yamaları · kim, ne kadar süre, hangi bedelle?</p>
+<h2>Ücretsiz destek ve ücretli uzatma</h2>
+<table class="tight">
+<tr><th style="width:320px;">Dağıtım</th><th style="width:640px;">Ücretsiz güvenlik desteği</th><th>Ücretli uzatma</th></tr>
+<tr><td class="k">Debian</td><td>Yaklaşık 3 yıl güvenlik ekibi, sonra 2 yıl gönüllü LTS</td><td>ELTS (Freexian): 10 yıla kadar, seçili paketler</td></tr>
+<tr><td class="k">Ubuntu LTS</td><td>5 yıl, yalnız main; universe garantisiz</td><td>Ubuntu Pro: main + universe 10 yıl, Legacy ile 15</td></tr>
+<tr><td class="k">RHEL</td><td>Güncellemeler abonelikle gelir</td><td>EUS, ELS: ek abonelik</td></tr>
+<tr><td class="k">Rocky · Alma · Oracle</td><td>Ücretsiz, RHEL ile aynı yaşam döngüsü</td><td>Ticari destek isteğe bağlı</td></tr>
+<tr><td class="k">SUSE SLES</td><td>Abonelikle</td><td>LTSS</td></tr>
+</table>
+<div class="grid2 rise d2" style="margin-top:32px;gap:28px;">
+<div class="card red" style="padding:22px 28px;"><p class="tag">Ubuntu Pro kişisel</p><p>5 makineye kadar ücretsiz; kurumsal kullanım ücretli.</p></div>
+<div class="card blue" style="padding:22px 28px;"><p class="tag">Güncel örnek</p><p>Debian 11 LTS 31 Ağustos 2026’da bitti; ELTS ile Haziran 2031’e uzar.</p></div>
+</div>
+<div class="foot"><p>Modül 7 · Paket Yönetimi</p><p>Saha pratiği</p></div>
+<aside>Aynı paket, aynı açık: ama yamayı kimin, ne kadar süre ve hangi bedelle verdiği dağıtıma göre değişir. Debian’da düzenli güvenlik desteği yaklaşık üç yıldır, ardından gönüllü LTS ekibi iki yıl daha devam eder; Debian 12’nin desteği Temmuz 2026’da LTS ekibine geçti. LTS bittikten sonra Freexian’ın ücretli ELTS hizmeti, yalnızca müşterilerin ihtiyaç duyduğu paketler için desteği on yıla uzatır. Ubuntu LTS’te ücretsiz destek beş yıl ve yalnızca main bileşeni içindir; sunucularda sık kullanılan birçok paket universe’tedir ve standart dönemde güvenlik yaması garantisi yoktur. Ubuntu Pro (ESM) bunu on yıla ve universe’e genişletir; Legacy eklentisiyle on beş yıl. Ubuntu 26.04 için Pro kapsamı 2036’ya kadar sürer. RHEL’de güncellemelere erişim zaten aboneliğe bağlıdır; EUS bir küçük sürümde daha uzun kalmayı, ELS ana sürümün ömrünü uzatmayı sağlar. Rocky, Alma ve Oracle Linux güncellemeleri ücretsiz verir. Karar için asıl soru: sunucularım yazılım envanterimle birlikte kaç yıl yaşayacak ve o süre boyunca yamayı kim verecek?</aside>
+</section>
+
+<section id="deps">
+<div class="mark"></div>
+<p class="eyebrow">Bağımlılıklar</p>
+<h2>Paketler arası ilişki türleri</h2>
+<table class="tight">
+<tr><th style="width:360px;">Debian alanı</th><th style="width:360px;">RPM etiketi</th><th>Anlamı</th></tr>
+<tr><td class="m">Depends</td><td class="m">Requires</td><td>Olmazsa olmaz; kurulumdan önce gelir</td></tr>
+<tr><td class="m">Recommends</td><td class="m">Recommends</td><td>Varsayılan olarak kurulur, sonradan kaldırılabilir</td></tr>
+<tr><td class="m">Suggests</td><td class="m">Suggests</td><td>Yalnızca öneri, kurulmaz</td></tr>
+<tr><td class="m">Conflicts · Breaks</td><td class="m">Conflicts</td><td>Birlikte kurulamaz</td></tr>
+<tr><td class="m">Provides</td><td class="m">Provides</td><td>Sanal ad: mail-transport-agent, webserver</td></tr>
+<tr><td class="m">Replaces</td><td class="m">Obsoletes</td><td>Eski paketin yerini alır</td></tr>
+</table>
+<div class="term rise d2" style="margin-top:32px;">
+<p><span class="pr">#</span> apt install --no-install-recommends nginx     <span class="c"># sunucuyu yalın tut</span></p>
+<p><span class="pr">#</span> dnf install --setopt=install_weak_deps=False nginx</p>
+</div>
+<div class="foot"><p>Modül 7 · Paket Yönetimi</p><p>LPIC-1 · 102.4 · 102.5</p></div>
+<aside>Bağımlılık, paket yöneticisinin asıl işidir: bir paketi kurmak, onun ihtiyaç duyduğu kütüphanelerin, onların da ihtiyaç duyduklarının kurulması demektir. Sanal paketler (Provides) birden fazla paketin aynı rolü üstlenmesini sağlar: postfix de exim de mail-transport-agent sağlar, bir paket yalnızca “bir MTA” isteyebilir. Zayıf bağımlılıklar (Recommends) iki ailede de varsayılan olarak kurulur; bu, masaüstü için mantıklıdır ama sunucuda saldırı yüzeyini ve güncelleme yükünü büyütür. Sunucu kurulumlarında --no-install-recommends (kalıcı olarak /etc/apt/apt.conf.d altında APT::Install-Recommends "false";) ve dnf’de install_weak_deps=False yaygın sıkılaştırma adımlarıdır. Kaldırırken tersi geçerlidir: bir paket gidince yalnızca onun için gelmiş bağımlılıklar “yetim” kalır, autoremove onları temizler; elle kurulan ile otomatik kurulan ayrımı bu yüzden önemlidir (apt-mark showmanual).</aside>
+</section>
+
+<section id="deps-cmd" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Bağımlılıklar · pratik</p>
+<h2>Bağımlılık ağacında gezinmek</h2>
+<div class="term s rise d1">
+<p><span class="c"># neye bağımlı?</span></p>
+<p><span class="pr">$</span> apt-cache depends nginx</p>
+<p><span class="pr">$</span> dnf repoquery --requires --resolve nginx</p>
+<p><span class="c"># ona kim bağımlı? (kaldırırsam ne gider?)</span></p>
+<p><span class="pr">$</span> apt-cache rdepends --installed libssl3t64</p>
+<p><span class="pr">$</span> dnf repoquery --installed --whatrequires openssl-libs</p>
+<p><span class="c"># elle mi kuruldu, bağımlılık olarak mı geldi?</span></p>
+<p><span class="pr">$</span> apt-mark showmanual · apt-mark showauto</p>
+<p><span class="pr">$</span> dnf history userinstalled</p>
+<p><span class="c"># yarım kalmış kurulum, bozuk bağımlılık</span></p>
+<p><span class="pr">#</span> dpkg --configure -a &amp;&amp; apt --fix-broken install</p>
+<p><span class="pr">#</span> dnf check</p>
+</div>
+<p class="lead rise d2" style="margin-top:28px;">Kaldırmadan önce simüle edin: <span class="mono">apt -s remove</span> ve <span class="mono">dnf remove --assumeno</span> listede neyin gideceğini gösterir.</p>
+<div class="foot"><p>Modül 7 · Paket Yönetimi</p><p>LPIC-1 · 102.4 · 102.5</p></div>
+<aside>Ters bağımlılık sorusu kaldırma işleminden önce hayati önemdedir: bir kütüphaneyi kaldırmaya çalışmak, ona bağlı onlarca paketin de kaldırılmasını önerebilir ve -y ile onaylanırsa sistem bozulur. Simülasyon (apt -s, dnf --assumeno) bu yüzden alışkanlık olmalı. Elle kurulan ile otomatik kurulan ayrımı autoremove’un neyi sileceğini belirler; bir paketi yanlışlıkla “auto” işaretlemek, bir sonraki autoremove’da kaybolmasına yol açar (apt-mark manual ile düzeltilir). Yarım kalmış kurulum genellikle elektrik kesintisi, dolu disk veya kesilmiş bir SSH oturumu sonrası görülür: dpkg --configure -a yarım kalan yapılandırmaları tamamlar, apt --fix-broken install eksik bağımlılıkları getirir. dnf check, RPM veritabanındaki bağımlılık sorunlarını ve yinelenen paketleri raporlar. libssl3t64 adı, Debian 13 ve Ubuntu 24.04 ile gelen 64 bit zaman geçişinin (t64) izidir; aynı kütüphane eski sürümlerde libssl3 adını taşır.</aside>
+</section>
+
+<section id="pinning">
+<div class="mark"></div>
+<p class="eyebrow">Sürüm sabitleme</p>
+<h2>Nasıl sabitlenir, ne zaman gerekir?</h2>
+<table class="tight">
+<tr><th style="width:360px;">İş</th><th style="width:640px;">Debian / Ubuntu</th><th>RHEL ailesi</th></tr>
+<tr><td class="k">Belirli sürümü kur</td><td class="m">apt install nginx=1.26.3-3</td><td class="m">dnf install nginx-1.26.3-4.el10</td></tr>
+<tr><td class="k">Güncellemeyi durdur</td><td class="m">apt-mark hold nginx</td><td class="m">dnf versionlock add nginx</td></tr>
+<tr><td class="k">Kural ile sabitle</td><td class="m">/etc/apt/preferences.d/ (Pin:)</td><td class="m">exclude=kernel* (dnf.conf)</td></tr>
+<tr><td class="k">Listele · kaldır</td><td class="m">apt-mark showhold · unhold</td><td class="m">dnf versionlock list · delete</td></tr>
+</table>
+<div class="grid4" style="margin-top:36px;">
+<div class="card blue rise d1 sm"><p class="tag">Sürücü</p><p>Çekirdek modülü veya DKMS sürücüsü yeni çekirdekle derlenmiyor.</p></div>
+<div class="card blue rise d1 sm"><p class="tag">Veritabanı</p><p>Ana sürüm geçişi (ör. PostgreSQL 16 → 17) planlı yapılmalı.</p></div>
+<div class="card blue rise d2 sm"><p class="tag">Üretici onayı</p><p>Uygulama yalnızca belirli bir sürümde destekleniyor.</p></div>
+<div class="card blue rise d2 sm"><p class="tag">Gerileme</p><p>Yeni sürümde bilinen bir hata, düzeltme gelene kadar.</p></div>
+</div>
+<div class="foot"><p>Modül 7 · Paket Yönetimi</p><p>LPIC-1 · 102.4 · 102.5</p></div>
+<aside>Sürüm sabitleme, bir paketin otomatik güncellemeyle değişmesini engeller. Debian ailesinde iki yol vardır: apt-mark hold (basit, paket bazında, tam durdurma) ve apt_preferences ile Pin kuralları (sürüm deseni, depo kaynağı, öncelik ile ince ayar). RHEL ailesinde dnf versionlock eklentisi (python3-dnf-plugin-versionlock) kurulu sürümü kilitler; exclude= ise paket adlarını güncellemelerden tamamen çıkarır. Meşru kullanım alanları sağdaki kartlardadır: dışarıdan gelen bir çekirdek modülü (ör. bir depolama veya GPU sürücüsü) yeni çekirdekle uyumsuzsa, bir veritabanının ana sürüm geçişi veri göçü gerektiriyorsa, üretici yalnızca belirli bir sürümü destekliyorsa veya yeni sürümde bilinen bir gerileme varsa. Bu durumların ortak noktası geçici olmalarıdır. Sonraki slayt sabitlemenin güvenlik bedelini anlatıyor.</aside>
+</section>
+
+<section id="pin-risk" class="accent">
+<div class="mark" style="background:var(--light);"></div>
+<p class="eyebrow">Sürüm sabitlemenin bedeli</p>
+<h2>Sabitlenen sürüm, sabitlenen açıktır</h2>
+<div class="row" style="gap:40px;">
+<div class="col" style="width:760px;gap:20px;">
+<p class="lead rise d1">hold, o paketin güvenlik yamalarını da durdurur.</p>
+<p class="lead rise d2">Sabit bir kütüphane, ona bağlı paketlerin yamalarını da geride tutar: “kept back”.</p>
+<p class="lead rise d3">Unutulan sabitlemeler yıllarca kalır; kimse nedenini hatırlamaz.</p>
+<p class="lead rise d4" style="font-weight:700;">Kural: her sabitlemenin nedeni, sahibi ve bitiş tarihi olsun.</p>
+</div>
+<div class="term s rise d2" style="flex:1;">
+<p><span class="c"># tam sürüm değil, sürüm ailesi:</span></p>
+<p><span class="c"># güvenlik revizyonları yine gelir</span></p>
+<p>Package: nginx</p>
+<p>Pin: version 1.26.3-3+deb13u*</p>
+<p>Pin-Priority: 990</p>
+<p> </p>
+<p><span class="c"># envanter: neler sabit?</span></p>
+<p><span class="pr">$</span> apt-mark showhold</p>
+<p><span class="pr">$</span> dnf versionlock list</p>
+<p><span class="pr">$</span> grep -r exclude /etc/dnf /etc/yum.repos.d</p>
+</div>
+</div>
+<div class="foot"><p>Modül 7 · Paket Yönetimi</p><p>LPIC-1 · 102.4 · 102.5</p></div>
+<aside>Sabitleme bir paketi zamanda dondurur; zaman ise açık keşfetmeye devam eder. apt-mark hold ve dnf versionlock güvenlik güncellemelerini ayırt etmez: kilitli paket için yayımlanan kritik bir yama da kurulmaz ve çoğu zaman hiçbir uyarı da çıkmaz. Daha sinsi etki zincirdir: sabitlenmiş bir kütüphaneye bağlı paketlerin yeni sürümleri onu gerektiriyorsa, onlar da “kept back” olarak bekler. Daha güvenli yöntemler: (1) tam sürüm yerine sürüm ailesi sabitlemek: örnekteki Pin kuralı ana sürümü 1.26.3-3 olarak tutar ama +deb13u1, +deb13u2 gibi güvenlik revizyonlarının gelmesine izin verir; (2) RHEL’de tek paket kilidi yerine küçük sürüm kilidi (EUS) ile güvenlik akışını sürdürmek; (3) sabitlemeleri envanterde izlemek ve her birine neden, sahip ve bitiş tarihi yazmak (ör. preferences dosyasında yorum satırı, CMDB kaydı). Uyumluluk taramaları da sabitlenmiş paketleri ayrıca raporlamalıdır.</aside>
+</section>
+
+<section id="offline">
+<div class="mark"></div>
+<p class="eyebrow">Çevrimdışı ortamlar</p>
+<h2>İnternetsiz sunucuya paket taşımak</h2>
+<div class="col" style="gap:12px;">
+<div class="lay u rise d1"><h3 style="width:420px;">1 · Aynı sürüm</h3><p>İndirme ortamı hedefle aynı dağıtım, sürüm ve mimaride olmalı: en kolayı aynı sürümün temiz container’ı.</p></div>
+<div class="lay u rise d1"><h3 style="width:420px;">2 · Tüm bağımlılıklar</h3><p>İndiren makinede kurulu olanlar da dahil, hedefte eksik olabilecek her paket indirilir.</p></div>
+<div class="lay u rise d2"><h3 style="width:420px;">3 · Depo hâline getir</h3><p>dpkg-scanpackages veya createrepo_c ile dizin bir depoya dönüşür; SHA256SUMS üretilir.</p></div>
+<div class="lay u rise d2"><h3 style="width:420px;">4 · Taşı ve doğrula</h3><p>Disk veya tek yönlü aktarım; hedefte özetler doğrulanır, file:// depo olarak tanımlanır.</p></div>
+</div>
+<p class="lead rise d3" style="margin-top:32px;font-weight:600;">Sık hata: <span class="mono">apt-get install --download-only</span> yalnızca indiren makinede eksik olanı indirir; hedefte bağımlılık eksik kalır.</p>
+<div class="foot"><p>Modül 7 · Paket Yönetimi</p><p>LPIC-1 · 102.4 · 102.5</p></div>
+<aside>Çevrimdışı kurulumun en sık başarısızlık nedeni bağımlılık eksikliğidir. İnternete açık bir makinede apt-get install --download-only veya dnf install --downloadonly çalıştırıldığında, paket yöneticisi o makinede zaten kurulu olan bağımlılıkları indirmez; hedef makinede bunlar yoksa kurulum yarıda kalır. Çözüm ya hedefle aynı sürümde temiz bir ortamda (container ideal) indirmek ya da “tüm bağımlılık ağacını indir” seçeneklerini kullanmaktır (sonraki slayt). İndirme ortamının sürümü de önemlidir: Debian 13 için indirilen paketler Debian 12’ye kurulamayabilir. Çok sayıda paket ve düzenli güncelleme gerekiyorsa tek tek paket taşımak yerine tam aynanın bir kopyası diskle taşınır; bu, kapalı ağlar için en sürdürülebilir yöntemdir. Taşınan paketlerin imzaları korunur: RPM paketleri kendi imzalarıyla doğrulanır; düz bir Debian dizini için SHA256SUMS ve aktarım sürecinin güvenliği önemlidir, kalıcı çözüm aptly ile imzalı yerel depodur.</aside>
+</section>
+
+<section id="offline-cmd" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Çevrimdışı ortamlar · pratik</p>
+<h2>Bağımlılıklarıyla indir, yerel depo yap, kur</h2>
+<div class="term s rise d1">
+<p><span class="c"># Debian / Ubuntu · hedefle aynı sürümde temiz ortam: docker run --rm -it -v $PWD:/out debian:13</span></p>
+<p><span class="pr">#</span> apt-get update &amp;&amp; apt-get install -y dpkg-dev &amp;&amp; cd /out</p>
+<p><span class="pr">#</span> apt-get download $(apt-cache depends --recurse --no-recommends --no-suggests \</p>
+<p>      --no-conflicts --no-breaks --no-replaces --no-enhances tree | grep '^\w' | sort -u)</p>
+<p><span class="pr">#</span> dpkg-scanpackages . /dev/null &gt; Packages &amp;&amp; sha256sum *.deb &gt; SHA256SUMS</p>
+<p><span class="c"># hedefte: .sources → URIs: file:///srv/offline · Suites: ./ · Trusted: yes</span></p>
+</div>
+<div class="term s rise d2" style="margin-top:24px;">
+<p><span class="c"># RHEL ailesi · hedefle aynı küçük sürümde</span></p>
+<p><span class="pr">#</span> dnf download --resolve --alldeps --destdir /out tree</p>
+<p><span class="pr">#</span> createrepo_c /out</p>
+<p><span class="c"># hedefte: .repo → baseurl=file:///srv/offline · gpgcheck=1</span></p>
+<p><span class="pr">#</span> dnf --disablerepo='*' --enablerepo=offline install tree</p>
+</div>
+<div class="foot"><p>Modül 7 · Paket Yönetimi</p><p>LPIC-1 · 102.4 · 102.5</p></div>
+<aside>Debian tarafındaki uzun satır, paketin tüm bağımlılık ağacını (zayıf bağımlılıklar hariç) özyinelemeli olarak listeler; grep '^\w' sanal paketleri (&lt;…&gt; ile gösterilenler) eler ve apt-get download listedeki her paketi bulunduğu dizine indirir. Bu, indiren ortamda kurulu olanlar dahil tüm zinciri getirir. dpkg-scanpackages (dpkg-dev paketinden) dizinden bir Packages dosyası üretir; hedefte Suites: ./ ile “düz” bir depo olarak tanımlanır. Trusted: yes imza doğrulamasını kapattığı için yalnızca bu yerel dizin için ve aktarım güvenliğinden eminken kullanılmalıdır; tekrar eden ihtiyaçlarda aptly ile imzalı depo tercih edilir. Tek seferlik iş için apt install /srv/offline/*.deb de çalışır. RHEL tarafında dnf download eklentisinin --alldeps seçeneği kurulu olanlar dahil tüm bağımlılıkları indirir; createrepo_c dizini depo yapar; gpgcheck=1 açık kalır çünkü paketler hâlâ dağıtım imzasını taşır. Bu yöntemler depo dosyası olarak laboratuvarın cozum dizininde betik hâlinde var; Ubuntu 24.04 üzerinde denendi.</aside>
+</section>
+
+<section id="troubleshoot">
+<div class="mark"></div>
+<p class="eyebrow">Sahada sorun giderme</p>
+<h2>Belirti, anlamı, çözüm</h2>
+<table class="tight">
+<tr><th style="width:520px;">Belirti</th><th style="width:520px;">Anlamı</th><th>Çözüm</th></tr>
+<tr><td class="m">Could not get lock /var/lib/dpkg/lock</td><td>Başka bir apt çalışıyor</td><td>unattended-upgrades bitsin; kilidi silmeyin</td></tr>
+<tr><td class="m">dpkg was interrupted</td><td>Yarım kalmış kurulum</td><td class="m">dpkg --configure -a</td></tr>
+<tr><td class="m">unmet dependencies</td><td>Karışık depolar veya yarım iş</td><td class="m">apt --fix-broken install · apt policy</td></tr>
+<tr><td class="m">NO_PUBKEY · GPG check FAILED</td><td>Anahtar eksik veya yanlış</td><td>Signed-By · gpgkey; gpgcheck’i kapatmayın</td></tr>
+<tr><td class="m">Hash Sum mismatch</td><td>Ayna eşitleniyor veya proxy bozuk</td><td>Bekleyip tekrar; proxy önbelleğini temizle</td></tr>
+<tr><td class="m">Release file is not valid yet</td><td>Saat yanlış</td><td>chrony ile zaman eşitle</td></tr>
+<tr><td class="m">nothing provides … · has no candidate</td><td>Gereken depo kapalı</td><td>CRB / EPEL / universe etkin mi?</td></tr>
+<tr><td class="m">kept back · held back</td><td>Sabitleme veya yeni bağımlılık</td><td class="m">apt-mark showhold · full-upgrade</td></tr>
+</table>
+<div class="foot"><p>Modül 7 · Paket Yönetimi</p><p>LPIC-1 · 102.4 · 102.5</p></div>
+<aside>Kilit hatası en sık görülenidir: sunucu açıldıktan hemen sonra unattended-upgrades veya apt-daily çalışıyordur. Kilit dosyasını silmek veritabanını bozabilir; ps ile çalışan apt sürecini görün ve bitmesini bekleyin. GPG hatalarında asla gpgcheck=0 veya Trusted: yes ile “çözmeyin”: imza doğrulaması kapatılırsa ortadaki biri her paketi değiştirebilir; doğru anahtarı doğru depoya bağlayın. Hash Sum mismatch genellikle ayna eşitlemesinin ortasında veya eski içerik tutan bir proxy’de görülür. Release dosyası “henüz geçerli değil” diyorsa sunucunun saati geridedir; imzalı dosyaların geçerlilik tarihi vardır. “nothing provides” RHEL’de çoğunlukla CRB’nin kapalı olmasından, Ubuntu’da universe’ün kapalı olmasından kaynaklanır. Ubuntu’da “held back” ayrıca aşamalı güncellemelerden (phased updates) de kaynaklanabilir: güncelleme kullanıcıların bir kısmına kademeli açılır; bu normaldir ve beklemek yeterlidir.</aside>
+</section>
+
+<section id="lab" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Uygulama · 45 dakika · önce: sudo bash lab/hazirla.sh</p>
+<h2>Laboratuvar: depolar ve çevrimdışı kurulum</h2>
+<div class="grid2" style="gap:24px;">
+<div class="card rise d1" style="padding:22px 32px;"><p class="tag">Görev 1 · Kimlik</p><p>Dağıtım ve sürümü, etkin depoları ve önceliklerini çıkar. Hangisi dağıtıma ait değil?</p></div>
+<div class="card rise d1" style="padding:22px 32px;"><p class="tag">Görev 2 · Denetim</p><p>hazirla.sh’ın eklediği riskli depo tanımını bul. Neden riskli, nasıl düzeltilir?</p></div>
+<div class="card rise d2" style="padding:22px 32px;"><p class="tag">Görev 3 · Dedektif</p><p>ss komutu hangi paketten? openssl changelog’undaki son üç CVE? Değişmiş paket dosyaları?</p></div>
+<div class="card rise d2" style="padding:22px 32px;"><p class="tag">Görev 4 · Güvenlik</p><p>Bekleyen güvenlik güncellemelerini listele, yalnız onları simüle et; yeniden başlatılacak servisleri bul.</p></div>
+<div class="card rise d3" style="padding:22px 32px;"><p class="tag">Görev 5 · Sabitle</p><p>curl’ü sabitle, güncelleme simülasyonunda tutulduğunu gör, sabitlemeyi kaldır.</p></div>
+<div class="card rise d3" style="padding:22px 32px;"><p class="tag">Görev 6 · Çevrimdışı</p><p>tree’yi bağımlılıklarıyla indir, yerel depo yap, yalnız o depodan kur. Bitince: temizle.sh</p></div>
+</div>
+<div class="foot"><p>Modül 7 · Paket Yönetimi</p><p>LPIC-1 · 102.4 · 102.5</p></div>
+<aside>Örnek çözümler (Debian/Ubuntu · RHEL ailesi):
+1) . /etc/os-release; apt policy · dnf repolist -v; dağıtım dışı depo: kaynak adresi dağıtımın alan adında olmayan ve Signed-By/gpgkey’i dağıtım anahtarı olmayan.
+2) grep -ril -e 'trusted: yes' -e 'trusted=yes' /etc/apt/ · grep -l 'gpgcheck=0' /etc/yum.repos.d/*.repo → lab7-riskli. Riskli: imza doğrulaması kapalı, HTTP, depo sahibi belirsiz. Düzeltme: üreticinin anahtarını /etc/apt/keyrings’e koyup Signed-By ile bağlamak / gpgcheck=1 + gpgkey; gerekmiyorsa dosyayı silmek.
+3) dpkg -S "$(command -v ss)" · rpm -qf "$(command -v ss)"; apt changelog openssl | grep -m3 CVE- · rpm -q --changelog openssl | grep -m3 CVE-; dpkg --verify · rpm -Va (c işaretli olanlar yapılandırma dosyası).
+4) apt list --upgradable | grep -i security; unattended-upgrade --dry-run -d · dnf updateinfo list --security; dnf upgrade --security --assumeno; needrestart -r l · dnf needs-restarting.
+5) apt-mark hold curl; apt -s upgrade | grep -i held; apt-mark unhold curl · dnf install python3-dnf-plugin-versionlock; dnf versionlock add curl; dnf upgrade --assumeno; dnf versionlock delete curl.
+6) bash lab/cozum/offline-deb.sh tree /srv/lab7/offline · bash lab/cozum/offline-rpm.sh tree /srv/lab7/offline; betiğin yazdığı depo tanımını ekle; apt-get -o Dir::Etc::SourceParts=… ile yalnız o depoyu kullan veya dnf --disablerepo='*' --enablerepo=lab7-offline install tree.
+Betikler yalnızca test sanal makinesinde çalıştırılmalı.</aside>
+</section>
+
+<section id="quiz">
+<div class="mark"></div>
+<p class="eyebrow">Seviye kontrolü</p>
+<h2>Kendinizi yoklayın</h2>
+<div class="col" style="gap:0;">
+<div class="q rise d1"><p class="qn">1</p><p style="width:1576px;">nginx kurulduktan sonra Debian’da ve RHEL’de servisin durumu neden farklıdır?</p></div>
+<div class="q rise d1"><p class="qn">2</p><p style="width:1576px;">Bir depo neden HTTP üzerinden sunulduğu hâlde güvenilir olabilir? Neyi korumaz?</p></div>
+<div class="q rise d2"><p class="qn">3</p><p style="width:1576px;"><b class="mono">Signed-By</b> neden <b class="mono">apt-key</b> ile anahtar eklemekten daha güvenlidir?</p></div>
+<div class="q rise d2"><p class="qn">4</p><p style="width:1576px;">Tam aynalama ile proxy yaklaşımı arasında, kapalı bir ağ için hangisini seçersiniz? Neden?</p></div>
+<div class="q rise d3"><p class="qn">5</p><p style="width:1576px;">Tarayıcı “openssl 3.0.13 açıklı” diyor; sistem güncel. Nasıl doğrularsınız?</p></div>
+<div class="q rise d3"><p class="qn">6</p><p style="width:1576px;">Ubuntu LTS’te universe’teki bir paketin güvenlik yaması ücretsiz dönemde garanti midir?</p></div>
+<div class="q rise d4"><p class="qn">7</p><p style="width:1576px;"><b class="mono">apt-mark hold</b> ile sabitlenmiş bir paketin güvenlik açısından riski nedir? Daha güvenli yol?</p></div>
+<div class="q rise d4"><p class="qn">8</p><p style="width:1576px;"><b class="mono">--download-only</b> ile indirilen paketler hedefte neden kurulamayabilir?</p></div>
+<div class="q rise d5"><p class="qn">9</p><p style="width:1576px;">Paket güncellendi; açık neden hâlâ istismar edilebilir olabilir?</p></div>
+</div>
+<div class="foot"><p>Modül 7 · Paket Yönetimi</p><p>LPIC-1 · 102.4 · 102.5</p></div>
+<aside>Cevaplar:
+1) Debian ailesi kurulan servisleri genellikle hemen başlatır ve etkinleştirir; RHEL ailesi başlatmaz, systemctl enable --now gerekir.
+2) Bütünlüğü imza sağlar: InRelease (Debian) veya paket imzası (RPM) dağıtım anahtarıyla doğrulanır, içerik değişirse kurulum reddedilir. HTTP gizliliği korumaz: hangi paketlerin indirildiği görülebilir; ayrıca eski ama geçerli imzalı içerik sunma (geri sürme) saldırısına karşı Release dosyalarındaki geçerlilik tarihleri koruma sağlar.
+3) apt-key ile eklenen anahtar tüm depolar için geçerlidir; üçüncü taraf deponun anahtarı dağıtım paketlerini de imzalayabilir. Signed-By anahtarı yalnızca o depoya bağlar.
+4) Tam aynalama: kapalı ağda dışarıya hiç çıkılamaz, proxy ilk istekte dışarıdan çekmek zorundadır. Ayna dışarıda eşitlenip diskle taşınır, imzalar bütünlüğü korur.
+5) Dağıtımlar yamayı eski sürüme taşır (backport). Paket changelog’unda CVE numarası aranır veya dağıtımın güvenlik takipçisinde (Ubuntu CVE sayfası, Debian security tracker, Red Hat CVE) düzeltilmiş paket revizyonu kurulu revizyonla karşılaştırılır; Ubuntu’da pro fix CVE-… da kullanılabilir.
+6) Hayır; standart 5 yıllık dönemde garanti yalnız main içindir. universe için 10 yıllık kapsam Ubuntu Pro (esm-apps) ile gelir (kişisel kullanımda 5 makineye ücretsiz).
+7) Güvenlik yamaları da gelmez ve bağımlı paketler geride kalabilir. Daha güvenli: sürüm ailesi ile Pin (ör. 1.26.3-3+deb13u*), RHEL’de EUS ile küçük sürüm kilidi; her sabitlemeye neden, sahip ve bitiş tarihi.
+8) İndiren makinede zaten kurulu olan bağımlılıklar indirilmez; hedefte eksik kalır. Çözüm: aynı sürümde temiz ortam veya apt-cache depends --recurse / dnf download --resolve --alldeps.
+9) Eski kodu çalıştıran servisler yeniden başlatılmamıştır (needrestart, needs-restarting) veya çekirdek güncellemesi sonrası yeniden başlatma yapılmamıştır.</aside>
+</section>
+
+<section id="next" class="dark" style="justify-content:center;">
+<div class="mark" style="top:330px;height:300px;"></div>
+<p class="eyebrow rise">Sıradaki modül · 2. Gün · Modül 8</p>
+<h1 class="rise d1">Disk ve dosya sistemleri</h1>
+<p class="lead rise d2" style="margin-top:32px;width:1300px;">1. gün tamamlandı. 2. gün diskten başlıyor: bölümler, dosya sistemleri, bağlama, LVM ve swap.</p>
+<div class="row rise d3" style="margin-top:64px;gap:20px;">
+<div class="chip"><p>LPIC-1 · 102.1 · 104.1–104.3 · LPIC-2 · 203 · 204.3</p></div>
+</div>
+<div class="foot"><p>Linux Eğitimi · Gün 2: Depolama, Ağ, Güvenlik ve Otomasyon</p><p>Modül 7 tamamlandı · 1. gün sonu</p></div>
+<aside>1. günün kapanışı: Linux’un ne olduğundan başlayıp açılış sürecine, komut satırına, kimlik ve izinlere, süreçlere, servislere ve son olarak yazılımın makineye nasıl geldiğine kadar sistemi içeriden tanıdık. 2. gün altyapı tarafına geçiyoruz: disk ve dosya sistemleri, ağ, güvenlik ve sıkılaştırma, otomasyon, izleme ve sorun giderme senaryoları. Bu modülle bağlantı: yerel depo ve aynalar ciddi disk alanı ister; /var’ın ayrı bölümde tutulması (Modül 2) ve disk izleme bir sonraki modülün konuları arasında. LPIC eşleşmesi plan niteliğindedir, konular netleştikçe güncellenecek.</aside>
+</section>
+
+</div>
+<div class="notes"></div>
+<div class="ui"></div>
+<script>
+const S=[...document.querySelectorAll('.stage section')];
+const stage=document.querySelector('.stage'), ui=document.querySelector('.ui'), notes=document.querySelector('.notes');
+let i=Math.max(0,Math.min(S.length-1,(parseInt(location.hash.slice(1))||1)-1));
+function fit(){const k=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform=`translate(-50%,-50%) scale(${k})`;}
+function show(n){
+  i=Math.max(0,Math.min(S.length-1,n));
+  S.forEach((s,k)=>s.classList.toggle('active',k===i));
+  history.replaceState(null,'','#'+(i+1));
+  ui.textContent=(i+1)+' / '+S.length+'   ←/→ gezin · N notlar · F tam ekran';
+  const a=S[i].querySelector('aside'); notes.textContent=a?a.textContent.trim():'';
+}
+addEventListener('resize',fit);
+addEventListener('keydown',e=>{
+  if(['ArrowRight','PageDown',' ','Enter'].includes(e.key)){show(i+1);e.preventDefault();}
+  else if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){show(i-1);e.preventDefault();}
+  else if(e.key==='Home')show(0); else if(e.key==='End')show(S.length-1);
+  else if(e.key==='n'||e.key==='N')notes.classList.toggle('on');
+  else if(e.key==='f'||e.key==='F'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();}
+});
+addEventListener('click',e=>{if(!notes.contains(e.target))show(e.clientX>innerWidth/2?i+1:i-1);});
+fit();show(i);
+</script>
+</body>
+</html>

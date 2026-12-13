@@ -1,0 +1,18 @@
+<section id="repo-layout">
+<div class="mark"></div>
+<p class="eyebrow">Depolar da farklı</p>
+<h2>Debian, Ubuntu ve RHEL depolarının düzeni</h2>
+<table class="tight">
+<tr><th style="width:340px;">Rol</th><th style="width:440px;">Debian 13</th><th style="width:440px;">Ubuntu 26.04</th><th>RHEL 10 ve klonları</th></tr>
+<tr><td class="k">Ana sistem</td><td class="m">trixie · main</td><td class="m">resolute · main</td><td class="m">BaseOS</td></tr>
+<tr><td class="k">Ek yazılım</td><td class="m">contrib · non-free</td><td class="m">universe · multiverse</td><td class="m">AppStream</td></tr>
+<tr><td class="k">Güvenlik</td><td class="m">trixie-security</td><td class="m">resolute-security</td><td>Aynı depoda, RHSA ile</td></tr>
+<tr><td class="k">Hata düzeltme</td><td class="m">trixie-updates</td><td class="m">resolute-updates</td><td>Aynı depoda, RHBA ile</td></tr>
+<tr><td class="k">Yeni sürümler</td><td class="m">trixie-backports</td><td class="m">resolute-backports</td><td>AppStream içinde</td></tr>
+<tr><td class="k">Geliştirme</td><td>—</td><td>—</td><td class="m">CRB</td></tr>
+<tr><td class="k">Topluluk</td><td>—</td><td class="m">PPA (Launchpad)</td><td class="m">EPEL</td></tr>
+</table>
+<p class="lead rise d2" style="margin-top:28px;">Debian ailesi rolleri ayrı depo adlarıyla ayırır; RHEL ailesi az sayıda depo tutar, ayrımı errata türüyle yapar.</p>
+<div class="foot"><p>Modül 7 · Paket Yönetimi</p><p>LPIC-1 · 102.4 · 102.5</p></div>
+<aside>Debian’da bir dağıtım sürümü (suite) birden fazla depo bölümüne ayrılır; güvenlik güncellemeleri ayrı bir sunucudan (security.debian.org) gelir. Bileşenler lisansa göre ayrılır: main tamamen özgür, contrib özgür ama özgür olmayana bağımlı, non-free ve non-free-firmware özgür olmayan yazılımlar. Ubuntu’da main ve restricted Canonical tarafından desteklenir; universe ve multiverse topluluk tarafından bakılır ve standart LTS süresinde güvenlik yaması garantisi yoktur (bu nokta ücretli destek slaytında önemli). RHEL’de BaseOS çekirdek işletim sistemi, AppStream uygulamalar ve dil ortamlarıdır; CRB geliştirme kütüphanelerini içerir ve desteklenmez. EPEL, Fedora topluluğunun RHEL için derlediği ek paketlerdir; Red Hat desteği kapsamında değildir. Rocky ve AlmaLinux aynı depo adlarını kullanır.</aside>
+</section>

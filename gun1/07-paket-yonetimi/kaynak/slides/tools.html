@@ -1,0 +1,16 @@
+<section id="tools">
+<div class="mark"></div>
+<p class="eyebrow">Yerel depo · araçlar</p>
+<h2>Hangi araç, hangi iş için?</h2>
+<div class="grid3" style="gap:28px;">
+<div class="card red rise d1" style="padding:24px 32px;"><p class="tag">apt-mirror · debmirror</p><p>Debian ailesi, tam ayna. Basit ve yaygın; anlık görüntü yok.</p></div>
+<div class="card red rise d1" style="padding:24px 32px;"><p class="tag">aptly</p><p>Debian ailesi. Ayna, anlık görüntü ve kendi paketlerinizi imzalayıp yayımlama.</p></div>
+<div class="card red rise d2" style="padding:24px 32px;"><p class="tag">apt-cacher-ng</p><p>Önbellekli proxy. Neredeyse sıfır yapılandırma; istemci tarafında tek satır.</p></div>
+<div class="card blue rise d2" style="padding:24px 32px;"><p class="tag">dnf reposync · createrepo_c</p><p>RHEL ailesi, dağıtımla gelen araçlar. Ayna ve kendi deponuzu oluşturma.</p></div>
+<div class="card blue rise d3" style="padding:24px 32px;"><p class="tag">Pulp · Katello · Satellite</p><p>İçerik görünümü, aşamalı terfi, errata yönetimi. Kurumsal RHEL filoları için.</p></div>
+<div class="card rise d3" style="padding:24px 32px;"><p class="tag">Nexus · Artifactory</p><p>Çok formatlı: apt, yum, Docker, PyPI, npm, Maven. Hosted, proxy ve grup depoları.</p></div>
+</div>
+<p class="lead rise d4" style="margin-top:32px;">Nexus Repository Community Edition ücretsizdir ama bileşen sayısı ve günlük istek için kullanım sınırları vardır.</p>
+<div class="foot"><p>Modül 7 · Paket Yönetimi</p><p>Saha pratiği</p></div>
+<aside>Seçim ölçütleri: hangi dağıtım ailesi, ayna mı proxy mi, anlık görüntü ve aşamalı terfi gerekiyor mu, işletim sistemi paketleri dışında başka paket türleri (konteyner imajları, Python, Node, Java kütüphaneleri) de yönetilecek mi? Yalnızca Debian/Ubuntu için aptly; yalnızca RHEL için reposync ile başlanıp ihtiyaç büyüyünce Foreman-Katello (Satellite’ın açık kaynak karşılığı) tercih edilir. Pulp hem rpm hem deb destekler ve Katello’nun içerik motorudur. Nexus ve Artifactory, yazılım geliştirme ekiplerinin zaten kullandığı çok formatlı depo yöneticileridir; işletim sistemi depolarını da aynı yerden yönetmek cazip gelir. Dikkat: Sonatype, eski OSS sürümünün yerini alan Community Edition’a kullanım sınırları getirdi ve 2026’da bu sınırları düşürdü; büyük filolarda Pro lisans veya başka bir araç gerekebilir. Güncel sınırları kurulum öncesi Sonatype belgelerinden doğrulayın.</aside>
+</section>

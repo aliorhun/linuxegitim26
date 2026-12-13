@@ -1,0 +1,17 @@
+<section id="deb-vs-rpm">
+<div class="mark"></div>
+<p class="eyebrow">Debian ve Red Hat tabanlı sistemler</p>
+<h2>deb ile rpm: aynı iş, farklı alışkanlıklar</h2>
+<table class="tight">
+<tr><th style="width:420px;">Konu</th><th style="width:620px;">.deb (Debian, Ubuntu, Pardus)</th><th>.rpm (RHEL, Oracle, Rocky, SUSE)</th></tr>
+<tr><td class="k">Dosya yapısı</td><td>ar arşivi: control + data</td><td>Başlık + cpio arşivi</td></tr>
+<tr><td class="k">Betikler</td><td class="m">preinst · postinst · prerm · postrm</td><td class="m">%pre · %post · %preun · %postun</td></tr>
+<tr><td class="k">Değişmiş yapılandırma</td><td>Güncellemede sorar (conffiles)</td><td>Sormaz: .rpmnew / .rpmsave bırakır</td></tr>
+<tr><td class="k">Kurulan servis</td><td>Genellikle hemen başlatılır ve etkinleşir</td><td>Başlatılmaz: systemctl enable --now</td></tr>
+<tr><td class="k">Kaldırırken</td><td><span class="mono">remove</span> ayarları bırakır, <span class="mono">purge</span> siler</td><td><span class="mono">remove</span> değişmiş ayarı .rpmsave yapar</td></tr>
+<tr><td class="k">Önerilen paketler</td><td>Recommends varsayılan olarak kurulur</td><td>Weak deps varsayılan olarak kurulur</td></tr>
+<tr><td class="k">Paket imzası</td><td>Deponun Release dosyası imzalı</td><td>Her paket tek tek imzalı</td></tr>
+</table>
+<div class="foot"><p>Modül 7 · Paket Yönetimi</p><p>LPIC-1 · 102.4 · 102.5</p></div>
+<aside>Format farkından çok davranış farkı önemlidir. Debian ailesinde nginx kurduğunuz anda servis çalışır ve 80 portu açılır; RHEL ailesinde paket kurulur ama servis kapalı kalır. Güvenlik açısından RHEL yaklaşımı daha temkinlidir; Debian’da kurulum sırasında servislerin başlamasını engellemek için policy-rc.d kullanılabilir. Yapılandırma dosyası güncellemelerinde Debian etkileşimli sorar (otomasyonda -o Dpkg::Options::=--force-confold ile eskiyi koru denir); RPM hiç sormaz, yeni dosyayı .rpmnew olarak bırakır, bu yüzden güncellemeden sonra find /etc -name '*.rpmnew' kontrolü alışkanlık olmalıdır. İmza modeli de farklıdır: Debian’da depo düzeyinde imzalı Release dosyası, içindeki her paketin özetini (hash) taşır; RPM’de her paket kendi imzasını taşır, bu yüzden tek bir .rpm dosyası depodan bağımsız doğrulanabilir (rpm -K).</aside>
+</section>

@@ -1,0 +1,18 @@
+<section id="mirror-vs-proxy">
+<div class="mark"></div>
+<p class="eyebrow">Yerel depo · iki yaklaşım</p>
+<h2>Tümünü çekmek mi, istendikçe çekmek mi?</h2>
+<table class="tight">
+<tr><th style="width:400px;">Konu</th><th style="width:640px;">Tam aynalama (mirror)</th><th>Proxy / önbellek</th></tr>
+<tr><td class="k">Ne zaman indirir</td><td>Önceden, deponun tamamını</td><td>İlk istekte, yalnız isteneni</td></tr>
+<tr><td class="k">Disk</td><td>Çok büyük: depo × mimari × sürüm</td><td>Küçük: yalnız kullanılanlar</td></tr>
+<tr><td class="k">İnternet kesilince</td><td>Her paket kurulabilir</td><td>Yalnız daha önce çekilenler</td></tr>
+<tr><td class="k">Kapalı ağ</td><td>Uygun: diskle taşınır</td><td>Uygun değil</td></tr>
+<tr><td class="k">Tutarlılık</td><td>Anlık görüntüyle kolay</td><td>Kaynak ne verirse o</td></tr>
+<tr><td class="k">Bakım</td><td>Eşitleme zamanlayıcısı, disk takibi</td><td>Çok az</td></tr>
+<tr><td class="k">Araçlar</td><td class="m">apt-mirror · debmirror · aptly · reposync</td><td class="m">apt-cacher-ng · Squid · Nexus proxy</td></tr>
+</table>
+<p class="lead rise d2" style="margin-top:28px;font-weight:600;">Sahada yaygın olan karma modeldir: dağıtım depoları aynayla, geri kalanı proxy ile.</p>
+<div class="foot"><p>Modül 7 · Paket Yönetimi</p><p>Saha pratiği</p></div>
+<aside>Tam aynalama, deponun seçilen bölümlerini (sürüm, bileşen, mimari) eksiksiz olarak yerel diske indirir ve düzenli aralıklarla eşitler. Avantajı internet olmadan her şeyin kurulabilmesi ve anlık görüntü alınabilmesidir; bedeli disk alanı ve eşitleme trafiğidir. Disk ihtiyacı seçilen kapsama göre onlarca GB’tan birkaç yüz GB’a kadar çıkabilir; kaynak kodu ve gereksiz mimarileri dışarıda bırakmak büyük fark yaratır. Proxy yaklaşımında yerel sunucu yalnızca bir aracıdır: istemci bir paket istediğinde dışarıdan çeker, saklar ve sonraki istemcilere yerelden verir. Kurulumu çok kolaydır ama dış bağlantı koptuğunda daha önce hiç istenmemiş bir paket kurulamaz ve depo dışarıda değiştikçe içerik de değişir. Karma modelde örneğin Debian ve RHEL depoları aynalanıp anlık görüntüyle yönetilir; PyPI, npm, Docker Hub gibi devasa kaynaklar Nexus üzerinden proxy ile verilir.</aside>
+</section>

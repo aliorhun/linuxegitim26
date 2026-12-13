@@ -1,0 +1,27 @@
+<section id="quiz">
+<div class="mark"></div>
+<p class="eyebrow">Seviye kontrolü</p>
+<h2>Kendinizi yoklayın</h2>
+<div class="col" style="gap:0;">
+<div class="q rise d1"><p class="qn">1</p><p style="width:1576px;">nginx kurulduktan sonra Debian’da ve RHEL’de servisin durumu neden farklıdır?</p></div>
+<div class="q rise d1"><p class="qn">2</p><p style="width:1576px;">Bir depo neden HTTP üzerinden sunulduğu hâlde güvenilir olabilir? Neyi korumaz?</p></div>
+<div class="q rise d2"><p class="qn">3</p><p style="width:1576px;"><b class="mono">Signed-By</b> neden <b class="mono">apt-key</b> ile anahtar eklemekten daha güvenlidir?</p></div>
+<div class="q rise d2"><p class="qn">4</p><p style="width:1576px;">Tam aynalama ile proxy yaklaşımı arasında, kapalı bir ağ için hangisini seçersiniz? Neden?</p></div>
+<div class="q rise d3"><p class="qn">5</p><p style="width:1576px;">Tarayıcı “openssl 3.0.13 açıklı” diyor; sistem güncel. Nasıl doğrularsınız?</p></div>
+<div class="q rise d3"><p class="qn">6</p><p style="width:1576px;">Ubuntu LTS’te universe’teki bir paketin güvenlik yaması ücretsiz dönemde garanti midir?</p></div>
+<div class="q rise d4"><p class="qn">7</p><p style="width:1576px;"><b class="mono">apt-mark hold</b> ile sabitlenmiş bir paketin güvenlik açısından riski nedir? Daha güvenli yol?</p></div>
+<div class="q rise d4"><p class="qn">8</p><p style="width:1576px;"><b class="mono">--download-only</b> ile indirilen paketler hedefte neden kurulamayabilir?</p></div>
+<div class="q rise d5"><p class="qn">9</p><p style="width:1576px;">Paket güncellendi; açık neden hâlâ istismar edilebilir olabilir?</p></div>
+</div>
+<div class="foot"><p>Modül 7 · Paket Yönetimi</p><p>LPIC-1 · 102.4 · 102.5</p></div>
+<aside>Cevaplar:
+1) Debian ailesi kurulan servisleri genellikle hemen başlatır ve etkinleştirir; RHEL ailesi başlatmaz, systemctl enable --now gerekir.
+2) Bütünlüğü imza sağlar: InRelease (Debian) veya paket imzası (RPM) dağıtım anahtarıyla doğrulanır, içerik değişirse kurulum reddedilir. HTTP gizliliği korumaz: hangi paketlerin indirildiği görülebilir; ayrıca eski ama geçerli imzalı içerik sunma (geri sürme) saldırısına karşı Release dosyalarındaki geçerlilik tarihleri koruma sağlar.
+3) apt-key ile eklenen anahtar tüm depolar için geçerlidir; üçüncü taraf deponun anahtarı dağıtım paketlerini de imzalayabilir. Signed-By anahtarı yalnızca o depoya bağlar.
+4) Tam aynalama: kapalı ağda dışarıya hiç çıkılamaz, proxy ilk istekte dışarıdan çekmek zorundadır. Ayna dışarıda eşitlenip diskle taşınır, imzalar bütünlüğü korur.
+5) Dağıtımlar yamayı eski sürüme taşır (backport). Paket changelog’unda CVE numarası aranır veya dağıtımın güvenlik takipçisinde (Ubuntu CVE sayfası, Debian security tracker, Red Hat CVE) düzeltilmiş paket revizyonu kurulu revizyonla karşılaştırılır; Ubuntu’da pro fix CVE-… da kullanılabilir.
+6) Hayır; standart 5 yıllık dönemde garanti yalnız main içindir. universe için 10 yıllık kapsam Ubuntu Pro (esm-apps) ile gelir (kişisel kullanımda 5 makineye ücretsiz).
+7) Güvenlik yamaları da gelmez ve bağımlı paketler geride kalabilir. Daha güvenli: sürüm ailesi ile Pin (ör. 1.26.3-3+deb13u*), RHEL’de EUS ile küçük sürüm kilidi; her sabitlemeye neden, sahip ve bitiş tarihi.
+8) İndiren makinede zaten kurulu olan bağımlılıklar indirilmez; hedefte eksik kalır. Çözüm: aynı sürümde temiz ortam veya apt-cache depends --recurse / dnf download --resolve --alldeps.
+9) Eski kodu çalıştıran servisler yeniden başlatılmamıştır (needrestart, needs-restarting) veya çekirdek güncellemesi sonrası yeniden başlatma yapılmamıştır.</aside>
+</section>

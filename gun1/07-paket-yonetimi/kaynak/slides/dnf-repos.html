@@ -1,0 +1,33 @@
+<section id="dnf-repos">
+<div class="mark"></div>
+<p class="eyebrow">Depo ekleme ve yönetme · Red Hat ailesi</p>
+<h2>.repo dosyaları ve dnf config-manager</h2>
+<div class="row" style="gap:40px;">
+<div class="term s rise d1" style="width:880px;">
+<p><span class="c"># /etc/yum.repos.d/ornek.repo</span></p>
+<p><span class="pr">[ornek]</span></p>
+<p>name=Örnek kurum deposu</p>
+<p>baseurl=https://repo.ornek.local/el$releasever/$basearch/</p>
+<p>enabled=1</p>
+<p>gpgcheck=1</p>
+<p>gpgkey=https://repo.ornek.local/RPM-GPG-KEY-ornek</p>
+<p>priority=50</p>
+<p>includepkgs=ornek-*</p>
+</div>
+<div class="term s rise d2" style="flex:1;">
+<p><span class="pr">#</span> dnf repolist --all</p>
+<p><span class="pr">#</span> dnf config-manager \</p>
+<p>    --add-repo https://…/ornek.repo</p>
+<p><span class="pr">#</span> dnf config-manager \</p>
+<p>    --set-disabled ornek</p>
+<p><span class="pr">#</span> dnf --repo=ornek list available</p>
+<p> </p>
+<p><span class="c"># RHEL: abonelikle gelen depolar</span></p>
+<p><span class="pr">#</span> subscription-manager repos \</p>
+<p>    --list-enabled</p>
+</div>
+</div>
+<p class="lead rise d3" style="margin-top:28px;">$releasever ve $basearch, aynı .repo dosyasının her sürüm ve mimaride doğru adrese gitmesini sağlar.</p>
+<div class="foot"><p>Modül 7 · Paket Yönetimi</p><p>LPIC-1 · 102.5</p></div>
+<aside>Red Hat ailesinde her depo /etc/yum.repos.d altında .repo uzantılı bir INI dosyasıdır; bir dosyada birden çok depo bölümü olabilir. gpgcheck=1 her paketin imzasının doğrulanmasını sağlar ve hiçbir zaman kapatılmamalıdır; ilk kullanımda dnf, gpgkey adresindeki anahtarı içe aktarmak için onay ister (rpm --import ile elle de yapılabilir, rpm -q gpg-pubkey ile listelenir). priority= (küçük sayı daha öncelikli) ve includepkgs= / excludepkgs= ile bir depodan hangi paketlerin alınacağı sınırlanır. RHEL’de BaseOS ve AppStream depoları subscription-manager tarafından /etc/yum.repos.d/redhat.repo içine yazılır; bu dosya elle düzenlenmez. Rocky ve AlmaLinux’ta EPEL için dnf install epel-release yeterlidir; RHEL’de önce CRB etkinleştirilir. dnf5 kullanan sistemlerde (Fedora) config-manager sözdizimi biraz farklıdır: dnf config-manager setopt ornek.enabled=0.</aside>
+</section>

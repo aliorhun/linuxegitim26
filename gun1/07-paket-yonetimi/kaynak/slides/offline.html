@@ -1,0 +1,14 @@
+<section id="offline">
+<div class="mark"></div>
+<p class="eyebrow">Çevrimdışı ortamlar</p>
+<h2>İnternetsiz sunucuya paket taşımak</h2>
+<div class="col" style="gap:12px;">
+<div class="lay u rise d1"><h3 style="width:420px;">1 · Aynı sürüm</h3><p>İndirme ortamı hedefle aynı dağıtım, sürüm ve mimaride olmalı: en kolayı aynı sürümün temiz container’ı.</p></div>
+<div class="lay u rise d1"><h3 style="width:420px;">2 · Tüm bağımlılıklar</h3><p>İndiren makinede kurulu olanlar da dahil, hedefte eksik olabilecek her paket indirilir.</p></div>
+<div class="lay u rise d2"><h3 style="width:420px;">3 · Depo hâline getir</h3><p>dpkg-scanpackages veya createrepo_c ile dizin bir depoya dönüşür; SHA256SUMS üretilir.</p></div>
+<div class="lay u rise d2"><h3 style="width:420px;">4 · Taşı ve doğrula</h3><p>Disk veya tek yönlü aktarım; hedefte özetler doğrulanır, file:// depo olarak tanımlanır.</p></div>
+</div>
+<p class="lead rise d3" style="margin-top:32px;font-weight:600;">Sık hata: <span class="mono">apt-get install --download-only</span> yalnızca indiren makinede eksik olanı indirir; hedefte bağımlılık eksik kalır.</p>
+<div class="foot"><p>Modül 7 · Paket Yönetimi</p><p>LPIC-1 · 102.4 · 102.5</p></div>
+<aside>Çevrimdışı kurulumun en sık başarısızlık nedeni bağımlılık eksikliğidir. İnternete açık bir makinede apt-get install --download-only veya dnf install --downloadonly çalıştırıldığında, paket yöneticisi o makinede zaten kurulu olan bağımlılıkları indirmez; hedef makinede bunlar yoksa kurulum yarıda kalır. Çözüm ya hedefle aynı sürümde temiz bir ortamda (container ideal) indirmek ya da “tüm bağımlılık ağacını indir” seçeneklerini kullanmaktır (sonraki slayt). İndirme ortamının sürümü de önemlidir: Debian 13 için indirilen paketler Debian 12’ye kurulamayabilir. Çok sayıda paket ve düzenli güncelleme gerekiyorsa tek tek paket taşımak yerine tam aynanın bir kopyası diskle taşınır; bu, kapalı ağlar için en sürdürülebilir yöntemdir. Taşınan paketlerin imzaları korunur: RPM paketleri kendi imzalarıyla doğrulanır; düz bir Debian dizini için SHA256SUMS ve aktarım sürecinin güvenliği önemlidir, kalıcı çözüm aptly ile imzalı yerel depodur.</aside>
+</section>

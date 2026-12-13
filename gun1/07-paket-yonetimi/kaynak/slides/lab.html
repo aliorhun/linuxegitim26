@@ -1,0 +1,22 @@
+<section id="lab" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Uygulama · 45 dakika · önce: sudo bash lab/hazirla.sh</p>
+<h2>Laboratuvar: depolar ve çevrimdışı kurulum</h2>
+<div class="grid2" style="gap:24px;">
+<div class="card rise d1" style="padding:22px 32px;"><p class="tag">Görev 1 · Kimlik</p><p>Dağıtım ve sürümü, etkin depoları ve önceliklerini çıkar. Hangisi dağıtıma ait değil?</p></div>
+<div class="card rise d1" style="padding:22px 32px;"><p class="tag">Görev 2 · Denetim</p><p>hazirla.sh’ın eklediği riskli depo tanımını bul. Neden riskli, nasıl düzeltilir?</p></div>
+<div class="card rise d2" style="padding:22px 32px;"><p class="tag">Görev 3 · Dedektif</p><p>ss komutu hangi paketten? openssl changelog’undaki son üç CVE? Değişmiş paket dosyaları?</p></div>
+<div class="card rise d2" style="padding:22px 32px;"><p class="tag">Görev 4 · Güvenlik</p><p>Bekleyen güvenlik güncellemelerini listele, yalnız onları simüle et; yeniden başlatılacak servisleri bul.</p></div>
+<div class="card rise d3" style="padding:22px 32px;"><p class="tag">Görev 5 · Sabitle</p><p>curl’ü sabitle, güncelleme simülasyonunda tutulduğunu gör, sabitlemeyi kaldır.</p></div>
+<div class="card rise d3" style="padding:22px 32px;"><p class="tag">Görev 6 · Çevrimdışı</p><p>tree’yi bağımlılıklarıyla indir, yerel depo yap, yalnız o depodan kur. Bitince: temizle.sh</p></div>
+</div>
+<div class="foot"><p>Modül 7 · Paket Yönetimi</p><p>LPIC-1 · 102.4 · 102.5</p></div>
+<aside>Örnek çözümler (Debian/Ubuntu · RHEL ailesi):
+1) . /etc/os-release; apt policy · dnf repolist -v; dağıtım dışı depo: kaynak adresi dağıtımın alan adında olmayan ve Signed-By/gpgkey’i dağıtım anahtarı olmayan.
+2) grep -ril -e 'trusted: yes' -e 'trusted=yes' /etc/apt/ · grep -l 'gpgcheck=0' /etc/yum.repos.d/*.repo → lab7-riskli. Riskli: imza doğrulaması kapalı, HTTP, depo sahibi belirsiz. Düzeltme: üreticinin anahtarını /etc/apt/keyrings’e koyup Signed-By ile bağlamak / gpgcheck=1 + gpgkey; gerekmiyorsa dosyayı silmek.
+3) dpkg -S "$(command -v ss)" · rpm -qf "$(command -v ss)"; apt changelog openssl | grep -m3 CVE- · rpm -q --changelog openssl | grep -m3 CVE-; dpkg --verify · rpm -Va (c işaretli olanlar yapılandırma dosyası).
+4) apt list --upgradable | grep -i security; unattended-upgrade --dry-run -d · dnf updateinfo list --security; dnf upgrade --security --assumeno; needrestart -r l · dnf needs-restarting.
+5) apt-mark hold curl; apt -s upgrade | grep -i held; apt-mark unhold curl · dnf install python3-dnf-plugin-versionlock; dnf versionlock add curl; dnf upgrade --assumeno; dnf versionlock delete curl.
+6) bash lab/cozum/offline-deb.sh tree /srv/lab7/offline · bash lab/cozum/offline-rpm.sh tree /srv/lab7/offline; betiğin yazdığı depo tanımını ekle; apt-get -o Dir::Etc::SourceParts=… ile yalnız o depoyu kullan veya dnf --disablerepo='*' --enablerepo=lab7-offline install tree.
+Betikler yalnızca test sanal makinesinde çalıştırılmalı.</aside>
+</section>

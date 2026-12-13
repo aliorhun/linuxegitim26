@@ -1,0 +1,22 @@
+<section id="deps-cmd" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Bağımlılıklar · pratik</p>
+<h2>Bağımlılık ağacında gezinmek</h2>
+<div class="term s rise d1">
+<p><span class="c"># neye bağımlı?</span></p>
+<p><span class="pr">$</span> apt-cache depends nginx</p>
+<p><span class="pr">$</span> dnf repoquery --requires --resolve nginx</p>
+<p><span class="c"># ona kim bağımlı? (kaldırırsam ne gider?)</span></p>
+<p><span class="pr">$</span> apt-cache rdepends --installed libssl3t64</p>
+<p><span class="pr">$</span> dnf repoquery --installed --whatrequires openssl-libs</p>
+<p><span class="c"># elle mi kuruldu, bağımlılık olarak mı geldi?</span></p>
+<p><span class="pr">$</span> apt-mark showmanual · apt-mark showauto</p>
+<p><span class="pr">$</span> dnf history userinstalled</p>
+<p><span class="c"># yarım kalmış kurulum, bozuk bağımlılık</span></p>
+<p><span class="pr">#</span> dpkg --configure -a &amp;&amp; apt --fix-broken install</p>
+<p><span class="pr">#</span> dnf check</p>
+</div>
+<p class="lead rise d2" style="margin-top:28px;">Kaldırmadan önce simüle edin: <span class="mono">apt -s remove</span> ve <span class="mono">dnf remove --assumeno</span> listede neyin gideceğini gösterir.</p>
+<div class="foot"><p>Modül 7 · Paket Yönetimi</p><p>LPIC-1 · 102.4 · 102.5</p></div>
+<aside>Ters bağımlılık sorusu kaldırma işleminden önce hayati önemdedir: bir kütüphaneyi kaldırmaya çalışmak, ona bağlı onlarca paketin de kaldırılmasını önerebilir ve -y ile onaylanırsa sistem bozulur. Simülasyon (apt -s, dnf --assumeno) bu yüzden alışkanlık olmalı. Elle kurulan ile otomatik kurulan ayrımı autoremove’un neyi sileceğini belirler; bir paketi yanlışlıkla “auto” işaretlemek, bir sonraki autoremove’da kaybolmasına yol açar (apt-mark manual ile düzeltilir). Yarım kalmış kurulum genellikle elektrik kesintisi, dolu disk veya kesilmiş bir SSH oturumu sonrası görülür: dpkg --configure -a yarım kalan yapılandırmaları tamamlar, apt --fix-broken install eksik bağımlılıkları getirir. dnf check, RPM veritabanındaki bağımlılık sorunlarını ve yinelenen paketleri raporlar. libssl3t64 adı, Debian 13 ve Ubuntu 24.04 ile gelen 64 bit zaman geçişinin (t64) izidir; aynı kütüphane eski sürümlerde libssl3 adını taşır.</aside>
+</section>

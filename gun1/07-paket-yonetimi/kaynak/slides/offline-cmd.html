@@ -1,0 +1,22 @@
+<section id="offline-cmd" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Çevrimdışı ortamlar · pratik</p>
+<h2>Bağımlılıklarıyla indir, yerel depo yap, kur</h2>
+<div class="term s rise d1">
+<p><span class="c"># Debian / Ubuntu · hedefle aynı sürümde temiz ortam: docker run --rm -it -v $PWD:/out debian:13</span></p>
+<p><span class="pr">#</span> apt-get update &amp;&amp; apt-get install -y dpkg-dev &amp;&amp; cd /out</p>
+<p><span class="pr">#</span> apt-get download $(apt-cache depends --recurse --no-recommends --no-suggests \</p>
+<p>      --no-conflicts --no-breaks --no-replaces --no-enhances tree | grep '^\w' | sort -u)</p>
+<p><span class="pr">#</span> dpkg-scanpackages . /dev/null &gt; Packages &amp;&amp; sha256sum *.deb &gt; SHA256SUMS</p>
+<p><span class="c"># hedefte: .sources → URIs: file:///srv/offline · Suites: ./ · Trusted: yes</span></p>
+</div>
+<div class="term s rise d2" style="margin-top:24px;">
+<p><span class="c"># RHEL ailesi · hedefle aynı küçük sürümde</span></p>
+<p><span class="pr">#</span> dnf download --resolve --alldeps --destdir /out tree</p>
+<p><span class="pr">#</span> createrepo_c /out</p>
+<p><span class="c"># hedefte: .repo → baseurl=file:///srv/offline · gpgcheck=1</span></p>
+<p><span class="pr">#</span> dnf --disablerepo='*' --enablerepo=offline install tree</p>
+</div>
+<div class="foot"><p>Modül 7 · Paket Yönetimi</p><p>LPIC-1 · 102.4 · 102.5</p></div>
+<aside>Debian tarafındaki uzun satır, paketin tüm bağımlılık ağacını (zayıf bağımlılıklar hariç) özyinelemeli olarak listeler; grep '^\w' sanal paketleri (&lt;…&gt; ile gösterilenler) eler ve apt-get download listedeki her paketi bulunduğu dizine indirir. Bu, indiren ortamda kurulu olanlar dahil tüm zinciri getirir. dpkg-scanpackages (dpkg-dev paketinden) dizinden bir Packages dosyası üretir; hedefte Suites: ./ ile “düz” bir depo olarak tanımlanır. Trusted: yes imza doğrulamasını kapattığı için yalnızca bu yerel dizin için ve aktarım güvenliğinden eminken kullanılmalıdır; tekrar eden ihtiyaçlarda aptly ile imzalı depo tercih edilir. Tek seferlik iş için apt install /srv/offline/*.deb de çalışır. RHEL tarafında dnf download eklentisinin --alldeps seçeneği kurulu olanlar dahil tüm bağımlılıkları indirir; createrepo_c dizini depo yapar; gpgcheck=1 açık kalır çünkü paketler hâlâ dağıtım imzasını taşır. Bu yöntemler depo dosyası olarak laboratuvarın cozum dizininde betik hâlinde var; Ubuntu 24.04 üzerinde denendi.</aside>
+</section>

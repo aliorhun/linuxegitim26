@@ -1,0 +1,18 @@
+<section id="apt-dnf">
+<div class="mark"></div>
+<p class="eyebrow">Üst katman: apt ve dnf</p>
+<h2>Günlük işler, iki dilde</h2>
+<table class="tight">
+<tr><th style="width:500px;">İş</th><th style="width:560px;">apt</th><th>dnf</th></tr>
+<tr><td class="k">Depo bilgisini yenile</td><td class="m">apt update</td><td class="m">dnf makecache</td></tr>
+<tr><td class="k">Ara · bilgi göster</td><td class="m">apt search · apt show</td><td class="m">dnf search · dnf info</td></tr>
+<tr><td class="k">Kur · kaldır</td><td class="m">apt install · remove · purge</td><td class="m">dnf install · remove</td></tr>
+<tr><td class="k">Güncelle</td><td class="m">apt upgrade · full-upgrade</td><td class="m">dnf upgrade</td></tr>
+<tr><td class="k">Yetim bağımlılıkları temizle</td><td class="m">apt autoremove</td><td class="m">dnf autoremove</td></tr>
+<tr><td class="k">Güncellenecekleri listele</td><td class="m">apt list --upgradable</td><td class="m">dnf check-update</td></tr>
+<tr><td class="k">Denemeden göster</td><td class="m">apt -s upgrade</td><td class="m">dnf upgrade --assumeno</td></tr>
+<tr><td class="k">Geçmiş · geri al</td><td class="m">/var/log/apt/history.log</td><td class="m">dnf history · history undo</td></tr>
+</table>
+<div class="foot"><p>Modül 7 · Paket Yönetimi</p><p>LPIC-1 · 102.4 · 102.5</p></div>
+<aside>apt, apt-get ve apt-cache’in etkileşimli kullanım için birleşmiş hâlidir; betiklerde kararlı çıktısı nedeniyle hâlâ apt-get önerilir. apt update yalnızca depo listesini yeniler, hiçbir şeyi güncellemez; apt upgrade paket kaldırmadan günceller, full-upgrade (eski adıyla dist-upgrade) gerekirse paket kaldırır veya yeni paket kurar. dnf’de makecache isteğe bağlıdır, dnf zaten gerektiğinde üstveriyi yeniler. RHEL 10 hâlâ dnf 4 ile gelir; Fedora dnf5’e geçti, komutların çoğu aynıdır. dnf’nin en güçlü özelliklerinden biri history’dir: her işlem numaralıdır, dnf history undo 42 ile bir güncelleme geri alınabilir (eski paket depoda hâlâ duruyorsa). apt’de yerleşik geri alma yoktur; /var/log/apt/history.log ve dpkg.log ile ne olduğunu görebilir, eski sürümü elle kurabilirsiniz. Denemeden göster seçenekleri (apt -s, dnf --assumeno) üretim sunucusunda güncellemeden önce alışkanlık olmalıdır.</aside>
+</section>

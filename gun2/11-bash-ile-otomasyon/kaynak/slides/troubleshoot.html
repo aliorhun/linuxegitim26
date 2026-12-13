@@ -1,0 +1,18 @@
+<section id="troubleshoot" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Sahada sorun giderme</p>
+<h2>Belirti, olası neden, ilk adım</h2>
+<table class="tight">
+<tr><th style="width:560px;">Belirti</th><th style="width:560px;">Olası neden</th><th>İlk adım</th></tr>
+<tr><td class="m">command not found (127)</td><td>cron’da PATH kısa</td><td>Tam yol ya da PATH satırı</td></tr>
+<tr><td class="m">Permission denied (126)</td><td>x izni yok, noexec bağlama</td><td class="m">ls -l · findmnt</td></tr>
+<tr><td class="m">$'\r': command not found</td><td>Windows satır sonu (CRLF)</td><td class="m">sed -i 's/\r$//' · dos2unix</td></tr>
+<tr><td class="m">[[: not found</td><td><span class="mono">sh</span> ile çalıştırıldı (dash)</td><td>Shebang ve <span class="mono">bash betik.sh</span></td></tr>
+<tr><td class="k">Boşluklu dosyada bozuluyor</td><td>Tırnaksız değişken</td><td class="m">"$var" · shellcheck</td></tr>
+<tr><td class="k">Betik sessizce yarıda bitiyor</td><td><span class="mono">set -e</span> + <span class="mono">grep</span> 1 ya da <span class="mono">(( x++ ))</span></td><td class="m">bash -x · || true</td></tr>
+<tr><td class="k">cron işi hiç çalışmadı</td><td>Zaman ifadesi, % ya da dosya adında nokta</td><td class="m">journalctl -u cron</td></tr>
+<tr><td class="k">Timer çalışıyor, iş başarısız</td><td>Betiğin exit code’u</td><td class="m">journalctl -u &lt;servis&gt;</td></tr>
+</table>
+<div class="foot"><p>Modül 11 · Bash ile Otomasyon</p><p>LPIC-1 · 105.2 · 107.2</p></div>
+<aside>Betik ve zamanlama sorunlarında ilk bakılacak yerler. 127 komutun bulunamadığını söyler ve cron’da neredeyse her zaman kısa PATH’tir. 126 çalıştırma izninin olmadığını gösterir: chmod +x unutulmuş olabilir ya da betik Modül 10’da gördüğümüz noexec seçenekli bir bağlama noktasındadır (/tmp gibi). $'\r': command not found hatası, betiğin Windows’ta düzenlenip satır sonlarının CRLF kaldığını gösterir; file betik.sh “with CRLF line terminators” der, sed veya dos2unix ile düzeltilir. [[: not found, Bash betiğinin sh (Debian’da dash) ile çalıştırıldığını gösterir; sh betik.sh yazılmış ya da shebang eksik veya #!/bin/sh olabilir. Boşluklu dosya adlarında bozulma tırnaklamadır ve ShellCheck bunu hemen bulur. set -e altında betiğin sessizce yarıda bitmesi çoğunlukla grep’in “bulunamadı” sonucu veya (( x++ )) tuzağıdır; bash -x ile son çalışan satır görülür. cron işi hiç çalışmadıysa önce cron’un günlüğüne bakın: iş tetiklendi mi? Tetiklenmediyse zaman ifadesi, kaçırılmamış % veya run-parts’ın atladığı noktalı dosya adıdır. Timer işinde başarısızlık journalctl -u servis ile görülür; systemctl status servis son çıkış kodunu gösterir.</aside>
+</section>

@@ -1,0 +1,40 @@
+<section id="variables">
+<div class="mark"></div>
+<p class="eyebrow">Değişkenler</p>
+<h2>Atama, okuma, ortam</h2>
+<div class="grid2" style="gap:24px;align-items:start;">
+<div class="term s rise d1">
+<p>hedef=/var/backups        <span class="c"># = etrafında BOŞLUK YOK</span></p>
+<p>gun=$(date +%F)            <span class="c"># komut çıktısı</span></p>
+<p>dosya="$hedef/etc-$gun.tar.gz"</p>
+<p>echo "$dosya"</p>
+<p>echo "${gun}_v2"             <span class="c"># { } sınır çizer</span></p>
+<p> </p>
+<p>hedef = /tmp   <span class="c"># HATA: "hedef" komutu</span></p>
+<p> </p>
+<p>readonly SURUM=1.4         <span class="c"># sabit</span></p>
+<p>declare -i sayac=0         <span class="c"># tam sayı</span></p>
+<p>sunucular=(web01 web02 db01) <span class="c"># dizi</span></p>
+<p>echo "${sunucular[1]} ${#sunucular[@]}"</p>
+<p>web02 3</p>
+</div>
+<div class="term s rise d2">
+<p><span class="c"># kabuk değişkeni ↔ ortam değişkeni</span></p>
+<p><span class="pr">$</span> renk=mavi</p>
+<p><span class="pr">$</span> bash -c 'echo "[$renk]"'</p>
+<p>[]                    <span class="c"># alt süreç görmez</span></p>
+<p><span class="pr">$</span> export renk</p>
+<p><span class="pr">$</span> bash -c 'echo "[$renk]"'</p>
+<p>[mavi]</p>
+<p> </p>
+<p><span class="c"># yalnızca tek komut için</span></p>
+<p><span class="pr">$</span> LANG=C sort liste.txt</p>
+<p><span class="pr">$</span> TZ=UTC date</p>
+<p> </p>
+<p><span class="pr">$</span> env | grep -E '^(PATH|HOME|USER)='</p>
+</div>
+</div>
+<p class="lead rise d3" style="margin-top:24px;">Adlandırma: kendi değişkenlerin küçük harf; BÜYÜK HARF ortam ve sistem değişkenlerine (PATH, HOME) kalsın.</p>
+<div class="foot"><p>Modül 11 · Bash ile Otomasyon</p><p>LPIC-1 · 105.1 · 105.2</p></div>
+<aside>Bash’te değişkenler türsüzdür, her şey metindir. Atamada eşittir işaretinin iki yanında boşluk olmaz; “hedef = /tmp” yazarsanız Bash hedef adlı bir komutu = ve /tmp argümanlarıyla çalıştırmaya çalışır. Değişkeni okurken başına $ konur; değişken adının nerede bittiği belirsizse ${gun}_v2 gibi süslü parantez kullanılır, aksi halde Bash $gun_v2 adlı tanımsız bir değişken arar. $(komut) komutun çıktısını değişkene koyar. readonly sabit tanımlar, declare -i tam sayı, parantez de dizi tanımlar; dizilerin ayrıntısına bu modülde girmiyoruz ama sunucu listesi gibi işlerde işe yarar. Sağdaki örnek 105.1’in özüdür: normal bir değişken yalnızca o kabukta vardır, betiğin başlattığı alt süreçler onu görmez. export ile ortam değişkeni yapılan değişken alt süreçlere aktarılır. Değişkeni yalnızca tek bir komut için vermek de mümkündür: LANG=C sort, sıralamayı yerel ayardan bağımsız yapar; betiklerde çıktısını ayrıştırdığınız komutlarda LANG=C kullanmak Türkçe yerel ayardaki farklı biçimlerden korur. Kalıcı ortam değişkenleri ~/.bashrc, ~/.profile veya /etc/profile.d altındaki dosyalarda tanımlanır. Büyük harf adları sisteme bırakmak, yanlışlıkla PATH veya USER gibi bir değişkeni ezmenizi önler.</aside>
+</section>

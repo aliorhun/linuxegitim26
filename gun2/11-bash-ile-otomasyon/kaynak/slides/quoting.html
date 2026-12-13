@@ -1,0 +1,20 @@
+<section id="quoting" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Tırnaklama · hataların yarısı burada</p>
+<h2>Her değişkeni çift tırnağa al</h2>
+<table class="tight">
+<tr><th style="width:420px;">Yazım</th><th style="width:560px;">Ne olur?</th><th>Örnek çıktı</th></tr>
+<tr><td class="m">'$HOME $(date)'</td><td>Tek tırnak: hiçbir şey açılmaz</td><td class="m">$HOME $(date)</td></tr>
+<tr><td class="m">"$HOME $(date +%F)"</td><td>Çift tırnak: değişken ve komut açılır, boşluk korunur</td><td class="m">/root 2026-12-13</td></tr>
+<tr><td class="m">$dosya</td><td>Tırnaksız: boşluktan bölünür, * genişler</td><td>İki ayrı argüman</td></tr>
+<tr><td class="m">\$ \" \\</td><td>Ters eğik çizgi: tek karakteri kaçırır</td><td class="m">$ " \</td></tr>
+</table>
+<div class="term s rise d2" style="margin-top:28px;">
+<p><span class="pr">$</span> dosya="Aylık Rapor.pdf"</p>
+<p><span class="pr">$</span> rm $dosya       <span class="c"># rm "Aylık" ve "Rapor.pdf" dosyalarını silmeye çalışır</span></p>
+<p><span class="pr">$</span> rm "$dosya"     <span class="c"># doğru: tek argüman</span></p>
+<p><span class="pr">$</span> rm -rf "$dizin"/*   <span class="c"># $dizin boşsa → rm -rf /*   (set -u ve ${dizin:?} ile önlenir)</span></p>
+</div>
+<div class="foot"><p>Modül 11 · Bash ile Otomasyon</p><p>LPIC-1 · 105.2</p></div>
+<aside>Bash betiklerindeki hataların büyük kısmı tırnaklamadan gelir. Kural basit: aksini istemek için sebebiniz yoksa her değişkeni ve komut yerine koymayı çift tırnak içine alın. Tek tırnak içindeki hiçbir şey yorumlanmaz; $, ters tırnak ve ters eğik çizgi olduğu gibi kalır; awk ve sed programlarını tek tırnakla yazmamızın sebebi budur. Çift tırnak değişkenleri ve komut çıktısını açar ama sonucu tek bir kelime olarak korur. Tırnaksız kullanımda Bash iki işlem daha yapar: kelime bölme (boşluk, sekme ve satır sonundan ayırma) ve dosya adı genişletme (* ? [ ] karakterleri). “Aylık Rapor.pdf” örneğinde tırnaksız rm iki ayrı dosya adı alır. En tehlikeli örnek son satırdır: $dizin tanımsız veya boşsa rm -rf "$dizin"/* ifadesi rm -rf /* olur. Bunu iki şey önler: set -u tanımsız değişkende betiği durdurur, ${dizin:?} ise boş veya tanımsız değişkende hata mesajıyla çıkar. Steam’in Linux istemcisinde 2015’te yaşanan ve kullanıcı dosyalarını silen ünlü hata tam olarak bu kalıptı. ShellCheck tırnaksız değişkenleri otomatik olarak işaretler.</aside>
+</section>

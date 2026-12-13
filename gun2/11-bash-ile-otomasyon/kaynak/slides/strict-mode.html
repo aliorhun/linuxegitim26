@@ -1,0 +1,20 @@
+<section id="strict-mode">
+<div class="mark"></div>
+<p class="eyebrow">Hata yönetimi</p>
+<h2>set -euo pipefail</h2>
+<div class="grid3" style="gap:20px;">
+<div class="card rise d1" style="padding:24px 30px;"><p class="tag">-e · errexit</p><p>Bir komut başarısız olursa betik durur.</p><p class="mono" style="font-size:24px;margin-top:10px;">cp yok /tmp → çık</p></div>
+<div class="card rise d2" style="padding:24px 30px;"><p class="tag">-u · nounset</p><p>Tanımsız değişken kullanılırsa betik durur.</p><p class="mono" style="font-size:24px;margin-top:10px;">rm -rf "$dzin"/* → çık</p></div>
+<div class="card rise d3" style="padding:24px 30px;"><p class="tag">-o pipefail</p><p>Borudaki herhangi bir komut hata verirse boru hata döner.</p><p class="mono" style="font-size:24px;margin-top:10px;">yok | gzip → 1, 0 değil</p></div>
+</div>
+<div class="term s rise d4" style="margin-top:28px;">
+<p><span class="c"># -e’nin bilinmesi gereken istisnaları ve tuzakları</span></p>
+<p>if komut; then …            <span class="c"># koşuldaki başarısızlık durdurmaz (beklenen)</span></p>
+<p>grep -c ERROR log || true   <span class="c"># "bulunamadı" (1) betiği öldürmesin</span></p>
+<p>(( sayac++ ))               <span class="c"># sayac 0 iken sonuç 0 → exit 1 → betik durur!  sayac=$((sayac+1)) yazın</span></p>
+<p>local x=$(komut)            <span class="c"># local’in kodu döner, komutun hatası kaybolur → local x; x=$(komut)</span></p>
+<p>${1:-}                      <span class="c"># -u altında isteğe bağlı parametreyi güvenle oku</span></p>
+</div>
+<div class="foot"><p>Modül 11 · Bash ile Otomasyon</p><p>LPIC-1 · 105.2</p></div>
+<aside>Bash varsayılan olarak hoşgörülüdür: bir komut başarısız olsa da sonraki satıra geçer, tanımsız değişkeni boş metin sayar, borudaki ara komutların hatasını görmez. Otomasyon betiğinde bu hoşgörü tehlikelidir. set -euo pipefail üç ayarı birlikte açar ve betiğin başına, shebang’ın hemen altına yazılır. -e: başarısız olan bir komut betiği durdurur; yedek dizini oluşturulamadıysa betik boş yere sıkıştırmaya devam etmez. -u: tanımsız değişken hatadır; yazım hatalı bir değişken adı (dzin yerine dizin) rm -rf "$dzin"/* gibi felaketleri önler. -o pipefail: mysqldump | gzip > yedek.gz borusunda mysqldump başarısız olursa normalde boru gzip’in başarısını (0) döndürür ve boş bir yedek “başarılı” görünür; pipefail ile boru hata döner. Alt kutu -e’nin sınırlarını gösteriyor: if, while koşulları ve && || zincirlerinde (son komut hariç) başarısızlık betiği durdurmaz, bu bilinçli bir tasarımdır. grep’in “bulunamadı” sonucu (1) -e altında betiği öldürür; beklenen durumsa || true eklenir. (( sayac++ )) sayaç 0 iken 0 değerini üretir ve 1 ile döner; -e altında betiği sessizce durdurur, klasik bir tuzaktır. local x=$(komut) yazımında local’in kendi kodu döner ve komutun hatası kaybolur; ayrı satırlarda tanımlayın. -u altında isteğe bağlı parametre ${1:-} ile okunur. set -e her hatayı yakalamaz; önemli adımların sonucunu ayrıca kontrol etmek ve sonraki slayttaki trap ile hatayı raporlamak gerekir.</aside>
+</section>

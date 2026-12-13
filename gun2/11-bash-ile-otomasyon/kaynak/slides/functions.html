@@ -1,0 +1,30 @@
+<section id="functions">
+<div class="mark"></div>
+<p class="eyebrow">Fonksiyonlar</p>
+<h2>Tekrarı bir ada bağlamak</h2>
+<div class="grid2" style="gap:24px;align-items:start;">
+<div class="term s rise d1">
+<p>log() {</p>
+<p>  printf '%s [%s] %s\n' "$(date '+%F %T')" \</p>
+<p>         "$1" "${*:2}" &gt;&amp;2</p>
+<p>}</p>
+<p> </p>
+<p>disk_dolu_mu() {</p>
+<p>  local yol=$1 esik=${2:-90} yuzde</p>
+<p>  yuzde=$(df --output=pcent "$yol" | tail -1 | tr -dc 0-9)</p>
+<p>  (( yuzde &gt;= esik ))   <span class="c"># dönüş = bu koşul</span></p>
+<p>}</p>
+<p> </p>
+<p>if disk_dolu_mu /var 85; then</p>
+<p>  log UYARI "/var %85 üzerinde"</p>
+<p>fi</p>
+</div>
+<div class="col" style="gap:14px;">
+<div class="card sm rise d2"><p class="tag">Parametreler</p><p>Betikle aynı: <span class="mono">$1 $2 "$@" $#</span> — ama fonksiyonun kendi argümanları</p></div>
+<div class="card sm rise d2"><p class="tag">local</p><p>Yazılmazsa değişken tüm betikte görünür ve başka şeyi ezer</p></div>
+<div class="card sm rise d3"><p class="tag">return ≠ çıktı</p><p><span class="mono">return 0–255</span> başarı durumu; veri <span class="mono">echo</span> ile döner, <span class="mono">$(fonk)</span> ile yakalanır</p></div>
+</div>
+</div>
+<div class="foot"><p>Modül 11 · Bash ile Otomasyon</p><p>LPIC-1 · 105.1 · 105.2</p></div>
+<aside>Fonksiyon, bir grup komutu bir ada bağlar; betikte birden fazla yerde yapılan iş bir kez yazılır. Fonksiyon kendi konumsal parametrelerini alır: fonksiyon içindeki $1, betiğin değil fonksiyonun ilk argümanıdır. local ile tanımlanan değişkenler yalnızca fonksiyon içinde yaşar; local yazılmazsa değişken globaldir ve betiğin başka bir yerindeki aynı adlı değişkeni sessizce ezer. Bash fonksiyonları değer döndürmez, çıkış durumu döndürür: return 0 ile 255 arasında bir sayı verir, verilmezse son komutun çıkış kodu döner. disk_dolu_mu örneğinde son satır (( yuzde >= esik )) olduğu için fonksiyon doğrudan if koşulu olarak kullanılabiliyor. Veri döndürmek için fonksiyon echo veya printf ile yazar, çağıran taraf $(fonksiyon) ile yakalar. Bu yüzden log fonksiyonu mesajları >&2 ile standart hataya yazıyor: böylece çıktısı yakalanan bir fonksiyonun içinden log çağırmak çıktıyı kirletmez. ${*:2} ikinci argümandan sonuncuya kadar hepsini tek metin yapar. printf echo’dan daha öngörülebilirdir. Fonksiyonlar 105.1 kapsamında ~/.bashrc içinde de tanımlanabilir ve alias’ın yetmediği yerde kullanılır. Betik düzeni olarak fonksiyonlar başa, asıl akış en sondaki bir main fonksiyonuna konur; şablon slaytında bu düzeni göreceğiz.</aside>
+</section>

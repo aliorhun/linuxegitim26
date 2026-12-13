@@ -1,0 +1,44 @@
+<section id="if-case">
+<div class="mark"></div>
+<p class="eyebrow">Koşullar · if ve case</p>
+<h2>Karar vermek</h2>
+<div class="grid2" style="gap:24px;align-items:start;">
+<div class="term s rise d1">
+<p>if (( kullanim &gt;= 95 )); then</p>
+<p>  seviye=KRITIK</p>
+<p>elif (( kullanim &gt;= 85 )); then</p>
+<p>  seviye=UYARI</p>
+<p>else</p>
+<p>  seviye=TAMAM</p>
+<p>fi</p>
+<p> </p>
+<p><span class="c"># koşul = herhangi bir komut</span></p>
+<p>if systemctl is-active -q nginx; then</p>
+<p>  echo "nginx çalışıyor"</p>
+<p>fi</p>
+<p>if ! id "$kul" &amp;&gt;/dev/null; then</p>
+<p>  useradd -m "$kul"</p>
+<p>fi</p>
+</div>
+<div class="term s rise d2">
+<p>case "$1" in</p>
+<p>  start|baslat)</p>
+<p>    baslat ;;</p>
+<p>  stop|durdur)</p>
+<p>    durdur ;;</p>
+<p>  *.tar.gz)</p>
+<p>    tar -xzf "$1" ;;</p>
+<p>  -h|--help|"")</p>
+<p>    kullanim; exit 0 ;;</p>
+<p>  *)</p>
+<p>    echo "bilinmeyen: $1" &gt;&amp;2</p>
+<p>    exit 2 ;;</p>
+<p>esac</p>
+<p> </p>
+<p><span class="c"># kısa yazım</span></p>
+<p>[[ -d $hedef ]] || mkdir -p "$hedef"</p>
+</div>
+</div>
+<div class="foot"><p>Modül 11 · Bash ile Otomasyon</p><p>LPIC-1 · 105.2</p></div>
+<aside>if, kendisine verilen komutun çıkış koduna bakar; bu yüzden koşul yalnızca [[ ]] olmak zorunda değildir, herhangi bir komut olabilir. systemctl is-active -q servis çalışıyorsa 0 döner; id kullanıcı varsa 0 döner. Sahada en çok kullanılan kalıp budur: “kullanıcı yoksa oluştur”, “dizin yoksa yarat”, “servis çalışmıyorsa başlat”. Bu kalıp betiği tekrar çalıştırılabilir yapar: ikinci kez çalıştığında zaten var olan şeyi yeniden yaratmaya çalışmaz. &>/dev/null, komutun hem standart çıktısını hem hata çıktısını atar; yalnızca çıkış koduyla ilgileniyoruz. case, bir değeri birden çok kalıpla karşılaştırır ve servis betiklerinde, menülerde, dosya türüne göre işlem seçmede if-elif zincirinden çok daha okunaklıdır. Kalıplar | ile birleştirilebilir, * ? [ ] joker karakterleri kullanılabilir, her dal ;; ile biter ve en sondaki * dalı “hiçbiri değilse” anlamına gelir. Hata mesajları >&2 ile standart hataya yazılır, böylece betiğin normal çıktısını kullanan bir başka komutu kirletmez. Son satırdaki && ve || kısa yazımı tek satırlık koşullar için idealdir; ama birden çok iş yapılacaksa if kullanın, çünkü a && b || c ifadesi b başarısız olursa c’yi de çalıştırır.</aside>
+</section>

@@ -1,0 +1,41 @@
+<section id="loops" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Döngüler · for</p>
+<h2>Bir listeyi gezmek</h2>
+<div class="grid2" style="gap:24px;align-items:start;">
+<div class="term s rise d1">
+<p><span class="c"># sabit liste</span></p>
+<p>for s in web01 web02 db01; do</p>
+<p>  ssh "$s" uptime</p>
+<p>done</p>
+<p> </p>
+<p><span class="c"># dosyalar: glob, ls DEĞİL</span></p>
+<p>for f in /var/log/nginx/*.log; do</p>
+<p>  [[ -e $f ]] || continue</p>
+<p>  echo "$f: $(grep -c ' 500 ' "$f")"</p>
+<p>done</p>
+<p> </p>
+<p><span class="c"># sayılar</span></p>
+<p>for i in {1..5}; do echo "$i"; done</p>
+<p>for (( i=0; i&lt;3; i++ )); do echo "$i"; done</p>
+</div>
+<div class="term s rise d2">
+<p><span class="c"># until: olana kadar dene</span></p>
+<p>deneme=0</p>
+<p>until curl -sf http://localhost/saglik; do</p>
+<p>  (( ++deneme &gt;= 10 )) &amp;&amp; exit 1</p>
+<p>  sleep 3</p>
+<p>done</p>
+<p> </p>
+<p><span class="c"># döngü denetimi</span></p>
+<p>for f in *.conf; do</p>
+<p>  [[ $f == ornek* ]] &amp;&amp; continue</p>
+<p>  [[ -s $f ]] || break</p>
+<p>  cp -- "$f" /etc/uygulama/</p>
+<p>done</p>
+</div>
+</div>
+<p class="lead rise d3" style="margin-top:24px;font-weight:600;"><span class="mono">for f in $(ls)</span> yazmayın: boşluklu adlar bölünür. Glob kullanın.</p>
+<div class="foot"><p>Modül 11 · Bash ile Otomasyon</p><p>LPIC-1 · 105.2</p></div>
+<aside>for döngüsü bir listedeki her öğe için gövdeyi bir kez çalıştırır. Liste elle yazılabilir, bir glob (*.log) olabilir, küme parantezi açılımı ({1..5}) olabilir ya da C tarzı sayaç kullanılabilir. Dosyaları gezerken her zaman glob kullanın; for f in $(ls) yazmak boşluklu dosya adlarını parçalar ve ls çıktısını ayrıştırmaya çalışır. Glob hiçbir dosyayla eşleşmezse Bash kalıbın kendisini (/var/log/nginx/*.log) döndürür; [[ -e $f ]] || continue satırı bu durumu atlar (alternatif: shopt -s nullglob). continue döngünün o turunu atlar, break döngüden tamamen çıkar. until, koşul doğru olana kadar döner; örnekte bir servis yeniden başlatıldıktan sonra sağlık adresi yanıt verene kadar bekliyoruz ve on denemeden sonra vazgeçip hata koduyla çıkıyoruz. Bu “sınırlı yeniden deneme” kalıbı, sonsuza kadar bekleyen betiklerden çok daha güvenlidir. cp -- "$f" ifadesindeki -- seçeneklerin bittiğini söyler; adı tire ile başlayan bir dosyanın seçenek sanılmasını önler.</aside>
+</section>

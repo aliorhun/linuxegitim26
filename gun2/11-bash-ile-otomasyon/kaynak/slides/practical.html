@@ -1,0 +1,40 @@
+<section id="practical">
+<div class="mark"></div>
+<p class="eyebrow">Hepsi bir arada · laboratuvardaki kontrol.sh</p>
+<h2>Disk ve sertifika kontrolü, timer ile</h2>
+<div class="grid2" style="gap:24px;align-items:start;">
+<div class="term s rise d1">
+<p>#!/bin/bash</p>
+<p>set -euo pipefail</p>
+<p>esik=${ESIK:-85}; gun=${GUN:-21}; sorun=0</p>
+<p>while read -r yuzde nokta; do</p>
+<p>  if (( ${yuzde%\%} &gt;= esik )); then</p>
+<p>    logger -t kontrol "DİSK: $nokta"; sorun=1</p>
+<p>  fi</p>
+<p>done &lt; &lt;(df --output=pcent,target | tail -n +2)</p>
+<p>for c in /etc/ssl/kurum/*.crt; do</p>
+<p>  [[ -e $c ]] || continue</p>
+<p>  openssl x509 -in "$c" -noout \</p>
+<p>    -checkend $(( gun*86400 )) &gt;/dev/null ||</p>
+<p>    { logger -t kontrol "SERT: $c"; sorun=1; }</p>
+<p>done</p>
+<p>exit "$sorun"</p>
+</div>
+<div class="col" style="gap:14px;">
+<div class="term s rise d2">
+<p><span class="c"># kontrol.service</span></p>
+<p>[Unit]</p>
+<p>OnFailure=bildir@%n.service</p>
+<p>[Service]</p>
+<p>Type=oneshot</p>
+<p>Environment=ESIK=85 GUN=21</p>
+<p>ExecStart=/usr/local/bin/kontrol.sh</p>
+<p> </p>
+<p><span class="c"># kontrol.timer → OnCalendar=*:0/5</span></p>
+</div>
+<div class="card sm blue rise d3"><p class="tag">Akış</p><p>timer → betik → exit 1 → servis failed → <span class="mono">OnFailure</span> → bildirim</p></div>
+</div>
+</div>
+<div class="foot"><p>Modül 11 · Bash ile Otomasyon</p><p>LPIC-1 · 105.2 · 107.2</p></div>
+<aside>Modülün tüm parçaları tek bir pratik örnekte. kontrol.sh iki şeyi denetler: her dosya sisteminin doluluk yüzdesi ve bir dizindeki sertifikaların bitiş tarihi (Modül 10’daki openssl -checkend). Ayarlar ortam değişkeninden varsayılan değerle okunur, böylece aynı betik farklı sunucularda farklı eşiklerle çalışır ve eşik servis dosyasındaki Environment= satırıyla değiştirilir. df çıktısı süreç yerine koyma ile while read’e verilir; yüzde işareti ${yuzde%\%} ile kırpılır, sonuçlar logger ile journal’a yazılır. Slayttaki sürüm kısaltılmıştır; laboratuvardaki tam sürüm tmpfs gibi sanal dosya sistemlerini dışlar ve ayrıca ekrana da yazar. Sertifika döngüsü glob ile dosyaları gezer ve eşleşme yoksa atlar. Betik bir sorun bulursa sorun=1 yapar ve sonunda bu değerle çıkar. Asıl güç zamanlama tarafında: timer betiği beş dakikada bir çalıştırır; betik 1 döndüğünde systemd servisi başarısız sayar ve OnFailure ile bildirim birimini tetikler. Yani betik kendi içinde e-posta veya alarm mantığı taşımaz; yalnızca doğru exit code verir, gerisini systemd yapar. Bu ayrım betikleri basit, test edilebilir ve yeniden kullanılabilir tutar. Laboratuvardaki sürüm aynı mantıkla /srv/lab11/sertifikalar altındaki iki sertifikayı kontrol eder; biri 10 gün içinde dolacağı için kontrol başarısız olur ve bildirim journal’a düşer.</aside>
+</section>

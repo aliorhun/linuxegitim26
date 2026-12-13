@@ -1,0 +1,37 @@
+<section id="params">
+<div class="mark"></div>
+<p class="eyebrow">Parametreler</p>
+<h2>Betiğe dışarıdan değer vermek</h2>
+<div class="grid2" style="gap:24px;align-items:start;">
+<div class="term s rise d1">
+<p><span class="c"># ./yedekle.sh /etc "/srv/web veri" 7</span></p>
+<p>echo "$0"   <span class="c"># ./yedekle.sh</span></p>
+<p>echo "$1"   <span class="c"># /etc</span></p>
+<p>echo "$2"   <span class="c"># /srv/web veri</span></p>
+<p>echo "$#"   <span class="c"># 3</span></p>
+<p>echo "$$"   <span class="c"># betiğin PID’i</span></p>
+<p> </p>
+<p>for p in "$@"; do echo "[$p]"; done</p>
+<p>[/etc]</p>
+<p>[/srv/web veri]</p>
+<p>[7]</p>
+<p> </p>
+<p>shift; echo "$1"   <span class="c"># /srv/web veri</span></p>
+</div>
+<div class="col" style="gap:14px;">
+<table class="tight rise d2">
+<tr><th style="width:220px;">İfade</th><th>Anlamı</th></tr>
+<tr><td class="m">$0</td><td>Betiğin adı</td></tr>
+<tr><td class="m">$1 … ${10}</td><td>Konumsal parametreler</td></tr>
+<tr><td class="m">$#</td><td>Parametre sayısı</td></tr>
+<tr><td class="m">"$@"</td><td>Hepsi, her biri ayrı ve sağlam</td></tr>
+<tr><td class="m">"$*"</td><td>Hepsi tek metinde birleşik</td></tr>
+<tr><td class="m">$?</td><td>Son komutun exit code’u</td></tr>
+<tr><td class="m">$$ · $!</td><td>Kendi PID · son arka plan işinin PID’i</td></tr>
+</table>
+</div>
+</div>
+<p class="lead rise d3" style="margin-top:24px;font-weight:600;">Parametreleri başka komuta aktarırken her zaman "$@".</p>
+<div class="foot"><p>Modül 11 · Bash ile Otomasyon</p><p>LPIC-1 · 105.2</p></div>
+<aside>Parametreler, betiği her seferinde düzenlemeden farklı değerlerle çalıştırmanın yoludur ve bu modülün en önemli konusudur. Betiğe verilen argümanlar sırayla $1, $2, $3 olur; onuncu ve sonrası ${10} biçiminde yazılır, çünkü $10, $1 ardından 0 karakteri olarak okunur. $0 betiğin çağrıldığı addır ve kullanım mesajında işe yarar. $# kaç argüman verildiğini söyler; betiğin başında “yeterli argüman var mı?” kontrolü bununla yapılır. "$@" ile "$*" farkı kritik: "$@" her argümanı ayrı ve içindeki boşluklar korunarak verir; örnekteki “/srv/web veri” tek argüman olarak kalır. "$*" tüm argümanları tek bir metinde birleştirir. Argümanları başka bir komuta aktaran sarmalayıcı betiklerde daima "$@" kullanılır. shift argümanları bir sola kaydırır: $2, $1 olur; ilk argümanı işleyip kalanlarla devam etmek için kullanılır. $? son komutun çıkış kodudur, hata yönetiminde göreceğiz. $$ betiğin kendi süreç numarasıdır ve geçici dosya adlarında görülür, ama geçici dosya için mktemp daha güvenlidir. $! arka plana atılan son işin PID’idir. -v, -n gibi seçenekli betikler için getopts yerleşik komutu vardır; şablon slaytında kısaca göreceğiz.</aside>
+</section>

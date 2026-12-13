@@ -1,0 +1,27 @@
+<section id="quiz">
+<div class="mark"></div>
+<p class="eyebrow">Seviye kontrolü</p>
+<h2>Kendinizi yoklayın</h2>
+<div class="col" style="gap:0;">
+<div class="q rise d1"><p class="qn">1</p><p style="width:1576px;"><b class="mono">hedef = /tmp</b> satırı neden hata verir? Doğrusu nedir?</p></div>
+<div class="q rise d1"><p class="qn">2</p><p style="width:1576px;">Bir değişkeni betiğin başlattığı alt süreçlerin de görmesi için ne yapılır?</p></div>
+<div class="q rise d2"><p class="qn">3</p><p style="width:1576px;"><b class="mono">"$@"</b> ile <b class="mono">"$*"</b> farkı nedir? Argümanları başka komuta aktarırken hangisi?</p></div>
+<div class="q rise d2"><p class="qn">4</p><p style="width:1576px;"><b class="mono">${1:-7}</b> ile <b class="mono">${1:?mesaj}</b> ne yapar?</p></div>
+<div class="q rise d3"><p class="qn">5</p><p style="width:1576px;"><b class="mono">komut | while read</b> içinde artırılan sayaç döngüden sonra neden 0?</p></div>
+<div class="q rise d3"><p class="qn">6</p><p style="width:1576px;"><b class="mono">mysqldump | gzip &gt; y.gz</b> başarısız dump’ta neden 0 döner? Nasıl önlenir?</p></div>
+<div class="q rise d4"><p class="qn">7</p><p style="width:1576px;">Elle çalışan betik cron’da “command not found” veriyor. Neden?</p></div>
+<div class="q rise d4"><p class="qn">8</p><p style="width:1576px;"><b class="mono">/etc/cron.daily/yedek.sh</b> Ubuntu’da neden hiç çalışmaz?</p></div>
+<div class="q rise d5"><p class="qn">9</p><p style="width:1576px;">Timer ile çalışan betiğin hata verdiğini nasıl fark eder ve bildirim alırsınız?</p></div>
+</div>
+<div class="foot"><p>Modül 11 · Bash ile Otomasyon</p><p>LPIC-1 · 105.1 · 105.2 · 107.2</p></div>
+<aside>Cevaplar:
+1) Bash bunu hedef adlı komutu = ve /tmp argümanlarıyla çalıştırma olarak okur. Atamada eşittirin iki yanında boşluk olmaz: hedef=/tmp.
+2) export ile ortam değişkeni yapılır (export renk ya da export renk=mavi). Yalnızca tek komut için: renk=mavi komut.
+3) "$@" her argümanı ayrı ve içindeki boşluklar korunarak verir; "$*" hepsini tek metinde birleştirir. Aktarırken her zaman "$@".
+4) ${1:-7}: ilk parametre boş veya yoksa 7 kullanılır. ${1:?mesaj}: yoksa mesaj yazılır ve betik hata koduyla durur (zorunlu parametre).
+5) Borunun sağındaki while ayrı bir alt kabukta çalışır; içindeki değişiklikler ana kabuğa dönmez. Çözüm: done < <(komut) ya da shopt -s lastpipe.
+6) Borunun çıkış kodu son komutun (gzip) kodudur. set -o pipefail ile borudaki herhangi bir hata borunun sonucunu başarısız yapar. Ayrıca çıktının boş olmadığı [[ -s ]] ile kontrol edilir.
+7) cron kısa bir PATH (çoğunlukla /usr/bin:/bin) ve /bin/sh ile çalışır, .bashrc okunmaz. Çözüm: cron dosyasında PATH ve SHELL tanımlamak ya da betikte tam yollar.
+8) Debian ve Ubuntu’da run-parts adında nokta bulunan dosyaları atlar. Dosya yedek adıyla (uzantısız) konmalıdır; ayrıca çalıştırılabilir olmalıdır.
+9) Betik hata durumunda 0 dışı bir exit code döner; systemd servisi failed sayar (systemctl --failed, journalctl -u servis). Servis biriminde OnFailure= ile bir bildirim birimi tetiklenir; izleme sistemi de failed birimleri izler.</aside>
+</section>

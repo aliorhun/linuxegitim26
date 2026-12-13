@@ -1,0 +1,8 @@
+# /etc/cron.d/lab11 — Görev 5: yedekle.sh her 2 dakikada bir (laboratuvar için sık)
+SHELL=/bin/bash
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+MAILTO=""
+
+*/2 * * * * root /srv/lab11/bin/yedekle.sh /srv/lab11/veri /var/backups/lab11 7 >>/var/log/lab11-yedek.log 2>&1
+# % kaçırma örneği: günlük, tarihli liste
+0 6 * * * root ls -l /var/backups/lab11 > /var/backups/lab11/liste-$(date +\%F).txt

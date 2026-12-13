@@ -1,0 +1,35 @@
+<section id="subst-arith">
+<div class="mark"></div>
+<p class="eyebrow">Komut yerine koyma · aritmetik · girdi</p>
+<h2>Çıktıyı yakala, hesapla, sor</h2>
+<div class="grid2" style="gap:24px;align-items:start;">
+<div class="term s rise d1">
+<p><span class="c"># komut yerine koyma: $( )</span></p>
+<p>kullanim=$(df --output=pcent / | tail -1 | tr -dc '0-9')</p>
+<p>cekirdek=$(nproc)</p>
+<p>eski=`date`          <span class="c"># eski yazım, kullanmayın</span></p>
+<p> </p>
+<p><span class="c"># tam sayı aritmetiği: $(( ))</span></p>
+<p>esik=90</p>
+<p>kalan=$(( 100 - kullanim ))</p>
+<p>(( sayac++ ))</p>
+<p>echo $(( 7 / 2 ))     <span class="c"># 3: ondalık yok</span></p>
+<p>echo "scale=2; 7/2" | bc</p>
+</div>
+<div class="term s rise d2">
+<p><span class="c"># kullanıcıdan girdi</span></p>
+<p>read -rp "Sunucu adı: " sunucu</p>
+<p>read -rsp "Parola: " parola; echo</p>
+<p>read -t 10 -rp "Devam? [e/H] " yanit</p>
+<p> </p>
+<p><span class="c"># onay kalıbı</span></p>
+<p>[[ ${yanit:-H} == [eE] ]] || exit 1</p>
+<p> </p>
+<p><span class="c"># komut çıktısını satır satır</span></p>
+<p><span class="c"># okumak: birazdan while read</span></p>
+</div>
+</div>
+<p class="lead rise d3" style="margin-top:24px;">Zamanlanmış betik soru sormaz: girdiyi parametreden ya da yapılandırma dosyasından alır.</p>
+<div class="foot"><p>Modül 11 · Bash ile Otomasyon</p><p>LPIC-1 · 105.2</p></div>
+<aside>$(komut) komutun standart çıktısını yakalar ve sondaki satır sonlarını kırpar. Örnekte kök dosya sisteminin doluluk yüzdesi sayı olarak alınıyor: df --output=pcent yalnızca yüzde sütununu verir, tail başlığı atar, tr rakam dışındaki karakterleri siler. Ters tırnak eski yazımdır; iç içe kullanımı zor ve okunaksız olduğu için yeni betiklerde $( ) kullanın. $(( )) tam sayı aritmetiği yapar; içinde değişkenlerin başına $ koymak gerekmez. (( )) koşul olarak da kullanılabilir: (( kullanim > esik )) doğruysa 0 döner. Bash ondalık sayı bilmez; 7/2 sonucu 3’tür. Ondalık gerekiyorsa bc veya awk kullanılır. read kullanıcıdan girdi alır: -r ters eğik çizgiyi kaçış karakteri saymaz (her zaman kullanın), -p istem metni, -s girişi göstermez (parola), -t zaman aşımı. Onay kalıbında yanıt boşsa varsayılan H kabul edilir ve betik çıkar; tehlikeli işlemlerde varsayılan cevap her zaman “hayır” olmalıdır. Önemli not: cron veya timer ile çalışan bir betiğin terminali yoktur, read hemen başarısız olur. Otomasyon betikleri girdiyi parametreden, ortam değişkeninden veya bir yapılandırma dosyasından almalıdır.</aside>
+</section>

@@ -1,0 +1,23 @@
+<section id="lab" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Uygulama · 75 dakika · önce: sudo bash lab/hazirla.sh</p>
+<h2>Laboratuvar: betikten zamanlanmış işe</h2>
+<div class="grid2" style="gap:24px;">
+<div class="card rise d1" style="padding:22px 32px;"><p class="tag">Görev 1 · Parametreler</p><p>sunucu-bilgi.sh: dizin parametresi (varsayılan /srv/lab11/veri), dosya sayısı ve boyut; dizin yoksa exit 2.</p></div>
+<div class="card rise d1" style="padding:22px 32px;"><p class="tag">Görev 2 · Döngü ve koşul</p><p>log-ozet.sh: her günlükte ERROR ve WARN say, boş dosyayı atla; toplam eşiği aşarsa exit 1.</p></div>
+<div class="card rise d2" style="padding:22px 32px;"><p class="tag">Görev 3 · while read</p><p>kullanici-ekle.sh: CSV’den kullanıcı oluştur, yorum ve boş satırı atla. İki kez çalıştır: ikincisi hiçbir şey yapmamalı.</p></div>
+<div class="card rise d2" style="padding:22px 32px;"><p class="tag">Görev 4 · Hata yönetimi</p><p>Şablonla yedekle.sh: strict mode, trap, mktemp, flock. Parametresiz, yanlış kaynak ve çift çalıştırmada kodları gör.</p></div>
+<div class="card rise d3" style="padding:22px 32px;"><p class="tag">Görev 5 · cron</p><p>/etc/cron.d/lab11 ile 2 dakikada bir yedek. PATH, % ve günlüğü dene; journalctl -t yedekle.sh ile izle.</p></div>
+<div class="card rise d3" style="padding:22px 32px;"><p class="tag">Görev 6 · Timer</p><p>kontrol.sh için service, timer ve OnFailure bildirimi; elle tetikle, bildirimi journal’da bul. Bitince: temizle.sh</p></div>
+</div>
+<div class="foot"><p>Modül 11 · Bash ile Otomasyon</p><p>LPIC-1 · 105.1 · 105.2 · 107.2</p></div>
+<aside>Laboratuvar betikleri depoda gun2/11-bash-ile-otomasyon/lab altındadır; YALNIZCA test sanal makinesinde çalıştırın. hazirla.sh /srv/lab11 altına şunları kurar: veri/ (boşluklu adlı bir dosya dahil yedeklenecek örnekler), loglar/ (ERROR ve WARN satırlı üç günlük ve bir boş dosya), kullanicilar.csv (yorum ve boş satır içerir), sertifikalar/ (biri 10, biri 60 gün sonra dolan iki sertifika) ve betiklerinizi koyacağınız bin/ dizini. cron ve timer betikleri /srv/lab11/bin altından çalıştırır.
+
+Görev 1: ${1:-/srv/lab11/veri}, [[ -d ]], find | wc -l, du -sh. Parametresiz, parametreli ve olmayan dizinle deneyin; echo $? ile kodu görün.
+Görev 2: for f in /srv/lab11/loglar/*.log; [[ -s ]] ile boş dosyayı atlayın; grep -c ... || true (set -e altında 0 eşleşme 1 döner); toplam=$((toplam+e)).
+Görev 3: while IFS=, read -r ad grup kabuk; id ile var mı kontrolü; groupadd -f; useradd -m -g -s.
+Görev 4: Şablon slaytındaki yapı. Deneyler: parametresiz (exit 1 ve kullanım mesajı), /yok (exit 2), ikinci terminalde flock ile kilidi tutarken çalıştırma (exit 4), touch -d '10 days ago' ile eski arşiv oluşturup silindiğini görme. Geride .yedek.* geçici dosyası kalmamalı. shellcheck kuruluysa betiği denetleyin.
+Görev 5: cozum/lab11.cron dosyası /etc/cron.d/lab11 olarak kurulur (izin 644, sahibi root). 2 dakika bekleyin; tail /var/log/lab11-yedek.log ve journalctl -u cron (RHEL: crond). PATH satırını silip ne olduğunu deneyin.
+Görev 6: lab11-kontrol.service, lab11-kontrol.timer ve lab11-bildir@.service dosyaları /etc/systemd/system altına; daemon-reload; enable --now lab11-kontrol.timer; systemctl start lab11-kontrol.service ile elle tetikleyin. 10 günlük sertifika yüzünden servis failed olur ve journalctl -t lab11-bildir bildirimi gösterir. systemd-analyze calendar '*:0/5' ile ifadeyi doğrulayın.
+Örnek çözüm: cozum/ klasöründeki betikler ve cozum.sh (hepsini sırayla çalıştırır). temizle.sh cron dosyasını, birimleri, lab11-* kullanıcı ve gruplarını, /srv/lab11 ve /var/backups/lab11 dizinlerini kaldırır.</aside>
+</section>

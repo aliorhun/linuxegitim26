@@ -1,0 +1,47 @@
+<section id="timer">
+<div class="mark"></div>
+<p class="eyebrow">Zamanlama · systemd timer (Modül 6’nın devamı)</p>
+<h2>Bir servis, bir timer</h2>
+<div class="grid2" style="gap:24px;align-items:start;">
+<div class="term s rise d1">
+<p><span class="c"># /etc/systemd/system/yedek.service</span></p>
+<p>[Unit]</p>
+<p>Description=Gece yedeği</p>
+<p>OnFailure=bildir@%n.service</p>
+<p>[Service]</p>
+<p>Type=oneshot</p>
+<p>ExecStart=/usr/local/bin/yedekle.sh /etc</p>
+<p>Nice=10</p>
+<p>IOSchedulingClass=idle</p>
+<p> </p>
+<p><span class="c"># /etc/systemd/system/yedek.timer</span></p>
+<p>[Timer]</p>
+<p>OnCalendar=*-*-* 02:30:00</p>
+<p>Persistent=true</p>
+<p>RandomizedDelaySec=15min</p>
+<p>[Install]</p>
+<p>WantedBy=timers.target</p>
+</div>
+<div class="term s rise d2">
+<p><span class="pr">#</span> systemctl daemon-reload</p>
+<p><span class="pr">#</span> systemctl enable --now yedek.timer</p>
+<p><span class="pr">#</span> systemctl list-timers yedek.timer</p>
+<p>NEXT                        LEFT</p>
+<p>Mon 2026-12-14 02:41:07     18h</p>
+<p> </p>
+<p><span class="c"># beklemeden şimdi dene</span></p>
+<p><span class="pr">#</span> systemctl start yedek.service</p>
+<p><span class="pr">#</span> journalctl -u yedek.service -n 20</p>
+<p> </p>
+<p><span class="c"># ifadeyi doğrula</span></p>
+<p><span class="pr">$</span> systemd-analyze calendar \</p>
+<p>    'Mon..Fri *-*-* 08:00' --iterations=3</p>
+<p> </p>
+<p><span class="c"># tek seferlik, birim dosyasız</span></p>
+<p><span class="pr">#</span> systemd-run --on-calendar='*:0/15' \</p>
+<p>    /usr/local/bin/kontrol.sh</p>
+</div>
+</div>
+<div class="foot"><p>Modül 11 · Bash ile Otomasyon</p><p>LPIC-1 · 107.2</p></div>
+<aside>Modül 6’da timer birimlerinin yapısını gördük; burada bir betiği üretim kalitesinde zamanlamanın pratiğine odaklanıyoruz. İş bir .service birimidir: Type=oneshot, işin bitip çıkan bir komut olduğunu söyler; servis, betiğin exit code’una göre başarılı veya başarısız sayılır. OnFailure, servis başarısız olursa başka bir birimi başlatır; bildir@%n.service şablonu başarısız olan servisin adını alıp bir bildirim gönderebilir (laboratuvarda logger ile yapıyoruz; sahada e-posta, Slack veya izleme sistemine iletilir). Nice ve IOSchedulingClass=idle, yedeğin gündüz çalışan servisleri yavaşlatmamasını sağlar; Modül 10’daki ProtectSystem gibi yalıtım seçenekleri de buraya eklenebilir. Zamanlama .timer birimindedir ve varsayılan olarak aynı adlı servisi tetikler. OnCalendar takvim ifadesi alır: *-*-* 02:30:00 her gün, Mon..Fri 08:00 hafta içi, *:0/15 on beş dakikada bir, weekly haftalık. Persistent=true, makine planlanan zamanda kapalıysa işi açılışta telafi eder (anacron’un yaptığı iş). RandomizedDelaySec, yüzlerce sunucunun aynı anda aynı depoya yedek göndermesini önlemek için başlangıcı rastgele geciktirir. systemd-analyze calendar bir ifadenin bir sonraki çalışma zamanlarını gösterir; yanlış yazılmış ifadeyi devreye almadan yakalar. systemctl start ile servis zamanı beklemeden elle tetiklenir ve journalctl -u ile tüm çıktısı görülür. systemd-run --on-calendar birim dosyası yazmadan geçici bir timer oluşturur; yeniden başlatmada kaybolur, deneme ve tek seferlik işler içindir.</aside>
+</section>

@@ -1,0 +1,10 @@
+# /etc/systemd/system/lab11-kontrol.service — Görev 6
+[Unit]
+Description=Lab11 disk ve sertifika kontrolü
+OnFailure=lab11-bildir@%n.service
+
+[Service]
+Type=oneshot
+Environment=ESIK=85 GUN=21
+ExecStart=/srv/lab11/bin/kontrol.sh
+Nice=10

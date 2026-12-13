@@ -1,0 +1,19 @@
+<section id="cron-vs-timer" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Hangisini seçmeli?</p>
+<h2>cron ile timer karşılaştırması</h2>
+<table class="tight">
+<tr><th style="width:440px;">Konu</th><th style="width:580px;">cron</th><th>systemd timer</th></tr>
+<tr><td class="k">Tanım</td><td>Tek satır</td><td>İki birim dosyası</td></tr>
+<tr><td class="k">Günlük</td><td>E-posta ya da yönlendirme</td><td class="m">journalctl -u &lt;servis&gt;</td></tr>
+<tr><td class="k">Başarısızlık</td><td>Kendin yakala</td><td class="m">systemctl --failed · OnFailure=</td></tr>
+<tr><td class="k">Kapalıyken kaçan iş</td><td>anacron (yalnızca günlük ve üstü)</td><td class="m">Persistent=true</td></tr>
+<tr><td class="k">Üst üste binme</td><td class="m">flock -n</td><td>Servis zaten çalışıyorsa başlatılmaz</td></tr>
+<tr><td class="k">Kaynak ve güvenlik</td><td>Yok</td><td class="m">Nice · MemoryMax · ProtectSystem</td></tr>
+<tr><td class="k">Elle tetikleme</td><td>Komutu kopyala, ortam farklı</td><td class="m">systemctl start · aynı ortam</td></tr>
+<tr><td class="k">Taşınabilirlik</td><td>Her Unix’te, container’da da</td><td>systemd olan sistemler</td></tr>
+</table>
+<p class="lead rise d2" style="margin-top:24px;font-weight:600;">Yeni sunucu işi → timer. Basit, kullanıcı düzeyi ya da var olan iş → cron da yeterli.</p>
+<div class="foot"><p>Modül 11 · Bash ile Otomasyon</p><p>LPIC-1 · 107.2</p></div>
+<aside>İki araç da aynı işi yapar ve ikisi de sahada yaygındır; seçim işin önemine göre yapılır. cron’un gücü basitliğidir: tek satır, her Unix sisteminde ve container’larda bile var, kullanıcılar kendi işlerini kolayca kurabilir. Zayıf yanı görünürlüktür: işin çalışıp çalışmadığını, hata verip vermediğini kendiniz takip etmelisiniz. systemd timer daha fazla dosya ister ama karşılığında çok şey verir: her çalıştırmanın çıktısı journal’da servis adıyla durur, başarısız iş systemctl --failed listesinde görünür ve izleme sistemleri bunu yakalar, OnFailure ile bildirim gönderilir, Persistent=true ile kapalıyken kaçan iş telafi edilir, aynı servis zaten çalışıyorsa ikinci kez başlatılmaz (flock’a gerek kalmaz), Modül 6 ve 10’daki kaynak sınırları ve yalıtım seçenekleri doğrudan uygulanır ve systemctl start ile iş zamanlanmış haliyle birebir aynı ortamda elle denenebilir. Önerimiz: sunucularda yeni ve önemli işler (yedek, sertifika yenileme, temizlik, raporlama) için timer; geliştiricinin kendi kısa işleri, eski sistemler ve systemd olmayan ortamlar için cron. Dağıtımlar da bu yöne gidiyor: logrotate, apt günlük işleri, certbot, fstrim gibi pek çok sistem işi artık timer olarak geliyor (systemctl list-timers ile görün).</aside>
+</section>

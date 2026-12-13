@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Linux Eğitimi 2.4 - Bash ile Otomasyon</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{
+  --navy:#0B1F3A;
+  --navy2:#15305A;
+  --ink:#0B1F3A;
+  --light:#F5F6F8;
+  --light2:#E8EDF4;
+  --card:#FCFCFD;
+  --red:#C8102E;
+  --red-l:#FF5C6A;
+  --blue:#1F5FAD;
+  --body:#3E4C5F;
+  --body-d:#B8C5D6;
+  --muted:#5D6B80;
+  --line:#D5DCE6;
+  --term:#0A1628;
+  --code:#E6EDF5;
+  --cmt:#8FA3BC;
+}
+
+section{padding:128px 128px 160px;background:var(--light);color:var(--ink);font-family:'Inter',Arial,sans-serif;display:flex;flex-direction:column;}
+section.dark{background:var(--navy);color:var(--light);}
+section.accent{background:var(--red);color:var(--light);}
+
+h1{font-family:'Space Grotesk',Arial,sans-serif;font-weight:700;font-size:96px;line-height:1.05;margin:0;color:var(--light);}
+h2{font-family:'Space Grotesk',Arial,sans-serif;font-weight:700;font-size:64px;line-height:1.1;margin:0 0 40px;color:var(--navy);}
+section.dark h2,section.accent h2{color:var(--light);}
+h3{font-family:'Space Grotesk',Arial,sans-serif;font-weight:700;font-size:30px;line-height:1.25;margin:0 0 12px;color:var(--navy);}
+section.dark h3,section.accent h3{color:var(--light);}
+p{margin:0;font-size:24px;line-height:1.45;color:var(--body);}
+section.dark p{color:var(--body-d);}
+section.accent p{color:var(--light);}
+
+.eyebrow{font-size:24px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--red);margin:0 0 16px;}
+section.dark .eyebrow{color:var(--red-l);}
+section.accent .eyebrow{color:var(--light);}
+.lead{font-size:30px;line-height:1.45;color:var(--body);}
+section.dark .lead{color:var(--body-d);}
+section.accent .lead{color:var(--light);}
+
+.mark{position:absolute;left:0;top:128px;width:16px;height:104px;background:var(--red);}
+section.dark .mark{background:var(--red-l);}
+
+.foot{position:absolute;left:128px;bottom:64px;width:1664px;display:flex;justify-content:space-between;align-items:center;}
+.foot p{font-size:24px;color:var(--muted);}
+section.dark .foot p{color:var(--cmt);}
+section.accent .foot p{color:var(--light);}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:32px;}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:32px;}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;}
+.row{display:flex;gap:32px;}
+.col{display:flex;flex-direction:column;gap:20px;}
+.card{background:var(--card);border-top:6px solid var(--navy);padding:32px;}
+.card.red{border-top-color:var(--red);}
+.card.blue{border-top-color:var(--blue);}
+section.dark .card{background:var(--navy2);border-top-color:var(--red-l);}
+.tag{font-family:'JetBrains Mono',monospace;font-size:24px;font-weight:600;color:var(--blue);margin:0 0 8px;}
+section.dark .tag{color:var(--red-l);}
+.chip{display:inline-block;border:2px solid var(--cmt);padding:8px 20px;border-radius:40px;}
+.chip p{font-size:24px;color:var(--code);}
+
+table{border-collapse:collapse;width:100%;}
+th{background:var(--navy);color:var(--light);font-family:'Inter',Arial,sans-serif;font-weight:600;font-size:24px;text-align:left;padding:14px 20px;}
+td{font-size:24px;line-height:1.35;color:var(--body);padding:12px 20px;border-bottom:2px solid var(--line);vertical-align:top;}
+td.m{font-family:'JetBrains Mono',monospace;color:var(--navy);font-weight:600;}
+td.k{font-weight:700;color:var(--navy);}
+
+.term{background:var(--term);padding:28px 36px;border-radius:12px;border-left:6px solid var(--red);}
+.term p{font-family:'JetBrains Mono',monospace;font-size:24px;line-height:1.55;color:var(--code);}
+section.dark .term p,section.accent .term p{color:var(--code);}
+.term .c{color:var(--cmt);}
+.term .pr{color:var(--red-l);}
+.mono{font-family:'JetBrains Mono',monospace;}
+
+.big{font-family:'Space Grotesk',Arial,sans-serif;font-weight:700;font-size:96px;line-height:1;margin:0 0 12px;color:var(--light);}
+.bigd{font-family:'Space Grotesk',Arial,sans-serif;font-weight:700;font-size:96px;line-height:1;margin:0 0 12px;color:var(--red);}
+
+.lay{display:flex;align-items:center;gap:40px;padding:18px 32px;}
+.lay h3{width:400px;margin:0;}
+.lay.u{background:var(--light2);}
+.lay.sc{background:var(--red);padding:12px 32px;}
+.lay.sc h3,.lay.sc p{color:var(--light);}
+.lay.k{background:var(--navy);}
+.lay.k h3{color:var(--light);}
+.lay.k p{color:var(--body-d);}
+.lay.hw{background:var(--term);}
+.lay.hw h3{color:var(--light);}
+.lay.hw p{color:var(--body-d);}
+
+.q{display:flex;gap:24px;align-items:flex-start;padding:16px 0;border-bottom:2px solid var(--line);}
+.qn{font-family:'Space Grotesk',Arial,sans-serif;font-weight:700;font-size:40px;line-height:1;color:var(--red);width:64px;}
+
+@keyframes rise{from{opacity:0;transform:translateY(24px);}to{opacity:1;transform:none;}}
+.rise{animation:rise 0.5s ease-out both;}
+.d1{animation-delay:0.1s;}
+.d2{animation-delay:0.2s;}
+.d3{animation-delay:0.3s;}
+.d4{animation-delay:0.4s;}
+.d5{animation-delay:0.5s;}
+.d6{animation-delay:0.6s;}
+
+table.tight td{padding:9px 20px;}
+table.tight th{padding:12px 20px;}
+
+.term.s p{font-size:22px;line-height:1.5;}
+.card.sm{padding:20px 24px;}
+.card.sm p{font-size:24px;}
+.term .k{color:#7FB3F0;}
+.term p{white-space:pre-wrap;}
+section.dark table.tight td{color:var(--body-d);border-color:#2A4470;}
+section.dark table.tight td.k{color:var(--light);}
+section.dark table.tight td.m{color:var(--code);}
+
+
+html,body{margin:0;height:100%;background:#05101F;overflow:hidden;}
+.stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center center;}
+.stage section{position:absolute;inset:0;width:1920px;height:1080px;box-sizing:border-box;overflow:hidden;display:none !important;}
+.stage section.active{display:flex !important;}
+.stage section aside{display:none;}
+x-shape{display:block;flex:none;}
+x-shape[kind="arrow-right"]{clip-path:polygon(0 30%,62% 30%,62% 0,100% 50%,62% 100%,62% 70%,0 70%);}
+.ui{position:fixed;right:16px;bottom:12px;font:14px Inter,Arial,sans-serif;color:#8FA3BC;z-index:10;user-select:none;}
+.notes{position:fixed;left:0;right:0;bottom:0;max-height:38%;overflow:auto;background:rgba(10,22,40,.96);color:#E6EDF5;
+  font:18px/1.5 Inter,Arial,sans-serif;padding:20px 28px;white-space:pre-line;display:none;z-index:9;border-top:3px solid #C8102E;}
+.notes.on{display:block;}
+@page{size:1920px 1080px;margin:0;}
+@media print{
+  html,body{overflow:visible;height:auto;background:none;}
+  .stage{position:static;transform:none !important;width:auto;height:auto;}
+  .stage section{position:relative;display:flex !important;page-break-after:always;break-after:page;}
+  .ui,.notes{display:none !important;}
+  *{animation:none !important;}
+}
+
+</style>
+</head>
+<body>
+<div class="stage">
+<section id="cover" class="dark" style="justify-content:center;">
+<div class="mark" style="top:330px;height:300px;"></div>
+<p class="eyebrow rise">Orta–İleri Seviye Linux Eğitimi · 2. Gün · Modül 11</p>
+<h1 class="rise d1">Bash ile Otomasyon</h1>
+<p class="lead rise d2" style="margin-top:32px;width:1440px;">Değişkenler ve parametreler, koşullar ve döngüler, fonksiyonlar, exit code’lar ve <span class="mono">set -euo pipefail</span> ile hata yönetimi; sistem mühendisinin betik şablonu; cron ve systemd timer ile zamanlama</p>
+<div class="row rise d3" style="margin-top:64px;gap:20px;">
+<div class="chip"><p>LPIC-1 · 105.1 · 105.2</p></div>
+<div class="chip"><p>LPIC-1 · 107.2</p></div>
+</div>
+<div class="foot"><p>Linux Eğitimi · Gün 2: Depolama, Ağ, Güvenlik ve Otomasyon</p><p>Modül 11 / 13</p></div>
+<aside>Bu modülün hedefi programlama öğretmek değil, sistem mühendisinin günlük işlerini güvenilir betiklere dönüştürmesidir: yedek almak, log özetlemek, disk ve sertifika kontrol etmek, toplu kullanıcı işlemi yapmak. Bu yüzden Bash’in temel yapılarını sade tutuyoruz; ağırlık değişkenler ve parametrelerde, çünkü hataların çoğu tırnaklama ve parametre kullanımından gelir. İkinci ağırlık hata yönetimidir: bir betik sessizce yarıda kalmamalı, hata verdiğinde bunu exit code ile söylemelidir. Son bölüm zamanlamadır: aynı betiği cron ve systemd timer ile çalıştırıp farklarını, sahada hangisinin neden tercih edildiğini göreceğiz. Modül 6’da gördüğümüz timer birimleri ve Modül 10’daki denetim komutları burada betiğe dönüşüyor.</aside>
+</section>
+
+<section id="lpic">
+<div class="mark"></div>
+<p class="eyebrow">Sertifikasyon eşleşmesi</p>
+<h2>Bu modülün LPIC karşılıkları</h2>
+<table class="tight">
+<tr><th>Bu modülde</th><th>LPIC hedefi</th><th>Derinlik</th></tr>
+<tr><td class="k">Ortam değişkenleri, <span class="mono">export</span>, kabuk başlangıç dosyaları</td><td class="m">LPIC-1 105.1</td><td>Uygulamalı</td></tr>
+<tr><td class="k">Değişkenler, parametreler, tırnaklama</td><td class="m">LPIC-1 105.2</td><td>Derin</td></tr>
+<tr><td class="k"><span class="mono">test</span>, <span class="mono">if</span>, <span class="mono">case</span>, <span class="mono">for</span>, <span class="mono">while</span>, <span class="mono">read</span></td><td class="m">LPIC-1 105.2</td><td>Uygulamalı</td></tr>
+<tr><td class="k">Fonksiyonlar, exit code, <span class="mono">set -euo pipefail</span>, <span class="mono">trap</span></td><td class="m">LPIC-1 105.2</td><td>Uygulamalı</td></tr>
+<tr><td class="k">cron, <span class="mono">crontab</span>, <span class="mono">/etc/cron.d</span>, erişim denetimi</td><td class="m">LPIC-1 107.2</td><td>Derin</td></tr>
+<tr><td class="k">systemd timer, <span class="mono">OnCalendar</span>, <span class="mono">systemd-run</span></td><td class="m">LPIC-1 107.2</td><td>Derin</td></tr>
+<tr><td class="k">Betik şablonu, kilit, günlük, ShellCheck</td><td class="m">LPIC dışı · saha pratiği</td><td>Uygulamalı</td></tr>
+</table>
+<div class="foot"><p>Modül 11 · Bash ile Otomasyon</p><p>LPIC-1: 102 sınavı</p></div>
+<aside>LPIC-1 105.1 kabuk ortamını özelleştirmektir: ortam değişkenleri, export, /etc/profile, ~/.bashrc gibi başlangıç dosyaları, alias ve fonksiyonlar. 105.2 basit betikler yazmak ve uyarlamaktır: değişkenler, komut yerine koyma, test, if, for, while, read, exit code ve betik parametreleri. 107.2 sistem yönetimi görevlerini zamanlamaktır: cron ve crontab biçimi, /etc/cron.allow ve /etc/cron.deny, at komutu ve sınav hedeflerinde açıkça yer alan systemd timer birimleri. LPIC-2’de doğrudan bir betik hedefi yoktur ama neredeyse her görevde betik bilgisi varsayılır. Betik şablonu, kilit dosyası ve ShellCheck sahada kullandığımız iyi uygulamalardır; sınavda sorulmaz ama betiklerinizi üretimde güvenilir yapan şeyler bunlardır.</aside>
+</section>
+
+<section id="why-bash">
+<div class="mark"></div>
+<p class="eyebrow">Ne zaman Bash?</p>
+<h2>Doğru işe doğru araç</h2>
+<div class="grid3" style="gap:20px;">
+<div class="card rise d1" style="padding:24px 30px;"><p class="tag">Bash</p><p>Komutları birbirine bağlamak, tek sunucuda tekrar eden iş, yüz satırdan kısa mantık.</p><p class="mono" style="font-size:24px;margin-top:12px;">yedek, log özeti, kontrol</p></div>
+<div class="card blue rise d2" style="padding:24px 30px;"><p class="tag">Python</p><p>Veri yapıları, JSON ve API, ayrıntılı hata yönetimi, uzun ve büyüyen mantık.</p><p class="mono" style="font-size:24px;margin-top:12px;">rapor, entegrasyon</p></div>
+<div class="card red rise d3" style="padding:24px 30px;"><p class="tag">Ansible</p><p>Çok sunucu, istenen duruma getirme, tekrar çalıştırılabilir yapılandırma.</p><p class="mono" style="font-size:24px;margin-top:12px;">kurulum, yapılandırma</p></div>
+</div>
+<div class="lay sc rise d4" style="margin-top:32px;"><h3 style="width:460px;">İyi bir betik</h3><p>Tekrar çalıştırılabilir · hata verince durur ve söyler · günlük bırakır · tek başına iki kez çalışmaz</p></div>
+<div class="lay hw rise d4" style="margin-top:10px;"><h3 style="width:460px;">Kötü bir betik</h3><p>Yarıda kalır ama 0 döner · boşluklu dosya adında bozulur · sadece yazanın makinesinde çalışır</p></div>
+<div class="foot"><p>Modül 11 · Bash ile Otomasyon</p><p>LPIC-1 · 105.2</p></div>
+<aside>Bash her Linux sunucusunda vardır ve komutları birbirine bağlamakta rakipsizdir; sistem mühendisinin elindeki en hızlı otomasyon aracıdır. Ama her işe uygun değildir. Betik yüz satırı geçmeye, iç içe veri yapıları (sözlükler, listeler), JSON ayrıştırma ve ayrıntılı hata yönetimi gerektirmeye başladığında Python daha doğru seçimdir. Aynı işi onlarca sunucuda yapıyorsanız ve “bu sunucular şu durumda olsun” diyorsanız Ansible gibi bir yapılandırma yönetimi aracı gerekir; Ansible da zaten içeride komut çalıştırır ama tekrar çalıştırılabilirliği ve raporlamayı sizin yerinize yapar. Bu modülde Bash’i bu sınırlar içinde kullanıyoruz. Alttaki iki satır modülün özeti: iyi bir betiği iyi yapan sözdizimi bilgisi değil, bu dört özelliktir. Kötü betiğin en tehlikeli özelliği yarıda kalıp başarılı görünmesidir; zamanlanmış bir yedek betiği aylarca boş dosya üretip 0 döndürebilir. Modülün ikinci yarısı bunu önlemeye ayrıldı.</aside>
+</section>
+
+<section id="anatomy" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">İlk betik</p>
+<h2>Bir betiğin anatomisi</h2>
+<div class="grid2" style="gap:24px;align-items:start;">
+<div class="term s rise d1">
+<p><span class="c"># /usr/local/bin/merhaba.sh</span></p>
+<p>#!/bin/bash</p>
+<p><span class="c"># Amaç: sunucu hakkında kısa özet</span></p>
+<p><span class="c"># Kullanım: merhaba.sh [ad]</span></p>
+<p> </p>
+<p>ad=${1:-dünya}</p>
+<p>echo "Merhaba $ad, burası $(hostname)"</p>
+<p>echo "Çekirdek: $(uname -r)"</p>
+<p>exit 0</p>
+<p> </p>
+<p><span class="pr">$</span> chmod +x merhaba.sh</p>
+<p><span class="pr">$</span> ./merhaba.sh Ayşe</p>
+<p>Merhaba Ayşe, burası web01</p>
+</div>
+<div class="col" style="gap:14px;">
+<div class="card sm rise d2"><p class="tag">#! · shebang</p><p>İlk satır, betiği hangi yorumlayıcının çalıştıracağını söyler.</p></div>
+<div class="card sm rise d2"><p class="tag">Çalıştırma yolları</p><p><span class="mono">./b.sh</span> yeni süreç · <span class="mono">bash b.sh</span> x izni gerekmez · <span class="mono">source b.sh</span> mevcut kabuk</p></div>
+<div class="card sm rise d3"><p class="tag">sh ≠ bash</p><p>Debian’da <span class="mono">/bin/sh</span> dash’tir: <span class="mono">[[ ]]</span> ve diziler yok.</p></div>
+</div>
+</div>
+<div class="foot"><p>Modül 11 · Bash ile Otomasyon</p><p>LPIC-1 · 105.2</p></div>
+<aside>Bir betik, alt alta yazılmış komutlardan oluşan bir metin dosyasıdır. İlk satırdaki #! (shebang), çekirdeğe dosyayı hangi yorumlayıcıyla çalıştıracağını söyler; #!/bin/bash yazdıysanız Bash özelliklerini güvenle kullanabilirsiniz. #!/usr/bin/env bash, PATH’teki bash’i bulur ve bash’in farklı yerde olduğu sistemlerde taşınabilirlik sağlar. Önemli fark: Debian ve Ubuntu’da /bin/sh, Bash değil dash’tir; #!/bin/sh ile başlayan bir betikte [[ ]], diziler veya ${var//a/b} gibi Bash özellikleri hata verir. Çalıştırma yolları: ./betik.sh yeni bir süreçte çalışır ve x izni ister; bash betik.sh x izni istemez; source betik.sh (ya da . betik.sh) betiği mevcut kabukta çalıştırır, bu yüzden betik içinde tanımlanan değişkenler ve cd çağrıları kabuğunuzda kalır. Ortam dosyalarını yüklerken source kullanılır. Kendi yazdığınız araçlar paket yöneticisinin alanı olan /usr/bin yerine /usr/local/bin’e konur (Modül 2’deki FHS). Başa bir yorum bloğu ile amacı ve kullanımı yazmak, altı ay sonra betiği açan kişiye (çoğu zaman yine siz) yapılmış bir iyiliktir. Örnekteki ${1:-dünya} birazdan göreceğimiz varsayılan değerli parametredir.</aside>
+</section>
+
+<section id="variables">
+<div class="mark"></div>
+<p class="eyebrow">Değişkenler</p>
+<h2>Atama, okuma, ortam</h2>
+<div class="grid2" style="gap:24px;align-items:start;">
+<div class="term s rise d1">
+<p>hedef=/var/backups        <span class="c"># = etrafında BOŞLUK YOK</span></p>
+<p>gun=$(date +%F)            <span class="c"># komut çıktısı</span></p>
+<p>dosya="$hedef/etc-$gun.tar.gz"</p>
+<p>echo "$dosya"</p>
+<p>echo "${gun}_v2"             <span class="c"># { } sınır çizer</span></p>
+<p> </p>
+<p>hedef = /tmp   <span class="c"># HATA: "hedef" komutu</span></p>
+<p> </p>
+<p>readonly SURUM=1.4         <span class="c"># sabit</span></p>
+<p>declare -i sayac=0         <span class="c"># tam sayı</span></p>
+<p>sunucular=(web01 web02 db01) <span class="c"># dizi</span></p>
+<p>echo "${sunucular[1]} ${#sunucular[@]}"</p>
+<p>web02 3</p>
+</div>
+<div class="term s rise d2">
+<p><span class="c"># kabuk değişkeni ↔ ortam değişkeni</span></p>
+<p><span class="pr">$</span> renk=mavi</p>
+<p><span class="pr">$</span> bash -c 'echo "[$renk]"'</p>
+<p>[]                    <span class="c"># alt süreç görmez</span></p>
+<p><span class="pr">$</span> export renk</p>
+<p><span class="pr">$</span> bash -c 'echo "[$renk]"'</p>
+<p>[mavi]</p>
+<p> </p>
+<p><span class="c"># yalnızca tek komut için</span></p>
+<p><span class="pr">$</span> LANG=C sort liste.txt</p>
+<p><span class="pr">$</span> TZ=UTC date</p>
+<p> </p>
+<p><span class="pr">$</span> env | grep -E '^(PATH|HOME|USER)='</p>
+</div>
+</div>
+<p class="lead rise d3" style="margin-top:24px;">Adlandırma: kendi değişkenlerin küçük harf; BÜYÜK HARF ortam ve sistem değişkenlerine (PATH, HOME) kalsın.</p>
+<div class="foot"><p>Modül 11 · Bash ile Otomasyon</p><p>LPIC-1 · 105.1 · 105.2</p></div>
+<aside>Bash’te değişkenler türsüzdür, her şey metindir. Atamada eşittir işaretinin iki yanında boşluk olmaz; “hedef = /tmp” yazarsanız Bash hedef adlı bir komutu = ve /tmp argümanlarıyla çalıştırmaya çalışır. Değişkeni okurken başına $ konur; değişken adının nerede bittiği belirsizse ${gun}_v2 gibi süslü parantez kullanılır, aksi halde Bash $gun_v2 adlı tanımsız bir değişken arar. $(komut) komutun çıktısını değişkene koyar. readonly sabit tanımlar, declare -i tam sayı, parantez de dizi tanımlar; dizilerin ayrıntısına bu modülde girmiyoruz ama sunucu listesi gibi işlerde işe yarar. Sağdaki örnek 105.1’in özüdür: normal bir değişken yalnızca o kabukta vardır, betiğin başlattığı alt süreçler onu görmez. export ile ortam değişkeni yapılan değişken alt süreçlere aktarılır. Değişkeni yalnızca tek bir komut için vermek de mümkündür: LANG=C sort, sıralamayı yerel ayardan bağımsız yapar; betiklerde çıktısını ayrıştırdığınız komutlarda LANG=C kullanmak Türkçe yerel ayardaki farklı biçimlerden korur. Kalıcı ortam değişkenleri ~/.bashrc, ~/.profile veya /etc/profile.d altındaki dosyalarda tanımlanır. Büyük harf adları sisteme bırakmak, yanlışlıkla PATH veya USER gibi bir değişkeni ezmenizi önler.</aside>
+</section>
+
+<section id="quoting" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Tırnaklama · hataların yarısı burada</p>
+<h2>Her değişkeni çift tırnağa al</h2>
+<table class="tight">
+<tr><th style="width:420px;">Yazım</th><th style="width:560px;">Ne olur?</th><th>Örnek çıktı</th></tr>
+<tr><td class="m">'$HOME $(date)'</td><td>Tek tırnak: hiçbir şey açılmaz</td><td class="m">$HOME $(date)</td></tr>
+<tr><td class="m">"$HOME $(date +%F)"</td><td>Çift tırnak: değişken ve komut açılır, boşluk korunur</td><td class="m">/root 2026-12-13</td></tr>
+<tr><td class="m">$dosya</td><td>Tırnaksız: boşluktan bölünür, * genişler</td><td>İki ayrı argüman</td></tr>
+<tr><td class="m">\$ \" \\</td><td>Ters eğik çizgi: tek karakteri kaçırır</td><td class="m">$ " \</td></tr>
+</table>
+<div class="term s rise d2" style="margin-top:28px;">
+<p><span class="pr">$</span> dosya="Aylık Rapor.pdf"</p>
+<p><span class="pr">$</span> rm $dosya       <span class="c"># rm "Aylık" ve "Rapor.pdf" dosyalarını silmeye çalışır</span></p>
+<p><span class="pr">$</span> rm "$dosya"     <span class="c"># doğru: tek argüman</span></p>
+<p><span class="pr">$</span> rm -rf "$dizin"/*   <span class="c"># $dizin boşsa → rm -rf /*   (set -u ve ${dizin:?} ile önlenir)</span></p>
+</div>
+<div class="foot"><p>Modül 11 · Bash ile Otomasyon</p><p>LPIC-1 · 105.2</p></div>
+<aside>Bash betiklerindeki hataların büyük kısmı tırnaklamadan gelir. Kural basit: aksini istemek için sebebiniz yoksa her değişkeni ve komut yerine koymayı çift tırnak içine alın. Tek tırnak içindeki hiçbir şey yorumlanmaz; $, ters tırnak ve ters eğik çizgi olduğu gibi kalır; awk ve sed programlarını tek tırnakla yazmamızın sebebi budur. Çift tırnak değişkenleri ve komut çıktısını açar ama sonucu tek bir kelime olarak korur. Tırnaksız kullanımda Bash iki işlem daha yapar: kelime bölme (boşluk, sekme ve satır sonundan ayırma) ve dosya adı genişletme (* ? [ ] karakterleri). “Aylık Rapor.pdf” örneğinde tırnaksız rm iki ayrı dosya adı alır. En tehlikeli örnek son satırdır: $dizin tanımsız veya boşsa rm -rf "$dizin"/* ifadesi rm -rf /* olur. Bunu iki şey önler: set -u tanımsız değişkende betiği durdurur, ${dizin:?} ise boş veya tanımsız değişkende hata mesajıyla çıkar. Steam’in Linux istemcisinde 2015’te yaşanan ve kullanıcı dosyalarını silen ünlü hata tam olarak bu kalıptı. ShellCheck tırnaksız değişkenleri otomatik olarak işaretler.</aside>
+</section>
+
+<section id="params">
+<div class="mark"></div>
+<p class="eyebrow">Parametreler</p>
+<h2>Betiğe dışarıdan değer vermek</h2>
+<div class="grid2" style="gap:24px;align-items:start;">
+<div class="term s rise d1">
+<p><span class="c"># ./yedekle.sh /etc "/srv/web veri" 7</span></p>
+<p>echo "$0"   <span class="c"># ./yedekle.sh</span></p>
+<p>echo "$1"   <span class="c"># /etc</span></p>
+<p>echo "$2"   <span class="c"># /srv/web veri</span></p>
+<p>echo "$#"   <span class="c"># 3</span></p>
+<p>echo "$$"   <span class="c"># betiğin PID’i</span></p>
+<p> </p>
+<p>for p in "$@"; do echo "[$p]"; done</p>
+<p>[/etc]</p>
+<p>[/srv/web veri]</p>
+<p>[7]</p>
+<p> </p>
+<p>shift; echo "$1"   <span class="c"># /srv/web veri</span></p>
+</div>
+<div class="col" style="gap:14px;">
+<table class="tight rise d2">
+<tr><th style="width:220px;">İfade</th><th>Anlamı</th></tr>
+<tr><td class="m">$0</td><td>Betiğin adı</td></tr>
+<tr><td class="m">$1 … ${10}</td><td>Konumsal parametreler</td></tr>
+<tr><td class="m">$#</td><td>Parametre sayısı</td></tr>
+<tr><td class="m">"$@"</td><td>Hepsi, her biri ayrı ve sağlam</td></tr>
+<tr><td class="m">"$*"</td><td>Hepsi tek metinde birleşik</td></tr>
+<tr><td class="m">$?</td><td>Son komutun exit code’u</td></tr>
+<tr><td class="m">$$ · $!</td><td>Kendi PID · son arka plan işinin PID’i</td></tr>
+</table>
+</div>
+</div>
+<p class="lead rise d3" style="margin-top:24px;font-weight:600;">Parametreleri başka komuta aktarırken her zaman "$@".</p>
+<div class="foot"><p>Modül 11 · Bash ile Otomasyon</p><p>LPIC-1 · 105.2</p></div>
+<aside>Parametreler, betiği her seferinde düzenlemeden farklı değerlerle çalıştırmanın yoludur ve bu modülün en önemli konusudur. Betiğe verilen argümanlar sırayla $1, $2, $3 olur; onuncu ve sonrası ${10} biçiminde yazılır, çünkü $10, $1 ardından 0 karakteri olarak okunur. $0 betiğin çağrıldığı addır ve kullanım mesajında işe yarar. $# kaç argüman verildiğini söyler; betiğin başında “yeterli argüman var mı?” kontrolü bununla yapılır. "$@" ile "$*" farkı kritik: "$@" her argümanı ayrı ve içindeki boşluklar korunarak verir; örnekteki “/srv/web veri” tek argüman olarak kalır. "$*" tüm argümanları tek bir metinde birleştirir. Argümanları başka bir komuta aktaran sarmalayıcı betiklerde daima "$@" kullanılır. shift argümanları bir sola kaydırır: $2, $1 olur; ilk argümanı işleyip kalanlarla devam etmek için kullanılır. $? son komutun çıkış kodudur, hata yönetiminde göreceğiz. $$ betiğin kendi süreç numarasıdır ve geçici dosya adlarında görülür, ama geçici dosya için mktemp daha güvenlidir. $! arka plana atılan son işin PID’idir. -v, -n gibi seçenekli betikler için getopts yerleşik komutu vardır; şablon slaytında kısaca göreceğiz.</aside>
+</section>
+
+<section id="param-expansion" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Parametre genişletme · en çok kullanılanlar</p>
+<h2>Varsayılan, zorunlu, kırpma</h2>
+<table class="tight">
+<tr><th style="width:480px;">İfade</th><th style="width:620px;">Anlamı</th><th>Sonuç</th></tr>
+<tr><td class="m">${1:-/var/backups}</td><td>Boş ya da yoksa varsayılan değer</td><td class="m">/var/backups</td></tr>
+<tr><td class="m">${GUN:=7}</td><td>Yoksa varsayılanı ata ve kullan</td><td class="m">7</td></tr>
+<tr><td class="m">${1:?kaynak dizin gerekli}</td><td>Yoksa mesajla betiği durdur</td><td>hata, exit 1</td></tr>
+<tr><td class="m">${#ad}</td><td>Uzunluk</td><td class="m">5</td></tr>
+<tr><td class="m">${dosya##*/}</td><td>Baştan en uzun */ kısmını sil: dosya adı</td><td class="m">etc.tar.gz</td></tr>
+<tr><td class="m">${dosya%/*}</td><td>Sondan en kısa /* kısmını sil: dizin</td><td class="m">/var/backups</td></tr>
+<tr><td class="m">${dosya%%.*}</td><td>İlk noktadan sonrasını sil</td><td class="m">/var/backups/etc</td></tr>
+<tr><td class="m">${ad^^} · ${ad,,}</td><td>Büyük harf · küçük harf</td><td class="m">WEB01 · web01</td></tr>
+</table>
+<p class="lead rise d2" style="margin-top:24px;">Örnek değer: <span class="mono">dosya=/var/backups/etc.tar.gz</span> · <span class="mono">ad=web01</span>. Dış komuta (basename, dirname) gerek kalmaz.</p>
+<div class="foot"><p>Modül 11 · Bash ile Otomasyon</p><p>LPIC-1 · 105.2</p></div>
+<aside>Parametre genişletme, değişkenin değerini dış bir komut çağırmadan işlemenin yoludur. Detaya girmeden sahada en çok kullanılanlar bunlar. :- varsayılan değer verir; parametre verilmezse betik makul bir değerle çalışır. := aynı zamanda değişkene atar; ortam değişkeniyle ayarlanabilen ayarlar için kullanışlıdır (GUN=14 ./yedekle.sh gibi). :? zorunlu parametredir: değer yoksa mesajı yazar ve betiği durdurur; önceki slayttaki rm -rf tehlikesine karşı “${dizin:?}” kalıbı tam olarak budur. # ve ## baştan, % ve %% sondan kırpar; tek işaret en kısa eşleşmeyi, çift işaret en uzun eşleşmeyi siler. Ezber yolu: ## ile dosya adı (basename), % ile dizin (dirname), %%.* ile uzantısız ad. ^^ ve ,, harf dönüşümü yapar; Türkçe yerel ayarda i ve ı dönüşümlerine dikkat. Bu ifadeler hem daha hızlıdır hem de boşluklu adlarla güvenle çalışır. Dış komut kullanmak yanlış değildir; okunurluk daha önemliyse basename "$dosya" de yazılabilir.</aside>
+</section>
+
+<section id="subst-arith">
+<div class="mark"></div>
+<p class="eyebrow">Komut yerine koyma · aritmetik · girdi</p>
+<h2>Çıktıyı yakala, hesapla, sor</h2>
+<div class="grid2" style="gap:24px;align-items:start;">
+<div class="term s rise d1">
+<p><span class="c"># komut yerine koyma: $( )</span></p>
+<p>kullanim=$(df --output=pcent / | tail -1 | tr -dc '0-9')</p>
+<p>cekirdek=$(nproc)</p>
+<p>eski=`date`          <span class="c"># eski yazım, kullanmayın</span></p>
+<p> </p>
+<p><span class="c"># tam sayı aritmetiği: $(( ))</span></p>
+<p>esik=90</p>
+<p>kalan=$(( 100 - kullanim ))</p>
+<p>(( sayac++ ))</p>
+<p>echo $(( 7 / 2 ))     <span class="c"># 3: ondalık yok</span></p>
+<p>echo "scale=2; 7/2" | bc</p>
+</div>
+<div class="term s rise d2">
+<p><span class="c"># kullanıcıdan girdi</span></p>
+<p>read -rp "Sunucu adı: " sunucu</p>
+<p>read -rsp "Parola: " parola; echo</p>
+<p>read -t 10 -rp "Devam? [e/H] " yanit</p>
+<p> </p>
+<p><span class="c"># onay kalıbı</span></p>
+<p>[[ ${yanit:-H} == [eE] ]] || exit 1</p>
+<p> </p>
+<p><span class="c"># komut çıktısını satır satır</span></p>
+<p><span class="c"># okumak: birazdan while read</span></p>
+</div>
+</div>
+<p class="lead rise d3" style="margin-top:24px;">Zamanlanmış betik soru sormaz: girdiyi parametreden ya da yapılandırma dosyasından alır.</p>
+<div class="foot"><p>Modül 11 · Bash ile Otomasyon</p><p>LPIC-1 · 105.2</p></div>
+<aside>$(komut) komutun standart çıktısını yakalar ve sondaki satır sonlarını kırpar. Örnekte kök dosya sisteminin doluluk yüzdesi sayı olarak alınıyor: df --output=pcent yalnızca yüzde sütununu verir, tail başlığı atar, tr rakam dışındaki karakterleri siler. Ters tırnak eski yazımdır; iç içe kullanımı zor ve okunaksız olduğu için yeni betiklerde $( ) kullanın. $(( )) tam sayı aritmetiği yapar; içinde değişkenlerin başına $ koymak gerekmez. (( )) koşul olarak da kullanılabilir: (( kullanim > esik )) doğruysa 0 döner. Bash ondalık sayı bilmez; 7/2 sonucu 3’tür. Ondalık gerekiyorsa bc veya awk kullanılır. read kullanıcıdan girdi alır: -r ters eğik çizgiyi kaçış karakteri saymaz (her zaman kullanın), -p istem metni, -s girişi göstermez (parola), -t zaman aşımı. Onay kalıbında yanıt boşsa varsayılan H kabul edilir ve betik çıkar; tehlikeli işlemlerde varsayılan cevap her zaman “hayır” olmalıdır. Önemli not: cron veya timer ile çalışan bir betiğin terminali yoktur, read hemen başarısız olur. Otomasyon betikleri girdiyi parametreden, ortam değişkeninden veya bir yapılandırma dosyasından almalıdır.</aside>
+</section>
+
+<section id="test" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Koşullar · test</p>
+<h2>Doğru mu? [[ … ]] ile sor</h2>
+<div class="grid3" style="gap:20px;align-items:start;">
+<table class="tight rise d1">
+<tr><th>Dosya</th><th>Doğruysa</th></tr>
+<tr><td class="m">-e yol</td><td>Var</td></tr>
+<tr><td class="m">-f yol</td><td>Normal dosya</td></tr>
+<tr><td class="m">-d yol</td><td>Dizin</td></tr>
+<tr><td class="m">-r -w -x</td><td>Okunur, yazılır, çalışır</td></tr>
+<tr><td class="m">-s yol</td><td>Boş değil</td></tr>
+<tr><td class="m">a -nt b</td><td>a, b’den yeni</td></tr>
+</table>
+<table class="tight rise d2">
+<tr><th>Metin</th><th>Doğruysa</th></tr>
+<tr><td class="m">-z "$s"</td><td>Boş</td></tr>
+<tr><td class="m">-n "$s"</td><td>Dolu</td></tr>
+<tr><td class="m">"$a" == "$b"</td><td>Eşit</td></tr>
+<tr><td class="m">"$a" != "$b"</td><td>Farklı</td></tr>
+<tr><td class="m">$s == web*</td><td>Kalıba uyar</td></tr>
+<tr><td class="m">$s =~ ^[0-9]+$</td><td>Regex’e uyar</td></tr>
+</table>
+<table class="tight rise d3">
+<tr><th>Sayı</th><th>Doğruysa</th></tr>
+<tr><td class="m">-eq · -ne</td><td>Eşit · değil</td></tr>
+<tr><td class="m">-lt · -le</td><td>Küçük · ≤</td></tr>
+<tr><td class="m">-gt · -ge</td><td>Büyük · ≥</td></tr>
+<tr><td class="m">(( a &gt; b ))</td><td>Aritmetik yazım</td></tr>
+<tr><td class="m">&amp;&amp; · ||</td><td>Ve · veya</td></tr>
+<tr><td class="m">! koşul</td><td>Değil</td></tr>
+</table>
+</div>
+<p class="lead rise d4" style="margin-top:28px;"><span class="mono">[ ]</span> = <span class="mono">test</span> komutu (POSIX, sh’ta da var) · <span class="mono">[[ ]]</span> Bash’e özgü: tırnak hatalarına dayanıklı, kalıp ve regex bilir. Köşeli parantezin içinde boşluk şart.</p>
+<div class="foot"><p>Modül 11 · Bash ile Otomasyon</p><p>LPIC-1 · 105.2</p></div>
+<aside>Bash’te koşul, bir komutun çıkış kodudur: 0 doğru, 0 dışındaki her şey yanlış. [ aslında test komutunun diğer adıdır ve son argümanı ] olmalıdır; bu yüzden köşeli parantezin içinde ve dışında boşluk zorunludur: [ -f "$f" ] doğru, [-f "$f"] hatalıdır. [[ ]] Bash’in yerleşik yapısıdır: içinde kelime bölme yapılmaz, bu yüzden tırnak unutulsa da daha az bozulur; == sağ tarafta kalıp (web*), =~ düzenli ifade kabul eder; && ve || doğrudan içinde kullanılabilir. #!/bin/sh betiklerinde [[ ]] yoktur, [ ] kullanılır. Sayı ve metin karşılaştırması farklıdır: -eq, -lt gibi işleçler sayıları karşılaştırır; == metni karşılaştırır. [[ 10 < 9 ]] metin sıralamasına göre doğrudur, çünkü “1” “9”dan önce gelir; sayılar için -lt veya (( )) kullanın. Dosya testleri sistem betiklerinin bel kemiğidir: yapılandırma dosyası var mı, hedef dizin yazılabilir mi, yedek dosyası boş mu. -s ile dosyanın boş olmadığını kontrol etmek, “yedek alındı ama 0 bayt” durumunu yakalamanın en basit yoludur.</aside>
+</section>
+
+<section id="if-case">
+<div class="mark"></div>
+<p class="eyebrow">Koşullar · if ve case</p>
+<h2>Karar vermek</h2>
+<div class="grid2" style="gap:24px;align-items:start;">
+<div class="term s rise d1">
+<p>if (( kullanim &gt;= 95 )); then</p>
+<p>  seviye=KRITIK</p>
+<p>elif (( kullanim &gt;= 85 )); then</p>
+<p>  seviye=UYARI</p>
+<p>else</p>
+<p>  seviye=TAMAM</p>
+<p>fi</p>
+<p> </p>
+<p><span class="c"># koşul = herhangi bir komut</span></p>
+<p>if systemctl is-active -q nginx; then</p>
+<p>  echo "nginx çalışıyor"</p>
+<p>fi</p>
+<p>if ! id "$kul" &amp;&gt;/dev/null; then</p>
+<p>  useradd -m "$kul"</p>
+<p>fi</p>
+</div>
+<div class="term s rise d2">
+<p>case "$1" in</p>
+<p>  start|baslat)</p>
+<p>    baslat ;;</p>
+<p>  stop|durdur)</p>
+<p>    durdur ;;</p>
+<p>  *.tar.gz)</p>
+<p>    tar -xzf "$1" ;;</p>
+<p>  -h|--help|"")</p>
+<p>    kullanim; exit 0 ;;</p>
+<p>  *)</p>
+<p>    echo "bilinmeyen: $1" &gt;&amp;2</p>
+<p>    exit 2 ;;</p>
+<p>esac</p>
+<p> </p>
+<p><span class="c"># kısa yazım</span></p>
+<p>[[ -d $hedef ]] || mkdir -p "$hedef"</p>
+</div>
+</div>
+<div class="foot"><p>Modül 11 · Bash ile Otomasyon</p><p>LPIC-1 · 105.2</p></div>
+<aside>if, kendisine verilen komutun çıkış koduna bakar; bu yüzden koşul yalnızca [[ ]] olmak zorunda değildir, herhangi bir komut olabilir. systemctl is-active -q servis çalışıyorsa 0 döner; id kullanıcı varsa 0 döner. Sahada en çok kullanılan kalıp budur: “kullanıcı yoksa oluştur”, “dizin yoksa yarat”, “servis çalışmıyorsa başlat”. Bu kalıp betiği tekrar çalıştırılabilir yapar: ikinci kez çalıştığında zaten var olan şeyi yeniden yaratmaya çalışmaz. &>/dev/null, komutun hem standart çıktısını hem hata çıktısını atar; yalnızca çıkış koduyla ilgileniyoruz. case, bir değeri birden çok kalıpla karşılaştırır ve servis betiklerinde, menülerde, dosya türüne göre işlem seçmede if-elif zincirinden çok daha okunaklıdır. Kalıplar | ile birleştirilebilir, * ? [ ] joker karakterleri kullanılabilir, her dal ;; ile biter ve en sondaki * dalı “hiçbiri değilse” anlamına gelir. Hata mesajları >&2 ile standart hataya yazılır, böylece betiğin normal çıktısını kullanan bir başka komutu kirletmez. Son satırdaki && ve || kısa yazımı tek satırlık koşullar için idealdir; ama birden çok iş yapılacaksa if kullanın, çünkü a && b || c ifadesi b başarısız olursa c’yi de çalıştırır.</aside>
+</section>
+
+<section id="loops" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Döngüler · for</p>
+<h2>Bir listeyi gezmek</h2>
+<div class="grid2" style="gap:24px;align-items:start;">
+<div class="term s rise d1">
+<p><span class="c"># sabit liste</span></p>
+<p>for s in web01 web02 db01; do</p>
+<p>  ssh "$s" uptime</p>
+<p>done</p>
+<p> </p>
+<p><span class="c"># dosyalar: glob, ls DEĞİL</span></p>
+<p>for f in /var/log/nginx/*.log; do</p>
+<p>  [[ -e $f ]] || continue</p>
+<p>  echo "$f: $(grep -c ' 500 ' "$f")"</p>
+<p>done</p>
+<p> </p>
+<p><span class="c"># sayılar</span></p>
+<p>for i in {1..5}; do echo "$i"; done</p>
+<p>for (( i=0; i&lt;3; i++ )); do echo "$i"; done</p>
+</div>
+<div class="term s rise d2">
+<p><span class="c"># until: olana kadar dene</span></p>
+<p>deneme=0</p>
+<p>until curl -sf http://localhost/saglik; do</p>
+<p>  (( ++deneme &gt;= 10 )) &amp;&amp; exit 1</p>
+<p>  sleep 3</p>
+<p>done</p>
+<p> </p>
+<p><span class="c"># döngü denetimi</span></p>
+<p>for f in *.conf; do</p>
+<p>  [[ $f == ornek* ]] &amp;&amp; continue</p>
+<p>  [[ -s $f ]] || break</p>
+<p>  cp -- "$f" /etc/uygulama/</p>
+<p>done</p>
+</div>
+</div>
+<p class="lead rise d3" style="margin-top:24px;font-weight:600;"><span class="mono">for f in $(ls)</span> yazmayın: boşluklu adlar bölünür. Glob kullanın.</p>
+<div class="foot"><p>Modül 11 · Bash ile Otomasyon</p><p>LPIC-1 · 105.2</p></div>
+<aside>for döngüsü bir listedeki her öğe için gövdeyi bir kez çalıştırır. Liste elle yazılabilir, bir glob (*.log) olabilir, küme parantezi açılımı ({1..5}) olabilir ya da C tarzı sayaç kullanılabilir. Dosyaları gezerken her zaman glob kullanın; for f in $(ls) yazmak boşluklu dosya adlarını parçalar ve ls çıktısını ayrıştırmaya çalışır. Glob hiçbir dosyayla eşleşmezse Bash kalıbın kendisini (/var/log/nginx/*.log) döndürür; [[ -e $f ]] || continue satırı bu durumu atlar (alternatif: shopt -s nullglob). continue döngünün o turunu atlar, break döngüden tamamen çıkar. until, koşul doğru olana kadar döner; örnekte bir servis yeniden başlatıldıktan sonra sağlık adresi yanıt verene kadar bekliyoruz ve on denemeden sonra vazgeçip hata koduyla çıkıyoruz. Bu “sınırlı yeniden deneme” kalıbı, sonsuza kadar bekleyen betiklerden çok daha güvenlidir. cp -- "$f" ifadesindeki -- seçeneklerin bittiğini söyler; adı tire ile başlayan bir dosyanın seçenek sanılmasını önler.</aside>
+</section>
+
+<section id="while-read">
+<div class="mark"></div>
+<p class="eyebrow">Döngüler · while read</p>
+<h2>Bir dosyayı satır satır işlemek</h2>
+<div class="grid2" style="gap:24px;align-items:start;">
+<div class="term s rise d1">
+<p><span class="c"># kullanicilar.csv</span></p>
+<p><span class="c"># ad,grup,kabuk</span></p>
+<p><span class="c"># ayse,muhasebe,/bin/bash</span></p>
+<p> </p>
+<p>while IFS=, read -r ad grup kabuk; do</p>
+<p>  [[ -z $ad || $ad == \#* ]] &amp;&amp; continue</p>
+<p>  if id "$ad" &amp;&gt;/dev/null; then</p>
+<p>    echo "var: $ad"; continue</p>
+<p>  fi</p>
+<p>  groupadd -f "$grup"</p>
+<p>  useradd -m -g "$grup" -s "$kabuk" "$ad"</p>
+<p>  echo "eklendi: $ad"</p>
+<p>done &lt; kullanicilar.csv</p>
+</div>
+<div class="term s rise d2">
+<p><span class="c"># komut çıktısını satır satır</span></p>
+<p>while read -r kul kabuk; do</p>
+<p>  echo "$kul → $kabuk"</p>
+<p>done &lt; &lt;(awk -F: '$3&gt;=1000{print $1,$7}' \</p>
+<p>          /etc/passwd)</p>
+<p> </p>
+<p><span class="c"># DİKKAT: boru alt kabuk açar</span></p>
+<p>sayi=0</p>
+<p>grep ERROR app.log | while read -r s; do</p>
+<p>  (( sayi++ ))</p>
+<p>done</p>
+<p>echo "$sayi"   <span class="c"># 0 !</span></p>
+</div>
+</div>
+<p class="lead rise d3" style="margin-top:24px;">Toplu kullanıcı, sunucu listesi, CSV raporu: sistem mühendisinin en çok yazdığı döngü.</p>
+<div class="foot"><p>Modül 11 · Bash ile Otomasyon</p><p>LPIC-1 · 105.2</p></div>
+<aside>while read, bir dosyayı veya bir komutun çıktısını satır satır işlemenin doğru yoludur. IFS (Internal Field Separator) alan ayırıcıyı belirler; IFS=, yalnızca bu read komutu için ayırıcıyı virgül yapar ve satırı ad, grup, kabuk değişkenlerine böler. Son değişken satırın geri kalanını alır. -r her zaman kullanılır. Döngü girdisini done < dosya ile alır. Örnekte boş satırlar ve # ile başlayan yorum satırları atlanıyor, kullanıcı zaten varsa yeniden oluşturulmuyor: tekrar çalıştırılabilir bir toplu kullanıcı ekleme betiği. Bir komutun çıktısını işlemek için süreç yerine koyma <( ) kullanılır. Sağ alttaki tuzak çok yaygındır: komut | while read yazıldığında while döngüsü borunun sağında, ayrı bir alt kabukta çalışır; içinde değiştirilen değişkenler döngü bitince kaybolur ve sayi 0 kalır. Çözüm üstteki gibi done < <(komut) yazmak ya da shopt -s lastpipe kullanmaktır. Bu tür sayım için zaten grep -c daha uygundur; döngü yalnızca her satırda bir iş yapılacaksa gerekir.</aside>
+</section>
+
+<section id="functions">
+<div class="mark"></div>
+<p class="eyebrow">Fonksiyonlar</p>
+<h2>Tekrarı bir ada bağlamak</h2>
+<div class="grid2" style="gap:24px;align-items:start;">
+<div class="term s rise d1">
+<p>log() {</p>
+<p>  printf '%s [%s] %s\n' "$(date '+%F %T')" \</p>
+<p>         "$1" "${*:2}" &gt;&amp;2</p>
+<p>}</p>
+<p> </p>
+<p>disk_dolu_mu() {</p>
+<p>  local yol=$1 esik=${2:-90} yuzde</p>
+<p>  yuzde=$(df --output=pcent "$yol" | tail -1 | tr -dc 0-9)</p>
+<p>  (( yuzde &gt;= esik ))   <span class="c"># dönüş = bu koşul</span></p>
+<p>}</p>
+<p> </p>
+<p>if disk_dolu_mu /var 85; then</p>
+<p>  log UYARI "/var %85 üzerinde"</p>
+<p>fi</p>
+</div>
+<div class="col" style="gap:14px;">
+<div class="card sm rise d2"><p class="tag">Parametreler</p><p>Betikle aynı: <span class="mono">$1 $2 "$@" $#</span> — ama fonksiyonun kendi argümanları</p></div>
+<div class="card sm rise d2"><p class="tag">local</p><p>Yazılmazsa değişken tüm betikte görünür ve başka şeyi ezer</p></div>
+<div class="card sm rise d3"><p class="tag">return ≠ çıktı</p><p><span class="mono">return 0–255</span> başarı durumu; veri <span class="mono">echo</span> ile döner, <span class="mono">$(fonk)</span> ile yakalanır</p></div>
+</div>
+</div>
+<div class="foot"><p>Modül 11 · Bash ile Otomasyon</p><p>LPIC-1 · 105.1 · 105.2</p></div>
+<aside>Fonksiyon, bir grup komutu bir ada bağlar; betikte birden fazla yerde yapılan iş bir kez yazılır. Fonksiyon kendi konumsal parametrelerini alır: fonksiyon içindeki $1, betiğin değil fonksiyonun ilk argümanıdır. local ile tanımlanan değişkenler yalnızca fonksiyon içinde yaşar; local yazılmazsa değişken globaldir ve betiğin başka bir yerindeki aynı adlı değişkeni sessizce ezer. Bash fonksiyonları değer döndürmez, çıkış durumu döndürür: return 0 ile 255 arasında bir sayı verir, verilmezse son komutun çıkış kodu döner. disk_dolu_mu örneğinde son satır (( yuzde >= esik )) olduğu için fonksiyon doğrudan if koşulu olarak kullanılabiliyor. Veri döndürmek için fonksiyon echo veya printf ile yazar, çağıran taraf $(fonksiyon) ile yakalar. Bu yüzden log fonksiyonu mesajları >&2 ile standart hataya yazıyor: böylece çıktısı yakalanan bir fonksiyonun içinden log çağırmak çıktıyı kirletmez. ${*:2} ikinci argümandan sonuncuya kadar hepsini tek metin yapar. printf echo’dan daha öngörülebilirdir. Fonksiyonlar 105.1 kapsamında ~/.bashrc içinde de tanımlanabilir ve alias’ın yetmediği yerde kullanılır. Betik düzeni olarak fonksiyonlar başa, asıl akış en sondaki bir main fonksiyonuna konur; şablon slaytında bu düzeni göreceğiz.</aside>
+</section>
+
+<section id="exit-codes" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Exit code’lar</p>
+<h2>0 başarı, gerisi bir hikâye</h2>
+<div class="grid2" style="gap:24px;align-items:start;">
+<div class="term s rise d1">
+<p><span class="pr">$</span> grep -q root /etc/passwd; echo $?</p>
+<p>0     <span class="c"># bulundu</span></p>
+<p><span class="pr">$</span> grep -q yok /etc/passwd; echo $?</p>
+<p>1     <span class="c"># bulunamadı (hata değil!)</span></p>
+<p><span class="pr">$</span> grep -q x /yok/dosya; echo $?</p>
+<p>2     <span class="c"># gerçek hata</span></p>
+<p> </p>
+<p><span class="c"># betikte</span></p>
+<p>cp "$kaynak" "$hedef" || {</p>
+<p>  log HATA "kopyalanamadı"; exit 3</p>
+<p>}</p>
+<p>mkdir -p "$d" &amp;&amp; cd "$d"</p>
+</div>
+<table class="tight rise d2">
+<tr><th style="width:200px;">Kod</th><th>Anlam</th></tr>
+<tr><td class="m">0</td><td>Başarılı</td></tr>
+<tr><td class="m">1</td><td>Genel hata</td></tr>
+<tr><td class="m">2</td><td>Yanlış kullanım, eksik argüman</td></tr>
+<tr><td class="m">3–125</td><td>Betiğe özel: belgeleyin</td></tr>
+<tr><td class="m">126 · 127</td><td>Çalıştırılamadı · komut bulunamadı</td></tr>
+<tr><td class="m">128+n</td><td>Sinyalle öldü: 130 Ctrl-C, 137 kill -9</td></tr>
+</table>
+</div>
+<p class="lead rise d3" style="margin-top:24px;">cron, systemd ve izleme sistemleri betiğinizi yalnızca exit code ile değerlendirir.</p>
+<div class="foot"><p>Modül 11 · Bash ile Otomasyon</p><p>LPIC-1 · 105.2</p></div>
+<aside>Her komut bitince bir çıkış kodu bırakır ve $? ile okunur. 0 başarı, 0 dışındaki her değer bir başarısızlık türüdür. grep örneği önemli bir inceliği gösterir: 1 “eşleşme yok” demektir ve çoğu zaman bir hata değildir; gerçek hata (dosya yok) 2’dir. Komutun kılavuz sayfasındaki EXIT STATUS bölümü bu anlamları listeler. Betikte çıkış kodu iki şekilde kullanılır: || ile “başarısız olursa şunu yap” ve && ile “başarılı olursa devam et”. cd başarısız olursa sonraki komutlar yanlış dizinde çalışır; mkdir -p ve cd’yi && ile bağlamak veya set -e kullanmak bunu önler. Betiğin kendi çıkış kodları belgelenmelidir: 2 yanlış kullanım için yaygın gelenektir, 3 ve sonrası betiğe özel durumlar (ör. 3 kopyalama hatası, 4 disk dolu) için kullanılabilir. 126 dosyanın çalıştırma izni olmadığını, 127 komutun PATH’te bulunamadığını gösterir; cron ortamında sık görülür. 128’den büyük kodlar sürecin bir sinyalle sonlandırıldığını söyler (Modül 5): 130 SIGINT, 137 SIGKILL, 143 SIGTERM. Bu sayılar önemlidir çünkü systemd servisin başarısız olup olmadığına, izleme sistemleri (Nagios, Zabbix) alarm üretip üretmeyeceğine ve cron hata e-postası gönderip göndermeyeceğine bu koda bakarak karar verir. Yarıda kalıp 0 dönen bir betik, izleme açısından başarılıdır.</aside>
+</section>
+
+<section id="strict-mode">
+<div class="mark"></div>
+<p class="eyebrow">Hata yönetimi</p>
+<h2>set -euo pipefail</h2>
+<div class="grid3" style="gap:20px;">
+<div class="card rise d1" style="padding:24px 30px;"><p class="tag">-e · errexit</p><p>Bir komut başarısız olursa betik durur.</p><p class="mono" style="font-size:24px;margin-top:10px;">cp yok /tmp → çık</p></div>
+<div class="card rise d2" style="padding:24px 30px;"><p class="tag">-u · nounset</p><p>Tanımsız değişken kullanılırsa betik durur.</p><p class="mono" style="font-size:24px;margin-top:10px;">rm -rf "$dzin"/* → çık</p></div>
+<div class="card rise d3" style="padding:24px 30px;"><p class="tag">-o pipefail</p><p>Borudaki herhangi bir komut hata verirse boru hata döner.</p><p class="mono" style="font-size:24px;margin-top:10px;">yok | gzip → 1, 0 değil</p></div>
+</div>
+<div class="term s rise d4" style="margin-top:28px;">
+<p><span class="c"># -e’nin bilinmesi gereken istisnaları ve tuzakları</span></p>
+<p>if komut; then …            <span class="c"># koşuldaki başarısızlık durdurmaz (beklenen)</span></p>
+<p>grep -c ERROR log || true   <span class="c"># "bulunamadı" (1) betiği öldürmesin</span></p>
+<p>(( sayac++ ))               <span class="c"># sayac 0 iken sonuç 0 → exit 1 → betik durur!  sayac=$((sayac+1)) yazın</span></p>
+<p>local x=$(komut)            <span class="c"># local’in kodu döner, komutun hatası kaybolur → local x; x=$(komut)</span></p>
+<p>${1:-}                      <span class="c"># -u altında isteğe bağlı parametreyi güvenle oku</span></p>
+</div>
+<div class="foot"><p>Modül 11 · Bash ile Otomasyon</p><p>LPIC-1 · 105.2</p></div>
+<aside>Bash varsayılan olarak hoşgörülüdür: bir komut başarısız olsa da sonraki satıra geçer, tanımsız değişkeni boş metin sayar, borudaki ara komutların hatasını görmez. Otomasyon betiğinde bu hoşgörü tehlikelidir. set -euo pipefail üç ayarı birlikte açar ve betiğin başına, shebang’ın hemen altına yazılır. -e: başarısız olan bir komut betiği durdurur; yedek dizini oluşturulamadıysa betik boş yere sıkıştırmaya devam etmez. -u: tanımsız değişken hatadır; yazım hatalı bir değişken adı (dzin yerine dizin) rm -rf "$dzin"/* gibi felaketleri önler. -o pipefail: mysqldump | gzip > yedek.gz borusunda mysqldump başarısız olursa normalde boru gzip’in başarısını (0) döndürür ve boş bir yedek “başarılı” görünür; pipefail ile boru hata döner. Alt kutu -e’nin sınırlarını gösteriyor: if, while koşulları ve && || zincirlerinde (son komut hariç) başarısızlık betiği durdurmaz, bu bilinçli bir tasarımdır. grep’in “bulunamadı” sonucu (1) -e altında betiği öldürür; beklenen durumsa || true eklenir. (( sayac++ )) sayaç 0 iken 0 değerini üretir ve 1 ile döner; -e altında betiği sessizce durdurur, klasik bir tuzaktır. local x=$(komut) yazımında local’in kendi kodu döner ve komutun hatası kaybolur; ayrı satırlarda tanımlayın. -u altında isteğe bağlı parametre ${1:-} ile okunur. set -e her hatayı yakalamaz; önemli adımların sonucunu ayrıca kontrol etmek ve sonraki slayttaki trap ile hatayı raporlamak gerekir.</aside>
+</section>
+
+<section id="trap" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Hata yönetimi · trap</p>
+<h2>Ne olursa olsun arkanı topla</h2>
+<div class="grid2" style="gap:24px;align-items:start;">
+<div class="term s rise d1">
+<p>#!/bin/bash</p>
+<p>set -euo pipefail</p>
+<p>gecici=$(mktemp -d)</p>
+<p>temizle() { rm -rf -- "$gecici"; }</p>
+<p>trap temizle EXIT    <span class="c"># her çıkışta</span></p>
+<p>trap 'echo "HATA: satır $LINENO: $BASH_COMMAND" &gt;&amp;2' ERR</p>
+<p> </p>
+<p>curl -sfo "$gecici/paket.tgz" "$URL"</p>
+<p>tar -xzf "$gecici/paket.tgz" -C "$gecici"</p>
+<p>cp "$gecici"/app/*.conf /etc/app/</p>
+</div>
+<div class="term s rise d2">
+<p><span class="pr">$</span> ./kur.sh</p>
+<p>HATA: satır 10: curl -sfo ...</p>
+<p><span class="pr">$</span> echo $?</p>
+<p>22</p>
+<p><span class="pr">$</span> ls /tmp/tmp.*</p>
+<p>ls: cannot access ...  <span class="c"># temizlendi</span></p>
+<p> </p>
+<p><span class="c"># sinyaller (Modül 5)</span></p>
+<p>trap 'log "durduruldu"; exit 130' INT TERM</p>
+<p> </p>
+<p><span class="c"># trap -p : tanımlı tuzakları göster</span></p>
+</div>
+</div>
+<div class="row" style="gap:20px;margin-top:28px;">
+<div class="card sm rise d3" style="flex:1;"><p class="tag">mktemp</p><p>Tahmin edilemeyen ad, güvenli izin: <span class="mono">/tmp/sabit.txt</span> yazmayın</p></div>
+<div class="card sm rise d3" style="flex:1;"><p class="tag">EXIT</p><p>Başarıda, hatada ve <span class="mono">exit</span>’te çalışır: kilit, geçici dosya, bağlama</p></div>
+</div>
+<div class="foot"><p>Modül 11 · Bash ile Otomasyon</p><p>LPIC-1 · 105.2</p></div>
+<aside>trap, kabuğa “şu olay olduğunda şu komutu çalıştır” der. EXIT sahte sinyali betik hangi nedenle biterse bitsin (normal bitiş, exit, set -e ile durma, çoğu sinyal) çalışır; geçici dosyaları silmek, alınan kilidi bırakmak, bağlanan bir diski ayırmak için idealdir. ERR, set -e devredeyken bir komut başarısız olduğunda çalışır; $LINENO satır numarasını, $BASH_COMMAND başarısız olan komutu verir. Örnekte curl indirme hatası verdi (curl’ün 22 kodu HTTP hatası demektir), betik durdu, hata satırı yazıldı ve EXIT tuzağı geçici dizini sildi. Betiğin çıkış kodu curl’ün kodu olarak kaldı. INT ve TERM sinyallerini yakalamak, Ctrl-C veya systemctl stop ile durdurulan betiğin kendini düzgün kapatmasını sağlar. Geçici dosyalar için daima mktemp kullanın: /tmp/sabit.txt gibi tahmin edilebilir adlar, başka bir kullanıcının o adla sembolik bağlantı oluşturarak root betiğinize başka bir dosyanın üzerine yazdırmasına (symlink saldırısı, Modül 10’daki protected_symlinks) yol açabilir. mktemp benzersiz bir ad üretir ve dosyayı yalnızca sahibinin okuyabileceği izinle oluşturur.</aside>
+</section>
+
+<section id="template">
+<div class="mark"></div>
+<p class="eyebrow">Sistem mühendisinin betik şablonu</p>
+<h2>Her otomasyon betiği böyle başlasın</h2>
+<div class="term s rise d1">
+<p>#!/bin/bash</p>
+<p><span class="c"># yedekle.sh — dizini tarih damgalı arşive alır, eskileri temizler · Kullanım: yedekle.sh KAYNAK [HEDEF] [GUN]</span></p>
+<p>set -euo pipefail</p>
+<p>readonly AD=${0##*/}</p>
+<p>kaynak=${1:?"Kullanım: $AD KAYNAK [HEDEF] [GUN]"}  hedef=${2:-/var/backups}  sakla=${3:-7}</p>
+<p>log()  { logger -t "$AD" -- "$*"; printf '%s %s\n' "$(date '+%F %T')" "$*" &gt;&amp;2; }</p>
+<p>hata() { local kod=$1; shift; log "HATA: $*"; exit "$kod"; }</p>
+<p>trap 'log "HATA: satır $LINENO: $BASH_COMMAND"' ERR</p>
+<p>exec 9&gt;"/run/lock/$AD.lock"; flock -n 9 || hata 4 "başka bir kopya çalışıyor"   <span class="c"># tek kopya</span></p>
+<p> </p>
+<p>main() {</p>
+<p>  [[ -d $kaynak ]] || hata 2 "kaynak yok: $kaynak"</p>
+<p>  …                                              <span class="c"># asıl iş: mktemp → tar → [[ -s ]] → mv → find -mtime -delete</span></p>
+<p>  log "tamam: $arsiv"</p>
+<p>}</p>
+<p>main "$@"</p>
+</div>
+<div class="foot"><p>Modül 11 · Bash ile Otomasyon</p><p>LPIC dışı · saha pratiği</p></div>
+<aside>Bu şablon modülde gördüğümüz her şeyi bir araya getirir; tam hali laboratuvarın çözüm klasöründe (cozum/yedekle.sh) ve test edilmiş olarak duruyor. Başlık yorumu amacı ve kullanımı söyler. set -euo pipefail hata yönetimini açar. ${0##*/} betiğin adını yoldan ayıklar ve günlük etiketi olarak kullanılır. Zorunlu parametre ${1:?} ile kontrol edilir, isteğe bağlılar varsayılan değer alır. log fonksiyonu iki yere yazar: logger ile sistem günlüğüne (journalctl -t yedekle.sh ile okunur, cron ve timer altında da görünür) ve standart hataya. hata fonksiyonu belgelenmiş bir çıkış koduyla çıkar. ERR tuzağı beklenmeyen hataların satırını kaydeder. flock satırı betiğin aynı anda iki kez çalışmasını engeller: cron her saat başı tetikliyor ve önceki çalışma hâlâ bitmediyse ikinci kopya kilidi alamaz ve çıkar. Bu, üst üste binen yedeklerin diski doldurması gibi sorunları önler. Asıl iş main fonksiyonundadır ve betiğin en sonunda main "$@" ile çağrılır: böylece tüm fonksiyonlar çağrılmadan önce tanımlanmış olur. Asıl işin adımları da güvenlik açısından seçilmiştir: arşiv önce geçici bir ada yazılır, boş olmadığı doğrulanır, sonra kalıcı adına taşınır; yarım kalmış bir arşiv hiçbir zaman “son yedek” gibi görünmez. Seçenekli betikler (ör. -n kuru çalıştırma, -v ayrıntı) için while getopts "nvh" s; do case $s in … esac; done kalıbı kullanılır.</aside>
+</section>
+
+<section id="debug" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Hata ayıklama ve denetim</p>
+<h2>Çalıştırmadan önce kontrol et</h2>
+<div class="grid2" style="gap:24px;align-items:start;">
+<div class="term s rise d1">
+<p><span class="pr">$</span> bash -n yedekle.sh     <span class="c"># sözdizimi</span></p>
+<p><span class="pr">$</span> bash -x yedekle.sh /etc</p>
+<p>+ kaynak=/etc</p>
+<p>+ hedef=/var/backups</p>
+<p>+ [[ -d /etc ]]</p>
+<p>+ tar -czf /var/backups/.yedek.Xa91 ...</p>
+<p> </p>
+<p><span class="c"># yalnızca bir bölüm</span></p>
+<p>set -x; şüpheli_kısım; set +x</p>
+<p> </p>
+<p><span class="c"># satır numaralı iz</span></p>
+<p>PS4='+ ${LINENO}: ' bash -x yedekle.sh /etc</p>
+</div>
+<div class="term s rise d2">
+<p><span class="pr">$</span> shellcheck yedekle.sh</p>
+<p>In yedekle.sh line 12:</p>
+<p>rm -rf $dizin/*</p>
+<p>       ^----^ SC2086 (info): Double</p>
+<p>quote to prevent globbing and</p>
+<p>word splitting.</p>
+<p> </p>
+<p>In yedekle.sh line 20:</p>
+<p>for f in $(ls *.log); do</p>
+<p>         ^---------^ SC2045 (error):</p>
+<p>Iterating over ls output is fragile.</p>
+<p>Use globs.</p>
+</div>
+</div>
+<p class="lead rise d3" style="margin-top:24px;">ShellCheck: <span class="mono">apt install shellcheck</span> · RHEL’de EPEL. Editöre ve CI hattına ekleyin.</p>
+<div class="foot"><p>Modül 11 · Bash ile Otomasyon</p><p>LPIC-1 · 105.2</p></div>
+<aside>bash -n betiği çalıştırmadan sözdizimini denetler; kapanmamış bir if veya tırnak hemen yakalanır. bash -x her komutu, değişkenler açılmış haliyle, çalıştırmadan önce + önekiyle yazar; “bu değişkenin değeri neydi?” sorusunun en hızlı cevabıdır. Betiğin tamamı yerine yalnızca şüpheli bir bölümü izlemek için set -x ve set +x arasına alınır. PS4 değişkeni izleme önekini belirler; içine ${LINENO} koymak her satırın numarasını gösterir. ShellCheck Bash betikleri için statik analiz aracıdır ve bu modülde anlattığımız tuzakların çoğunu otomatik bulur: tırnaksız değişken (SC2086), ls çıktısı üzerinde döngü (SC2045), local ile atamanın hatayı gizlemesi (SC2155), boru içindeki while’da kaybolan değişken (SC2030/SC2031) gibi. Her uyarının bir kodu ve wiki sayfası vardır; bilinçli bir istisna # shellcheck disable=SC2086 yorumuyla belgelenir. Ubuntu ve Debian depolarında, RHEL ailesinde EPEL’de bulunur. VS Code gibi editörlere eklenti olarak ve Git deposundaki betikler için CI hattına bir adım olarak eklemek, hatalı betiğin sunucuya hiç ulaşmamasını sağlar.</aside>
+</section>
+
+<section id="cron">
+<div class="mark"></div>
+<p class="eyebrow">Zamanlama · cron</p>
+<h2>Beş alan, bir komut</h2>
+<div class="term s rise d1">
+<p><span class="c"># dk    saat   gün  ay  hgün  komut</span></p>
+<p>30      2      *    *   *     /usr/local/bin/yedekle.sh /etc   <span class="c"># her gece 02:30</span></p>
+<p>*/15    *      *    *   *     /usr/local/bin/kontrol.sh        <span class="c"># 15 dakikada bir</span></p>
+<p>0       8-18   *    *   1-5   /usr/local/bin/rapor.sh          <span class="c"># hafta içi mesai saatleri</span></p>
+<p>0       3      1    *   *     /usr/local/bin/aylik.sh          <span class="c"># her ayın 1’i</span></p>
+<p>@reboot                       /usr/local/bin/acilis.sh</p>
+<p><span class="c"># dk 0–59 · saat 0–23 · gün 1–31 · ay 1–12 · hgün 0–7 (0 ve 7 = pazar) · * her · */n adım · a-b aralık · a,b liste</span></p>
+</div>
+<table class="tight rise d2" style="margin-top:28px;">
+<tr><th style="width:480px;">Nerede?</th><th style="width:580px;">Kimin adına?</th><th>Nasıl düzenlenir?</th></tr>
+<tr><td class="m">crontab -e · -l · -r</td><td>Kullanıcının kendisi (kullanıcı alanı yok)</td><td class="m">crontab -e</td></tr>
+<tr><td class="m">/etc/cron.d/&lt;dosya&gt;</td><td>Satırda 6. alan: kullanıcı adı</td><td>Dosya: sürümlenir, dağıtılır</td></tr>
+<tr><td class="m">/etc/cron.daily/ …</td><td>root, run-parts ile</td><td>Çalıştırılabilir betik koy</td></tr>
+<tr><td class="m">/etc/cron.allow · .deny</td><td>Kimler crontab kullanabilir</td><td>Kullanıcı adı listesi</td></tr>
+</table>
+<div class="foot"><p>Modül 11 · Bash ile Otomasyon</p><p>LPIC-1 · 107.2</p></div>
+<aside>cron, her dakika uyanıp zamanı gelmiş işleri çalıştıran klasik zamanlayıcıdır; Debian ailesinde cron paketi, RHEL ailesinde cronie paketi (crond servisi) olarak gelir. Her satır beş zaman alanı ve bir komuttan oluşur: dakika, saat, ayın günü, ay, haftanın günü. * her değer, */15 her 15 adımda bir, 8-18 aralık, 1,15 liste demektir. Haftanın gününde 0 ve 7 pazardır. @reboot, @daily, @hourly gibi kısaltmalar da vardır. İşler üç yerde tanımlanır. Kullanıcı crontab’ı crontab -e ile düzenlenir ve /var/spool/cron altında saklanır; içinde kullanıcı alanı yoktur, iş o kullanıcı adına çalışır. crontab -r tüm crontab’ı sorgusuz siler; -e ile -r klavyede yan yanadır, dikkat. Sistem işleri /etc/cron.d altına dosya olarak konur ve her satırda zaman alanlarından sonra kullanıcı adı yazılır; paketlerin ve yapılandırma yönetimi araçlarının tercih ettiği yöntem budur, çünkü dosya olarak sürümlenebilir ve dağıtılabilir. /etc/cron.hourly, daily, weekly, monthly dizinlerine konan çalıştırılabilir betikler run-parts ile çalıştırılır; RHEL’de günlük, haftalık ve aylık olanları anacron yönetir, makine o saatte kapalıysa iş açılışta telafi edilir. /etc/cron.allow varsa yalnızca listedeki kullanıcılar crontab kullanabilir; yoksa cron.deny’dekiler dışındaki herkes kullanabilir. Tek seferlik iş için at komutu vardır: echo "/usr/local/bin/x.sh" | at 23:00, atq ile listelenir, atrm ile silinir.</aside>
+</section>
+
+<section id="cron-pitfalls" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">cron · “elle çalışıyor, cron’da çalışmıyor”</p>
+<h2>cron’un beş tuzağı</h2>
+<div class="term s rise d1">
+<p><span class="c"># /etc/cron.d/yedek</span></p>
+<p>SHELL=/bin/bash</p>
+<p>PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin</p>
+<p>MAILTO=ops@kurum.local</p>
+<p> </p>
+<p>30 2 * * * root flock -n /run/lock/yedek.lock /usr/local/bin/yedekle.sh /etc &gt;&gt;/var/log/yedek.log 2&gt;&amp;1</p>
+<p> </p>
+<p><span class="c"># % özel karakterdir: kaçırın</span></p>
+<p>0 1 * * * root tar czf /yedek/etc-$(date +\%F).tgz /etc</p>
+</div>
+<div class="row" style="gap:16px;margin-top:28px;align-items:stretch;">
+<div class="card sm rise d2" style="flex:1;"><p class="tag">1 · Ortam</p><p>Kısa PATH, <span class="mono">sh</span>, .bashrc yok</p></div>
+<div class="card sm rise d2" style="flex:1;"><p class="tag">2 · %</p><p>Satır sonu sayılır: <span class="mono">\%</span></p></div>
+<div class="card sm rise d3" style="flex:1;"><p class="tag">3 · Sessiz hata</p><p>Çıktı e-postaya gider, kaybolur</p></div>
+<div class="card sm rise d3" style="flex:1;"><p class="tag">4 · run-parts</p><p>Adda nokta varsa çalışmaz</p></div>
+<div class="card sm red rise d4" style="flex:1;"><p class="tag">5 · Üst üste</p><p>İki kopya aynı anda: <span class="mono">flock -n</span></p></div>
+</div>
+<div class="foot"><p>Modül 11 · Bash ile Otomasyon</p><p>LPIC-1 · 107.2</p></div>
+<aside>Sahadaki en sık şikâyet “betik elle çalışıyor ama cron’dan çalışmıyor”dur ve neredeyse her zaman şu beş nedenden biridir. Birincisi ortam: cron işleri çok kısa bir PATH (genellikle /usr/bin:/bin), /bin/sh kabuğu ve terminal olmadan çalışır; ~/.bashrc okunmaz. /usr/sbin altındaki komutlar bulunamaz (exit 127) veya Bash sözdizimi sh altında bozulur. Çözüm: cron dosyasının başında SHELL ve PATH tanımlamak ya da betikte komutların tam yolunu kullanmak. İkincisi %: crontab satırında % satır sonu anlamına gelir ve sonrası komuta standart girdi olarak verilir; date +%F yazımı sessizce bozulur, \% ile kaçırılmalıdır. Daha iyisi, mantığı betiğe koyup crontab satırını sade tutmak. Üçüncüsü sessiz hata: cron, işin çıktısını MAILTO adresine e-posta olarak gönderir; sunucuda posta aktarıcısı yoksa çıktı kaybolur. Çıktıyı bir günlük dosyasına yönlendirin ve betik içinde logger kullanın. Dördüncüsü run-parts: Debian ve Ubuntu’da run-parts, adında nokta bulunan dosyaları atlar; /etc/cron.daily/yedek.sh hiç çalışmaz, yedek adıyla konmalıdır. Beşincisi üst üste binme: 15 dakikada bir çalışan bir iş bazen 20 dakika sürerse iki kopya aynı anda çalışır; flock -n ile kilit alınamazsa ikinci kopya hemen çıkar. Ek tuzak: ayın günü ve haftanın günü alanlarının ikisi de * dışında verilirse cron bunları “veya” ile birleştirir; 0 3 1 * 1 her ayın 1’inde VE her pazartesi çalışır. cron günlükleri Debian’da cron servisinin, RHEL’de crond servisinin journal kayıtlarındadır (RHEL’de ayrıca /var/log/cron).</aside>
+</section>
+
+<section id="timer">
+<div class="mark"></div>
+<p class="eyebrow">Zamanlama · systemd timer (Modül 6’nın devamı)</p>
+<h2>Bir servis, bir timer</h2>
+<div class="grid2" style="gap:24px;align-items:start;">
+<div class="term s rise d1">
+<p><span class="c"># /etc/systemd/system/yedek.service</span></p>
+<p>[Unit]</p>
+<p>Description=Gece yedeği</p>
+<p>OnFailure=bildir@%n.service</p>
+<p>[Service]</p>
+<p>Type=oneshot</p>
+<p>ExecStart=/usr/local/bin/yedekle.sh /etc</p>
+<p>Nice=10</p>
+<p>IOSchedulingClass=idle</p>
+<p> </p>
+<p><span class="c"># /etc/systemd/system/yedek.timer</span></p>
+<p>[Timer]</p>
+<p>OnCalendar=*-*-* 02:30:00</p>
+<p>Persistent=true</p>
+<p>RandomizedDelaySec=15min</p>
+<p>[Install]</p>
+<p>WantedBy=timers.target</p>
+</div>
+<div class="term s rise d2">
+<p><span class="pr">#</span> systemctl daemon-reload</p>
+<p><span class="pr">#</span> systemctl enable --now yedek.timer</p>
+<p><span class="pr">#</span> systemctl list-timers yedek.timer</p>
+<p>NEXT                        LEFT</p>
+<p>Mon 2026-12-14 02:41:07     18h</p>
+<p> </p>
+<p><span class="c"># beklemeden şimdi dene</span></p>
+<p><span class="pr">#</span> systemctl start yedek.service</p>
+<p><span class="pr">#</span> journalctl -u yedek.service -n 20</p>
+<p> </p>
+<p><span class="c"># ifadeyi doğrula</span></p>
+<p><span class="pr">$</span> systemd-analyze calendar \</p>
+<p>    'Mon..Fri *-*-* 08:00' --iterations=3</p>
+<p> </p>
+<p><span class="c"># tek seferlik, birim dosyasız</span></p>
+<p><span class="pr">#</span> systemd-run --on-calendar='*:0/15' \</p>
+<p>    /usr/local/bin/kontrol.sh</p>
+</div>
+</div>
+<div class="foot"><p>Modül 11 · Bash ile Otomasyon</p><p>LPIC-1 · 107.2</p></div>
+<aside>Modül 6’da timer birimlerinin yapısını gördük; burada bir betiği üretim kalitesinde zamanlamanın pratiğine odaklanıyoruz. İş bir .service birimidir: Type=oneshot, işin bitip çıkan bir komut olduğunu söyler; servis, betiğin exit code’una göre başarılı veya başarısız sayılır. OnFailure, servis başarısız olursa başka bir birimi başlatır; bildir@%n.service şablonu başarısız olan servisin adını alıp bir bildirim gönderebilir (laboratuvarda logger ile yapıyoruz; sahada e-posta, Slack veya izleme sistemine iletilir). Nice ve IOSchedulingClass=idle, yedeğin gündüz çalışan servisleri yavaşlatmamasını sağlar; Modül 10’daki ProtectSystem gibi yalıtım seçenekleri de buraya eklenebilir. Zamanlama .timer birimindedir ve varsayılan olarak aynı adlı servisi tetikler. OnCalendar takvim ifadesi alır: *-*-* 02:30:00 her gün, Mon..Fri 08:00 hafta içi, *:0/15 on beş dakikada bir, weekly haftalık. Persistent=true, makine planlanan zamanda kapalıysa işi açılışta telafi eder (anacron’un yaptığı iş). RandomizedDelaySec, yüzlerce sunucunun aynı anda aynı depoya yedek göndermesini önlemek için başlangıcı rastgele geciktirir. systemd-analyze calendar bir ifadenin bir sonraki çalışma zamanlarını gösterir; yanlış yazılmış ifadeyi devreye almadan yakalar. systemctl start ile servis zamanı beklemeden elle tetiklenir ve journalctl -u ile tüm çıktısı görülür. systemd-run --on-calendar birim dosyası yazmadan geçici bir timer oluşturur; yeniden başlatmada kaybolur, deneme ve tek seferlik işler içindir.</aside>
+</section>
+
+<section id="cron-vs-timer" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Hangisini seçmeli?</p>
+<h2>cron ile timer karşılaştırması</h2>
+<table class="tight">
+<tr><th style="width:440px;">Konu</th><th style="width:580px;">cron</th><th>systemd timer</th></tr>
+<tr><td class="k">Tanım</td><td>Tek satır</td><td>İki birim dosyası</td></tr>
+<tr><td class="k">Günlük</td><td>E-posta ya da yönlendirme</td><td class="m">journalctl -u &lt;servis&gt;</td></tr>
+<tr><td class="k">Başarısızlık</td><td>Kendin yakala</td><td class="m">systemctl --failed · OnFailure=</td></tr>
+<tr><td class="k">Kapalıyken kaçan iş</td><td>anacron (yalnızca günlük ve üstü)</td><td class="m">Persistent=true</td></tr>
+<tr><td class="k">Üst üste binme</td><td class="m">flock -n</td><td>Servis zaten çalışıyorsa başlatılmaz</td></tr>
+<tr><td class="k">Kaynak ve güvenlik</td><td>Yok</td><td class="m">Nice · MemoryMax · ProtectSystem</td></tr>
+<tr><td class="k">Elle tetikleme</td><td>Komutu kopyala, ortam farklı</td><td class="m">systemctl start · aynı ortam</td></tr>
+<tr><td class="k">Taşınabilirlik</td><td>Her Unix’te, container’da da</td><td>systemd olan sistemler</td></tr>
+</table>
+<p class="lead rise d2" style="margin-top:24px;font-weight:600;">Yeni sunucu işi → timer. Basit, kullanıcı düzeyi ya da var olan iş → cron da yeterli.</p>
+<div class="foot"><p>Modül 11 · Bash ile Otomasyon</p><p>LPIC-1 · 107.2</p></div>
+<aside>İki araç da aynı işi yapar ve ikisi de sahada yaygındır; seçim işin önemine göre yapılır. cron’un gücü basitliğidir: tek satır, her Unix sisteminde ve container’larda bile var, kullanıcılar kendi işlerini kolayca kurabilir. Zayıf yanı görünürlüktür: işin çalışıp çalışmadığını, hata verip vermediğini kendiniz takip etmelisiniz. systemd timer daha fazla dosya ister ama karşılığında çok şey verir: her çalıştırmanın çıktısı journal’da servis adıyla durur, başarısız iş systemctl --failed listesinde görünür ve izleme sistemleri bunu yakalar, OnFailure ile bildirim gönderilir, Persistent=true ile kapalıyken kaçan iş telafi edilir, aynı servis zaten çalışıyorsa ikinci kez başlatılmaz (flock’a gerek kalmaz), Modül 6 ve 10’daki kaynak sınırları ve yalıtım seçenekleri doğrudan uygulanır ve systemctl start ile iş zamanlanmış haliyle birebir aynı ortamda elle denenebilir. Önerimiz: sunucularda yeni ve önemli işler (yedek, sertifika yenileme, temizlik, raporlama) için timer; geliştiricinin kendi kısa işleri, eski sistemler ve systemd olmayan ortamlar için cron. Dağıtımlar da bu yöne gidiyor: logrotate, apt günlük işleri, certbot, fstrim gibi pek çok sistem işi artık timer olarak geliyor (systemctl list-timers ile görün).</aside>
+</section>
+
+<section id="practical">
+<div class="mark"></div>
+<p class="eyebrow">Hepsi bir arada · laboratuvardaki kontrol.sh</p>
+<h2>Disk ve sertifika kontrolü, timer ile</h2>
+<div class="grid2" style="gap:24px;align-items:start;">
+<div class="term s rise d1">
+<p>#!/bin/bash</p>
+<p>set -euo pipefail</p>
+<p>esik=${ESIK:-85}; gun=${GUN:-21}; sorun=0</p>
+<p>while read -r yuzde nokta; do</p>
+<p>  if (( ${yuzde%\%} &gt;= esik )); then</p>
+<p>    logger -t kontrol "DİSK: $nokta"; sorun=1</p>
+<p>  fi</p>
+<p>done &lt; &lt;(df --output=pcent,target | tail -n +2)</p>
+<p>for c in /etc/ssl/kurum/*.crt; do</p>
+<p>  [[ -e $c ]] || continue</p>
+<p>  openssl x509 -in "$c" -noout \</p>
+<p>    -checkend $(( gun*86400 )) &gt;/dev/null ||</p>
+<p>    { logger -t kontrol "SERT: $c"; sorun=1; }</p>
+<p>done</p>
+<p>exit "$sorun"</p>
+</div>
+<div class="col" style="gap:14px;">
+<div class="term s rise d2">
+<p><span class="c"># kontrol.service</span></p>
+<p>[Unit]</p>
+<p>OnFailure=bildir@%n.service</p>
+<p>[Service]</p>
+<p>Type=oneshot</p>
+<p>Environment=ESIK=85 GUN=21</p>
+<p>ExecStart=/usr/local/bin/kontrol.sh</p>
+<p> </p>
+<p><span class="c"># kontrol.timer → OnCalendar=*:0/5</span></p>
+</div>
+<div class="card sm blue rise d3"><p class="tag">Akış</p><p>timer → betik → exit 1 → servis failed → <span class="mono">OnFailure</span> → bildirim</p></div>
+</div>
+</div>
+<div class="foot"><p>Modül 11 · Bash ile Otomasyon</p><p>LPIC-1 · 105.2 · 107.2</p></div>
+<aside>Modülün tüm parçaları tek bir pratik örnekte. kontrol.sh iki şeyi denetler: her dosya sisteminin doluluk yüzdesi ve bir dizindeki sertifikaların bitiş tarihi (Modül 10’daki openssl -checkend). Ayarlar ortam değişkeninden varsayılan değerle okunur, böylece aynı betik farklı sunucularda farklı eşiklerle çalışır ve eşik servis dosyasındaki Environment= satırıyla değiştirilir. df çıktısı süreç yerine koyma ile while read’e verilir; yüzde işareti ${yuzde%\%} ile kırpılır, sonuçlar logger ile journal’a yazılır. Slayttaki sürüm kısaltılmıştır; laboratuvardaki tam sürüm tmpfs gibi sanal dosya sistemlerini dışlar ve ayrıca ekrana da yazar. Sertifika döngüsü glob ile dosyaları gezer ve eşleşme yoksa atlar. Betik bir sorun bulursa sorun=1 yapar ve sonunda bu değerle çıkar. Asıl güç zamanlama tarafında: timer betiği beş dakikada bir çalıştırır; betik 1 döndüğünde systemd servisi başarısız sayar ve OnFailure ile bildirim birimini tetikler. Yani betik kendi içinde e-posta veya alarm mantığı taşımaz; yalnızca doğru exit code verir, gerisini systemd yapar. Bu ayrım betikleri basit, test edilebilir ve yeniden kullanılabilir tutar. Laboratuvardaki sürüm aynı mantıkla /srv/lab11/sertifikalar altındaki iki sertifikayı kontrol eder; biri 10 gün içinde dolacağı için kontrol başarısız olur ve bildirim journal’a düşer.</aside>
+</section>
+
+<section id="troubleshoot" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Sahada sorun giderme</p>
+<h2>Belirti, olası neden, ilk adım</h2>
+<table class="tight">
+<tr><th style="width:560px;">Belirti</th><th style="width:560px;">Olası neden</th><th>İlk adım</th></tr>
+<tr><td class="m">command not found (127)</td><td>cron’da PATH kısa</td><td>Tam yol ya da PATH satırı</td></tr>
+<tr><td class="m">Permission denied (126)</td><td>x izni yok, noexec bağlama</td><td class="m">ls -l · findmnt</td></tr>
+<tr><td class="m">$'\r': command not found</td><td>Windows satır sonu (CRLF)</td><td class="m">sed -i 's/\r$//' · dos2unix</td></tr>
+<tr><td class="m">[[: not found</td><td><span class="mono">sh</span> ile çalıştırıldı (dash)</td><td>Shebang ve <span class="mono">bash betik.sh</span></td></tr>
+<tr><td class="k">Boşluklu dosyada bozuluyor</td><td>Tırnaksız değişken</td><td class="m">"$var" · shellcheck</td></tr>
+<tr><td class="k">Betik sessizce yarıda bitiyor</td><td><span class="mono">set -e</span> + <span class="mono">grep</span> 1 ya da <span class="mono">(( x++ ))</span></td><td class="m">bash -x · || true</td></tr>
+<tr><td class="k">cron işi hiç çalışmadı</td><td>Zaman ifadesi, % ya da dosya adında nokta</td><td class="m">journalctl -u cron</td></tr>
+<tr><td class="k">Timer çalışıyor, iş başarısız</td><td>Betiğin exit code’u</td><td class="m">journalctl -u &lt;servis&gt;</td></tr>
+</table>
+<div class="foot"><p>Modül 11 · Bash ile Otomasyon</p><p>LPIC-1 · 105.2 · 107.2</p></div>
+<aside>Betik ve zamanlama sorunlarında ilk bakılacak yerler. 127 komutun bulunamadığını söyler ve cron’da neredeyse her zaman kısa PATH’tir. 126 çalıştırma izninin olmadığını gösterir: chmod +x unutulmuş olabilir ya da betik Modül 10’da gördüğümüz noexec seçenekli bir bağlama noktasındadır (/tmp gibi). $'\r': command not found hatası, betiğin Windows’ta düzenlenip satır sonlarının CRLF kaldığını gösterir; file betik.sh “with CRLF line terminators” der, sed veya dos2unix ile düzeltilir. [[: not found, Bash betiğinin sh (Debian’da dash) ile çalıştırıldığını gösterir; sh betik.sh yazılmış ya da shebang eksik veya #!/bin/sh olabilir. Boşluklu dosya adlarında bozulma tırnaklamadır ve ShellCheck bunu hemen bulur. set -e altında betiğin sessizce yarıda bitmesi çoğunlukla grep’in “bulunamadı” sonucu veya (( x++ )) tuzağıdır; bash -x ile son çalışan satır görülür. cron işi hiç çalışmadıysa önce cron’un günlüğüne bakın: iş tetiklendi mi? Tetiklenmediyse zaman ifadesi, kaçırılmamış % veya run-parts’ın atladığı noktalı dosya adıdır. Timer işinde başarısızlık journalctl -u servis ile görülür; systemctl status servis son çıkış kodunu gösterir.</aside>
+</section>
+
+<section id="lab" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Uygulama · 75 dakika · önce: sudo bash lab/hazirla.sh</p>
+<h2>Laboratuvar: betikten zamanlanmış işe</h2>
+<div class="grid2" style="gap:24px;">
+<div class="card rise d1" style="padding:22px 32px;"><p class="tag">Görev 1 · Parametreler</p><p>sunucu-bilgi.sh: dizin parametresi (varsayılan /srv/lab11/veri), dosya sayısı ve boyut; dizin yoksa exit 2.</p></div>
+<div class="card rise d1" style="padding:22px 32px;"><p class="tag">Görev 2 · Döngü ve koşul</p><p>log-ozet.sh: her günlükte ERROR ve WARN say, boş dosyayı atla; toplam eşiği aşarsa exit 1.</p></div>
+<div class="card rise d2" style="padding:22px 32px;"><p class="tag">Görev 3 · while read</p><p>kullanici-ekle.sh: CSV’den kullanıcı oluştur, yorum ve boş satırı atla. İki kez çalıştır: ikincisi hiçbir şey yapmamalı.</p></div>
+<div class="card rise d2" style="padding:22px 32px;"><p class="tag">Görev 4 · Hata yönetimi</p><p>Şablonla yedekle.sh: strict mode, trap, mktemp, flock. Parametresiz, yanlış kaynak ve çift çalıştırmada kodları gör.</p></div>
+<div class="card rise d3" style="padding:22px 32px;"><p class="tag">Görev 5 · cron</p><p>/etc/cron.d/lab11 ile 2 dakikada bir yedek. PATH, % ve günlüğü dene; journalctl -t yedekle.sh ile izle.</p></div>
+<div class="card rise d3" style="padding:22px 32px;"><p class="tag">Görev 6 · Timer</p><p>kontrol.sh için service, timer ve OnFailure bildirimi; elle tetikle, bildirimi journal’da bul. Bitince: temizle.sh</p></div>
+</div>
+<div class="foot"><p>Modül 11 · Bash ile Otomasyon</p><p>LPIC-1 · 105.1 · 105.2 · 107.2</p></div>
+<aside>Laboratuvar betikleri depoda gun2/11-bash-ile-otomasyon/lab altındadır; YALNIZCA test sanal makinesinde çalıştırın. hazirla.sh /srv/lab11 altına şunları kurar: veri/ (boşluklu adlı bir dosya dahil yedeklenecek örnekler), loglar/ (ERROR ve WARN satırlı üç günlük ve bir boş dosya), kullanicilar.csv (yorum ve boş satır içerir), sertifikalar/ (biri 10, biri 60 gün sonra dolan iki sertifika) ve betiklerinizi koyacağınız bin/ dizini. cron ve timer betikleri /srv/lab11/bin altından çalıştırır.
+
+Görev 1: ${1:-/srv/lab11/veri}, [[ -d ]], find | wc -l, du -sh. Parametresiz, parametreli ve olmayan dizinle deneyin; echo $? ile kodu görün.
+Görev 2: for f in /srv/lab11/loglar/*.log; [[ -s ]] ile boş dosyayı atlayın; grep -c ... || true (set -e altında 0 eşleşme 1 döner); toplam=$((toplam+e)).
+Görev 3: while IFS=, read -r ad grup kabuk; id ile var mı kontrolü; groupadd -f; useradd -m -g -s.
+Görev 4: Şablon slaytındaki yapı. Deneyler: parametresiz (exit 1 ve kullanım mesajı), /yok (exit 2), ikinci terminalde flock ile kilidi tutarken çalıştırma (exit 4), touch -d '10 days ago' ile eski arşiv oluşturup silindiğini görme. Geride .yedek.* geçici dosyası kalmamalı. shellcheck kuruluysa betiği denetleyin.
+Görev 5: cozum/lab11.cron dosyası /etc/cron.d/lab11 olarak kurulur (izin 644, sahibi root). 2 dakika bekleyin; tail /var/log/lab11-yedek.log ve journalctl -u cron (RHEL: crond). PATH satırını silip ne olduğunu deneyin.
+Görev 6: lab11-kontrol.service, lab11-kontrol.timer ve lab11-bildir@.service dosyaları /etc/systemd/system altına; daemon-reload; enable --now lab11-kontrol.timer; systemctl start lab11-kontrol.service ile elle tetikleyin. 10 günlük sertifika yüzünden servis failed olur ve journalctl -t lab11-bildir bildirimi gösterir. systemd-analyze calendar '*:0/5' ile ifadeyi doğrulayın.
+Örnek çözüm: cozum/ klasöründeki betikler ve cozum.sh (hepsini sırayla çalıştırır). temizle.sh cron dosyasını, birimleri, lab11-* kullanıcı ve gruplarını, /srv/lab11 ve /var/backups/lab11 dizinlerini kaldırır.</aside>
+</section>
+
+<section id="quiz">
+<div class="mark"></div>
+<p class="eyebrow">Seviye kontrolü</p>
+<h2>Kendinizi yoklayın</h2>
+<div class="col" style="gap:0;">
+<div class="q rise d1"><p class="qn">1</p><p style="width:1576px;"><b class="mono">hedef = /tmp</b> satırı neden hata verir? Doğrusu nedir?</p></div>
+<div class="q rise d1"><p class="qn">2</p><p style="width:1576px;">Bir değişkeni betiğin başlattığı alt süreçlerin de görmesi için ne yapılır?</p></div>
+<div class="q rise d2"><p class="qn">3</p><p style="width:1576px;"><b class="mono">"$@"</b> ile <b class="mono">"$*"</b> farkı nedir? Argümanları başka komuta aktarırken hangisi?</p></div>
+<div class="q rise d2"><p class="qn">4</p><p style="width:1576px;"><b class="mono">${1:-7}</b> ile <b class="mono">${1:?mesaj}</b> ne yapar?</p></div>
+<div class="q rise d3"><p class="qn">5</p><p style="width:1576px;"><b class="mono">komut | while read</b> içinde artırılan sayaç döngüden sonra neden 0?</p></div>
+<div class="q rise d3"><p class="qn">6</p><p style="width:1576px;"><b class="mono">mysqldump | gzip &gt; y.gz</b> başarısız dump’ta neden 0 döner? Nasıl önlenir?</p></div>
+<div class="q rise d4"><p class="qn">7</p><p style="width:1576px;">Elle çalışan betik cron’da “command not found” veriyor. Neden?</p></div>
+<div class="q rise d4"><p class="qn">8</p><p style="width:1576px;"><b class="mono">/etc/cron.daily/yedek.sh</b> Ubuntu’da neden hiç çalışmaz?</p></div>
+<div class="q rise d5"><p class="qn">9</p><p style="width:1576px;">Timer ile çalışan betiğin hata verdiğini nasıl fark eder ve bildirim alırsınız?</p></div>
+</div>
+<div class="foot"><p>Modül 11 · Bash ile Otomasyon</p><p>LPIC-1 · 105.1 · 105.2 · 107.2</p></div>
+<aside>Cevaplar:
+1) Bash bunu hedef adlı komutu = ve /tmp argümanlarıyla çalıştırma olarak okur. Atamada eşittirin iki yanında boşluk olmaz: hedef=/tmp.
+2) export ile ortam değişkeni yapılır (export renk ya da export renk=mavi). Yalnızca tek komut için: renk=mavi komut.
+3) "$@" her argümanı ayrı ve içindeki boşluklar korunarak verir; "$*" hepsini tek metinde birleştirir. Aktarırken her zaman "$@".
+4) ${1:-7}: ilk parametre boş veya yoksa 7 kullanılır. ${1:?mesaj}: yoksa mesaj yazılır ve betik hata koduyla durur (zorunlu parametre).
+5) Borunun sağındaki while ayrı bir alt kabukta çalışır; içindeki değişiklikler ana kabuğa dönmez. Çözüm: done < <(komut) ya da shopt -s lastpipe.
+6) Borunun çıkış kodu son komutun (gzip) kodudur. set -o pipefail ile borudaki herhangi bir hata borunun sonucunu başarısız yapar. Ayrıca çıktının boş olmadığı [[ -s ]] ile kontrol edilir.
+7) cron kısa bir PATH (çoğunlukla /usr/bin:/bin) ve /bin/sh ile çalışır, .bashrc okunmaz. Çözüm: cron dosyasında PATH ve SHELL tanımlamak ya da betikte tam yollar.
+8) Debian ve Ubuntu’da run-parts adında nokta bulunan dosyaları atlar. Dosya yedek adıyla (uzantısız) konmalıdır; ayrıca çalıştırılabilir olmalıdır.
+9) Betik hata durumunda 0 dışı bir exit code döner; systemd servisi failed sayar (systemctl --failed, journalctl -u servis). Servis biriminde OnFailure= ile bir bildirim birimi tetiklenir; izleme sistemi de failed birimleri izler.</aside>
+</section>
+
+<section id="next" class="dark" style="justify-content:center;">
+<div class="mark" style="top:330px;height:300px;"></div>
+<p class="eyebrow rise">Sıradaki modül · 2. Gün · Modül 12</p>
+<h1 class="rise d1">İzleme ve performans</h1>
+<p class="lead rise d2" style="margin-top:32px;width:1300px;"><span class="mono">vmstat</span>, <span class="mono">iostat</span>, <span class="mono">free</span>, <span class="mono">df</span>/<span class="mono">du</span>, <span class="mono">lsof</span> ve günlük analizi.</p>
+<div class="row rise d3" style="margin-top:64px;gap:20px;">
+<div class="chip"><p>LPIC-2 · 200.1</p></div>
+<div class="chip"><p>LPIC-2 · 200.2</p></div>
+</div>
+<div class="foot"><p>Linux Eğitimi · Gün 2: Depolama, Ağ, Güvenlik ve Otomasyon</p><p>Modül 11 tamamlandı</p></div>
+<aside>Bu modülde yazdığımız kontrol betiği izlemenin en basit halidir: bir eşik, bir ölçüm, bir bildirim. Sıradaki modülde ölçümün kendisine odaklanıyoruz: sistemin CPU, bellek, disk ve ağ kaynaklarını nasıl kullandığını hangi araçlarla göreceğimizi, darboğazı nasıl bulacağımızı ve günlüklerden nasıl anlam çıkaracağımızı ele alacağız.</aside>
+</section>
+
+</div>
+<div class="notes"></div>
+<div class="ui"></div>
+<script>
+const S=[...document.querySelectorAll('.stage section')];
+const stage=document.querySelector('.stage'), ui=document.querySelector('.ui'), notes=document.querySelector('.notes');
+let i=Math.max(0,Math.min(S.length-1,(parseInt(location.hash.slice(1))||1)-1));
+function fit(){const k=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform=`translate(-50%,-50%) scale(${k})`;}
+function show(n){
+  i=Math.max(0,Math.min(S.length-1,n));
+  S.forEach((s,k)=>s.classList.toggle('active',k===i));
+  history.replaceState(null,'','#'+(i+1));
+  ui.textContent=(i+1)+' / '+S.length+'   ←/→ gezin · N notlar · F tam ekran';
+  const a=S[i].querySelector('aside'); notes.textContent=a?a.textContent.trim():'';
+}
+addEventListener('resize',fit);
+addEventListener('keydown',e=>{
+  if(['ArrowRight','PageDown',' ','Enter'].includes(e.key)){show(i+1);e.preventDefault();}
+  else if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){show(i-1);e.preventDefault();}
+  else if(e.key==='Home')show(0); else if(e.key==='End')show(S.length-1);
+  else if(e.key==='n'||e.key==='N')notes.classList.toggle('on');
+  else if(e.key==='f'||e.key==='F'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();}
+});
+addEventListener('click',e=>{if(!notes.contains(e.target))show(e.clientX>innerWidth/2?i+1:i-1);});
+fit();show(i);
+</script>
+</body>
+</html>

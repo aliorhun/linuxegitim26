@@ -1,0 +1,29 @@
+<section id="anatomy" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">İlk betik</p>
+<h2>Bir betiğin anatomisi</h2>
+<div class="grid2" style="gap:24px;align-items:start;">
+<div class="term s rise d1">
+<p><span class="c"># /usr/local/bin/merhaba.sh</span></p>
+<p>#!/bin/bash</p>
+<p><span class="c"># Amaç: sunucu hakkında kısa özet</span></p>
+<p><span class="c"># Kullanım: merhaba.sh [ad]</span></p>
+<p> </p>
+<p>ad=${1:-dünya}</p>
+<p>echo "Merhaba $ad, burası $(hostname)"</p>
+<p>echo "Çekirdek: $(uname -r)"</p>
+<p>exit 0</p>
+<p> </p>
+<p><span class="pr">$</span> chmod +x merhaba.sh</p>
+<p><span class="pr">$</span> ./merhaba.sh Ayşe</p>
+<p>Merhaba Ayşe, burası web01</p>
+</div>
+<div class="col" style="gap:14px;">
+<div class="card sm rise d2"><p class="tag">#! · shebang</p><p>İlk satır, betiği hangi yorumlayıcının çalıştıracağını söyler.</p></div>
+<div class="card sm rise d2"><p class="tag">Çalıştırma yolları</p><p><span class="mono">./b.sh</span> yeni süreç · <span class="mono">bash b.sh</span> x izni gerekmez · <span class="mono">source b.sh</span> mevcut kabuk</p></div>
+<div class="card sm rise d3"><p class="tag">sh ≠ bash</p><p>Debian’da <span class="mono">/bin/sh</span> dash’tir: <span class="mono">[[ ]]</span> ve diziler yok.</p></div>
+</div>
+</div>
+<div class="foot"><p>Modül 11 · Bash ile Otomasyon</p><p>LPIC-1 · 105.2</p></div>
+<aside>Bir betik, alt alta yazılmış komutlardan oluşan bir metin dosyasıdır. İlk satırdaki #! (shebang), çekirdeğe dosyayı hangi yorumlayıcıyla çalıştıracağını söyler; #!/bin/bash yazdıysanız Bash özelliklerini güvenle kullanabilirsiniz. #!/usr/bin/env bash, PATH’teki bash’i bulur ve bash’in farklı yerde olduğu sistemlerde taşınabilirlik sağlar. Önemli fark: Debian ve Ubuntu’da /bin/sh, Bash değil dash’tir; #!/bin/sh ile başlayan bir betikte [[ ]], diziler veya ${var//a/b} gibi Bash özellikleri hata verir. Çalıştırma yolları: ./betik.sh yeni bir süreçte çalışır ve x izni ister; bash betik.sh x izni istemez; source betik.sh (ya da . betik.sh) betiği mevcut kabukta çalıştırır, bu yüzden betik içinde tanımlanan değişkenler ve cd çağrıları kabuğunuzda kalır. Ortam dosyalarını yüklerken source kullanılır. Kendi yazdığınız araçlar paket yöneticisinin alanı olan /usr/bin yerine /usr/local/bin’e konur (Modül 2’deki FHS). Başa bir yorum bloğu ile amacı ve kullanımı yazmak, altı ay sonra betiği açan kişiye (çoğu zaman yine siz) yapılmış bir iyiliktir. Örnekteki ${1:-dünya} birazdan göreceğimiz varsayılan değerli parametredir.</aside>
+</section>

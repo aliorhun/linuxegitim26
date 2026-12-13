@@ -1,0 +1,8 @@
+# /etc/systemd/system/lab11-bildir@.service — başarısız birim için bildirim (Görev 6)
+# Sahada burada e-posta, Slack ya da izleme sistemine gönderim olur.
+[Unit]
+Description=Lab11 bildirim: %i başarısız
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/logger -p user.err -t lab11-bildir "%i başarısız oldu: journalctl -u %i"

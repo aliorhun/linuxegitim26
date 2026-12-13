@@ -1,0 +1,38 @@
+<section id="trap" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Hata yönetimi · trap</p>
+<h2>Ne olursa olsun arkanı topla</h2>
+<div class="grid2" style="gap:24px;align-items:start;">
+<div class="term s rise d1">
+<p>#!/bin/bash</p>
+<p>set -euo pipefail</p>
+<p>gecici=$(mktemp -d)</p>
+<p>temizle() { rm -rf -- "$gecici"; }</p>
+<p>trap temizle EXIT    <span class="c"># her çıkışta</span></p>
+<p>trap 'echo "HATA: satır $LINENO: $BASH_COMMAND" &gt;&amp;2' ERR</p>
+<p> </p>
+<p>curl -sfo "$gecici/paket.tgz" "$URL"</p>
+<p>tar -xzf "$gecici/paket.tgz" -C "$gecici"</p>
+<p>cp "$gecici"/app/*.conf /etc/app/</p>
+</div>
+<div class="term s rise d2">
+<p><span class="pr">$</span> ./kur.sh</p>
+<p>HATA: satır 10: curl -sfo ...</p>
+<p><span class="pr">$</span> echo $?</p>
+<p>22</p>
+<p><span class="pr">$</span> ls /tmp/tmp.*</p>
+<p>ls: cannot access ...  <span class="c"># temizlendi</span></p>
+<p> </p>
+<p><span class="c"># sinyaller (Modül 5)</span></p>
+<p>trap 'log "durduruldu"; exit 130' INT TERM</p>
+<p> </p>
+<p><span class="c"># trap -p : tanımlı tuzakları göster</span></p>
+</div>
+</div>
+<div class="row" style="gap:20px;margin-top:28px;">
+<div class="card sm rise d3" style="flex:1;"><p class="tag">mktemp</p><p>Tahmin edilemeyen ad, güvenli izin: <span class="mono">/tmp/sabit.txt</span> yazmayın</p></div>
+<div class="card sm rise d3" style="flex:1;"><p class="tag">EXIT</p><p>Başarıda, hatada ve <span class="mono">exit</span>’te çalışır: kilit, geçici dosya, bağlama</p></div>
+</div>
+<div class="foot"><p>Modül 11 · Bash ile Otomasyon</p><p>LPIC-1 · 105.2</p></div>
+<aside>trap, kabuğa “şu olay olduğunda şu komutu çalıştır” der. EXIT sahte sinyali betik hangi nedenle biterse bitsin (normal bitiş, exit, set -e ile durma, çoğu sinyal) çalışır; geçici dosyaları silmek, alınan kilidi bırakmak, bağlanan bir diski ayırmak için idealdir. ERR, set -e devredeyken bir komut başarısız olduğunda çalışır; $LINENO satır numarasını, $BASH_COMMAND başarısız olan komutu verir. Örnekte curl indirme hatası verdi (curl’ün 22 kodu HTTP hatası demektir), betik durdu, hata satırı yazıldı ve EXIT tuzağı geçici dizini sildi. Betiğin çıkış kodu curl’ün kodu olarak kaldı. INT ve TERM sinyallerini yakalamak, Ctrl-C veya systemctl stop ile durdurulan betiğin kendini düzgün kapatmasını sağlar. Geçici dosyalar için daima mktemp kullanın: /tmp/sabit.txt gibi tahmin edilebilir adlar, başka bir kullanıcının o adla sembolik bağlantı oluşturarak root betiğinize başka bir dosyanın üzerine yazdırmasına (symlink saldırısı, Modül 10’daki protected_symlinks) yol açabilir. mktemp benzersiz bir ad üretir ve dosyayı yalnızca sahibinin okuyabileceği izinle oluşturur.</aside>
+</section>

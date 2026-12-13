@@ -1,0 +1,39 @@
+<section id="while-read">
+<div class="mark"></div>
+<p class="eyebrow">Döngüler · while read</p>
+<h2>Bir dosyayı satır satır işlemek</h2>
+<div class="grid2" style="gap:24px;align-items:start;">
+<div class="term s rise d1">
+<p><span class="c"># kullanicilar.csv</span></p>
+<p><span class="c"># ad,grup,kabuk</span></p>
+<p><span class="c"># ayse,muhasebe,/bin/bash</span></p>
+<p> </p>
+<p>while IFS=, read -r ad grup kabuk; do</p>
+<p>  [[ -z $ad || $ad == \#* ]] &amp;&amp; continue</p>
+<p>  if id "$ad" &amp;&gt;/dev/null; then</p>
+<p>    echo "var: $ad"; continue</p>
+<p>  fi</p>
+<p>  groupadd -f "$grup"</p>
+<p>  useradd -m -g "$grup" -s "$kabuk" "$ad"</p>
+<p>  echo "eklendi: $ad"</p>
+<p>done &lt; kullanicilar.csv</p>
+</div>
+<div class="term s rise d2">
+<p><span class="c"># komut çıktısını satır satır</span></p>
+<p>while read -r kul kabuk; do</p>
+<p>  echo "$kul → $kabuk"</p>
+<p>done &lt; &lt;(awk -F: '$3&gt;=1000{print $1,$7}' \</p>
+<p>          /etc/passwd)</p>
+<p> </p>
+<p><span class="c"># DİKKAT: boru alt kabuk açar</span></p>
+<p>sayi=0</p>
+<p>grep ERROR app.log | while read -r s; do</p>
+<p>  (( sayi++ ))</p>
+<p>done</p>
+<p>echo "$sayi"   <span class="c"># 0 !</span></p>
+</div>
+</div>
+<p class="lead rise d3" style="margin-top:24px;">Toplu kullanıcı, sunucu listesi, CSV raporu: sistem mühendisinin en çok yazdığı döngü.</p>
+<div class="foot"><p>Modül 11 · Bash ile Otomasyon</p><p>LPIC-1 · 105.2</p></div>
+<aside>while read, bir dosyayı veya bir komutun çıktısını satır satır işlemenin doğru yoludur. IFS (Internal Field Separator) alan ayırıcıyı belirler; IFS=, yalnızca bu read komutu için ayırıcıyı virgül yapar ve satırı ad, grup, kabuk değişkenlerine böler. Son değişken satırın geri kalanını alır. -r her zaman kullanılır. Döngü girdisini done < dosya ile alır. Örnekte boş satırlar ve # ile başlayan yorum satırları atlanıyor, kullanıcı zaten varsa yeniden oluşturulmuyor: tekrar çalıştırılabilir bir toplu kullanıcı ekleme betiği. Bir komutun çıktısını işlemek için süreç yerine koyma <( ) kullanılır. Sağ alttaki tuzak çok yaygındır: komut | while read yazıldığında while döngüsü borunun sağında, ayrı bir alt kabukta çalışır; içinde değiştirilen değişkenler döngü bitince kaybolur ve sayi 0 kalır. Çözüm üstteki gibi done < <(komut) yazmak ya da shopt -s lastpipe kullanmaktır. Bu tür sayım için zaten grep -c daha uygundur; döngü yalnızca her satırda bir iş yapılacaksa gerekir.</aside>
+</section>

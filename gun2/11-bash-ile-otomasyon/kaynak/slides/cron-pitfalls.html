@@ -1,0 +1,25 @@
+<section id="cron-pitfalls" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">cron · “elle çalışıyor, cron’da çalışmıyor”</p>
+<h2>cron’un beş tuzağı</h2>
+<div class="term s rise d1">
+<p><span class="c"># /etc/cron.d/yedek</span></p>
+<p>SHELL=/bin/bash</p>
+<p>PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin</p>
+<p>MAILTO=ops@kurum.local</p>
+<p> </p>
+<p>30 2 * * * root flock -n /run/lock/yedek.lock /usr/local/bin/yedekle.sh /etc &gt;&gt;/var/log/yedek.log 2&gt;&amp;1</p>
+<p> </p>
+<p><span class="c"># % özel karakterdir: kaçırın</span></p>
+<p>0 1 * * * root tar czf /yedek/etc-$(date +\%F).tgz /etc</p>
+</div>
+<div class="row" style="gap:16px;margin-top:28px;align-items:stretch;">
+<div class="card sm rise d2" style="flex:1;"><p class="tag">1 · Ortam</p><p>Kısa PATH, <span class="mono">sh</span>, .bashrc yok</p></div>
+<div class="card sm rise d2" style="flex:1;"><p class="tag">2 · %</p><p>Satır sonu sayılır: <span class="mono">\%</span></p></div>
+<div class="card sm rise d3" style="flex:1;"><p class="tag">3 · Sessiz hata</p><p>Çıktı e-postaya gider, kaybolur</p></div>
+<div class="card sm rise d3" style="flex:1;"><p class="tag">4 · run-parts</p><p>Adda nokta varsa çalışmaz</p></div>
+<div class="card sm red rise d4" style="flex:1;"><p class="tag">5 · Üst üste</p><p>İki kopya aynı anda: <span class="mono">flock -n</span></p></div>
+</div>
+<div class="foot"><p>Modül 11 · Bash ile Otomasyon</p><p>LPIC-1 · 107.2</p></div>
+<aside>Sahadaki en sık şikâyet “betik elle çalışıyor ama cron’dan çalışmıyor”dur ve neredeyse her zaman şu beş nedenden biridir. Birincisi ortam: cron işleri çok kısa bir PATH (genellikle /usr/bin:/bin), /bin/sh kabuğu ve terminal olmadan çalışır; ~/.bashrc okunmaz. /usr/sbin altındaki komutlar bulunamaz (exit 127) veya Bash sözdizimi sh altında bozulur. Çözüm: cron dosyasının başında SHELL ve PATH tanımlamak ya da betikte komutların tam yolunu kullanmak. İkincisi %: crontab satırında % satır sonu anlamına gelir ve sonrası komuta standart girdi olarak verilir; date +%F yazımı sessizce bozulur, \% ile kaçırılmalıdır. Daha iyisi, mantığı betiğe koyup crontab satırını sade tutmak. Üçüncüsü sessiz hata: cron, işin çıktısını MAILTO adresine e-posta olarak gönderir; sunucuda posta aktarıcısı yoksa çıktı kaybolur. Çıktıyı bir günlük dosyasına yönlendirin ve betik içinde logger kullanın. Dördüncüsü run-parts: Debian ve Ubuntu’da run-parts, adında nokta bulunan dosyaları atlar; /etc/cron.daily/yedek.sh hiç çalışmaz, yedek adıyla konmalıdır. Beşincisi üst üste binme: 15 dakikada bir çalışan bir iş bazen 20 dakika sürerse iki kopya aynı anda çalışır; flock -n ile kilit alınamazsa ikinci kopya hemen çıkar. Ek tuzak: ayın günü ve haftanın günü alanlarının ikisi de * dışında verilirse cron bunları “veya” ile birleştirir; 0 3 1 * 1 her ayın 1’inde VE her pazartesi çalışır. cron günlükleri Debian’da cron servisinin, RHEL’de crond servisinin journal kayıtlarındadır (RHEL’de ayrıca /var/log/cron).</aside>
+</section>

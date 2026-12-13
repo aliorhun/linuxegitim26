@@ -1,0 +1,25 @@
+<section id="template">
+<div class="mark"></div>
+<p class="eyebrow">Sistem mühendisinin betik şablonu</p>
+<h2>Her otomasyon betiği böyle başlasın</h2>
+<div class="term s rise d1">
+<p>#!/bin/bash</p>
+<p><span class="c"># yedekle.sh — dizini tarih damgalı arşive alır, eskileri temizler · Kullanım: yedekle.sh KAYNAK [HEDEF] [GUN]</span></p>
+<p>set -euo pipefail</p>
+<p>readonly AD=${0##*/}</p>
+<p>kaynak=${1:?"Kullanım: $AD KAYNAK [HEDEF] [GUN]"}  hedef=${2:-/var/backups}  sakla=${3:-7}</p>
+<p>log()  { logger -t "$AD" -- "$*"; printf '%s %s\n' "$(date '+%F %T')" "$*" &gt;&amp;2; }</p>
+<p>hata() { local kod=$1; shift; log "HATA: $*"; exit "$kod"; }</p>
+<p>trap 'log "HATA: satır $LINENO: $BASH_COMMAND"' ERR</p>
+<p>exec 9&gt;"/run/lock/$AD.lock"; flock -n 9 || hata 4 "başka bir kopya çalışıyor"   <span class="c"># tek kopya</span></p>
+<p> </p>
+<p>main() {</p>
+<p>  [[ -d $kaynak ]] || hata 2 "kaynak yok: $kaynak"</p>
+<p>  …                                              <span class="c"># asıl iş: mktemp → tar → [[ -s ]] → mv → find -mtime -delete</span></p>
+<p>  log "tamam: $arsiv"</p>
+<p>}</p>
+<p>main "$@"</p>
+</div>
+<div class="foot"><p>Modül 11 · Bash ile Otomasyon</p><p>LPIC dışı · saha pratiği</p></div>
+<aside>Bu şablon modülde gördüğümüz her şeyi bir araya getirir; tam hali laboratuvarın çözüm klasöründe (cozum/yedekle.sh) ve test edilmiş olarak duruyor. Başlık yorumu amacı ve kullanımı söyler. set -euo pipefail hata yönetimini açar. ${0##*/} betiğin adını yoldan ayıklar ve günlük etiketi olarak kullanılır. Zorunlu parametre ${1:?} ile kontrol edilir, isteğe bağlılar varsayılan değer alır. log fonksiyonu iki yere yazar: logger ile sistem günlüğüne (journalctl -t yedekle.sh ile okunur, cron ve timer altında da görünür) ve standart hataya. hata fonksiyonu belgelenmiş bir çıkış koduyla çıkar. ERR tuzağı beklenmeyen hataların satırını kaydeder. flock satırı betiğin aynı anda iki kez çalışmasını engeller: cron her saat başı tetikliyor ve önceki çalışma hâlâ bitmediyse ikinci kopya kilidi alamaz ve çıkar. Bu, üst üste binen yedeklerin diski doldurması gibi sorunları önler. Asıl iş main fonksiyonundadır ve betiğin en sonunda main "$@" ile çağrılır: böylece tüm fonksiyonlar çağrılmadan önce tanımlanmış olur. Asıl işin adımları da güvenlik açısından seçilmiştir: arşiv önce geçici bir ada yazılır, boş olmadığı doğrulanır, sonra kalıcı adına taşınır; yarım kalmış bir arşiv hiçbir zaman “son yedek” gibi görünmez. Seçenekli betikler (ör. -n kuru çalıştırma, -v ayrıntı) için while getopts "nvh" s; do case $s in … esac; done kalıbı kullanılır.</aside>
+</section>

@@ -1,0 +1,33 @@
+<section id="exit-codes" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Exit code’lar</p>
+<h2>0 başarı, gerisi bir hikâye</h2>
+<div class="grid2" style="gap:24px;align-items:start;">
+<div class="term s rise d1">
+<p><span class="pr">$</span> grep -q root /etc/passwd; echo $?</p>
+<p>0     <span class="c"># bulundu</span></p>
+<p><span class="pr">$</span> grep -q yok /etc/passwd; echo $?</p>
+<p>1     <span class="c"># bulunamadı (hata değil!)</span></p>
+<p><span class="pr">$</span> grep -q x /yok/dosya; echo $?</p>
+<p>2     <span class="c"># gerçek hata</span></p>
+<p> </p>
+<p><span class="c"># betikte</span></p>
+<p>cp "$kaynak" "$hedef" || {</p>
+<p>  log HATA "kopyalanamadı"; exit 3</p>
+<p>}</p>
+<p>mkdir -p "$d" &amp;&amp; cd "$d"</p>
+</div>
+<table class="tight rise d2">
+<tr><th style="width:200px;">Kod</th><th>Anlam</th></tr>
+<tr><td class="m">0</td><td>Başarılı</td></tr>
+<tr><td class="m">1</td><td>Genel hata</td></tr>
+<tr><td class="m">2</td><td>Yanlış kullanım, eksik argüman</td></tr>
+<tr><td class="m">3–125</td><td>Betiğe özel: belgeleyin</td></tr>
+<tr><td class="m">126 · 127</td><td>Çalıştırılamadı · komut bulunamadı</td></tr>
+<tr><td class="m">128+n</td><td>Sinyalle öldü: 130 Ctrl-C, 137 kill -9</td></tr>
+</table>
+</div>
+<p class="lead rise d3" style="margin-top:24px;">cron, systemd ve izleme sistemleri betiğinizi yalnızca exit code ile değerlendirir.</p>
+<div class="foot"><p>Modül 11 · Bash ile Otomasyon</p><p>LPIC-1 · 105.2</p></div>
+<aside>Her komut bitince bir çıkış kodu bırakır ve $? ile okunur. 0 başarı, 0 dışındaki her değer bir başarısızlık türüdür. grep örneği önemli bir inceliği gösterir: 1 “eşleşme yok” demektir ve çoğu zaman bir hata değildir; gerçek hata (dosya yok) 2’dir. Komutun kılavuz sayfasındaki EXIT STATUS bölümü bu anlamları listeler. Betikte çıkış kodu iki şekilde kullanılır: || ile “başarısız olursa şunu yap” ve && ile “başarılı olursa devam et”. cd başarısız olursa sonraki komutlar yanlış dizinde çalışır; mkdir -p ve cd’yi && ile bağlamak veya set -e kullanmak bunu önler. Betiğin kendi çıkış kodları belgelenmelidir: 2 yanlış kullanım için yaygın gelenektir, 3 ve sonrası betiğe özel durumlar (ör. 3 kopyalama hatası, 4 disk dolu) için kullanılabilir. 126 dosyanın çalıştırma izni olmadığını, 127 komutun PATH’te bulunamadığını gösterir; cron ortamında sık görülür. 128’den büyük kodlar sürecin bir sinyalle sonlandırıldığını söyler (Modül 5): 130 SIGINT, 137 SIGKILL, 143 SIGTERM. Bu sayılar önemlidir çünkü systemd servisin başarısız olup olmadığına, izleme sistemleri (Nagios, Zabbix) alarm üretip üretmeyeceğine ve cron hata e-postası gönderip göndermeyeceğine bu koda bakarak karar verir. Yarıda kalıp 0 dönen bir betik, izleme açısından başarılıdır.</aside>
+</section>

@@ -1,0 +1,37 @@
+<section id="test" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Koşullar · test</p>
+<h2>Doğru mu? [[ … ]] ile sor</h2>
+<div class="grid3" style="gap:20px;align-items:start;">
+<table class="tight rise d1">
+<tr><th>Dosya</th><th>Doğruysa</th></tr>
+<tr><td class="m">-e yol</td><td>Var</td></tr>
+<tr><td class="m">-f yol</td><td>Normal dosya</td></tr>
+<tr><td class="m">-d yol</td><td>Dizin</td></tr>
+<tr><td class="m">-r -w -x</td><td>Okunur, yazılır, çalışır</td></tr>
+<tr><td class="m">-s yol</td><td>Boş değil</td></tr>
+<tr><td class="m">a -nt b</td><td>a, b’den yeni</td></tr>
+</table>
+<table class="tight rise d2">
+<tr><th>Metin</th><th>Doğruysa</th></tr>
+<tr><td class="m">-z "$s"</td><td>Boş</td></tr>
+<tr><td class="m">-n "$s"</td><td>Dolu</td></tr>
+<tr><td class="m">"$a" == "$b"</td><td>Eşit</td></tr>
+<tr><td class="m">"$a" != "$b"</td><td>Farklı</td></tr>
+<tr><td class="m">$s == web*</td><td>Kalıba uyar</td></tr>
+<tr><td class="m">$s =~ ^[0-9]+$</td><td>Regex’e uyar</td></tr>
+</table>
+<table class="tight rise d3">
+<tr><th>Sayı</th><th>Doğruysa</th></tr>
+<tr><td class="m">-eq · -ne</td><td>Eşit · değil</td></tr>
+<tr><td class="m">-lt · -le</td><td>Küçük · ≤</td></tr>
+<tr><td class="m">-gt · -ge</td><td>Büyük · ≥</td></tr>
+<tr><td class="m">(( a &gt; b ))</td><td>Aritmetik yazım</td></tr>
+<tr><td class="m">&amp;&amp; · ||</td><td>Ve · veya</td></tr>
+<tr><td class="m">! koşul</td><td>Değil</td></tr>
+</table>
+</div>
+<p class="lead rise d4" style="margin-top:28px;"><span class="mono">[ ]</span> = <span class="mono">test</span> komutu (POSIX, sh’ta da var) · <span class="mono">[[ ]]</span> Bash’e özgü: tırnak hatalarına dayanıklı, kalıp ve regex bilir. Köşeli parantezin içinde boşluk şart.</p>
+<div class="foot"><p>Modül 11 · Bash ile Otomasyon</p><p>LPIC-1 · 105.2</p></div>
+<aside>Bash’te koşul, bir komutun çıkış kodudur: 0 doğru, 0 dışındaki her şey yanlış. [ aslında test komutunun diğer adıdır ve son argümanı ] olmalıdır; bu yüzden köşeli parantezin içinde ve dışında boşluk zorunludur: [ -f "$f" ] doğru, [-f "$f"] hatalıdır. [[ ]] Bash’in yerleşik yapısıdır: içinde kelime bölme yapılmaz, bu yüzden tırnak unutulsa da daha az bozulur; == sağ tarafta kalıp (web*), =~ düzenli ifade kabul eder; && ve || doğrudan içinde kullanılabilir. #!/bin/sh betiklerinde [[ ]] yoktur, [ ] kullanılır. Sayı ve metin karşılaştırması farklıdır: -eq, -lt gibi işleçler sayıları karşılaştırır; == metni karşılaştırır. [[ 10 < 9 ]] metin sıralamasına göre doğrudur, çünkü “1” “9”dan önce gelir; sayılar için -lt veya (( )) kullanın. Dosya testleri sistem betiklerinin bel kemiğidir: yapılandırma dosyası var mı, hedef dizin yazılabilir mi, yedek dosyası boş mu. -s ile dosyanın boş olmadığını kontrol etmek, “yedek alındı ama 0 bayt” durumunu yakalamanın en basit yoludur.</aside>
+</section>

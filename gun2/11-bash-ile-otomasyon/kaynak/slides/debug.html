@@ -1,0 +1,38 @@
+<section id="debug" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Hata ayıklama ve denetim</p>
+<h2>Çalıştırmadan önce kontrol et</h2>
+<div class="grid2" style="gap:24px;align-items:start;">
+<div class="term s rise d1">
+<p><span class="pr">$</span> bash -n yedekle.sh     <span class="c"># sözdizimi</span></p>
+<p><span class="pr">$</span> bash -x yedekle.sh /etc</p>
+<p>+ kaynak=/etc</p>
+<p>+ hedef=/var/backups</p>
+<p>+ [[ -d /etc ]]</p>
+<p>+ tar -czf /var/backups/.yedek.Xa91 ...</p>
+<p> </p>
+<p><span class="c"># yalnızca bir bölüm</span></p>
+<p>set -x; şüpheli_kısım; set +x</p>
+<p> </p>
+<p><span class="c"># satır numaralı iz</span></p>
+<p>PS4='+ ${LINENO}: ' bash -x yedekle.sh /etc</p>
+</div>
+<div class="term s rise d2">
+<p><span class="pr">$</span> shellcheck yedekle.sh</p>
+<p>In yedekle.sh line 12:</p>
+<p>rm -rf $dizin/*</p>
+<p>       ^----^ SC2086 (info): Double</p>
+<p>quote to prevent globbing and</p>
+<p>word splitting.</p>
+<p> </p>
+<p>In yedekle.sh line 20:</p>
+<p>for f in $(ls *.log); do</p>
+<p>         ^---------^ SC2045 (error):</p>
+<p>Iterating over ls output is fragile.</p>
+<p>Use globs.</p>
+</div>
+</div>
+<p class="lead rise d3" style="margin-top:24px;">ShellCheck: <span class="mono">apt install shellcheck</span> · RHEL’de EPEL. Editöre ve CI hattına ekleyin.</p>
+<div class="foot"><p>Modül 11 · Bash ile Otomasyon</p><p>LPIC-1 · 105.2</p></div>
+<aside>bash -n betiği çalıştırmadan sözdizimini denetler; kapanmamış bir if veya tırnak hemen yakalanır. bash -x her komutu, değişkenler açılmış haliyle, çalıştırmadan önce + önekiyle yazar; “bu değişkenin değeri neydi?” sorusunun en hızlı cevabıdır. Betiğin tamamı yerine yalnızca şüpheli bir bölümü izlemek için set -x ve set +x arasına alınır. PS4 değişkeni izleme önekini belirler; içine ${LINENO} koymak her satırın numarasını gösterir. ShellCheck Bash betikleri için statik analiz aracıdır ve bu modülde anlattığımız tuzakların çoğunu otomatik bulur: tırnaksız değişken (SC2086), ls çıktısı üzerinde döngü (SC2045), local ile atamanın hatayı gizlemesi (SC2155), boru içindeki while’da kaybolan değişken (SC2030/SC2031) gibi. Her uyarının bir kodu ve wiki sayfası vardır; bilinçli bir istisna # shellcheck disable=SC2086 yorumuyla belgelenir. Ubuntu ve Debian depolarında, RHEL ailesinde EPEL’de bulunur. VS Code gibi editörlere eklenti olarak ve Git deposundaki betikler için CI hattına bir adım olarak eklemek, hatalı betiğin sunucuya hiç ulaşmamasını sağlar.</aside>
+</section>

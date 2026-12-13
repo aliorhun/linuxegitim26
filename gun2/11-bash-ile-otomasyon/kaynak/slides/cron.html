@@ -1,0 +1,23 @@
+<section id="cron">
+<div class="mark"></div>
+<p class="eyebrow">Zamanlama · cron</p>
+<h2>Beş alan, bir komut</h2>
+<div class="term s rise d1">
+<p><span class="c"># dk    saat   gün  ay  hgün  komut</span></p>
+<p>30      2      *    *   *     /usr/local/bin/yedekle.sh /etc   <span class="c"># her gece 02:30</span></p>
+<p>*/15    *      *    *   *     /usr/local/bin/kontrol.sh        <span class="c"># 15 dakikada bir</span></p>
+<p>0       8-18   *    *   1-5   /usr/local/bin/rapor.sh          <span class="c"># hafta içi mesai saatleri</span></p>
+<p>0       3      1    *   *     /usr/local/bin/aylik.sh          <span class="c"># her ayın 1’i</span></p>
+<p>@reboot                       /usr/local/bin/acilis.sh</p>
+<p><span class="c"># dk 0–59 · saat 0–23 · gün 1–31 · ay 1–12 · hgün 0–7 (0 ve 7 = pazar) · * her · */n adım · a-b aralık · a,b liste</span></p>
+</div>
+<table class="tight rise d2" style="margin-top:28px;">
+<tr><th style="width:480px;">Nerede?</th><th style="width:580px;">Kimin adına?</th><th>Nasıl düzenlenir?</th></tr>
+<tr><td class="m">crontab -e · -l · -r</td><td>Kullanıcının kendisi (kullanıcı alanı yok)</td><td class="m">crontab -e</td></tr>
+<tr><td class="m">/etc/cron.d/&lt;dosya&gt;</td><td>Satırda 6. alan: kullanıcı adı</td><td>Dosya: sürümlenir, dağıtılır</td></tr>
+<tr><td class="m">/etc/cron.daily/ …</td><td>root, run-parts ile</td><td>Çalıştırılabilir betik koy</td></tr>
+<tr><td class="m">/etc/cron.allow · .deny</td><td>Kimler crontab kullanabilir</td><td>Kullanıcı adı listesi</td></tr>
+</table>
+<div class="foot"><p>Modül 11 · Bash ile Otomasyon</p><p>LPIC-1 · 107.2</p></div>
+<aside>cron, her dakika uyanıp zamanı gelmiş işleri çalıştıran klasik zamanlayıcıdır; Debian ailesinde cron paketi, RHEL ailesinde cronie paketi (crond servisi) olarak gelir. Her satır beş zaman alanı ve bir komuttan oluşur: dakika, saat, ayın günü, ay, haftanın günü. * her değer, */15 her 15 adımda bir, 8-18 aralık, 1,15 liste demektir. Haftanın gününde 0 ve 7 pazardır. @reboot, @daily, @hourly gibi kısaltmalar da vardır. İşler üç yerde tanımlanır. Kullanıcı crontab’ı crontab -e ile düzenlenir ve /var/spool/cron altında saklanır; içinde kullanıcı alanı yoktur, iş o kullanıcı adına çalışır. crontab -r tüm crontab’ı sorgusuz siler; -e ile -r klavyede yan yanadır, dikkat. Sistem işleri /etc/cron.d altına dosya olarak konur ve her satırda zaman alanlarından sonra kullanıcı adı yazılır; paketlerin ve yapılandırma yönetimi araçlarının tercih ettiği yöntem budur, çünkü dosya olarak sürümlenebilir ve dağıtılabilir. /etc/cron.hourly, daily, weekly, monthly dizinlerine konan çalıştırılabilir betikler run-parts ile çalıştırılır; RHEL’de günlük, haftalık ve aylık olanları anacron yönetir, makine o saatte kapalıysa iş açılışta telafi edilir. /etc/cron.allow varsa yalnızca listedeki kullanıcılar crontab kullanabilir; yoksa cron.deny’dekiler dışındaki herkes kullanabilir. Tek seferlik iş için at komutu vardır: echo "/usr/local/bin/x.sh" | at 23:00, atq ile listelenir, atrm ile silinir.</aside>
+</section>

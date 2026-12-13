@@ -1,0 +1,19 @@
+<section id="param-expansion" class="dark">
+<div class="mark"></div>
+<p class="eyebrow">Parametre genişletme · en çok kullanılanlar</p>
+<h2>Varsayılan, zorunlu, kırpma</h2>
+<table class="tight">
+<tr><th style="width:480px;">İfade</th><th style="width:620px;">Anlamı</th><th>Sonuç</th></tr>
+<tr><td class="m">${1:-/var/backups}</td><td>Boş ya da yoksa varsayılan değer</td><td class="m">/var/backups</td></tr>
+<tr><td class="m">${GUN:=7}</td><td>Yoksa varsayılanı ata ve kullan</td><td class="m">7</td></tr>
+<tr><td class="m">${1:?kaynak dizin gerekli}</td><td>Yoksa mesajla betiği durdur</td><td>hata, exit 1</td></tr>
+<tr><td class="m">${#ad}</td><td>Uzunluk</td><td class="m">5</td></tr>
+<tr><td class="m">${dosya##*/}</td><td>Baştan en uzun */ kısmını sil: dosya adı</td><td class="m">etc.tar.gz</td></tr>
+<tr><td class="m">${dosya%/*}</td><td>Sondan en kısa /* kısmını sil: dizin</td><td class="m">/var/backups</td></tr>
+<tr><td class="m">${dosya%%.*}</td><td>İlk noktadan sonrasını sil</td><td class="m">/var/backups/etc</td></tr>
+<tr><td class="m">${ad^^} · ${ad,,}</td><td>Büyük harf · küçük harf</td><td class="m">WEB01 · web01</td></tr>
+</table>
+<p class="lead rise d2" style="margin-top:24px;">Örnek değer: <span class="mono">dosya=/var/backups/etc.tar.gz</span> · <span class="mono">ad=web01</span>. Dış komuta (basename, dirname) gerek kalmaz.</p>
+<div class="foot"><p>Modül 11 · Bash ile Otomasyon</p><p>LPIC-1 · 105.2</p></div>
+<aside>Parametre genişletme, değişkenin değerini dış bir komut çağırmadan işlemenin yoludur. Detaya girmeden sahada en çok kullanılanlar bunlar. :- varsayılan değer verir; parametre verilmezse betik makul bir değerle çalışır. := aynı zamanda değişkene atar; ortam değişkeniyle ayarlanabilen ayarlar için kullanışlıdır (GUN=14 ./yedekle.sh gibi). :? zorunlu parametredir: değer yoksa mesajı yazar ve betiği durdurur; önceki slayttaki rm -rf tehlikesine karşı “${dizin:?}” kalıbı tam olarak budur. # ve ## baştan, % ve %% sondan kırpar; tek işaret en kısa eşleşmeyi, çift işaret en uzun eşleşmeyi siler. Ezber yolu: ## ile dosya adı (basename), % ile dizin (dirname), %%.* ile uzantısız ad. ^^ ve ,, harf dönüşümü yapar; Türkçe yerel ayarda i ve ı dönüşümlerine dikkat. Bu ifadeler hem daha hızlıdır hem de boşluklu adlarla güvenle çalışır. Dış komut kullanmak yanlış değildir; okunurluk daha önemliyse basename "$dosya" de yazılabilir.</aside>
+</section>
